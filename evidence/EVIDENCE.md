@@ -43,3 +43,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `docs: define Engram's problem and user stories` on `codex/engram-understand`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-05 — Refine Engram retrieval requirements
+
+- Date: 2026-12-05
+- Stage: Understand
+- Title: Refine token comparisons, retrieval checks, and source retirement
+- Model / effort: GPT-6 / reasoning effort unavailable
+- Why: The pre-PR review asked for clearer comparisons, a build-level retrieval quality measure, and visibility into source retirement and retrieval decisions.
+- Codex features used: Workspace editing, PowerShell document checks, and Git commands.
+- What was asked: Add two token baselines, report recall@5 against the P4 golden evaluation set on every build, add source retirement and result explanation stories, verify or remove the AutoDream claim, and update the glossary in a new commit.
+- What was produced: The revised documentation has 12 stories, 39 acceptance criteria, and 76 glossary definitions. The token example compares the same retrieval against both baselines. Removed the AutoDream claim and kept the linked Claude Managed Agents example. Checked story structure, glossary definitions, and both token calculations. No test/lint configured yet.
+- Commits / PR: `docs: refine Engram retrieval requirements` on `codex/engram-understand`.
+- My judgement:
+- Screenshot:

@@ -15,9 +15,9 @@ As a second-brain user, I want to ingest a transcript once, so that my agents ca
 As an agent operator, I want to retrieve notes with a task request, so that my agent gets useful material within its context window.
 
 - Given a brain with cold-email subject-line and follow-up notes, a request for subject-line guidance returns the subject-line note before the follow-up note if both are returned.
-- Each result includes the note text and a source reference, and retrieval works when the original files are unavailable to the agent.
-- Given a source passage that limits a piece of advice to first-time outreach, the returned note preserves that qualification and points to the supporting passage.
+- Given a saved note based on advice limited to first-time outreach, the result preserves that qualification and includes the source reference even when the file is unavailable to the agent.
 - Given an empty brain, retrieval returns an empty result with a clear explanation.
+- Once P4 supplies the golden evaluation set, every build reports recall@5 against it.
 
 ## 3. Route a task to a brain
 
@@ -29,11 +29,12 @@ As a person drafting outreach, I want my cold-email task routed to the Marketing
 
 ## 4. Check the token proof meter
 
-As an agent operator, I want each retrieval to show tokens returned and the full-dump baseline, so that I can measure how much memory context the agent received.
+As an agent operator, I want each retrieval to show tokens returned and two baselines, so that I can compare how much context the agent received with reading the whole library or just the sources behind the searched brain.
 
-- Each retrieval reports tokens in the returned memory content, including source references, and the sum of the original-text token counts for all ingested sources in the user's library. Both counts use the same tokenizer.
-- When the baseline is 10,000 tokens and the returned memory is 500 tokens, the meter shows both counts and a savings of 9,500 tokens (95%).
-- With an empty library, both counts are zero and the percentage is shown as unavailable. If a result exceeds a nonzero baseline, the meter shows the increase.
+- Each retrieval reports tokens in the returned memory content, including source references, and two original-text token counts. The whole-library baseline counts every source available for retrieval. The searched-brain baseline counts every source behind the searchable notes in the brain, including sources whose notes did not match this task.
+- Each baseline counts a source once even if several notes cite it. Both baselines and the returned count use the same tokenizer.
+- With a whole-library baseline of 20,000 tokens, a searched-brain baseline of 4,000, and 400 tokens returned, the meter shows all three counts and savings of 19,600 tokens (98%) and 3,600 tokens (90%), respectively.
+- For either baseline, a zero count shows the percentage as unavailable and a returned count above a nonzero baseline shows the increase.
 
 ## 5. Merge duplicate notes during the dream cycle
 
@@ -84,3 +85,20 @@ As a user handling sensitive transcripts, I want to configure Engram for local-o
 - Using the same Engram application with local Postgres and pgvector, local Ollama with cloud features disabled, and the local embedding model, ingest and MCP retrieval succeed with internet access blocked after setup.
 - With those settings, checking network activity during ingest, retrieval, and a dream run shows no outgoing connections from Engram or its local services beyond the machine.
 - When local Ollama is unavailable, ingest reports the failure without sending text to a hosted provider.
+
+## 11. Correct or retire a source
+
+As a second-brain user, I want to correct or retire a source, so that my agents stop relying on outdated material and I can still see what changed.
+
+- After I retire a source, repeating a task that previously retrieved its notes returns none of those notes, including after the next dream cycle.
+- The retirement record shows which source was retired and when. The stored source record and its notes remain available in history.
+- If I ingest corrected material and retire the earlier source, a task that matches the corrected material returns its new notes with references to the corrected source.
+- Comparing the stored sources and notes before and after retirement shows that no records were deleted.
+
+## 12. See why a note was returned
+
+As a user reviewing retrieved notes, I want to see each note's similarity score and why its brain was chosen, so that I can judge whether the result fits my task.
+
+- Each returned note shows the similarity score computed for that note and task, the name of the searched brain, and the reason it was chosen. The same information is available in the MCP retrieval response.
+- For a cold-email task routed automatically, the explanation identifies the outreach intent that led to **Marketing / Cold Email**. If I selected the brain explicitly, the explanation identifies my selection.
+- Given two returned notes with different similarity scores, each shows its own score rather than a shared score for the brain.

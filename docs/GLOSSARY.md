@@ -10,11 +10,10 @@ Terms used in the [problem statement](PROBLEM.md) and [user stories](USER_STORIE
 | Agent (AI agent) | Software that uses an AI model and can call tools to work on a task. |
 | Agent operator | A person who sets up or runs agents for their work. |
 | Agent orchestrator | Software that coordinates multiple agents and passes tasks or results between them. |
-| AutoDream | A Claude Code memory-maintenance idea in which stored knowledge is reviewed and tidied between sessions. |
 | Brain | A named group of related Engram memory notes, such as Marketing / Cold Email. |
 | Brain assignment | The link that records which brain a note belongs to. |
+| Build | A version of Engram produced from the project's code for testing or use. |
 | Chunk | A smaller piece of text split from a longer source. |
-| Claude Code | Anthropic's coding agent that can work with tools and project files. |
 | Claude Managed Agents | Anthropic's hosted service for running agents. |
 | Claude Projects | A space in Claude where a user can keep related chats, files, and instructions together. |
 | Cloud features | Capabilities that can use remote services, such as Ollama's hosted models or web search. |
@@ -34,7 +33,8 @@ Terms used in the [problem statement](PROBLEM.md) and [user stories](USER_STORIE
 | Duplicate note | A note that expresses the same useful claim or advice as another note. |
 | Embedding | A list of numbers representing text that lets software compare pieces of text by meaning. |
 | Embedding model | Software that turns text into an embedding, either on your machine or on a remote service. |
-| Full-dump baseline | The sum of the token counts of the original text of all ingested sources in the user's library, used to compare against the size of the retrieved memory. |
+| Full-dump baseline | The token count for sending all the original source text in a defined scope, such as the whole searchable library or the sources behind one brain. |
+| Golden evaluation set | A fixed collection of sample tasks with the relevant notes identified in advance so new builds can be checked consistently. |
 | Graphiti | A framework from Zep for building searchable graphs that track how information changes over time. |
 | Groq | A hosted service that runs the model Engram uses by default to turn source chunks into notes. |
 | Hosted | Running on a service provider's machines and reached over a network. |
@@ -59,18 +59,24 @@ Terms used in the [problem statement](PROBLEM.md) and [user stories](USER_STORIE
 | pgvector | An add-on for Postgres that stores embeddings and helps search them by similarity. |
 | Postgres (PostgreSQL) | A database system that Engram uses to store and search its library. |
 | Provenance | The trace from a note back to the sources and passages that support it. |
+| Recall@5 | The share of all notes marked relevant to a task that appear among the first five results. |
+| Retirement | A recorded action that removes a source's notes from retrieval while preserving the source record and notes in history. |
 | Retrieval | Finding and returning saved notes relevant to a request. |
 | Retrieval tool | An action a connected agent can call to request Engram notes. |
 | Route (routing) | Choose which brain to search for a task. |
+| Searched-brain baseline | The sum of original-text token counts for distinct sources behind the searchable notes in the brain used for a request. |
 | Second brain | A personal collection of saved knowledge that someone can consult instead of remembering everything. |
 | Session | One period of working with an AI application, during which the application may apply limits to usage or context. |
+| Similarity score | A number that estimates how closely a note's meaning matches the task request. |
+| Source | An original transcript, document, or other item used to make memory notes. |
 | Source reference | The details that identify a note's original source and, where available, the passage or timestamp that supports it. |
 | Standard input and output (stdio) | A way for programs on the same machine to exchange requests and responses through their normal input and output channels. |
 | Task embedding | The numbers produced from a task request so Engram can compare its meaning with stored notes. |
 | Timestamp | A time marker that identifies where a passage appears in a recording or transcript. |
 | Token | A small unit of text, such as a word or part of a word, used to measure how much text a model reads or writes. |
 | Tokenizer | A tool that splits text into tokens using a fixed set of rules. |
-| Token proof meter | A display showing tokens returned, tokens in the full-dump baseline, and the savings or increase from using retrieval. |
+| Token proof meter | A display showing tokens returned and the savings or increase compared with both the whole-library and searched-brain baselines. |
 | Transcript | A written record of what was said in a recording or meeting. |
 | User story | A short statement of who needs a feature, what they want to do, and why. |
+| Whole-library baseline | The sum of original-text token counts for every source available for retrieval in the user's library. |
 | Zep | A service that organizes information in graphs and supplies relevant context to agents. |
