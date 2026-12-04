@@ -27,5 +27,5 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Initialize the public repository, create the requested project and evidence files, and publish the first setup commit on main.
 - What was produced: The repository scaffold, contribution templates, and a handover pointing to P1. Checked Git ignore behavior and staged whitespace. The pnpm test and lint commands had no project scripts to run.
 - Commits / PR: `chore: initialize Engram repository` on `main` (first setup commit).
-- My judgement:
-- Screenshot:
+- My judgement: Checked the file tree on GitHub; every item from the prompt is there and the commit has its trailers. Changed nothing.
+- Screenshot: [Repository setup screenshot](screenshots/2026-12-04_plan_repo-setup.png)
