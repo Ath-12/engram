@@ -1,0 +1,38 @@
+# Node
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Next.js
+.next/
+out/
+
+# Environment
+.env*
+!.env.example
+
+# Model caches
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
