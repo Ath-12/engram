@@ -1,0 +1,38 @@
+# The problem Engram solves
+
+Engram’s first user builds an AI agent orchestrator and keeps a second brain in Claude Projects. The library grows with YouTube podcast transcripts, seminar transcripts, meeting transcripts, and documents about AI and technology. Each time new files go in, the user asks the AI to read the collection again and turn it into bullet points. That repeats work, burns tokens, and uses up session limits. Agents also lack a common place to look up what was learned, so the user copies context between them by hand.
+
+The immediate need is narrow. When drafting a cold email to a potential client, the user wants the outreach guidance from **Marketing / Cold Email** without feeding the writing agent unrelated material about AI and technology. People who keep growing research libraries and builders who coordinate several agents can run into the same problem. Engram starts with this one user's workflow.
+
+## Why more room still leaves work to do
+
+A larger context window lets an AI model read more in a session. Rereading still uses tokens, and extra material still competes with the details that matter to the task. As context grows, the model can have more difficulty finding and using the right information. That loss of reliability is called context rot. More room also leaves the user responsible for selecting material for each task and carrying it between agents. [Anthropic on context windows and context rot](https://platform.claude.com/docs/en/build-with-claude/context-windows)
+
+## The Engram workflow
+
+- **Ingest once.** When a source arrives, Engram distills its useful points into short, self-contained memory notes. Each note has provenance so the user can check where it came from. Later requests reuse the notes, and adding another source leaves earlier sources alone.
+- **Route by task.** Engram organizes related notes into named brains. A cold-email request routes to **Marketing / Cold Email** and retrieves relevant notes from that brain. The response tells the user which brain was searched.
+- **Share one memory over MCP.** Each connected agent can retrieve from the same Engram library through the Model Context Protocol (MCP). A research agent and a writing agent can use notes from the same ingest without someone copying a summary across. [MCP overview](https://modelcontextprotocol.io/docs/getting-started/intro)
+- **Measure the context saved.** Each retrieval reports tokens returned against a full-dump baseline, the sum of the original-text token counts for the ingested sources in the user's library. The token proof meter shows the counts and savings for that comparison. It measures the size of the memory supplied to an agent. Answer quality and the total cost of running Engram need separate measurements.
+- **Maintain the library overnight.** The dream cycle merges duplicate notes while preserving provenance, flags conflicting claims for human review, and regroups related notes as the library grows. Deleting a memory note requires a human decision.
+- **Inspect the library.** The 3D brain map lets the user explore named groups of related notes, open a note, and inspect its source references.
+
+## Where the data goes
+
+**Hosted by default.** Engram sends the source text in chunks, with instructions for making notes, to Groq for distillation. Taken together, the chunks can contain the full transcript. A local embedding model turns notes and task requests into embeddings on the machine running Engram. Neon hosts the Postgres database and stores the notes, note embeddings, source references and token counts, brain assignments, and dream-cycle records. Retrieval sends the task embedding to Neon to search the stored notes. The user keeps the original source file in their own storage. Groq's data policy applies to the text sent to Groq. [Groq data policy](https://console.groq.com/docs/your-data) · [Neon documentation](https://neon.com/docs)
+
+**Local-only configuration, tested later.** The same Engram application can be configured to use local Postgres with pgvector, Ollama with cloud features disabled for distillation, and the same local embedding model. This is a configuration to verify after the minimum viable product (MVP). In either configuration, notes returned through MCP reach the requesting agent. A hosted agent or its model provider may send or store that text outside the machine, so keeping a whole workflow local also requires a local agent and model. [Ollama local configuration](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
+
+## Where existing tools overlap
+
+- **Mem0** adds and searches memories for agents, including facts and preferences taken from conversations as well as text supplied directly. [Mem0 repository and usage examples](https://github.com/mem0ai/mem0#basic-usage)
+- **Zep and Graphiti** handle conversations and other data through a knowledge graph that tracks how facts change over time and links them to their sources. Zep also offers graph visualization. [Graphiti and Zep overview](https://github.com/getzep/graphiti#graphiti-and-zep)
+- **Letta** gives multiple agents access to shared files and working knowledge. [Letta shared memory documentation](https://github.com/letta-ai/letta-docs-md/blob/main/concepts/shared-memory/index.md)
+- **Cognee** ingests documents, builds a searchable knowledge graph, and can serve memory to agents over MCP. This is a close overlap with Engram's document-to-agent workflow. [Cognee quickstart](https://docs.cognee.ai/getting-started/quickstart) · [Cognee MCP workflow](https://www.cognee.ai/migrating-from-letta)
+- **Small MCP memory servers** already let compatible agents store and look up shared information. The MCP reference memory server uses a local knowledge graph. [MCP reference memory server](https://github.com/modelcontextprotocol/servers/tree/main/src/memory)
+
+Karpathy's **LLM wiki** pattern is a direct precedent for compiling knowledge when sources arrive and improving it over time. Engram applies that idea to source-linked notes that agents can retrieve by task. Claude Code's **AutoDream** is another influence on the idea of background memory maintenance. Anthropic documents related dreaming in Claude Managed Agents, where past sessions and saved memory are reviewed together. [Karpathy's LLM wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) · [Anthropic's Managed Agents dreaming documentation](https://platform.claude.com/docs/en/managed-agents/dreams)
+
+Engram's proposed distinction is the combination for this user's workflow. The user adds a transcript once, asks a second agent to use only the cold-email brain, checks where the notes came from, and sees how many tokens that retrieval used compared with sending the whole library. The dream cycle and map make the same library easier to maintain and inspect over time.
+
+See [user stories](USER_STORIES.md) for how to verify the workflow and the [glossary](GLOSSARY.md) for terms used here.

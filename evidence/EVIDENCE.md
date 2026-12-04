@@ -29,3 +29,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `chore: initialize Engram repository` on `main` (first setup commit).
 - My judgement: Checked the file tree on GitHub; every item from the prompt is there and the commit has its trailers. Changed nothing.
 - Screenshot: [Repository setup screenshot](screenshots/2026-12-04_plan_repo-setup.png)
+
+## 2026-12-04 — Engram problem and user stories
+
+- Date: 2026-12-04
+- Stage: Understand
+- Title: Define Engram's problem, user stories, and glossary
+- Model / effort: GPT-6 / reasoning effort unavailable
+- Why: The first user's workflow gives Engram concrete requirements for choosing relevant context, sharing it across agents, and explaining where transcript data goes.
+- Codex features used: Workspace editing, primary-source web research, PowerShell document checks, Git commands, and the GitHub connector for branch and PR metadata.
+- What was asked: Describe the first user's problem and Engram's overlap with existing tools, write testable user stories and a glossary, document hosted and local-only configurations, and update the PR judgement rule.
+- What was produced: Three documents with ten user stories, 31 acceptance criteria, and 70 glossary definitions. The documents explain hosted data flow and mark local-only as a configuration to test later. AGENTS.md now requires copying Atharva's thread judgement word for word into the PR and evidence. Checked the story format, glossary sentences, and local links. No test/lint configured yet.
+- Commits / PR: `docs: define Engram's problem and user stories` on `codex/engram-understand`.
+- My judgement:
+- Screenshot:

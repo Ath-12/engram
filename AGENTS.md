@@ -47,7 +47,7 @@ Effort: <reasoning effort used>
 
 ## Pull requests
 - Title: conventional-commit style plus the stage, e.g. "feat(core): add chunker [Build]".
-- Body: fill every section of .github/pull_request_template.md except "My judgement", which only Atharva writes.
+- Body: fill every section of .github/pull_request_template.md. Leave "My judgement" empty until Atharva gives his judgement. If he gives it in the thread, copy it word for word into both the PR's "My judgement" section and the evidence entry.
 
 ## Evidence log (required)
 At the end of every task, append an entry to evidence/EVIDENCE.md using the template there: date, stage, title, model/effort, why, Codex features used, what was asked, what was produced, commits/PR. Leave the "My judgement" and "Screenshot" lines for me; when I dictate my judgement, add it word for word.
