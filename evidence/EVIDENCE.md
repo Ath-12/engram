@@ -41,8 +41,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Describe the first user's problem and Engram's overlap with existing tools, write testable user stories and a glossary, document hosted and local-only configurations, and update the PR judgement rule.
 - What was produced: Three documents with ten user stories, 31 acceptance criteria, and 70 glossary definitions. The documents explain hosted data flow and mark local-only as a configuration to test later. AGENTS.md now requires copying Atharva's thread judgement word for word into the PR and evidence. Checked the story format, glossary sentences, and local links. No test/lint configured yet.
 - Commits / PR: `docs: define Engram's problem and user stories` on `codex/engram-understand`.
-- My judgement:
-- Screenshot:
+- My judgement: The problem is framed narrowly around my real workflow (re-explaining context across Claude Projects and agents), and the competitor comparison is honest. I asked for two changes: token savings now report two baselines (whole library and the searched brain's sources), so the number can't be called rigged, and every build reports recall@5 so savings are checked against answer quality. I also added stories 11 and 12 (retire sources without deleting them, and explain why each note was returned) because stale and silently deleted memories are the top complaints about agent memory. I dropped the AutoDream claim because I couldn't find a primary source for it.
+- Screenshot: [Understand clarifying questions](screenshots/2026-12-04_understand_clarifying-questions.png)
 
 ## 2026-12-05 — Refine Engram retrieval requirements
 
