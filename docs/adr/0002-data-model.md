@@ -1,0 +1,38 @@
+# ADR 0002 · Data model and lifecycle
+
+- Status: Accepted
+- Date: 2026-12-05
+
+## Decision
+
+Use a relational schema for one private library with pgvector for embeddings and centroids. Make schema and role changes through `db/migrations`. Use `DATABASE_URL` for least-privilege runtime access and reserve the direct `DATABASE_URL_DIRECT` owner connection for migrations. Grant each runtime the operations it needs. Preserve source and note records through retirement, merges, and nightly runs. [Architecture](../ARCHITECTURE.md) · [Project rules](../../AGENTS.md#tech-rules)
+
+## Tables and constraints
+
+| Table | Main fields and invariants |
+| --- | --- |
+| `sources` | ID, stable source key, safe display label, content hash, ingest state, original token count, tokenizer, optional predecessor ID, creation time. Unique source key and content hash identify a version. Original files remain in the user's storage. |
+| `chunks` | ID, source ID, ordinal, source offsets, optional heading and timestamp range, token count, fingerprint, processing state, and successful distillation provider/model. Unique `(source_id, ordinal)`. Store passage metadata and checkpoints. Read original text locally when retrying. |
+| `memory_notes` | ID, immutable text, creation method (distilled, manual, or merged), optional prompt/model revision, and creation time. Manual entries have their own source and chunk. |
+| `note_provenance` | Note ID, source ID, chunk ID, and supporting passage span. A composite foreign key ensures the chunk belongs to the cited source. Unique note, chunk, and span prevent duplicate citations. |
+| `embeddings` | Note ID, pinned model/revision and pooling configuration, and normalized `vector(384)`. Enforce one active vector per note for the selected configuration. A new configuration needs a backfill and a coordinated cutover of note vectors, query vectors, and centroids. |
+| `brains` | Stable ID, name, summary, normalized mean `vector(384)` centroid, and publication run. `Inbox` holds new and unclustered notes. Exclude empty centroids from automatic routing. |
+| `note_brain_memberships`, `note_layout` | Version membership and XYZ coordinates by publication. Enforce at most one current brain per searchable note. Coordinates are keyed by note and run. |
+| `dream_runs` | ID, input version, status, start and completion times, and publication time. |
+| `merges`, `merge_inputs` | Merge ID, resulting note ID, producing run, unique sorted input-set fingerprint, and links to each original. The result uses one original's wording and vector and cites all inputs. Original records remain inspectable. |
+| `contradictions` | ID, ordered pair of distinct note IDs, rationale, `open` or `resolved` status, detection run, and resolution details. Unique ordered pair. Keep both claims and their references. |
+| `source_retirements` | Unique source version ID, required reason, and retirement time. A corrected file is a new source version with its own provenance. |
+| `retrieval_logs`, `retrieval_log_items` | Log query text, time, brain ID and name at search time, route mode/reason, tokenizer, returned-token count, and both baseline values. Child rows store the returned note ID, rank, raw cosine similarity, and rerank score. Persist the log and its items together. |
+
+## Lifecycle and consistency
+
+- **Publish ingestion.** Persist a completed chunk's validated notes, citations, embeddings, and checkpoint together. Retry by source version and chunk ordinal. Publish completed sources and add their notes to `Inbox` atomically. Partial imports stay out of search.
+- **Publish dreaming.** Stage a run against a library revision. Commit memberships, centroids, layout, merges, and flags together after checking the input revision. Ingest publication and retirement advance that revision, so an in-flight run cannot overwrite newer eligibility. Keep the last successful assignments when a run fails. Once flagged, a contradiction resolution survives a rerun of the same pair.
+- **Retire sources.** Exclude notes that depend on a retired source immediately. Withdraw any affected merged note. Restore original notes whose own active sources independently support them and return only their surviving citations. Keep merge and retirement history. Compute routing centroids and baseline inputs from the resulting searchable set. History remains available for explicit inspection.
+- **Read retrieval consistently.** Use one database snapshot for brain selection, ranking, citations, contradiction state, and baseline inputs. Count distinct source IDs over the relevant eligible set. Retain the calculated values in the log even after memberships or source eligibility change. [Retrieval and token proof](../ARCHITECTURE.md#retrieval-and-token-proof)
+
+## Indexes
+
+Use B-tree indexes for source versions and ingest status, chunk source/ordinal, provenance in both directions, current membership by brain and note, merge fingerprints and inputs, open contradiction lookups on both note IDs, and retrieval logs by brain and time. Index the required foreign-key lookup paths and use the unique retirement key for eligibility checks.
+
+Start with **exact cosine distance** over eligible notes in the selected brain. For larger collections, benchmark an **HNSW** index using `vector_cosine_ops` on `embeddings`. HNSW supports incremental growth without an index-training phase, with higher memory and build cost. Filtering an approximate scan by brain can underfill the result. Refill with exact search inside the selected brain when needed and compare filtered recall against exact results before enabling HNSW. Exact search remains the portable path for pgvector installations without HNSW. [pgvector HNSW and filtering](https://github.com/pgvector/pgvector#hnsw) · [Stretch backlog](../BACKLOG.md#stretch--first-cuts-if-the-schedule-slips)

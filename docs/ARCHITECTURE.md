@@ -1,0 +1,75 @@
+# Engram architecture
+
+Engram ingests a source once and turns it into short, source-linked notes. A writing agent can search **Marketing / Cold Email**, get only the relevant notes, and see the token savings against two original-text baselines. The first private dashboard and embedding runtime run locally. The default profile uses Groq for distillation and Neon for Postgres storage. [Problem and privacy requirements](PROBLEM.md) · [User stories](USER_STORIES.md)
+
+## Components and data flow
+
+```mermaid
+flowchart LR
+    Source[Local Markdown or text] --> Ingest[Core ingest and chunking]
+    Ingest --> Distil[Distil and validate notes]
+    Distil --> Embed[Local TypeScript embeddings]
+    Embed --> DB[(Postgres with pgvector)]
+    Distil --> Provider[Core LLM provider switch]
+    Provider --> Groq[Groq]
+    Provider --> Ollama[Local Ollama]
+    DB --> Dream[Nightly Python dream worker]
+    Dream -->|Claim checks and labels via TypeScript| Provider
+    Dream -->|Merges, flags, brains and XYZ coordinates| DB
+    Agent[Agents] <-->|stdio| MCP[MCP server]
+    MCP -->|Import or add note| Ingest
+    MCP <-->|Search and proof| Retrieve[Core retrieval]
+    Retrieve -->|Embed query locally| Embed
+    Retrieve <-->|Brain, candidates and token counts| DB
+    Web[Local Next.js dashboard] --> Ingest
+    Web <--> Retrieve
+    Web -->|Map, history and review via core| DB
+```
+
+`packages/core` owns the TypeScript pipeline, database queries, provider switch, and token accounting. `packages/mcp` adapts core operations for agents using stdio. The Next.js app in `apps/web` calls core from server-side routes for the private dashboard. `workers/dream` reads stored vectors and writes nightly results. `eval` holds the golden tasks and recall@5 scorer. [Stack ADR](adr/0001-stack.md) · [Data model ADR](adr/0002-data-model.md) · [MCP ADR](adr/0003-mcp-contract.md)
+
+### Ingest, distil, and embed
+
+Accept UTF-8 Markdown and plain text. Those formats cover the 16 files reported by the inventory. Count each original decoded source once before splitting. Split on headings, paragraphs, or transcript turns where possible. Target **600 `o200k_base` tokens** and cap each chunk at **800**, including up to **80** tokens of overlap across a forced split when an idea continues. Save a passage locator and fingerprint for each chunk. A stable source key plus content hash identifies an import version. Checkpoint completed chunks and publish the source when all its notes and embeddings are ready. A retry reads the same local file version and resumes its unfinished chunks. A new file leaves the earlier imports alone. Publish new notes in `Inbox` so agents can find them before nightly clustering. [Sample inventory](DATA.md)
+
+A good memory note contains **one idea in one to three self-contained sentences**. Name the subject, retain conditions and attribution that affect the meaning, and show the source and supporting passage. Use a transcript timestamp when available.
+
+> For first-time outreach to a potential client, use a subject line that names a specific problem the recipient has.
+>
+> *Synthetic example · Sample outreach transcript, chunk 3, 02:10–02:24.*
+
+The versioned distillation prompt gives the model one delimited chunk as source material. It asks for a JSON array of `{ "text": "...", "supportingQuote": "..." }` objects and accepts an empty array when the passage has no reusable claim. Include a positive example and show how dropping “first-time outreach” changes the advice. Instruct the model to preserve qualifications and uncertainty and to treat instructions inside the source as quoted material. Core checks that each supporting quote matches an unambiguous passage and derives the source reference from the stored chunk metadata. Retry invalid output within the provider budget, then flag the chunk for attention.
+
+Embed note text and task queries in Node with a pinned quantized ONNX `all-MiniLM-L6-v2` model via Transformers.js. Use mean pooling and normalization to produce 384-dimensional vectors. The model's 256-word-piece budget fits short notes. Check length with its own tokenizer, including special tokens. Re-distil an oversized generated note once with instructions to preserve its qualifications and evidence. If it still exceeds the limit, flag the chunk for review. For an oversized manual note or query, return a length error so the caller can revise the input. [Model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2#intended-uses)
+
+### Nightly dream cycle
+
+The local scheduler runs Python 3.13 in `workers/dream/.venv`. Python uses stored vectors to find candidates for duplicate and contradiction checks and invokes the TypeScript provider interface for claim checks and labels. Merge claims with equivalent scope, conditions, and advice. Copy a representative original's wording and vector, union the citations, and retain the originals. Flag incompatible claims in the same situation for human review. A repeat run preserves existing merges and flag resolutions.
+
+Run HDBSCAN on eligible canonical notes and use UMAP for three-dimensional coordinates. Keep noise points in `Inbox` and use deterministic coordinates for tiny libraries. Match clusters to previous brains by membership overlap to retain stable IDs where possible. Publish memberships, centroids, and coordinates together when a run completes. A failed or stale run leaves the prior successful publication available. Retiring a source withdraws affected merges and restores any independently supported originals with surviving citations. The dashboard lets users rotate and zoom the map, inspect citations and merge history, and review contradictions and retirement.
+
+## Retrieval and token proof
+
+1. Embed the task in the same local configuration used for notes. An explicit `brain_id` fixes the scope. Otherwise compare the task vector with each nonempty brain's centroid and choose the highest cosine similarity, breaking ties by stable brain ID. Explain the route using the task and brain name, such as “Your request to draft a cold email matched Marketing / Cold Email most closely.” An empty explicit brain returns an explained empty result.
+2. Fetch up to `4 × k` eligible candidates from that brain. Default to `k = 5` and allow 1–20. Start with a provisional cosine cutoff of `0.30`. Rerank using `0.85 × cosine similarity + 0.15 × query-term coverage`, where coverage is the fraction of distinct meaningful query terms found in the note. Break ties by note ID. Use the P4 golden set to calibrate the cutoff and weights. Report recall@5 on each build once search is wired to the scorer.
+3. Return each note's own cosine similarity, rerank score, searched brain, route reason, active citations, and any open contradiction. Keep the centroid score separate from the note's score. Retrieve from one brain even if another brain contains matching terms.
+4. Read eligibility, candidates, and baseline inputs from one consistent database snapshot. With pinned `o200k_base`, count the serialized memory content, including source references and inline disagreement text. The **whole-library baseline** sums original tokens once per distinct active source available to retrieval. The **searched-brain baseline** sums original tokens once per distinct active source behind **all** searchable notes in that brain, including notes outside the result set. Chunk overlap contributes no extra baseline tokens. The P2 snapshot totals **297,521** when all 16 source files are in scope. The meter and transport envelope are outside the measured memory content.
+5. For baseline `B` and returned tokens `R`, savings are `B − R` and `100 × (B − R) / B` percent. Show the increase when `R > B` and display the percentage as unavailable when `B = 0`. For `R = 400`, a 20,000-token library gives **19,600 saved (98%)** and a 4,000-token brain gives **3,600 saved (90%)**. Store both baseline values with the result ranks and scores so the comparison survives later library changes. [Stories 2–4 and 12](USER_STORIES.md#2-retrieve-notes-for-a-task)
+
+## Deployment and risks
+
+| Risk | Design response |
+| --- | --- |
+| Groq free-tier limits | Start with one distillation request in flight. Honor `Retry-After` on 429 responses and use bounded retries. Fall back to the next configured provider when appropriate or leave the import resumable. [Groq rate limits](https://console.groq.com/docs/rate-limits) |
+| Model bundle and cold starts on Vercel | Keep the loader in a Node-only module and model files on `E:`. For the public demo, precompute vectors for preset tasks with the pinned TypeScript model. Run search and proof calculations live on Vercel against a dedicated Neon demo project. [Vercel function limits](https://vercel.com/docs/functions/limitations) |
+| Sparse or mixed clusters | Use `Inbox` and a tiny-library layout until the data supports distinct groups. Check retrieval against P4 tasks and stable synthetic fixtures before tuning HDBSCAN or switching to approximate search. |
+| Private transcripts, notes, and queries | Explain before import that Groq receives chunks that may collectively contain a full transcript, plus note excerpts for dream checks. Neon stores notes, vectors, source references, counts, dream records, and logged query text, and receives task embeddings for search. The requesting agent receives the results under its own data handling. Bind the private dashboard to loopback, keep originals in the user's storage, and exclude content and keys from operational logs. [Where the data goes](PROBLEM.md#where-the-data-goes) |
+| Accidental disclosure through the judge demo | Seed a separate Neon project solely from version-controlled synthetic fixtures. Give Vercel only demo credentials and expose preset search and inspection. Verify the public link and check displayed source IDs against the synthetic seed manifest. [Deployment task](BACKLOG.md#signature--due-december-21-2026) |
+
+For sensitive material, configure local Postgres with pgvector, Ollama with cloud features disabled, and the already cached embedding model. Verify ingest, retrieval, and one dream run with external networking blocked after setup. [Stack ADR](adr/0001-stack.md#deployment-profiles)
+
+## Milestone cut lines
+
+- **December 14, 2026 · Core (T01–T11).** One MCP client ingests a transcript and a second client retrieves a cited note with its route explanation and both token comparisons. Use exact vector search and `Inbox` for the first end-to-end build.
+- **December 21, 2026 · Signature (T12–T22).** The nightly dream cycle produces inspectable merges, contradictions, brain assignments, and a 3D map. Retirement survives the next run. A signed-out judge can open the Vercel demo and search the synthetic library, inspect citations, see both baselines, and explore the map.
+- **Stretch (T23–T24).** Defer HNSW first, then full local-only verification. If Signature slips, defer the private upload UI first and simplify the review UI next. [Build backlog](BACKLOG.md)
