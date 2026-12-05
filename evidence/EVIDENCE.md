@@ -57,3 +57,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `docs: refine Engram retrieval requirements` on `codex/engram-understand`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-05 — Inventory sample data and measure the whole-library baseline
+
+- Date: 2026-12-05
+- Stage: Understand
+- Title: Measure the sample corpus and recommend a starting chunk size
+- Model / effort: GPT-6 / reasoning effort unavailable
+- Why: Real source lengths ground the token proof meter and give the chunking work a measurable starting point.
+- Codex features used: Workspace editing, local Node and PowerShell checks, and Git commands.
+- What was asked: Inventory the private sample directory locally, report sizes and topic guesses with neutral IDs, set the whole-library baseline, and update the handover.
+- What was produced: A local inventory script and public report for 16 files totaling 297,521 tokens using `o200k_base`, plus a chunk-size recommendation and P2 handover. Verified recursion, Unicode counting, tokenizer output, and the topic sampling rule on synthetic files. Reconciled all public rows and verified that the report contains no real filenames. No project test/lint configured yet.
+- Commits / PR: `docs: inventory Engram sample data` on `codex/engram-data-inventory`.
+- My judgement: The baseline is real: 16 of my own files come to 297,521 tokens, more than many models' context windows, so dumping everything isn't just expensive, it's impossible. This number is the denominator for Engram's token meter. I asked for neutral file ids because the repo is public. The 600-token chunks with an 800 cap are a starting point that the P4 golden set will confirm or change.
+- Screenshot: [Understand token baseline](screenshots/2026-12-05_understand_token-baseline.png)
