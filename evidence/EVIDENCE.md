@@ -71,3 +71,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `docs: inventory Engram sample data` on `codex/engram-data-inventory`.
 - My judgement: The baseline is real: 16 of my own files come to 297,521 tokens, more than many models' context windows, so dumping everything isn't just expensive, it's impossible. This number is the denominator for Engram's token meter. I asked for neutral file ids because the repo is public. The 600-token chunks with an 800 cap are a starting point that the P4 golden set will confirm or change.
 - Screenshot: [Understand token baseline](screenshots/2026-12-05_understand_token-baseline.png)
+
+## 2026-12-05 — Design Engram architecture and milestones
+
+- Date: 2026-12-05
+- Stage: Plan
+- Title: Design Engram architecture and milestones
+- Model / effort: gpt-6.2-astra / xhigh for architecture design, gpt-6.2-sol / high for the approved write-up
+- Why: Agree on how Engram will ingest, maintain, and retrieve source-linked notes, and define the Core and Signature releases before implementation.
+- Codex features used: Plan Mode, structured design questions, source verification, workspace editing, local documentation checks, and Git.
+- What was asked: Record the approved architecture, three ADRs, milestone backlog and cut lines, and decisions on the private dashboard, public demo data, and source retirement. Make one local commit.
+- What was produced: [Architecture](../docs/ARCHITECTURE.md), [backlog](../docs/BACKLOG.md), three ADRs, and three dated [decisions](../docs/DECISIONS.md). Parsed the Mermaid flowchart, checked relative links and anchors, traced all 12 stories to the design and backlog, verified all five MCP contracts, and checked both proof examples plus zero and negative savings cases. `pnpm test` reported `ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND`. `pnpm lint` reported `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` because `lint` was unavailable. The scaffold task adds both project commands.
+- Commits / PR: [Architecture commit](https://github.com/Ath-12/engram/commit/ffffb118b76c2f39b8a7e54ad7dadff4cbf06ce1) · [P3 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-architecture)
+- My judgement: Astra at xhigh designed the architecture because the schema and MCP contract are expensive to change later. I challenged the first plan: 23 PRs had no milestone cut lines, no public demo, and duplicated my P4/P5 tasks, so Codex added Core/Signature/Stretch tags, a drop order, and a synthetic-only judge demo. I chose to keep independently supported originals when a source is retired, and a local-first dashboard for privacy. I switched to Sol high to write the approved plan up, since that was transcription, not design.
+- Screenshot: [Architecture plan](screenshots/2026-12-05_plan_architecture.png) · [Milestone backlog revision](screenshots/2026-12-05_plan_backlog-revision.png)
