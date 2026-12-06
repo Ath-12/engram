@@ -85,3 +85,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Architecture commit](https://github.com/Ath-12/engram/commit/ffffb118b76c2f39b8a7e54ad7dadff4cbf06ce1) · [P3 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-architecture)
 - My judgement: Astra at xhigh designed the architecture because the schema and MCP contract are expensive to change later. I challenged the first plan: 23 PRs had no milestone cut lines, no public demo, and duplicated my P4/P5 tasks, so Codex added Core/Signature/Stretch tags, a drop order, and a synthetic-only judge demo. I chose to keep independently supported originals when a source is retired, and a local-first dashboard for privacy. I switched to Sol high to write the approved plan up, since that was transcription, not design.
 - Screenshot: [Architecture plan](screenshots/2026-12-05_plan_architecture.png) · [Milestone backlog revision](screenshots/2026-12-05_plan_backlog-revision.png)
+
+## 2026-12-06 — Plan the Engram golden evaluation set
+
+- Date: 2026-12-06
+- Stage: Plan
+- Title: Freeze the P4 corpus and record the golden retrieval queries
+- Model / effort: gpt-6.2-sol / reasoning effort unavailable
+- Why: Agree on what relevant retrieval looks like before implementing search and use a fixed corpus to compare later runs.
+- Codex features used: Local source verification, workspace editing, Node tests, and Git.
+- What was asked: Verify and revise 30 queries against private local sources, include three on-topic empty cases, freeze the inventory by neutral ID, explain recall@5 and MRR, add a loader stub, update the handover and decisions, then finish the pure scorer and open the P4 PR.
+- What was produced: [Golden set](../eval/golden.yaml), [evaluation guide](../eval/README.md), [runner stub](../eval/run.ts), [standalone scorer](../eval/score.ts), and [P4 snapshot](../docs/DATA.md). The snapshot records 16 SHA-256 digests and 303,623 `o200k_base` tokens. The four Node tests passed. The fake result lists give mean recall@5 of 0.5 and MRR of 5/12. The negative passes with zero results and fails if a note is returned. Project `pnpm test` and `pnpm lint` remain unavailable until P5 adds the workspace manifest and lint command.
+- Commits / PR: `test(eval): add the P4 golden retrieval set` on `codex/engram-golden-set`.
+- My judgement: Codex first proposed facts guessed from topic labels, so I had it check every one against my real files: of 27 positives, 22 were replaced, 4 corrected, 1 confirmed. I replaced fake negatives with on-topic questions my corpus can't answer, so they test the cutoff. My files had grown since P2, so I froze the corpus with hashes: the baseline is now 303,623 tokens, and scores and savings describe the same bytes.
+- Screenshot:

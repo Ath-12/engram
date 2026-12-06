@@ -1,0 +1,239 @@
+- id: G01
+  difficulty: easy
+  query: "how should i open a cold email to a solar installer?"
+  brain: "Marketing / Cold Email"
+  expected:
+    - sources: [file-15]
+      fact: "Open with a concrete observation from the recipient’s website."
+
+- id: G02
+  difficulty: easy
+  query: "what context do i give a coding agent before it starts?"
+  brain: "AI Coding"
+  expected:
+    - sources: [file-12]
+      fact: "Brief it on the project and what the work is for."
+
+- id: G03
+  difficulty: easy
+  query: "how do i stop pasting the same rules into every prompt?"
+  brain: "Models and Prompting"
+  expected:
+    - sources: [file-04]
+      fact: "Put recurring rules in an agent instructions file it reads at startup."
+
+- id: G04
+  difficulty: easy
+  query: "solved a real problem doing client work. when do i turn it into a product?"
+  brain: "Business and Product"
+  expected:
+    - sources: [file-07]
+      fact: "Use service work to find and solve a problem before productizing the solution."
+
+- id: G05
+  difficulty: easy
+  query: "starting from zero w ai, whats step 1?"
+  brain: "Learning and Research"
+  expected:
+    - sources: [file-06]
+      fact: "Try different tools to see what they can do."
+
+- id: G06
+  difficulty: easy
+  query: "do i need real product pics to try an ai ad tool?"
+  brain: "AI Tools and Adoption"
+  expected:
+    - sources: [file-01]
+      fact: "Generated product images are enough for a trial."
+
+- id: G07
+  difficulty: easy
+  query: "should the transcript app log the transcript too?"
+  brain: "Safety and Evaluation"
+  expected:
+    - sources: [file-05]
+      fact: "Keep transcript text out of operational logs."
+
+- id: G08
+  difficulty: easy
+  query: "what does graph memory do for an agent on a new task?"
+  brain: "Knowledge and Retrieval"
+  expected:
+    - sources: [file-10]
+      fact: "It retrieves the memories relevant to the current task."
+
+- id: G09
+  difficulty: easy
+  query: "when does the ai coaching workflow hand off to a human?"
+  brain: "Agent Workflows"
+  expected:
+    - sources: [file-08]
+      fact: "AI handles routine coaching, with human help available when the user gets stuck."
+
+- id: G10
+  difficulty: medium
+  query: "how does the reel hook test decide what gets posted to instagram?"
+  brain: "Marketing and Outreach"
+  expected:
+    - sources: [file-06]
+      fact: "Compare early retention and sharing, then publish if the benchmark is met."
+
+- id: G11
+  difficulty: medium
+  query: "how did the coding agent test the desktop app after edits?"
+  brain: "AI Coding"
+  expected:
+    - sources: [file-04]
+      fact: "A script drove the real app window through actions such as sending a message."
+
+- id: G12
+  difficulty: medium
+  query: "same task every week, how do i make the prompt less hit or miss?"
+  brain: "Models and Prompting"
+  expected:
+    - sources: [file-15]
+      fact: "Reuse written instructions for the task so the agent follows a consistent method."
+
+- id: G13
+  difficulty: medium
+  query: "what should i ask deep research before betting on a startup idea?"
+  brain: "Business and Product"
+  expected:
+    - sources: [file-02]
+      fact: "Check existing alternatives, market size, and earlier attempts that failed."
+
+- id: G14
+  difficulty: medium
+  query: "how do i compare 2 ai tools fairly on the same build?"
+  brain: "Learning and Research"
+  expected:
+    - sources: [file-14]
+      fact: "Give both tools the same task, research inputs, hardware, and builder model."
+
+- id: G15
+  difficulty: medium
+  query: "ai built my dashboard. what do i check before trusting the numbers?"
+  brain: "AI Tools and Adoption"
+  expected:
+    - sources: [file-12]
+      fact: "Cross-check the numbers and test the refresh from start to finish."
+
+- id: G16
+  difficulty: medium
+  query: "model hit a rate limt. retry or switch?"
+  brain: "Infrastructure and Deployment"
+  expected:
+    - sources: [file-04]
+      fact: "Wait and retry a short throttle."
+    - sources: [file-04, file-13]
+      fact: "Switch to a backup model when the usage cap is exhausted."
+
+- id: G17
+  difficulty: medium
+  query: "can i put hrs of transcripts into one prompt?"
+  brain: "Knowledge and Retrieval"
+  expected:
+    - sources: [file-10]
+      fact: "Hours of transcript text can exceed the model’s context window."
+
+- id: G18
+  difficulty: medium
+  query: "first git step for a fresh session on the transcript app repo?"
+  brain: "Agent Workflows"
+  expected:
+    - sources: [file-03]
+      fact: "Fetch and fast-forward the working branch. Stop if it has commits of its own."
+
+- id: G19
+  difficulty: tricky
+  query: "got one good detail from their site. how do i use it in the opener w/o overselling?"
+  brain: "Marketing / Cold Email"
+  expected:
+    - sources: [file-15]
+      fact: "Use the real detail in plain language."
+    - sources: [file-15]
+      fact: "Spell out what counts as hype so a checker can catch it."
+
+- id: G20
+  difficulty: tricky
+  query: "the agents patch is way bigger than the bug. how do i get it to keep the fix small?"
+  brain: "AI Coding"
+  expected:
+    - sources: [file-12]
+      fact: "Say what’s off limits and review the plan before it edits."
+
+- id: G21
+  difficulty: tricky
+  query: "the bigger model won on one prompt. enough to switch?"
+  brain: "Models and Prompting"
+  expected:
+    - sources: [file-11]
+      fact: "One run on one prompt gives too little evidence for a general model choice."
+
+- id: G22
+  difficulty: tricky
+  query: "let an agent tidy my files. what should it save so i can undo the moves?"
+  brain: "Agent Workflows"
+  expected:
+    - sources: [file-16]
+      fact: "Log each moved file, its old location, and its new location."
+
+- id: G23
+  difficulty: tricky
+  query: "does one good translation run prove the fallback is reliable?"
+  brain: "Safety and Evaluation"
+  expected:
+    - sources: [file-05]
+      fact: "The translation fallback had one measured run. Broader validation was still pending."
+
+- id: G24
+  difficulty: tricky
+  query: "several auto caption tracks, none marked original. do i guess the language?"
+  brain: "Safety and Evaluation"
+  expected:
+    - sources: [file-03, file-05]
+      fact: "Report that the language is unclear when the original track can’t be identified."
+
+- id: G25
+  difficulty: tricky
+  query: "my views dropped. what should the research agent do before digging into stats?"
+  brain: "Learning and Research"
+  expected:
+    - sources: [file-10]
+      fact: "Break the drop into specific hypotheses, then look for evidence for each."
+
+- id: G26
+  difficulty: tricky
+  query: "where do i put human approval if an agent drafts and sends stuff?"
+  brain: "Agent Workflows"
+  expected:
+    - sources: [file-09, file-14]
+      fact: "Let the agent prepare the work, then ask for approval before the external action."
+
+- id: G27
+  difficulty: tricky
+  query: "how do i verify the demo runs without touching private data?"
+  brain: "Infrastructure and Deployment"
+  expected:
+    - sources: [file-03, file-05]
+      fact: "Use made-up inputs and a separate output folder."
+    - sources: [file-03]
+      fact: "Run the demo without network calls."
+
+- id: G28
+  difficulty: negative
+  query: "what subject line did i use on followup #2 to solar installers?"
+  brain: "Marketing / Cold Email"
+  expected: []
+
+- id: G29
+  difficulty: negative
+  query: "what p95 cold-start latency did we log for the transcript demo?"
+  brain: "Infrastructure and Deployment"
+  expected: []
+
+- id: G30
+  difficulty: negative
+  query: "what cosine cutoff did the graph memory setup use to dedupe notes?"
+  brain: "Knowledge and Retrieval"
+  expected: []
