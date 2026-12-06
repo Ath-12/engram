@@ -52,6 +52,8 @@ py -3.13 -m venv workers/dream/.venv
 ```
 
 - `pnpm test` runs Vitest for core, MCP, web, and eval, plus pytest in the dream worker's `.venv`.
+- `pnpm test:storage` runs Postgres storage integration checks against a disposable container. Verify Docker's disk image is on E: first. See [storage setup](db/README.md).
+- `pnpm db:migrate` applies committed migrations using the owner connection. See [migration steps](db/README.md#applying-migrations-later).
 - `pnpm lint` runs ESLint, strict TypeScript checks, and Prettier checks on the scaffold.
 - `pnpm eval` loads the P4 golden set. T09 connects it to retrieval.
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.

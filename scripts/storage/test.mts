@@ -1,0 +1,336 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { setTimeout } from 'node:timers/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import pg, { type Client } from 'pg';
+import { applyMigrations, migrationDirectory } from './migrations.mts';
+
+const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
+const name = `engram-storage-${randomUUID()}`;
+const database = 'engram_fixture';
+// These credentials exist only inside the isolated, short-lived fixture.
+const password = 'engram-fixture-only';
+let port: number;
+
+function docker(...args: string[]) {
+  return execFileSync('docker', args, {
+    encoding: 'utf8',
+    timeout: 180_000,
+  }).trim();
+}
+
+function databaseClient(user: string) {
+  return new pg.Client({
+    host: '127.0.0.1',
+    port,
+    user,
+    password,
+    database,
+    ssl: false,
+    connectionTimeoutMillis: 1_000,
+  });
+}
+
+async function connectWhenReady() {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const admin = databaseClient('postgres');
+    try {
+      await admin.connect();
+      return admin;
+    } catch {
+      await admin.end();
+      await setTimeout(500);
+    }
+  }
+  throw new Error('The disposable PostgreSQL fixture did not become ready.');
+}
+
+async function verifyMigrations(owner: Client) {
+  const secondOwner = databaseClient('engram_migrator');
+  await secondOwner.connect();
+  const expected = ['0001_storage.sql', '0002_app_grants.sql'];
+  try {
+    const result = await Promise.all([
+      applyMigrations(owner),
+      applyMigrations(secondOwner),
+    ]);
+    assert.deepEqual(result.flat(), expected);
+    assert.equal(result.filter((files) => files.length === 0).length, 1);
+  } finally {
+    await secondOwner.end();
+  }
+  const original = await owner.query(
+    'TABLE engram.schema_migrations ORDER BY filename',
+  );
+  assert.deepEqual(
+    original.rows.map(({ filename }) => filename),
+    expected,
+  );
+  assert.deepEqual(await applyMigrations(owner), []);
+
+  const cache = new URL('../../.cache/', import.meta.url);
+  await mkdir(cache, { recursive: true });
+  const temporary = await mkdtemp(
+    fileURLToPath(new URL('storage-migrations-', cache)),
+  );
+  const directory = new URL('./', pathToFileURL(temporary + '/'));
+  try {
+    await cp(migrationDirectory, directory, { recursive: true });
+    const changed = new URL(expected[0], directory);
+    const originalSql = await readFile(changed, 'utf8');
+    await writeFile(changed, originalSql + '\n-- Changed after application\n');
+    await assert.rejects(
+      applyMigrations(owner, directory),
+      /applied migration file has changed/,
+    );
+    await rm(changed);
+    await assert.rejects(
+      applyMigrations(owner, directory),
+      /applied migration file is missing/,
+    );
+    await writeFile(changed, originalSql);
+
+    await writeFile(
+      new URL('0003_rollback_probe.sql', directory),
+      'CREATE TABLE engram.rollback_probe (id int);',
+    );
+    await writeFile(
+      new URL('0004_fail.sql', directory),
+      'SELECT no_such_function();',
+    );
+    await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
+    const probe = await owner.query(
+      "SELECT to_regclass('engram.rollback_probe') AS table_name",
+    );
+    assert.equal(probe.rows[0].table_name, null);
+    assert.deepEqual(
+      (await owner.query('TABLE engram.schema_migrations ORDER BY filename'))
+        .rows,
+      original.rows,
+    );
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+  console.log(
+    'Migration checks passed: concurrent apply, repeat apply, hash drift, missing file, rollback.',
+  );
+}
+
+async function addSource(app: Client, key: string) {
+  const { rows } = await app.query<{ id: string }>(
+    `
+    INSERT INTO engram.sources (source_key, display_label, content_sha256, original_token_count, tokenizer)
+    VALUES ($1, 'Synthetic source', decode(repeat('a0', 32), 'hex'), 40, 'o200k_base')
+    RETURNING id
+  `,
+    [key],
+  );
+  return rows[0].id;
+}
+
+function unitVector(axis: number) {
+  return JSON.stringify(
+    Array.from({ length: 384 }, (_, i) => Number(i === axis)),
+  );
+}
+
+async function addNote(app: Client, sourceId: string, axis: number) {
+  const chunk = await app.query<{ id: string }>(
+    `
+    INSERT INTO engram.chunks (source_id, ordinal, start_byte, end_byte, token_count, fingerprint_sha256)
+    VALUES ($1, 0, 0, 42, 10, decode(repeat('b0', 32), 'hex')) RETURNING id
+  `,
+    [sourceId],
+  );
+  const chunkId = chunk.rows[0].id;
+  const note = await app.query<{ id: string }>(`
+    INSERT INTO engram.memory_notes (text, creation_method)
+    VALUES ('Synthetic test note', 'distilled') RETURNING id
+  `);
+  const noteId = note.rows[0].id;
+  await app.query(
+    'INSERT INTO engram.note_provenance VALUES ($1, $2, $3, 2, 13)',
+    [noteId, sourceId, chunkId],
+  );
+  await app.query(
+    `
+    INSERT INTO engram.embeddings (note_id, model_id, model_revision, pooling, embedding)
+    VALUES ($1, 'fixture-model', 'v1', 'mean', $2)
+  `,
+    [noteId, unitVector(axis)],
+  );
+  await app.query(
+    `
+    UPDATE engram.chunks SET processing_state = 'complete', provider = 'fixture', model = 'fixture'
+    WHERE id = $1
+  `,
+    [chunkId],
+  );
+  return { noteId, chunkId };
+}
+
+async function verifyRuntime(app: Client) {
+  const firstSource = await addSource(app, 'first');
+  const secondSource = await addSource(app, 'second');
+  const pendingSource = await addSource(app, 'pending');
+  const first = await addNote(app, firstSource, 0);
+  const second = await addNote(app, secondSource, 1);
+  await addNote(app, pendingSource, 0);
+  await app.query(
+    `
+    UPDATE engram.sources SET ingest_state = 'published', published_at = now()
+    WHERE id IN ($1, $2)
+  `,
+    [firstSource, secondSource],
+  );
+
+  const ranked = await app.query<{ note_id: string; distance: number }>(
+    `
+    SELECT e.note_id, e.embedding OPERATOR(public.<=>) $1::public.vector(384) AS distance
+    FROM engram.embeddings AS e
+    WHERE e.is_active AND e.model_id = 'fixture-model' AND e.model_revision = 'v1' AND e.pooling = 'mean'
+      AND EXISTS (
+        SELECT FROM engram.note_provenance AS p JOIN engram.sources AS s ON s.id = p.source_id
+        WHERE p.note_id = e.note_id AND s.ingest_state = 'published'
+      )
+    ORDER BY distance, e.note_id
+  `,
+    [unitVector(0)],
+  );
+  assert.deepEqual(ranked.rows, [
+    { note_id: first.noteId, distance: 0 },
+    { note_id: second.noteId, distance: 1 },
+  ]);
+
+  await assert.rejects(addSource(app, 'first'), { code: '23505' });
+  await assert.rejects(
+    app.query('INSERT INTO engram.note_provenance VALUES ($1, $2, $3, 3, 14)', [
+      first.noteId,
+      secondSource,
+      first.chunkId,
+    ]),
+    { code: '23503' },
+  );
+  await assert.rejects(
+    app.query('INSERT INTO engram.note_provenance VALUES ($1, $2, $3, 2, 13)', [
+      first.noteId,
+      firstSource,
+      first.chunkId,
+    ]),
+    { code: '23505' },
+  );
+
+  const addRevision = (embedding: string, active: boolean) =>
+    app.query(
+      `
+    INSERT INTO engram.embeddings (note_id, model_id, model_revision, pooling, embedding, is_active)
+    VALUES ($1, 'fixture-model', 'v2', 'mean', $2, $3)
+  `,
+      [first.noteId, embedding, active],
+    );
+  await assert.rejects(addRevision('[1,0]', false), { code: '22000' });
+  await assert.rejects(addRevision(unitVector(-1), false), { code: '23514' });
+  await assert.rejects(addRevision(unitVector(1), true), { code: '23505' });
+  await addRevision(unitVector(1), false);
+
+  const activeRevisions = async () =>
+    (
+      await app.query<{ model_revision: string }>(
+        `
+    SELECT model_revision FROM engram.embeddings WHERE note_id = $1 AND is_active
+  `,
+        [first.noteId],
+      )
+    ).rows.map(({ model_revision }) => model_revision);
+  const setActive = (revision: string, active: boolean | null) =>
+    app.query(
+      `
+    UPDATE engram.embeddings SET is_active = $1 WHERE note_id = $2 AND model_revision = $3
+  `,
+      [active, first.noteId, revision],
+    );
+  await app.query('BEGIN');
+  await setActive('v1', false);
+  await assert.rejects(setActive('v2', null), { code: '23502' });
+  await app.query('ROLLBACK');
+  assert.deepEqual(await activeRevisions(), ['v1']);
+  await app.query('BEGIN');
+  await setActive('v1', false);
+  await setActive('v2', true);
+  await app.query('COMMIT');
+  assert.deepEqual(await activeRevisions(), ['v2']);
+
+  for (const sql of [
+    "UPDATE engram.memory_notes SET text = 'Changed'",
+    'UPDATE engram.embeddings SET embedding = embedding',
+    "UPDATE engram.embeddings SET model_id = 'changed'",
+    "UPDATE engram.embeddings SET model_revision = 'changed'",
+    "UPDATE engram.embeddings SET pooling = 'changed'",
+    'DELETE FROM engram.note_provenance',
+    'TRUNCATE engram.note_provenance',
+    'CREATE SCHEMA forbidden',
+    'CREATE TABLE engram.forbidden (id int)',
+    'CREATE TABLE public.forbidden (id int)',
+    'CREATE TEMP TABLE forbidden (id int)',
+    'ALTER TABLE engram.memory_notes ADD COLUMN forbidden int',
+    'SELECT * FROM engram.schema_migrations',
+    'SET ROLE engram_migrator',
+  ]) {
+    await assert.rejects(app.query(sql), { code: '42501' }, sql);
+  }
+  console.log(
+    'Runtime checks passed: ingest, cosine ordering, provenance, dimensions, active-vector switch, and restricted grants.',
+  );
+}
+
+let started = false;
+let admin: Client | undefined;
+let owner: Client | undefined;
+let app: Client | undefined;
+try {
+  docker(
+    'run',
+    '--detach',
+    '--rm',
+    '--name',
+    name,
+    '--publish',
+    '127.0.0.1::5432',
+    '--tmpfs',
+    '/var/lib/postgresql/data',
+    '--env',
+    `POSTGRES_DB=${database}`,
+    '--env',
+    `POSTGRES_PASSWORD=${password}`,
+    image,
+  );
+  started = true;
+  const portText = docker('port', name, '5432/tcp');
+  const match = /^127\.0\.0\.1:(\d+)$/.exec(portText);
+  assert.ok(match, 'Fixture port must bind only to IPv4 loopback.');
+  port = Number(match[1]);
+  admin = await connectWhenReady();
+  await admin.query(`CREATE ROLE engram_migrator LOGIN PASSWORD '${password}'`);
+  await admin.query('ALTER DATABASE engram_fixture OWNER TO engram_migrator');
+  await admin.query(
+    await readFile(new URL('../../db/bootstrap.sql', import.meta.url), 'utf8'),
+  );
+  await admin.query(`ALTER ROLE engram_app PASSWORD '${password}'`);
+  owner = databaseClient('engram_migrator');
+  await owner.connect();
+  await verifyMigrations(owner);
+  app = databaseClient('engram_app');
+  await app.connect();
+  await verifyRuntime(app);
+  await owner.query('CREATE TABLE engram.owner_ddl_probe (id int)');
+  await owner.query('DROP TABLE engram.owner_ddl_probe');
+  console.log('Storage fixture passed.');
+} finally {
+  try {
+    await Promise.all([app?.end(), owner?.end(), admin?.end()]);
+  } finally {
+    if (started) docker('rm', '--force', name);
+  }
+}
