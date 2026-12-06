@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { scoreRetrieval, type RetrievalCase } from './score.ts';
 
 const first: RetrievalCase = {

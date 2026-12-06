@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - apps/*
+  - workers/dream
+  - eval
+
+registry: https://registry.npmjs.org/
+storeDir: .pnpm-store
+cacheDir: .cache/pnpm
+engineStrict: true

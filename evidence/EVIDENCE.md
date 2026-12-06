@@ -99,3 +99,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `test(eval): add the P4 golden retrieval set` on `codex/engram-golden-set`.
 - My judgement: Codex first proposed facts guessed from topic labels, so I had it check every one against my real files: of 27 positives, 22 were replaced, 4 corrected, 1 confirmed. I replaced fake negatives with on-topic questions my corpus can't answer, so they test the cutoff. My files had grown since P2, so I froze the corpus with hashes: the baseline is now 303,623 tokens, and scores and savings describe the same bytes.
 - Screenshot:
+
+## 2026-12-06 — Scaffold the Engram monorepo
+
+- Date: 2026-12-06
+- Stage: Build
+- Title: Scaffold the Engram monorepo (P5 / T01)
+- Model / effort: gpt-6.2-sol / high
+- Why: Establish reproducible local setup and pull-request checks for the TypeScript packages, dashboard, evaluation, and Python worker.
+- Codex features used: Plan approval, workspace editing, PowerShell and Git, primary documentation lookup, and clean-checkout verification.
+- What was asked: Scaffold the architecture's workspaces, pin Node, pnpm, and Python, commit the lockfile, add the root commands and PR CI, and verify that local environment files, virtual environments, and private source paths stay untracked.
+- What was produced: A pinned pnpm workspace, Next.js App Router scaffold, Python worker test environment, strict TypeScript and formatting checks, Vitest and pytest tests, [setup commands](../AGENTS.md#commands-update-this-section-as-the-project-grows), and a [pull-request workflow](../.github/workflows/ci.yml). A clean Windows checkout passed frozen install, lint, seven Vitest tests, one pytest test, the eval fixture loader, and a production web build. The Git check rejected force-tracked synthetic examples for environment, virtual environment, and private source paths. The real corpus stayed outside the checks. The first hosted run exposed a runner-image mismatch. CI now uses Ubuntu 24.04, which ships the pinned Python build.
+- Commits / PR: `chore: scaffold the Engram monorepo` on `codex/engram-scaffold`. [PR #7](https://github.com/Ath-12/engram/pull/7).
+- My judgement: I approved the scaffold but added guardrails: pinned Node/pnpm/Python with a committed lockfile so CI and my machine match, CI that needs no secrets and never touches my real corpus, and a git check that .env.local, .venv and private sources can't be committed. The golden-set scorer now runs inside the workspace, so from here every PR is checked by real lint and tests. I used Sol high because this was standard setup, not design.
+- Screenshot:

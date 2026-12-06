@@ -1,0 +1,10 @@
+[project]
+name = "engram-dream"
+version = "0.0.0"
+requires-python = "==3.13.6"
+
+[dependency-groups]
+test = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

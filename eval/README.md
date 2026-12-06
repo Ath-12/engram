@@ -17,18 +17,11 @@ The standalone scorer in `score.ts` takes each case's expected claims and result
 
 ## Run locally
 
-From the repository root with Node 22, install the pinned YAML reader locally with its cache in the checkout, then run the stub and the fixture tests.
+Install the pinned workspace dependencies from the repository root with `pnpm install --frozen-lockfile`. Run the fixture loader and the evaluation package tests with:
 
 ```powershell
-npm install --prefix eval --no-save --no-package-lock --ignore-scripts --no-audit --no-fund --cache .cache/eval-npm yaml@2.8.2
-node --disable-warning=ExperimentalWarning --experimental-strip-types eval/run.ts
-node --disable-warning=ExperimentalWarning --experimental-strip-types --test eval/run.test.ts eval/score.test.ts
-```
-
-The scorer tests also run on their own with no package installation.
-
-```powershell
-node --disable-warning=ExperimentalWarning --experimental-strip-types --test eval/score.test.ts
+pnpm eval
+pnpm --filter @engram/eval test
 ```
 
 The runner loads the YAML and prints `not implemented` until T09 connects it to retrieval. The standalone scorer and its hand-calculated checks are the T02 deliverables. [Backlog](../docs/BACKLOG.md#core--due-december-14-2026)

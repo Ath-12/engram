@@ -34,10 +34,30 @@ A shared, self-maintaining memory brain for AI agents. Sources (transcripts, doc
 - When I say the session is ending, or when this thread is getting long: overwrite docs/HANDOVER.md (done, current state, decisions, open questions, exact next task), append new decisions to docs/DECISIONS.md, complete the evidence entry, and commit on the current branch.
 
 ## Commands (update this section as the project grows)
-- install: pnpm install
-- test: pnpm test
-- lint: pnpm lint
-- eval: pnpm eval
+
+Use Node `22.17.0`, pnpm `12.26.0`, and CPython `3.13.6`. The pins are in `.nvmrc`, `package.json`, and `workers/dream/.python-version` and `pyproject.toml`. Run these commands from the repository root on E:.
+
+```powershell
+New-Item -ItemType Directory -Force .cache/tmp | Out-Null
+$env:TEMP = "$PWD/.cache/tmp"
+$env:TMP = $env:TEMP
+$env:PNPM_HOME = "$PWD/.cache/pnpm-home"
+$env:COREPACK_HOME = "$PWD/.cache/corepack"
+$env:npm_config_cache = "$PWD/.cache/npm"
+$env:PIP_CACHE_DIR = "$PWD/.cache/pip"
+$env:NEXT_TELEMETRY_DISABLED = '1'
+pnpm install --frozen-lockfile
+py -3.13 -m venv workers/dream/.venv
+./workers/dream/.venv/Scripts/python.exe -m pip install --group workers/dream/pyproject.toml:test
+```
+
+- `pnpm test` runs Vitest for core, MCP, web, and eval, plus pytest in the dream worker's `.venv`.
+- `pnpm lint` runs ESLint, strict TypeScript checks, and Prettier checks on the scaffold.
+- `pnpm eval` loads the P4 golden set. T09 connects it to retrieval.
+- `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.
+- `node scripts/check-gitignore.mjs` checks ignore rules and tracked paths without opening any private files. Keep the real corpus in `E:\engram-data` outside the checkout.
+
+pnpm keeps the dependency store in `.pnpm-store` and its cache in `.cache/pnpm`. On Linux or macOS, create the worker environment with `python3.13 -m venv workers/dream/.venv` and run `workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test`.
 
 ## Commit format
 Conventional commits (feat, fix, test, docs, refactor, chore, ci) with a short body, ending in these trailers:

@@ -1,0 +1,10 @@
+.cache/
+.pnpm-store/
+.next/
+.venv/
+dist/
+next-env.d.ts
+pnpm-lock.yaml
+/data/
+/engram-data/
+/sources/
