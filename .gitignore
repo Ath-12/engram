@@ -24,6 +24,7 @@ htmlcov/
 # Next.js
 .next/
 out/
+/apps/web/next-env.d.ts
 
 # Environment
 .env*
@@ -36,3 +37,8 @@ out/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Private source files (keep the real corpus in E:\engram-data)
+/data/
+/engram-data/
+/sources/

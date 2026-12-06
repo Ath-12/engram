@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PIP_CACHE_DIR: ${{ github.workspace }}/.cache/pip
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: workers/dream/.python-version
+      - name: Check private paths are ignored and untracked
+        run: node scripts/check-gitignore.mjs
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          python -m venv workers/dream/.venv
+          workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test
+      - run: pnpm lint
+      - run: pnpm test
