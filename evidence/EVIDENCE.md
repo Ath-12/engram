@@ -113,3 +113,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `chore: scaffold the Engram monorepo` on `codex/engram-scaffold`. [PR #7](https://github.com/Ath-12/engram/pull/7).
 - My judgement: I approved the scaffold but added guardrails: pinned Node/pnpm/Python with a committed lockfile so CI and my machine match, CI that needs no secrets and never touches my real corpus, and a git check that .env.local, .venv and private sources can't be committed. The golden-set scorer now runs inside the workspace, so from here every PR is checked by real lint and tests. I used Sol high because this was standard setup, not design.
 - Screenshot:
+
+## 2026-12-07 — Add portable Postgres storage
+
+- Date: 2026-12-07
+- Stage: Build
+- Title: Add portable Postgres storage (P6 / T03)
+- Model / effort: GPT-6 / reasoning effort unavailable
+- Why: Give Engram durable source-linked notes and embeddings with runtime access limited to ingest and search operations.
+- Codex features used: Plan approval, workspace editing, PowerShell and Git, primary documentation lookup, and disposable Docker integration tests.
+- What was asked: Build committed Postgres and pgvector migrations with least-privilege app grants and an owner-only checksum ledger. Verify active-vector updates and migration behavior with synthetic data, keep CI secret-free, and show the local commit before pushing.
+- What was produced: [Storage schema, grants, and setup guide](../db/README.md), a transactional migration runner, and the PR CI storage step. Confirmed Docker Desktop's data image on E: before running the disposable PostgreSQL 17 fixture. `pnpm test:storage` passed concurrent and repeat apply, checksum drift and missing-file rejection, rollback, exact cosine search, provenance and dimension checks, and app role permissions including atomic active-vector switches. `pnpm lint`, `pnpm test`, and the Git ignore check passed. The fixture was removed after testing. Hosted CI and Neon apply are pending.
+- Commits / PR: `feat(storage): add portable Postgres migrations` on `codex/engram-storage`. Planned PR title `P6 · Storage`.
+- My judgement:
+- Screenshot:

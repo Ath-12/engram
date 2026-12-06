@@ -33,3 +33,4 @@ jobs:
           workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm test:storage
