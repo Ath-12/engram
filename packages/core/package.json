@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run"
+  },
+  "dependencies": {
+    "js-tiktoken": "1.0.21"
   }
 }

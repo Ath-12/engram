@@ -39,4 +39,5 @@ After those three tracks, run **P9 (T06), Distillation with citations**. T08 con
 - Use the pooled least-privilege role for the app and the direct owner connection for committed migrations. Verify that Docker Desktop's disk image is on E: before running the disposable storage test. [Storage guide](../db/README.md)
 - Keep the private dashboard local and use only synthetic data in a dedicated Neon project for the public demo. Keep the real corpus and filename mappings outside the repository. [Decision log](DECISIONS.md)
 - Validate source hashes before reporting retrieval scores against the frozen snapshot. The T04 token count checks the denominator. Retrieval quality and the chunk-size settings still need evaluation once T09 connects search. [Data inventory](DATA.md) · [Core backlog](BACKLOG.md#core--due-december-14-2026)
+- Chunking the full corpus takes ~26 s (slowest file ~10 s); revisit if ingest latency matters.
 - Keep caches and model files on E: and use the worker's local Python virtual environment. Read credentials from environment variables. [Project rules](../AGENTS.md)
