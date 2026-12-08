@@ -36,6 +36,7 @@ After those three tracks, run **P9 (T06), Distillation with citations**. T08 con
 
 ## Decisions and open items
 
+- Ollama cold start took ~115 s vs a 60 s attempt deadline; T08 must warm the fallback model before long imports.
 - Use the pooled least-privilege role for the app and the direct owner connection for committed migrations. Verify that Docker Desktop's disk image is on E: before running the disposable storage test. [Storage guide](../db/README.md)
 - Keep the private dashboard local and use only synthetic data in a dedicated Neon project for the public demo. Keep the real corpus and filename mappings outside the repository. [Decision log](DECISIONS.md)
 - Validate source hashes before reporting retrieval scores against the frozen snapshot. The T04 token count checks the denominator. Retrieval quality and the chunk-size settings still need evaluation once T09 connects search. [Data inventory](DATA.md) · [Core backlog](BACKLOG.md#core--due-december-14-2026)

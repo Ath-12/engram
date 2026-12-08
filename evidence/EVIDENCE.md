@@ -155,3 +155,31 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `feat(core): add corpus ingest and chunking` on [codex/engram-chunking](https://github.com/Ath-12/engram/commits/codex/engram-chunking).
 - My judgement: Ran the chunker on my 16 real files: 303,623 tokens, an exact match to the frozen baseline, 601 chunks, median 575 and max 770 tokens. I added a scan of my real transcript timestamp formats (7 patterns, 7,055 markers) so the parser fits my data, not a guess. I asked for the full-corpus timing check before pushing: 26 s total.
 - Screenshot: [Chunker corpus check](screenshots/2026-12-08_build_chunker-corpus-check.png)
+
+## 2026-12-08 — Add the LLM provider switch
+
+- Date: 2026-12-08
+- Stage: Build
+- Title: Add the LLM provider switch (P8 / T05)
+- Model / effort: gpt-6.2-sol / high
+- Why: Distillation and later dream checks need one provider interface with predictable retry behavior and a local-only profile that blocks external calls.
+- Codex features used: Plan approval, GitHub main verification, workspace editing, PowerShell and Git, and guarded loopback HTTP tests.
+- What was asked: Configure OpenAI-compatible providers and their order from the environment. Serialize Groq requests, honor `Retry-After`, bound retries and waiting, and use fallback for transient failures. Fail fast on HTTP 400, 401, 403, and 404. Block external endpoints in local-only mode and log only provider, status, and timing. Show the local commit before pushing.
+- What was produced: [Provider interface](../packages/core/src/provider.ts), [environment template](../.env.example), and [28 provider tests](../packages/core/src/provider.test.ts). The adapter allows two retries per provider and defaults to a 30-second cumulative retry-wait budget. Tests verified the four fail-fast codes, retry and fallback, cooldown, local-only refusal, and redaction using guarded loopback fixtures with synthetic data. `pnpm lint` and `pnpm test` passed, with 73 Vitest tests and one pytest test. The checks used no external provider or Neon credentials.
+- Commits / PR: `feat(core): add LLM provider switch` on `codex/engram-provider`.
+- My judgement:
+- Screenshot: [Provider smoke screenshot 1](screenshots/2026-12-08_build_provider-smoke-1.png) · [Provider smoke screenshot 2](screenshots/2026-12-08_build_provider-smoke-2.png)
+
+## 2026-12-09 — Run the LLM provider smoke check
+
+- Date: 2026-12-09
+- Stage: Build
+- Title: Add and run the local LLM smoke command (P8 / T05)
+- Model / effort: gpt-6.2-sol / high
+- Why: Check the real Groq and Ollama configurations with a tiny synthetic prompt before publishing the provider switch.
+- Codex features used: Plan approval, workspace editing, PowerShell and Git, a guarded loopback test, and three local smoke scenarios.
+- What was asked: Add `pnpm llm:smoke`, load `.env.local` with per-run overrides, refuse CI, and report only provider, model, status, timing, and validation. Assert the observer's exact five fields. Check normal Groq, Ollama alone, and a one-run invalid Groq key with Ollama configured as fallback.
+- What was produced: [Local smoke command](../scripts/llm-smoke.mts) and an exact-field observer test. Groq returned HTTP 200 with validation passing in 760 ms. Ollama returned HTTP 200 with validation passing in 2,225 ms on the recheck after the local daemon was ready. The invalid key returned `auth` from Groq in 248 ms with exit code 1 and no fallback. The Ollama daemon used the existing E: cache with cloud disabled. The CI guard refused execution. `pnpm lint` and `pnpm test` passed with 74 Vitest tests and one pytest test.
+- Commits / PR: Amended `feat(core): add LLM provider switch` on `codex/engram-provider`.
+- My judgement:
+- Screenshot:
