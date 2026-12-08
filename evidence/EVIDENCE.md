@@ -183,3 +183,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Amended `feat(core): add LLM provider switch` on `codex/engram-provider`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-09 — Review the LLM provider switch
+
+- Date: 2026-12-09
+- Stage: Review
+- Title: Review the LLM provider switch (P8 / T05)
+- Model / effort: GPT-6 / effort unavailable
+- Why: Check that provider fallback preserves retry limits and the local-only profile before distillation depends on the adapter.
+- Codex features used: Git and GitHub Actions inspection, synthetic IPv4 and IPv6 loopback checks, and in-memory Vitest mutations.
+- What was asked: Review PR #12 against main. Verify every T05 acceptance check, retry behavior, concurrency, loopback routing, diagnostics, configuration, CI, and Windows paths. Leave the implementation untouched.
+- What was produced: Verified all 29 provider tests, all 74 workspace Vitest tests, one pytest test, lint, the private-path check, and hosted CI on the reviewed head. Five in-memory mutations triggered their corresponding test failures. Found that Node HTTP diagnostics expose the authorization header, configuration permits cleartext remote endpoints, queued cooldown can exceed a generation's retry budget, and the adapter ignores `Retry-After` on HTTP 503. Reported these and the remaining edge cases in the review.
+- Commits / PR: [PR #12](https://github.com/Ath-12/engram/pull/12), head `d8407b4`, compared with `main` at `cdfe86e`. [Hosted CI](https://github.com/Ath-12/engram/actions/runs/48141138495)
+- Fixed: Kept bearer tokens out of Node HTTP diagnostics, required HTTPS for remote providers, counted queue waits against the retry budget, validated and capped `Retry-After` for `429` and `503`, isolated observer errors, capped successful response bodies, added an IPv6 loopback test, and refreshed the handover baseline.
+- My judgement: Tested the switch against real Groq (760 ms) and my local mistral:instruct (2.2 s warm), not only fakes. A wrong key fails fast with "auth" in 248 ms instead of silently falling back; I asked for that so config bugs are loud. Found a 115 s Ollama cold start that would hit the 60 s deadline; logged it for T08.
+  The review thread found my API key leaking through Node's HTTP debug logs and a plaintext-HTTP path for remote providers; I had both fixed with regression tests before merging.
+- Screenshot:

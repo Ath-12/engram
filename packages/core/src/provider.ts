@@ -31,6 +31,8 @@ export interface LlmProviderAttempt {
   elapsedMs: number;
 }
 
+type AttemptObserver = (event: LlmProviderAttempt) => void | Promise<void>;
+
 type ErrorCode =
   | 'configuration'
   | 'local_only'
@@ -60,8 +62,13 @@ interface ProviderConfig {
 }
 
 interface EndpointState {
-  tail: Promise<void>;
+  busy: boolean;
+  waiters: Set<() => boolean>;
   retryNotBefore: number;
+}
+
+interface RetryBudget {
+  remainingMs: number;
 }
 
 interface ChatResponse {
@@ -73,12 +80,37 @@ interface ChatResponse {
 const endpoints = new Map<string, EndpointState>();
 const requestTimeoutMs = 60_000;
 const retryBackoffMs = [250, 500];
+const maxRetryAfterMs = 5 * 60_000;
+const defaultResponseBytes = 1024 * 1024;
+const maxResponseBytes = 16 * defaultResponseBytes;
 const fatalHttpErrors = new Map<number, [ErrorCode, string]>([
   [400, ['bad_request', 'rejected the chat request']],
   [401, ['auth', 'rejected the provider credentials']],
   [403, ['auth', 'denied access to the chat endpoint or model']],
   [404, ['not_found', 'could not find the chat endpoint or model']],
 ]);
+
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+const httpDateFormats = [
+  // IMF-fixdate, obsolete RFC 850, and ANSI C asctime.
+  /^(?<weekday>[A-Z][a-z]{2}), (?<day>\d{2}) (?<month>[A-Z][a-z]{2}) (?<year>\d{4}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) GMT$/,
+  /^(?<weekday>Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?<day>\d{2})-(?<month>[A-Z][a-z]{2})-(?<year>\d{2}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) GMT$/,
+  /^(?<weekday>[A-Z][a-z]{2}) (?<month>[A-Z][a-z]{2}) (?<day>\d{2}| \d) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) (?<year>\d{4})$/,
+];
 
 function isLoopbackHost(host: string): boolean {
   return (
@@ -103,6 +135,20 @@ function readProviderConfig(env: NodeJS.ProcessEnv) {
     throw new LlmProviderError(
       'configuration',
       'LLM_MAX_RETRY_WAIT_MS must be an integer from 0 through 2147483647.',
+    );
+  }
+
+  const byteLimit =
+    env.LLM_MAX_RESPONSE_BYTES?.trim() ?? String(defaultResponseBytes);
+  const responseByteLimit = Number(byteLimit);
+  if (
+    !/^\d+$/.test(byteLimit) ||
+    responseByteLimit < 1 ||
+    responseByteLimit > maxResponseBytes
+  ) {
+    throw new LlmProviderError(
+      'configuration',
+      `LLM_MAX_RESPONSE_BYTES must be an integer from 1 through ${maxResponseBytes}.`,
     );
   }
 
@@ -134,9 +180,19 @@ function readProviderConfig(env: NodeJS.ProcessEnv) {
         `${prefix}_BASE_URL must be an HTTP(S) API base URL without credentials, a query or a fragment.`,
       );
     }
-    if (localOnly === 'true') {
-      if (!isLoopbackHost(baseUrl.hostname)) continue;
-      if (baseUrl.hostname === 'localhost') baseUrl.hostname = '127.0.0.1';
+    const loopback = isLoopbackHost(baseUrl.hostname);
+    if (localOnly === 'true' && !loopback) continue;
+    if (baseUrl.protocol === 'http:' && !loopback) {
+      throw new LlmProviderError(
+        'configuration',
+        `${prefix}_BASE_URL must use HTTPS for a non-loopback provider.`,
+      );
+    }
+    if (
+      baseUrl.hostname === 'localhost' &&
+      (baseUrl.protocol === 'http:' || localOnly === 'true')
+    ) {
+      baseUrl.hostname = '127.0.0.1';
     }
 
     const model = env[`${prefix}_MODEL`]?.trim();
@@ -162,13 +218,16 @@ function readProviderConfig(env: NodeJS.ProcessEnv) {
     );
   }
 
-  return { providers, maxRetryWaitMs };
+  return { providers, maxRetryWaitMs, responseByteLimit };
 }
+
+class ResponseTooLargeError extends Error {}
 
 function sendChatCompletion(
   provider: ProviderConfig,
   messages: readonly ChatMessage[],
   signal: AbortSignal,
+  responseByteLimit: number,
 ): Promise<ChatResponse> {
   const body = JSON.stringify({
     model: provider.model,
@@ -179,7 +238,10 @@ function sendChatCompletion(
     'Content-Type': 'application/json',
     'Content-Length': Buffer.byteLength(body),
   };
-  if (provider.apiKey) headers.Authorization = `Bearer ${provider.apiKey}`;
+  const authorization = provider.apiKey
+    ? `Bearer ${provider.apiKey}`
+    : undefined;
+  if (authorization) http.validateHeaderValue('Authorization', authorization);
 
   // A direct, one-off connection avoids shared proxy configuration and never follows redirects.
   const transport = provider.endpoint.protocol === 'https:' ? https : http;
@@ -195,16 +257,33 @@ function sendChatCompletion(
           return;
         }
 
-        let body = '';
-        response.setEncoding('utf8');
-        response.on('data', (chunk: string) => {
-          body += chunk;
-        });
-        response.once('end', () => resolve({ status, body }));
+        const rejectOversizedResponse = () => {
+          reject(new ResponseTooLargeError());
+          response.destroy();
+        };
         response.once('error', reject);
+        if (Number(response.headers['content-length']) > responseByteLimit) {
+          rejectOversizedResponse();
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let bytes = 0;
+        response.on('data', (chunk: Buffer) => {
+          bytes += chunk.length;
+          if (bytes > responseByteLimit) rejectOversizedResponse();
+          else chunks.push(chunk);
+        });
+        response.once('end', () => {
+          resolve({
+            status,
+            body: Buffer.concat(chunks, bytes).toString('utf8'),
+          });
+        });
       },
     );
     request.once('error', reject);
+    // NODE_DEBUG=http logs the options passed to request(), including headers.
+    if (authorization) request.setHeader('Authorization', authorization);
     request.end(body);
   });
 }
@@ -221,15 +300,95 @@ function decodeCompletion<T>(body: string, validate: (value: unknown) => T): T {
   return validate(JSON.parse(content) as unknown);
 }
 
+function parseHttpDate(value: string, now: number): number | undefined {
+  const fields = httpDateFormats
+    .map((format) => format.exec(value))
+    .find(Boolean)?.groups;
+  if (!fields) return undefined;
+
+  const month = months.indexOf(fields.month);
+  const day = Number(fields.day);
+  const hour = Number(fields.hour);
+  const minute = Number(fields.minute);
+  const second = Number(fields.second);
+  if (
+    month < 0 ||
+    day < 1 ||
+    day > 31 ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 60
+  ) {
+    return undefined;
+  }
+
+  const date = new Date(0);
+  date.setUTCHours(hour, minute, Math.min(second, 59), 0);
+  let year = Number(fields.year);
+  if (fields.year.length === 2) {
+    // RFC 9110 interprets dates over fifty years in the future as past dates.
+    const latest = new Date(now);
+    latest.setUTCFullYear(latest.getUTCFullYear() + 50);
+    year += Math.floor(latest.getUTCFullYear() / 100) * 100;
+    if (date.setUTCFullYear(year, month, day) > latest.getTime()) year -= 100;
+  }
+  date.setUTCFullYear(year, month, day);
+  if (
+    date.getUTCMonth() !== month ||
+    weekdays[date.getUTCDay()] !== fields.weekday.slice(0, 3)
+  ) {
+    return undefined;
+  }
+  return date.getTime() + (second === 60 ? 1000 : 0);
+}
+
 function parseRetryAfterMs(header: string | undefined): number | undefined {
   if (!header) return undefined;
-  if (/^\d+$/.test(header)) return Number(header) * 1000;
-  // HTTP dates use a named month. Exclude numeric strings Date.parse accepts as dates.
-  if (!/[a-z]/i.test(header)) return undefined;
-  const deadline = Date.parse(header);
-  return Number.isFinite(deadline)
-    ? Math.max(0, deadline - Date.now())
-    : undefined;
+  if (/^\d+$/.test(header))
+    return Math.min(maxRetryAfterMs, Number(header) * 1000);
+  const now = Date.now();
+  const deadline = parseHttpDate(header, now);
+  if (deadline !== undefined)
+    return Math.min(maxRetryAfterMs, Math.max(0, deadline - now));
+}
+
+function acquireEndpoint(
+  state: EndpointState,
+  budget: RetryBudget,
+): boolean | Promise<boolean> {
+  if (!state.busy) {
+    state.busy = true;
+    return true;
+  }
+  if (budget.remainingMs <= 0) return false;
+
+  const deadline = performance.now() + budget.remainingMs;
+  return new Promise((resolve) => {
+    const finishWait = (acquired: boolean) => {
+      state.waiters.delete(onRelease);
+      const remainingMs = deadline - performance.now();
+      budget.remainingMs = Math.max(0, remainingMs);
+      const withinBudget = acquired && remainingMs >= 0;
+      resolve(withinBudget);
+      return withinBudget;
+    };
+    const onRelease = () => {
+      clearTimeout(timer);
+      return finishWait(true);
+    };
+    const timer = setTimeout(
+      () => finishWait(false),
+      Math.ceil(budget.remainingMs),
+    );
+    state.waiters.add(onRelease);
+  });
+}
+
+function releaseEndpoint(state: EndpointState): void {
+  for (const waiter of state.waiters) {
+    if (waiter()) return;
+  }
+  state.busy = false;
 }
 
 function logAttempt({ provider, status, elapsedMs }: LlmProviderAttempt): void {
@@ -239,55 +398,70 @@ function logAttempt({ provider, status, elapsedMs }: LlmProviderAttempt): void {
 async function runProvider<T>(
   provider: ProviderConfig,
   request: GenerateRequest<T>,
-  retryBudget: { remainingMs: number },
-  onAttempt: (event: LlmProviderAttempt) => void,
+  retryBudget: RetryBudget,
+  responseByteLimit: number,
+  onAttempt: AttemptObserver,
 ): Promise<GenerateResult<T> | undefined> {
   const endpoint = provider.endpoint.href;
   let state = endpoints.get(endpoint);
   if (!state) {
-    state = { tail: Promise.resolve(), retryNotBefore: 0 };
+    state = { busy: false, waiters: new Set(), retryNotBefore: 0 };
     endpoints.set(endpoint, state);
   }
 
-  // Keep queued calls behind this provider's retries and share any rate-limit cooldown.
-  const previous = state.tail;
-  let release!: () => void;
-  state.tail = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await previous;
+  // The endpoint has one active caller and shares cooldown across clients.
+  if (!(await acquireEndpoint(state, retryBudget))) return undefined;
   try {
     let retryAt = 0;
     for (let attempt = 0; attempt <= retryBackoffMs.length; attempt++) {
       const deadline = Math.max(state.retryNotBefore, retryAt);
-      let wait = Math.ceil(deadline - performance.now());
+      const waitStarted = performance.now();
+      let wait = Math.ceil(deadline - waitStarted);
       if (wait > retryBudget.remainingMs) return undefined;
       if (wait > 0) {
-        retryBudget.remainingMs -= wait;
         // Timers can wake just short of a fractional millisecond deadline.
         while (wait > 0) {
           await sleep(wait);
           wait = Math.ceil(deadline - performance.now());
         }
+        retryBudget.remainingMs = Math.max(
+          0,
+          retryBudget.remainingMs - (performance.now() - waitStarted),
+        );
       }
 
       const backoff = retryBackoffMs[attempt] ?? 0;
       const startedAt = performance.now();
-      const reportAttempt = (status: LlmProviderAttempt['status']) => {
-        onAttempt({
-          provider: provider.name,
-          model: provider.model,
-          status,
-          attempt: attempt + 1,
-          elapsedMs: Math.round(performance.now() - startedAt),
-        });
+      const reportAttempt = async (status: LlmProviderAttempt['status']) => {
+        try {
+          await onAttempt({
+            provider: provider.name,
+            model: provider.model,
+            status,
+            attempt: attempt + 1,
+            elapsedMs: Math.round(performance.now() - startedAt),
+          });
+        } catch {
+          // Diagnostics must not change the outcome or expose observer errors.
+        }
       };
       const signal = AbortSignal.timeout(requestTimeoutMs);
       let response: ChatResponse | undefined;
       try {
-        response = await sendChatCompletion(provider, request.messages, signal);
-      } catch {
-        reportAttempt(signal.aborted ? 'timeout' : 'transport_error');
+        response = await sendChatCompletion(
+          provider,
+          request.messages,
+          signal,
+          responseByteLimit,
+        );
+      } catch (error) {
+        void reportAttempt(
+          error instanceof ResponseTooLargeError
+            ? 'invalid_response'
+            : signal.aborted
+              ? 'timeout'
+              : 'transport_error',
+        );
       }
 
       if (response?.body !== undefined) {
@@ -295,11 +469,11 @@ async function runProvider<T>(
         try {
           value = decodeCompletion(response.body, request.validate);
         } catch {
-          reportAttempt('invalid_response');
+          void reportAttempt('invalid_response');
           retryAt = performance.now() + backoff;
           continue;
         }
-        reportAttempt(response.status);
+        void reportAttempt(response.status);
         return { value, provider: provider.name, model: provider.model };
       }
 
@@ -307,7 +481,15 @@ async function runProvider<T>(
       if (!response) continue;
 
       const { status, retryAfter } = response;
-      reportAttempt(status);
+      const retryDelay =
+        status === 429 || status === 503
+          ? parseRetryAfterMs(retryAfter)
+          : undefined;
+      if (status === 429 || retryDelay !== undefined) {
+        retryAt = performance.now() + (retryDelay ?? backoff);
+        state.retryNotBefore = retryAt;
+      }
+      void reportAttempt(status);
       const fatal = fatalHttpErrors.get(status);
       if (fatal) {
         throw new LlmProviderError(
@@ -315,27 +497,22 @@ async function runProvider<T>(
           `Provider ${provider.name} ${fatal[1]} (HTTP ${status}).`,
         );
       }
-      if (status === 429) {
-        const retryDelay = parseRetryAfterMs(retryAfter) ?? backoff;
-        state.retryNotBefore = performance.now() + retryDelay;
-        retryAt = state.retryNotBefore;
-      } else if (status !== 408 && (status < 500 || status > 599)) {
+      if (status !== 429 && status !== 408 && (status < 500 || status > 599)) {
         return undefined;
       }
     }
     return undefined;
   } finally {
-    release();
+    releaseEndpoint(state);
   }
 }
 
 export function createLlmProvider(
   env: NodeJS.ProcessEnv = process.env,
-  {
-    onAttempt = logAttempt,
-  }: { onAttempt?: (event: LlmProviderAttempt) => void } = {},
+  { onAttempt = logAttempt }: { onAttempt?: AttemptObserver } = {},
 ): LlmProvider {
-  const { providers, maxRetryWaitMs } = readProviderConfig(env);
+  const { providers, maxRetryWaitMs, responseByteLimit } =
+    readProviderConfig(env);
   return {
     async generate<T>(request: GenerateRequest<T>): Promise<GenerateResult<T>> {
       const retryBudget = { remainingMs: maxRetryWaitMs };
@@ -344,6 +521,7 @@ export function createLlmProvider(
           provider,
           request,
           retryBudget,
+          responseByteLimit,
           onAttempt,
         );
         if (result) return result;

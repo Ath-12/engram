@@ -2,7 +2,7 @@
 
 ## Date
 
-2026-12-08
+2026-12-09
 
 ## Merged into main
 
@@ -15,12 +15,13 @@
 | P4 | Golden set and standalone scorer. The frozen snapshot has 16 files and 303,623 `o200k_base` tokens. [PR #6](https://github.com/Ath-12/engram/pull/6) · [Evaluation guide](../eval/README.md) |
 | P5 | Pinned monorepo scaffold, tests, lint, and pull-request CI. [PR #7](https://github.com/Ath-12/engram/pull/7) |
 | P6 | Portable PostgreSQL and pgvector storage, least-privilege grants, and transactional, checksummed migrations. [PR #8](https://github.com/Ath-12/engram/pull/8) · [Passing CI run](https://github.com/Ath-12/engram/actions/runs/47709101326) |
+| P7 | Corpus ingestion and chunking with exact source token counts, UTF-8 byte offsets, and private-corpus verification. [PR #10](https://github.com/Ath-12/engram/pull/10) · [Evidence PR #11](https://github.com/Ath-12/engram/pull/11) |
 
 ## Current state
 
-- The verified base for this handover is `main` at `24cb84c`, the P6 merge commit. [Commit](https://github.com/Ath-12/engram/commit/24cb84c5a427957ec79d20ad3ff47cfebab258d7)
+- The verified base for this handover is `main` at `cdfe86e`, the P7 evidence merge commit. [Commit](https://github.com/Ath-12/engram/commit/cdfe86e90e769299d9eea4952db121328f5584e7)
 - Storage passed its disposable PostgreSQL 17 and pgvector integration checks. Applying the schema to Neon is a separate step. [Storage guide](../db/README.md)
-- P7/T04 has a local implementation on `codex/engram-chunking` awaiting publication review. The current main branch contains the scaffold and storage foundation.
+- P8/T05 has a provider switch implementation and review fixes on `codex/engram-provider`. [PR #12](https://github.com/Ath-12/engram/pull/12)
 
 ## Next tasks
 
@@ -28,11 +29,10 @@ Use the original playbook prompts and the corresponding backlog acceptance check
 
 | Prompt | Backlog | Work |
 | --- | --- | --- |
-| P7 | T04 | Corpus ingest and chunking. Review the existing local commit before publication. |
-| P8 | T05 | Environment-configured LLM provider switch, bounded retries, and Ollama fallback. |
+| P8 | T05 | Verify the provider hardening, hosted CI, and the three live smoke cases. |
 | P10 | T07 | Local TypeScript embeddings with a pinned model and explicit input limits. |
 
-After those three tracks, run **P9 (T06), Distillation with citations**. T08 connects chunking, providers, distillation, embeddings, and storage in the resumable ingest flow. T09 connects live retrieval to the golden scorer. [Core backlog](BACKLOG.md#core--due-december-14-2026)
+After P8 and P10, run **P9 (T06), Distillation with citations**. T08 connects chunking, providers, distillation, embeddings, and storage in the resumable ingest flow. T09 connects live retrieval to the golden scorer. [Core backlog](BACKLOG.md#core--due-december-14-2026)
 
 ## Decisions and open items
 

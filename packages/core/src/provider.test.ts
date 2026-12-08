@@ -1,7 +1,9 @@
+import { execFile } from 'node:child_process';
 import http from 'node:http';
 import https from 'node:https';
 import { text } from 'node:stream/consumers';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
   createLlmProvider,
@@ -52,6 +54,7 @@ async function startFakeProvider(
   handler: FakeHandler = (response) => {
     response.end(completion);
   },
+  host = '127.0.0.1',
 ) {
   const requests: RecordedRequest[] = [];
   const server = http.createServer(async (incoming, response) => {
@@ -69,12 +72,12 @@ async function startFakeProvider(
   fakeServers.add(server);
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(0, host, resolve);
   });
   const address = server.address();
   if (!address || typeof address === 'string')
     throw new Error('Fake HTTP server did not bind a TCP port.');
-  const origin = `http://127.0.0.1:${address.port}`;
+  const origin = `http://${address.family === 'IPv6' ? `[${address.address}]` : address.address}:${address.port}`;
   fakeOrigins.add(origin);
   return { origin, requests };
 }
@@ -108,7 +111,70 @@ beforeEach(() => {
 afterEach(async () => {
   await stopFakeProviders();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
+
+function runProviderChild(script: string, nodeDebug?: string) {
+  const providerModule = new URL('./provider.ts', import.meta.url).href;
+  return promisify(execFile)(
+    process.execPath,
+    [
+      '--experimental-transform-types',
+      '--disable-warning=ExperimentalWarning',
+      '--unhandled-rejections=strict',
+      '--input-type=module',
+      '--eval',
+      `import { createLlmProvider } from ${JSON.stringify(providerModule)};
+      ${script}`,
+    ],
+    { env: { SystemRoot: process.env.SystemRoot, NODE_DEBUG: nodeDebug } },
+  );
+}
+
+test('keeps the bearer token out of Node HTTP diagnostics while sending it to the provider', async () => {
+  const groq = await startFakeProvider();
+  const { stderr } = await runProviderChild(
+    `
+    await createLlmProvider(${JSON.stringify({
+      LLM_PROVIDERS: 'groq',
+      GROQ_BASE_URL: groq.origin,
+      GROQ_MODEL: 'groq-fixture-model',
+      GROQ_API_KEY: fakeKey,
+    })}, { onAttempt() {} }).generate({
+      messages: ${JSON.stringify(request.messages)},
+      validate(value) { return value; },
+    });
+  `,
+    'http',
+  );
+  expect(groq.requests).toHaveLength(1);
+  expect(groq.requests[0].authorization === `Bearer ${fakeKey}`).toBe(true);
+  expect(stderr).toMatch(/HTTP \d+:/);
+  expect(stderr.includes(fakeKey)).toBe(false);
+  expect(stderr.includes(sourceText)).toBe(false);
+});
+
+test.each(['external.invalid', '127.external.invalid', '[2001:db8::1]'])(
+  'requires HTTPS for remote provider %s before making a request',
+  (host) => {
+    const env = {
+      LLM_PROVIDERS: 'groq',
+      GROQ_BASE_URL: `http://${host}/v1`,
+      GROQ_MODEL: 'groq-fixture-model',
+    };
+    expect(() => createLlmProvider(env)).toThrow(
+      expect.objectContaining({
+        code: 'configuration',
+        message: expect.stringContaining('HTTPS'),
+      }),
+    );
+    expect(() =>
+      createLlmProvider({ ...env, GROQ_BASE_URL: `https://${host}/v1` }),
+    ).not.toThrow();
+    expect(http.request).not.toHaveBeenCalled();
+    expect(https.request).not.toHaveBeenCalled();
+  },
+);
 
 test('uses environment order, model, API prefix and optional auth through one chat adapter', async () => {
   const first = await startFakeProvider();
@@ -357,6 +423,87 @@ test.each([
   },
 );
 
+test('honors Retry-After on 503 and shares the cooldown across clients', async () => {
+  const groq = await startFakeProvider((response, index) => {
+    if (index === 0) response.writeHead(503, { 'Retry-After': '31' }).end();
+    else response.end(completion);
+  });
+  const ollama = await startFakeProvider();
+  const env = {
+    LLM_PROVIDERS: 'groq,ollama',
+    GROQ_BASE_URL: groq.origin,
+    GROQ_MODEL: 'groq-fixture-model',
+    OLLAMA_BASE_URL: ollama.origin,
+    OLLAMA_MODEL: 'ollama-fixture-model',
+  };
+  for (const client of [createLlmProvider(env), createLlmProvider(env)]) {
+    await expect(client.generate(request)).resolves.toMatchObject({
+      provider: 'ollama',
+    });
+  }
+  expect(groq.requests).toHaveLength(1);
+  expect(ollama.requests).toHaveLength(2);
+});
+
+test.each([
+  '2028-12-09T00:00:00Z',
+  'Wed, 31 Feb 2028 00:00:00 GMT',
+  'Mon, 09 Dec 2028 00:00:00 GMT',
+  '-1',
+  '1.5',
+])('uses backoff for invalid Retry-After %j', async (header) => {
+  const groq = await startFakeProvider((response, index) => {
+    if (index === 0) response.writeHead(429, { 'Retry-After': header }).end();
+    else response.end(completion);
+  });
+  const client = createLlmProvider({
+    LLM_PROVIDERS: 'groq',
+    LLM_MAX_RETRY_WAIT_MS: '350',
+    GROQ_BASE_URL: groq.origin,
+    GROQ_MODEL: 'groq-fixture-model',
+  });
+  await expect(client.generate(request)).resolves.toMatchObject({
+    provider: 'groq',
+  });
+  expect(groq.requests).toHaveLength(2);
+  expect(groq.requests[1].at - groq.requests[0].at).toBeGreaterThanOrEqual(245);
+});
+
+test.each([
+  ['seconds', '9'.repeat(330)],
+  ['IMF-fixdate', 'Sat, 09 Dec 2028 00:00:00 GMT'],
+  ['RFC 850 date', 'Saturday, 09-Dec-28 00:00:00 GMT'],
+  ['asctime date', 'Sat Dec  9 00:00:00 2028'],
+])('caps valid Retry-After %s at five minutes', async (_, header) => {
+  vi.useFakeTimers({ toFake: ['Date', 'performance'] });
+  vi.setSystemTime(new Date('2026-12-09T00:00:00Z'));
+  const groq = await startFakeProvider((response, index) => {
+    if (index === 0) response.writeHead(429, { 'Retry-After': header }).end();
+    else response.end(completion);
+  });
+  const env = {
+    LLM_PROVIDERS: 'groq',
+    LLM_MAX_RETRY_WAIT_MS: '0',
+    GROQ_BASE_URL: groq.origin,
+    GROQ_MODEL: 'groq-fixture-model',
+  };
+  await expect(createLlmProvider(env).generate(request)).rejects.toMatchObject({
+    code: 'providers_exhausted',
+  });
+  vi.advanceTimersByTime(299_999);
+  await expect(createLlmProvider(env).generate(request)).rejects.toMatchObject({
+    code: 'providers_exhausted',
+  });
+  expect(groq.requests).toHaveLength(1);
+  vi.advanceTimersByTime(1);
+  await expect(createLlmProvider(env).generate(request)).resolves.toMatchObject(
+    {
+      provider: 'groq',
+    },
+  );
+  expect(groq.requests).toHaveLength(2);
+});
+
 test('consumes one cumulative retry wait budget across providers', async () => {
   const groq = await startFakeProvider((response) => {
     response.writeHead(503).end();
@@ -400,6 +547,144 @@ test('serializes concurrent Groq requests across clients', async () => {
   ]);
   expect(groq.requests).toHaveLength(2);
   expect(peak).toBe(1);
+});
+
+test.each(['0', '25'])(
+  'falls back before a queued generation exceeds its %s ms retry budget',
+  async (budget) => {
+    let signalCooldown!: () => void;
+    const cooldown = new Promise<void>((resolve) => {
+      signalCooldown = resolve;
+    });
+    const groq = await startFakeProvider((response, index) => {
+      if (index === 0) response.writeHead(429, { 'Retry-After': '1' }).end();
+      else response.end(completion);
+    });
+    const ollama = await startFakeProvider();
+    const env = {
+      LLM_PROVIDERS: 'groq,ollama',
+      GROQ_BASE_URL: groq.origin,
+      GROQ_MODEL: 'groq-fixture-model',
+      OLLAMA_BASE_URL: ollama.origin,
+      OLLAMA_MODEL: 'ollama-fixture-model',
+    };
+    const first = createLlmProvider(env, {
+      onAttempt({ status }) {
+        if (status === 429) signalCooldown();
+      },
+    }).generate(request);
+    await cooldown;
+    try {
+      await expect(
+        createLlmProvider({ ...env, LLM_MAX_RETRY_WAIT_MS: budget }).generate(
+          request,
+        ),
+      ).resolves.toMatchObject({ provider: 'ollama' });
+      expect(groq.requests).toHaveLength(1);
+    } finally {
+      await expect(first).resolves.toMatchObject({ provider: 'groq' });
+    }
+    expect(groq.requests).toHaveLength(2);
+  },
+);
+
+test('isolates a throwing observer from results and cooldown', async () => {
+  const groq = await startFakeProvider((response, index) => {
+    if (index === 0) response.writeHead(429, { 'Retry-After': '31' }).end();
+    else response.end(completion);
+  });
+  const ollama = await startFakeProvider();
+  const env = {
+    LLM_PROVIDERS: 'groq,ollama',
+    GROQ_BASE_URL: groq.origin,
+    GROQ_MODEL: 'groq-fixture-model',
+    OLLAMA_BASE_URL: ollama.origin,
+    OLLAMA_MODEL: 'ollama-fixture-model',
+  };
+  const observer = vi.fn(() => {
+    throw new Error('Synthetic observer failure');
+  });
+  await expect(
+    createLlmProvider(env, { onAttempt: observer }).generate(request),
+  ).resolves.toMatchObject({ provider: 'ollama' });
+  await expect(createLlmProvider(env).generate(request)).resolves.toMatchObject(
+    {
+      provider: 'ollama',
+    },
+  );
+  expect(observer).toHaveBeenCalledTimes(2);
+  expect(groq.requests).toHaveLength(1);
+  expect(ollama.requests).toHaveLength(2);
+});
+
+test('handles an async observer rejection without crashing the caller', async () => {
+  const ollama = await startFakeProvider();
+  const { stdout } = await runProviderChild(`
+    const result = await createLlmProvider(${JSON.stringify({
+      LLM_PROVIDERS: 'ollama',
+      OLLAMA_BASE_URL: ollama.origin,
+      OLLAMA_MODEL: 'ollama-fixture-model',
+    })}, { async onAttempt() { throw new Error('Synthetic observer failure'); } }).generate({
+      messages: ${JSON.stringify(request.messages)},
+      validate(value) { return value; },
+    });
+    await new Promise(setImmediate);
+    console.log(JSON.stringify(result.value));
+  `);
+  expect(JSON.parse(stdout)).toEqual(outcome);
+  expect(ollama.requests).toHaveLength(1);
+});
+
+test.each(['content-length', 'chunked'])(
+  'bounds %s responses in bytes and falls back',
+  async (framing) => {
+    const oversized = JSON.stringify({
+      ...JSON.parse(completion),
+      padding: 'é'.repeat(16),
+    });
+    const limit = Buffer.byteLength(oversized) - 4;
+    expect(oversized.length).toBeLessThan(limit);
+    const groq = await startFakeProvider((response) => {
+      if (framing === 'content-length') {
+        response.setHeader('Content-Length', Buffer.byteLength(oversized));
+        response.end(oversized);
+      } else {
+        response.write(oversized.slice(0, -10));
+        response.end(oversized.slice(-10));
+      }
+    });
+    const ollama = await startFakeProvider();
+    const client = createLlmProvider({
+      LLM_PROVIDERS: 'groq,ollama',
+      LLM_MAX_RESPONSE_BYTES: String(limit),
+      LLM_MAX_RETRY_WAIT_MS: '0',
+      GROQ_BASE_URL: groq.origin,
+      GROQ_MODEL: 'groq-fixture-model',
+      OLLAMA_BASE_URL: ollama.origin,
+      OLLAMA_MODEL: 'ollama-fixture-model',
+    });
+    await expect(client.generate(request)).resolves.toMatchObject({
+      provider: 'ollama',
+      value: outcome,
+    });
+    expect(groq.requests).toHaveLength(1);
+    expect(ollama.requests).toHaveLength(1);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('"status":"invalid_response"'),
+    );
+  },
+);
+
+test('accepts a response exactly at the configured byte limit', async () => {
+  const ollama = await startFakeProvider();
+  await expect(
+    createLlmProvider({
+      LLM_PROVIDERS: 'ollama',
+      LLM_MAX_RESPONSE_BYTES: String(Buffer.byteLength(completion)),
+      OLLAMA_BASE_URL: ollama.origin,
+      OLLAMA_MODEL: 'ollama-fixture-model',
+    }).generate(request),
+  ).resolves.toMatchObject({ value: outcome });
 });
 
 test('validates provider output within the retry budget and logs only safe metadata', async () => {
@@ -478,6 +763,25 @@ test('local-only mode skips external entries and pins localhost to loopback', as
   expect(ollama.requests).toHaveLength(1);
 });
 
+test('local-only mode sends a real HTTP request to IPv6 loopback', async () => {
+  const ollama = await startFakeProvider(undefined, '::1');
+  expect(ollama.origin).toMatch(/^http:\/\/\[::1\]:/);
+  const client = createLlmProvider({
+    LLM_PROVIDERS: 'groq,ollama',
+    LLM_LOCAL_ONLY: 'true',
+    GROQ_BASE_URL: 'https://[2001:db8::1]/v1',
+    OLLAMA_BASE_URL: `${ollama.origin}/v1`,
+    OLLAMA_MODEL: 'ollama-fixture-model',
+  });
+  await expect(client.generate(request)).resolves.toMatchObject({
+    value: outcome,
+    provider: 'ollama',
+  });
+  expect(https.request).not.toHaveBeenCalled();
+  expect(ollama.requests).toHaveLength(1);
+  expect(ollama.requests[0].path).toBe('/v1/chat/completions');
+});
+
 test('does not follow a redirect even when its destination is reachable', async () => {
   const destination = await startFakeProvider();
   const ollama = await startFakeProvider((response) => {
@@ -505,6 +809,27 @@ test.each(['', '-1', '1.5', '1e3', '2147483648'])(
         code: 'configuration',
         resumable: false,
         message: expect.stringContaining('LLM_MAX_RETRY_WAIT_MS'),
+      }),
+    );
+    expect(http.request).not.toHaveBeenCalled();
+    expect(https.request).not.toHaveBeenCalled();
+  },
+);
+
+test.each(['', '0', '-1', '1.5', '1e3', '16777217'])(
+  'rejects invalid response byte limit %j before I/O',
+  (limit) => {
+    expect(() =>
+      createLlmProvider({
+        LLM_PROVIDERS: 'groq',
+        GROQ_BASE_URL: 'https://external.invalid/v1',
+        GROQ_MODEL: 'groq-fixture-model',
+        LLM_MAX_RESPONSE_BYTES: limit,
+      }),
+    ).toThrow(
+      expect.objectContaining({
+        code: 'configuration',
+        message: expect.stringContaining('LLM_MAX_RESPONSE_BYTES'),
       }),
     );
     expect(http.request).not.toHaveBeenCalled();
