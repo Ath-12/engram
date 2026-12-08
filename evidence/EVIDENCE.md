@@ -198,4 +198,4 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Fixed: Kept bearer tokens out of Node HTTP diagnostics, required HTTPS for remote providers, counted queue waits against the retry budget, validated and capped `Retry-After` for `429` and `503`, isolated observer errors, capped successful response bodies, added an IPv6 loopback test, and refreshed the handover baseline.
 - My judgement: Tested the switch against real Groq (760 ms) and my local mistral:instruct (2.2 s warm), not only fakes. A wrong key fails fast with "auth" in 248 ms instead of silently falling back; I asked for that so config bugs are loud. Found a 115 s Ollama cold start that would hit the 60 s deadline; logged it for T08.
   The review thread found my API key leaking through Node's HTTP debug logs and a plaintext-HTTP path for remote providers; I had both fixed with regression tests before merging.
-- Screenshot:
+- Screenshot: [Provider key leak review](screenshots/2026-12-09_review_provider-key-leak.png)
