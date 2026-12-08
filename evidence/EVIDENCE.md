@@ -153,5 +153,5 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Prepare UTF-8 Markdown and text with exact original token counts, bounded chunks, reproducible source versions, byte locators, and fingerprints. Cover every observed timestamp format with a synthetic test and distinguish Setext headings from horizontal rules.
 - What was produced: [File and byte ingest](../packages/core/src/source.ts), [chunking](../packages/core/src/chunk.ts), and [synthetic tests](../packages/core/src/source.test.ts). The local corpus scan produced timestamp pattern counts. All test fixtures were synthetic. Diff review removed redundant whole-source encodes and tuned boundary probes for dense Unicode. Lint and tests passed, increasing the suite from 7 Vitest tests and 1 pytest test to 45 Vitest tests and 1 pytest test.
 - Commits / PR: `feat(core): add corpus ingest and chunking` on [codex/engram-chunking](https://github.com/Ath-12/engram/commits/codex/engram-chunking).
-- My judgement:
+- My judgement: Ran the chunker on my 16 real files: 303,623 tokens, an exact match to the frozen baseline, 601 chunks, median 575 and max 770 tokens. I added a scan of my real transcript timestamp formats (7 patterns, 7,055 markers) so the parser fits my data, not a guess. I asked for the full-corpus timing check before pushing: 26 s total.
 - Screenshot:
