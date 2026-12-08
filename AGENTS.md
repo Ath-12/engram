@@ -23,7 +23,7 @@ A shared, self-maintaining memory brain for AI agents. Sources (transcripts, doc
 - The Neon MCP server (when connected) is for development only and limited to the engram project. Use it to inspect; change the schema only through migration files.
 
 ## Working rules
-- For any task that touches more than 2 files or makes a design choice, propose a plan first and wait for approval.
+- For any task that changes code across more than 2 files or makes a design choice, propose a plan first and wait for approval. Bookkeeping edits (evidence entries, screenshots, handover, PR text) don't need a plan.
 - Write or update tests with every change. Run tests and the linter before committing. Never commit failing tests.
 - Keep changes small: one feature or fix per branch and per pull request. Never push directly to main after the first setup commit.
 - When something is ambiguous, ask me instead of guessing.

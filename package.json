@@ -10,7 +10,8 @@
     "test": "pnpm -r test",
     "test:storage": "node --experimental-strip-types scripts/storage/test.mts",
     "db:migrate": "node --experimental-strip-types scripts/storage/migrate.mts",
-    "lint": "eslint . --max-warnings 0 && tsc --noEmit && pnpm --filter @engram/web typecheck && prettier --check .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json eslint.config.mjs .github/workflows/ci.yml packages apps workers/dream/package.json workers/dream/test.mjs eval/package.json scripts/check-gitignore.mjs scripts/storage",
+    "llm:smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/llm-smoke.mts",
+    "lint": "eslint . --max-warnings 0 && tsc --noEmit && pnpm --filter @engram/web typecheck && prettier --check .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json eslint.config.mjs .github/workflows/ci.yml packages apps workers/dream/package.json workers/dream/test.mjs eval/package.json scripts/check-gitignore.mjs scripts/llm-smoke.mts scripts/storage",
     "eval": "pnpm --filter @engram/eval run evaluate"
   },
   "devDependencies": {
