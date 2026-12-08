@@ -141,3 +141,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Handover commit on [codex/handover-p6](https://github.com/Ath-12/engram/commits/codex/handover-p6).
 - My judgement:
 - Screenshot:
+
+## 2026-12-08 — Add corpus ingest and chunking
+
+- Date: 2026-12-08
+- Stage: Build
+- Title: Add corpus ingest and chunking (P7 / T04)
+- Model / effort: gpt-6.2-sol / xhigh
+- Why: Token counts are the denominator of the proof meter, so a miscount would corrupt every later savings figure.
+- Codex features used: Plan approval, local aggregate timestamp inspection, workspace editing, PowerShell and Git, synthetic tests, and diff review.
+- What was asked: Prepare UTF-8 Markdown and text with exact original token counts, bounded chunks, reproducible source versions, byte locators, and fingerprints. Cover every observed timestamp format with a synthetic test and distinguish Setext headings from horizontal rules.
+- What was produced: [File and byte ingest](../packages/core/src/source.ts), [chunking](../packages/core/src/chunk.ts), and [synthetic tests](../packages/core/src/source.test.ts). The local corpus scan produced timestamp pattern counts. All test fixtures were synthetic. Diff review removed redundant whole-source encodes and tuned boundary probes for dense Unicode. Lint and tests passed, increasing the suite from 7 Vitest tests and 1 pytest test to 45 Vitest tests and 1 pytest test.
+- Commits / PR: `feat(core): add corpus ingest and chunking` on [codex/engram-chunking](https://github.com/Ath-12/engram/commits/codex/engram-chunking).
+- My judgement:
+- Screenshot:
