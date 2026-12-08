@@ -35,8 +35,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-04
 - Stage: Understand
 - Title: Define Engram's problem, user stories, and glossary
-- Model / effort: GPT-6 / reasoning effort unavailable
-- Why: The first user's workflow gives Engram concrete requirements for choosing relevant context, sharing it across agents, and explaining where transcript data goes.
+- Model / effort: gpt-6.2-sol / high
+- Why: the user stories define the requirements for the whole project, so a wrong story would cost days.
 - Codex features used: Workspace editing, primary-source web research, PowerShell document checks, Git commands, and the GitHub connector for branch and PR metadata.
 - What was asked: Describe the first user's problem and Engram's overlap with existing tools, write testable user stories and a glossary, document hosted and local-only configurations, and update the PR judgement rule.
 - What was produced: Three documents with ten user stories, 31 acceptance criteria, and 70 glossary definitions. The documents explain hosted data flow and mark local-only as a configuration to test later. AGENTS.md now requires copying Atharva's thread judgement word for word into the PR and evidence. Checked the story format, glossary sentences, and local links. No test/lint configured yet.
@@ -49,7 +49,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-05
 - Stage: Understand
 - Title: Refine token comparisons, retrieval checks, and source retirement
-- Model / effort: GPT-6 / reasoning effort unavailable
+- Model / effort: gpt-6.2-sol / high
 - Why: The pre-PR review asked for clearer comparisons, a build-level retrieval quality measure, and visibility into source retirement and retrieval decisions.
 - Codex features used: Workspace editing, PowerShell document checks, and Git commands.
 - What was asked: Add two token baselines, report recall@5 against the P4 golden evaluation set on every build, add source retirement and result explanation stories, verify or remove the AutoDream claim, and update the glossary in a new commit.
@@ -63,8 +63,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-05
 - Stage: Understand
 - Title: Measure the sample corpus and recommend a starting chunk size
-- Model / effort: GPT-6 / reasoning effort unavailable
-- Why: Real source lengths ground the token proof meter and give the chunking work a measurable starting point.
+- Model / effort: gpt-6.2-sol / medium
+- Why: analysis with a clear, checkable output.
 - Codex features used: Workspace editing, local Node and PowerShell checks, and Git commands.
 - What was asked: Inventory the private sample directory locally, report sizes and topic guesses with neutral IDs, set the whole-library baseline, and update the handover.
 - What was produced: A local inventory script and public report for 16 files totaling 297,521 tokens using `o200k_base`, plus a chunk-size recommendation and P2 handover. Verified recursion, Unicode counting, tokenizer output, and the topic sampling rule on synthetic files. Reconciled all public rows and verified that the report contains no real filenames. No project test/lint configured yet.
@@ -91,8 +91,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-06
 - Stage: Plan
 - Title: Freeze the P4 corpus and record the golden retrieval queries
-- Model / effort: gpt-6.2-sol / reasoning effort unavailable
-- Why: Agree on what relevant retrieval looks like before implementing search and use a fixed corpus to compare later runs.
+- Model / effort: gpt-6.2-sol / high
+- Why: a sloppy golden set gives a misleading score all month.
 - Codex features used: Local source verification, workspace editing, Node tests, and Git.
 - What was asked: Verify and revise 30 queries against private local sources, include three on-topic empty cases, freeze the inventory by neutral ID, explain recall@5 and MRR, add a loader stub, update the handover and decisions, then finish the pure scorer and open the P4 PR.
 - What was produced: [Golden set](../eval/golden.yaml), [evaluation guide](../eval/README.md), [runner stub](../eval/run.ts), [standalone scorer](../eval/score.ts), and [P4 snapshot](../docs/DATA.md). The snapshot records 16 SHA-256 digests and 303,623 `o200k_base` tokens. The four Node tests passed. The fake result lists give mean recall@5 of 0.5 and MRR of 5/12. The negative passes with zero results and fails if a note is returned. Project `pnpm test` and `pnpm lint` remain unavailable until P5 adds the workspace manifest and lint command.
@@ -119,11 +119,25 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-07
 - Stage: Build
 - Title: Add portable Postgres storage (P6 / T03)
-- Model / effort: GPT-6 / reasoning effort unavailable
-- Why: Give Engram durable source-linked notes and embeddings with runtime access limited to ingest and search operations.
+- Model / effort: gpt-6.2-sol / xhigh for the plan, gpt-6.2-sol / high for the build
+- Why: the schema is expensive to change later, so the plan got extra reasoning and the approved build didn't need it.
 - Codex features used: Plan approval, workspace editing, PowerShell and Git, primary documentation lookup, and disposable Docker integration tests.
 - What was asked: Build committed Postgres and pgvector migrations with least-privilege app grants and an owner-only checksum ledger. Verify active-vector updates and migration behavior with synthetic data, keep CI secret-free, and show the local commit before pushing.
 - What was produced: [Storage schema, grants, and setup guide](../db/README.md), a transactional migration runner, and the PR CI storage step. Confirmed Docker Desktop's data image on E: before running the disposable PostgreSQL 17 fixture. `pnpm test:storage` passed concurrent and repeat apply, checksum drift and missing-file rejection, rollback, exact cosine search, provenance and dimension checks, and app role permissions including atomic active-vector switches. `pnpm lint`, `pnpm test`, and the Git ignore check passed. The fixture was removed after testing. Hosted CI and Neon apply are pending.
 - Commits / PR: `feat(storage): add portable Postgres migrations` on `codex/engram-storage`. Planned PR title `P6 · Storage`.
 - My judgement: I approved the storage plan but added four guardrails: a least-privilege UPDATE on embeddings.is_active so re-embedding works without letting the app edit vectors, a checksummed migration ledger so no file is applied twice or silently edited, Docker kept on E:, and no Neon access in this task. Tests use only a disposable Postgres 17 + pgvector fixture with synthetic data.
+- Screenshot:
+
+## 2026-12-08 — Refresh the P6 handover and evidence
+
+- Date: 2026-12-08
+- Stage: Plan
+- Title: Refresh the P6 handover and evidence (P6b)
+- Model / effort: gpt-6.2-sol / xhigh
+- Why: Record the verified state of main and the order of the next build tasks, and credit the confirmed model and effort for each earlier task.
+- Codex features used: Plan approval, GitHub metadata verification, workspace editing, local tests, and an aggregate corpus check of the separate T04 commit.
+- What was asked: Refresh the handover after P6, record missing decisions, correct five evidence entries from Atharva's values, and verify T04 corpus totals and CI coverage before publication.
+- What was produced: An updated [handover](../docs/HANDOVER.md), [decision log](../docs/DECISIONS.md), and corrected evidence. The separate T04 check reproduced the frozen 303,623-token baseline. The dense emoji spot check ran locally outside Vitest.
+- Commits / PR: Handover commit on [codex/handover-p6](https://github.com/Ath-12/engram/commits/codex/handover-p6).
+- My judgement:
 - Screenshot:
