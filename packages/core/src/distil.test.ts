@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
   createLlmProvider,
   distilChunk,
+  redistilOversizedNote,
   LlmProviderError,
   type DistillationInput,
   type GenerateRequest,
@@ -94,6 +95,63 @@ function stubChatTransport(contents: string[]) {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+test('re-distils one qualified note using the same source quote and citation', async () => {
+  const chunk = makeChunk(source);
+  const original = (
+    await distilChunk(
+      chunk,
+      fakeProvider(() => [first]),
+    )
+  ).notes[0];
+  const oversized = {
+    ...original,
+    text: `${'A specific subject line might help. '.repeat(48)}For first-time outreach only.`,
+  };
+  const shortened =
+    'A specific subject line might help for first-time outreach only.';
+  const provider = fakeProvider((messages) => {
+    expect(messages[0].content).toContain(
+      '256 MiniLM word pieces including special tokens',
+    );
+    expect(messages[0].content).toContain(
+      'qualifications, attribution, and uncertainty',
+    );
+    expect(messages[1].content).toContain(oversized.text);
+    expect(messages[1].content).toContain(firstQuote);
+    return [{ text: shortened, supportingQuote: firstQuote }];
+  });
+  await expect(
+    redistilOversizedNote(chunk, provider, oversized, 256),
+  ).resolves.toEqual({
+    ...original,
+    text: shortened,
+    promptVersion: 'distillation-length-rewrite-v1',
+  });
+  expect(provider.respond).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  { reply: [] },
+  { reply: [second] },
+  { reply: [fabricated] },
+  { reply: [first, second] },
+])(
+  'rejects rewrites without exactly one note supported by the original quote',
+  async ({ reply }) => {
+    const chunk = makeChunk(source);
+    const original = (
+      await distilChunk(
+        chunk,
+        fakeProvider(() => [first]),
+      )
+    ).notes[0];
+    const provider = fakeProvider(() => reply);
+    await expect(
+      redistilOversizedNote(chunk, provider, original, 256),
+    ).resolves.toBeNull();
+  },
+);
 
 test('distils two ideas into two notes and retains scope and uncertainty', async () => {
   const provider = fakeProvider(() => [first, second]);

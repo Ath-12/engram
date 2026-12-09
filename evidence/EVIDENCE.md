@@ -213,3 +213,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [T06 build](https://github.com/Ath-12/engram/commit/2d4d5e5e8d67da4ab27b25211b877e3094313ef1), [judgement](https://github.com/Ath-12/engram/commit/f7124cae9d8a3acce4045d0b6eb0b4b97db3ba6c), [screenshot](https://github.com/Ath-12/engram/commit/b4b1ad06905c18fe51a3edc7dcbf5d945f978463), [merged PR #13](https://github.com/Ath-12/engram/pull/13), and [passing CI on the final head](https://github.com/Ath-12/engram/actions/runs/48227222638).
 - My judgement: Checked: ran `pnpm distil:smoke` on the synthetic sales call. Groq returned 2 notes, each with a word-for-word source quote and prompt version distillation-v1, and the "first-time outreach" condition survived. I changed Codex's plan to keep valid notes and flag only the bad ones, because rejecting a whole response for one bad quote wastes Groq's 200k-token daily limit. Still open: tested on one synthetic transcript only, so quality on real calls is unknown until T08.
 - Screenshot: [P9 distillation smoke](screenshots/2026-12-09%20codex-engram-distillation.png)
+
+## 2026-12-09 — Local TypeScript embeddings (T07)
+
+- Date: 2026-12-09
+- Stage: Build
+- Title: Local TypeScript embeddings
+- Model / effort: gpt-6.2-sol / high
+- Why: Reject oversized input before inference so an embedding cannot silently drop a qualification, and produce unit vectors compatible with the existing pgvector column.
+- Codex features used: GitHub metadata verification, workspace editing, fake-provider and fake-runtime tests, and local tokenizer and ONNX verification.
+- What was asked: Pin quantized MiniLM, limit caches to E:, enforce the 256-piece budget including special tokens, and re-distil oversized generated notes once with their evidence and qualifications preserved.
+- What was produced: The Node embedder and T06 rewrite adapter passed lint, 144 Vitest tests, and one pytest test. The separate test:embeddings command downloaded the pinned public model without a token and verified the 256/257-piece boundary, both qualifier-loss cases, and repeatable normalized 384-component vectors. CI runs the unit tests. The real-model test runs locally. No Neon access was needed.
+- Commits / PR: T07 build commit on codex/engram-embeddings.
+- My judgement:
+- Screenshot:
