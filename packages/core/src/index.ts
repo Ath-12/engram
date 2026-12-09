@@ -11,3 +11,12 @@ export type {
 export { prepareSource, readSourceFile } from './source.ts';
 export type { PreparedSource } from './source.ts';
 export type { PassageLocator, SourceChunk, SourceFormat } from './chunk.ts';
+export { distilChunk } from './distil.ts';
+export type {
+  DistillationInput,
+  DistillationResult,
+  DistillationReview,
+  DistilledCitation,
+  DistilledNote,
+  DroppedDistillationNote,
+} from './distil.ts';
