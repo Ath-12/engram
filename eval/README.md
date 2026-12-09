@@ -25,3 +25,9 @@ pnpm --filter @engram/eval test
 ```
 
 The runner loads the YAML and prints `not implemented` until T09 connects it to retrieval. The standalone scorer and its hand-calculated checks are the T02 deliverables. [Backlog](../docs/BACKLOG.md#core--due-december-14-2026)
+
+## Distillation smoke command
+
+From the repository root, run `pnpm distil:smoke` to distil the [synthetic sales call](fixtures/synthetic-sales-call.txt) using `LLM_PROVIDERS` and the other settings in [`.env.example`](../.env.example). The command reads `.env.local` if present and gives process environment variables precedence. Set `LLM_LOCAL_ONLY=true` to restrict it to loopback providers. The command is disabled in CI.
+
+Each output line shows a note, its supporting quote and source reference, and the provider and model that produced it. Review details go to stderr. If an Ollama attempt exceeds the 60-second deadline, warm the configured model with a short local prompt before retrying.

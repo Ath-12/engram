@@ -47,6 +47,7 @@ export class LlmProviderError extends Error {
   constructor(
     readonly code: ErrorCode,
     message: string,
+    readonly invalidResponse = false,
   ) {
     super(message);
     this.name = 'LlmProviderError';
@@ -516,19 +517,25 @@ export function createLlmProvider(
   return {
     async generate<T>(request: GenerateRequest<T>): Promise<GenerateResult<T>> {
       const retryBudget = { remainingMs: maxRetryWaitMs };
+      let invalidResponse = false;
+      const observeAttempt: AttemptObserver = (event) => {
+        if (event.status === 'invalid_response') invalidResponse = true;
+        return onAttempt(event);
+      };
       for (const provider of providers) {
         const result = await runProvider(
           provider,
           request,
           retryBudget,
           responseByteLimit,
-          onAttempt,
+          observeAttempt,
         );
         if (result) return result;
       }
       throw new LlmProviderError(
         'providers_exhausted',
         'All eligible LLM providers failed or are cooling down. The operation can be resumed.',
+        invalidResponse,
       );
     },
   };

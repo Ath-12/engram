@@ -199,3 +199,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - My judgement: Tested the switch against real Groq (760 ms) and my local mistral:instruct (2.2 s warm), not only fakes. A wrong key fails fast with "auth" in 248 ms instead of silently falling back; I asked for that so config bugs are loud. Found a 115 s Ollama cold start that would hit the 60 s deadline; logged it for T08.
   The review thread found my API key leaking through Node's HTTP debug logs and a plaintext-HTTP path for remote providers; I had both fixed with regression tests before merging.
 - Screenshot: [Provider key leak review](screenshots/2026-12-09_review_provider-key-leak.png)
+
+## 2026-12-09 — Distil notes with citations
+
+- Date: 2026-12-09
+- Stage: Build
+- Title: Distillation with citations (P9 / T06)
+- Model / effort: gpt-6.2-sol / high
+- Why: Reusable notes need to keep the conditions that affect their meaning and point to a verifiable passage in the source.
+- Codex features used: Plan approval and revision, GitHub main verification, workspace editing, PowerShell and Git, fake-provider tests, and a live synthetic smoke run.
+- What was asked: Distil chunks through T05 using a versioned prompt. Validate quotes and derive citations from trusted metadata. Keep valid notes in mixed responses, flag dropped entries with reasons, and tolerate abbreviations in the sentence count. Add a manual synthetic smoke command with Ollama timeout guidance and show the local commit before pushing.
+- What was produced: [Core distillation](../packages/core/src/distil.ts), [fake-provider tests](../packages/core/src/distil.test.ts), and a [manual smoke command](../scripts/distil-smoke.mts) for the [synthetic sales call](../eval/fixtures/synthetic-sales-call.txt). Lint and tests passed with 123 Vitest tests and one pytest test. The live run returned two cited notes from Groq and retained the first-time outreach qualification and the caveat about existing accounts. A fake Ollama timeout verified the warm-up hint. The new automated tests used no network, credentials, or Neon.
+- Commits / PR: `feat(core): distil notes with citations` on `codex/engram-distillation`.
+- My judgement: Checked: ran `pnpm distil:smoke` on the synthetic sales call. Groq returned 2 notes, each with a word-for-word source quote and prompt version distillation-v1, and the "first-time outreach" condition survived. I changed Codex's plan to keep valid notes and flag only the bad ones, because rejecting a whole response for one bad quote wastes Groq's 200k-token daily limit. Still open: tested on one synthetic transcript only, so quality on real calls is unknown until T08.
+- Screenshot: [P9 distillation smoke](screenshots/2026-12-09%20codex-engram-distillation.png)
