@@ -6,7 +6,12 @@ import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg, { type Client } from 'pg';
 import { applyMigrations, migrationDirectory } from './migrations.mts';
-import { verifyIngestPipeline, verifyManualNotes } from './ingest-checks.mts';
+import {
+  verifyIngestPipeline,
+  verifyLeaseExpiryWhileBlocked,
+  verifyManualNotes,
+  verifyVectorOutsideSearchPath,
+} from './ingest-checks.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
@@ -275,6 +280,16 @@ async function verifyRuntime(app: Client) {
     "UPDATE engram.embeddings SET pooling = 'changed'",
     'DELETE FROM engram.note_provenance',
     'TRUNCATE engram.note_provenance',
+    'SELECT * FROM engram.chunk_reviews',
+    "UPDATE engram.chunk_reviews SET reason = 'Changed'",
+    'DELETE FROM engram.chunk_reviews',
+    "UPDATE engram.brains SET name = 'Changed'",
+    'UPDATE engram.note_brain_memberships SET brain_id = NULL',
+    'DELETE FROM engram.note_brain_memberships',
+    'UPDATE engram.library_state SET singleton = false',
+    'DELETE FROM engram.library_state',
+    'UPDATE engram.manual_requests SET locator = NULL',
+    'DELETE FROM engram.manual_requests',
     'CREATE SCHEMA forbidden',
     'CREATE TABLE engram.forbidden (id int)',
     'CREATE TABLE public.forbidden (id int)',
@@ -340,6 +355,8 @@ try {
   try {
     await verifyIngestPipeline(pool, owner);
     await verifyManualNotes(pool);
+    await verifyVectorOutsideSearchPath(pool, admin);
+    await verifyLeaseExpiryWhileBlocked(pool, owner);
     console.log('T08 file, lease, publication and manual-note checks passed.');
   } finally {
     await pool.end();

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import pg, { type Client, type Pool } from 'pg';
 import { once } from 'node:events';
+import { mock } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import {
   Worker,
   isMainThread,
@@ -114,6 +116,15 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
     );
     assert.ok(partial.every((r) => r.brain_id === null));
     const resumed: string[] = [];
+    const revision = async () =>
+      BigInt(
+        (
+          await pool.query<{ revision: string }>(
+            'SELECT revision FROM engram.library_state',
+          )
+        ).rows[0].revision,
+      );
+    const originalRevision = await revision();
     const runtime = {
       pool,
       embed,
@@ -128,6 +139,7 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
       'ALTER TABLE engram.library_state ADD CONSTRAINT fixture_publication_failure CHECK (revision < 0) NOT VALID',
     );
     await assert.rejects(ingestSource(input, runtime), IngestError);
+    assert.equal(await revision(), originalRevision);
     assert.deepEqual(resumed, parts.slice(2));
     const unpublished = await snapshot(pool, id);
     assert.ok(
@@ -152,10 +164,8 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
     assert.equal(complete.completedChunks, 4);
     assert.equal(complete.noteCount, 4);
     assert.equal(complete.providerCalls, 0);
-    const revision = async () =>
-      (await pool.query('SELECT revision FROM engram.library_state')).rows[0]
-        .revision;
     const publishedRevision = await revision();
+    assert.equal(publishedRevision, originalRevision + 1n);
     const published = await snapshot(pool, id);
     assert.ok(published.every((r) => r.brain_id && r.provider === 'fixture'));
     assert.deepEqual(
@@ -180,7 +190,8 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
     await writeFile(join(root, 'four.md'), 'Changed advice.');
     assert.notEqual((await ingestSource(input, runtime)).sourceId, id);
     await verifyConcurrentClaims(pool, root);
-    await verifyReviewFlags(pool, root);
+    await verifyReviewFlags(pool, owner, root);
+    await verifyClaimFailure(pool, owner, root);
     // Fail a vector insert after the note and provenance insertions.
     const before = await pool.query('SELECT count(*) FROM engram.memory_notes');
     await assert.rejects(
@@ -202,6 +213,63 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+async function verifyClaimFailure(pool: Pool, owner: Client, root: string) {
+  const input = {
+    importRoot: root,
+    relativePath: 'second.txt',
+    sourceKey: 'failed-release',
+  };
+  const runtime = {
+    pool,
+    embed,
+    createProvider: () =>
+      fakeProvider(async () => {
+        throw new LlmProviderError('auth', 'Fixture authentication rejected.');
+      }),
+  };
+  await owner.query(`
+    CREATE FUNCTION engram.fixture_reject_release() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'Fixture release failed'; END; $$;
+    CREATE TRIGGER fixture_reject_release BEFORE UPDATE ON engram.chunks FOR EACH ROW
+    WHEN (OLD.claim_token IS NOT NULL AND NEW.processing_state = 'pending')
+    EXECUTE FUNCTION engram.fixture_reject_release();
+  `);
+  let sourceId = '';
+  try {
+    await assert.rejects(ingestSource(input, runtime), (error: unknown) => {
+      assert.ok(error instanceof IngestError);
+      assert.equal(error.retryable, false);
+      assert.equal(error.message, 'Fixture authentication rejected.');
+      sourceId = error.sourceId;
+      return true;
+    });
+  } finally {
+    await owner.query(
+      'DROP TRIGGER fixture_reject_release ON engram.chunks; DROP FUNCTION engram.fixture_reject_release()',
+    );
+  }
+  await owner.query(
+    `UPDATE engram.chunks SET claim_expires_at = clock_timestamp() - interval '1 second',
+      fingerprint_sha256 = decode(repeat('ab', 32), 'hex') WHERE source_id=$1`,
+    [sourceId],
+  );
+  await assert.rejects(
+    ingestSource(input, {
+      ...runtime,
+      createProvider: () => assert.fail('unexpected provider'),
+    }),
+    (error: unknown) => {
+      assert.ok(error instanceof IngestError);
+      assert.equal(error.retryable, false);
+      assert.match(
+        error.message,
+        /Restore the original file and chunking version/,
+      );
+      return true;
+    },
+  );
 }
 // Terminate the worker at the third provider call, bypassing ingest's catch/finally.
 // Only disposable loopback fixture credentials cross this thread boundary.
@@ -297,6 +365,16 @@ async function verifyConcurrentClaims(pool: Pool, root: string) {
   const pause = new Promise<void>((resolve) => {
     unblock = resolve;
   });
+  let tick: (() => void) | undefined;
+  const actualSetInterval = globalThis.setInterval;
+  const interval = mock.method(
+    globalThis,
+    'setInterval',
+    (callback: () => void, milliseconds: number) => {
+      if (milliseconds === 30_000) tick = callback;
+      return actualSetInterval(callback, milliseconds);
+    },
+  );
   const first = ingestSource(input, {
     pool,
     embed,
@@ -307,10 +385,14 @@ async function verifyConcurrentClaims(pool: Pool, root: string) {
         return note(p);
       }),
   });
-  await Promise.race([
-    started,
-    first.then(() => assert.fail('missing provider call')),
-  ]);
+  try {
+    await Promise.race([
+      started,
+      first.then(() => assert.fail('missing provider call')),
+    ]);
+  } finally {
+    interval.mock.restore();
+  }
   let sourceId = '';
   const competitor = new pg.Pool(pool.options);
   try {
@@ -335,7 +417,28 @@ async function verifyConcurrentClaims(pool: Pool, root: string) {
     });
     assert.equal(busy.status, 'processing');
     assert.equal(busy.providerCalls, 0);
-    assert.ok(await renewChunkClaim(pool, row));
+    await competitor.query(
+      "UPDATE engram.chunks SET claim_expires_at=clock_timestamp()+interval '20 seconds' WHERE id=$1",
+      [row.id],
+    );
+    assert.ok(tick, 'The active import should schedule a heartbeat.');
+    tick();
+    let renewed = false;
+    const deadline = performance.now() + 2000;
+    while (!renewed && performance.now() < deadline) {
+      const {
+        rows: [lease],
+      } = await competitor.query<{ renewed: boolean }>(
+        "SELECT claim_expires_at > clock_timestamp()+interval '4 minutes' AS renewed FROM engram.chunks WHERE id=$1",
+        [row.id],
+      );
+      renewed = lease.renewed;
+      if (!renewed) await delay(20);
+    }
+    assert.ok(
+      renewed,
+      'The scheduled heartbeat should extend the lease during inference.',
+    );
   } finally {
     unblock();
     await competitor.end();
@@ -379,7 +482,7 @@ async function verifyConcurrentClaims(pool: Pool, root: string) {
   assert.ok(await renewChunkClaim(pool, replacement));
   await releaseChunkClaim(pool, replacement);
 }
-async function verifyReviewFlags(pool: Pool, root: string) {
+async function verifyReviewFlags(pool: Pool, owner: Client, root: string) {
   const cases = [
     {
       key: 'mixed',
@@ -408,7 +511,7 @@ async function verifyReviewFlags(pool: Pool, root: string) {
     assert.equal(result.status, 'complete');
     assert.equal(result.noteCount, c.notes);
     if (c.key === 'rewrite') assert.equal(result.providerCalls, 3);
-    const flags = await pool.query(
+    const flags = await owner.query(
       'SELECT reason FROM engram.chunk_reviews r JOIN engram.chunks c ON r.chunk_id=c.id WHERE source_id=$1',
       [result.sourceId],
     );
@@ -478,4 +581,110 @@ export async function verifyManualNotes(pool: Pool) {
     addManualNote(race, runtime),
   ]);
   assert.deepEqual(a, b);
+}
+
+export async function verifyLeaseExpiryWhileBlocked(pool: Pool, owner: Client) {
+  const outcomes = [];
+  for (const operation of ['checkpoint', 'renewal']) {
+    const {
+      rows: [source],
+    } = await pool.query<{ id: string }>(
+      `INSERT INTO engram.sources(source_key, display_label, content_sha256, original_token_count, tokenizer)
+      VALUES ($1, 'Lock fixture', decode(repeat('ab', 32), 'hex'), 1, 'o200k_base') RETURNING id`,
+      [operation],
+    );
+    await pool.query(
+      `INSERT INTO engram.chunks(source_id, ordinal, start_byte, end_byte, token_count, fingerprint_sha256)
+      VALUES ($1, 0, 0, 1, 1, decode(repeat('cd', 32), 'hex'))`,
+      [source.id],
+    );
+    const claim = await claimNextChunk(pool, source.id);
+    assert.ok(claim);
+    await pool.query(
+      `UPDATE engram.chunks SET claim_expires_at = clock_timestamp() + interval '2 seconds' WHERE id = $1`,
+      [claim.id],
+    );
+    await owner.query('BEGIN');
+    const {
+      rows: [locker],
+    } = await owner.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+    let result: Promise<boolean> | undefined;
+    try {
+      await owner.query(
+        'SELECT id FROM engram.chunks WHERE id = $1 FOR UPDATE',
+        [claim.id],
+      );
+      result =
+        operation === 'renewal'
+          ? renewChunkClaim(pool, claim)
+          : checkpointChunk(pool, source.id, claim, {
+              notes: [],
+              flags: [],
+            }).then(
+              () => true,
+              (error: unknown) => {
+                assert.match(String(error), /claim expired/i);
+                return false;
+              },
+            );
+      void result.catch(() => {});
+      const deadline = performance.now() + 1500;
+      let blocked = false;
+      while (!blocked && performance.now() < deadline) {
+        const {
+          rows: [state],
+        } = await pool.query<{ blocked: boolean }>(
+          `SELECT EXISTS (SELECT FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))) AS blocked`,
+          [locker.pid],
+        );
+        blocked = state.blocked;
+        if (!blocked) await delay(20);
+      }
+      assert.ok(blocked, `${operation} should wait before its lease expires`);
+      await owner.query('SELECT pg_sleep(2)');
+    } finally {
+      await owner.query('ROLLBACK');
+    }
+    outcomes.push(await result);
+  }
+  assert.deepEqual(
+    outcomes,
+    [false, false],
+    'expired checkpoint and renewal must both fail',
+  );
+  console.log(
+    'Lease regression passed: blocked checkpoint and renewal expired.',
+  );
+}
+
+export async function verifyVectorOutsideSearchPath(pool: Pool, owner: Client) {
+  await owner.query('CREATE SCHEMA fixture_extensions');
+  await owner.query('GRANT USAGE ON SCHEMA fixture_extensions TO engram_app');
+  await owner.query('ALTER EXTENSION vector SET SCHEMA fixture_extensions');
+  try {
+    const {
+      rows: [types],
+    } = await pool.query<{ visible: boolean }>(
+      "SELECT to_regtype('vector') IS NOT NULL AS visible",
+    );
+    assert.equal(types.visible, false);
+    const added = await addManualNote(
+      {
+        requestId: 'private-vector-schema',
+        text: 'Synthetic note.',
+        sourceLabel: 'Fixture author',
+      },
+      { pool, embed },
+    );
+    const stored = await pool.query(
+      'SELECT 1 FROM engram.embeddings WHERE note_id=$1 AND is_active',
+      [added.noteId],
+    );
+    assert.equal(stored.rowCount, 1);
+  } finally {
+    await owner.query('ALTER EXTENSION vector SET SCHEMA public');
+  }
+  console.log(
+    'Vector regression passed: notes can be published with pgvector outside the search path.',
+  );
 }

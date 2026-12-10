@@ -51,11 +51,18 @@ export async function readSourceFile(
   sourceKey: string,
   filePath: string,
 ): Promise<PreparedSource> {
+  return prepareSource(
+    sourceKey,
+    sourceFormat(filePath),
+    await readFile(filePath),
+  );
+}
+
+export function sourceFormat(filePath: string): SourceFormat {
   const extension = extname(filePath).toLowerCase();
   if (extension !== '.md' && extension !== '.txt') {
     throw new Error('Unsupported source format. Expected a .md or .txt file.');
   }
 
-  const format = extension === '.md' ? 'markdown' : 'text';
-  return prepareSource(sourceKey, format, await readFile(filePath));
+  return extension === '.md' ? 'markdown' : 'text';
 }

@@ -241,3 +241,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Build commit](https://github.com/Ath-12/engram/commit/5a40f956d52a36d2753208bf8b41e01cd7caf0d9) · [PR #16](https://github.com/Ath-12/engram/pull/16)
 - My judgement: Checked: I ran pnpm test:storage myself against the disposable Postgres and it passed, including the crash-after-chunk-2 resume and duplicate-import cases. I made three calls on the design: skip a failed local endpoint and report it instead of blocking the import while Groq is healthy; publish valid notes with durable review flags instead of holding the whole source; and no database lock held across model calls, which Codex replaced with a renewable lease. Still open: migration 0003 is not yet applied to Neon, and no real transcript has been ingested yet.
 - Screenshot: [Disposable Postgres test](screenshots/2026-12-10_build_ingest-storage.png)
+
+## 2026-12-11 — Review P11 resumable ingest
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P11 resumable ingest
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify T08 acceptance and check whether the ingest pipeline is ready to merge.
+- Codex features used: Git diff inspection, GitHub CI verification, local test runs, disposable Postgres fixtures, and in-memory mutation testing.
+- What was asked: Review acceptance, lease expiry and renewal, concurrent workers, atomic publication, error handling, input security, grants, and CI hygiene.
+- What was produced: All T08 scenarios passed the committed synthetic storage suite. Separate checks reproduced expired renewals and checkpoints after row-lock waits and an embedding insert failure when pgvector is outside public. The storage suite still passed with the renewal timer delayed past the lease and the library revision increment disabled. Local lint, general tests, storage tests, and hosted CI passed on the reviewed code. The review pass made no implementation changes. The approved follow-up locked each claimed row before testing expiry, removed the explicit pgvector cast, verified the opened file handle, preserved the original error when releasing a lease failed, and narrowed the app grants. The new lease regression first reported [true, true] for expired checkpoint and renewal attempts. The pgvector regression first failed with SQLSTATE 42704. Both passed after the fixes. The suite now exercises the automatic heartbeat and the library revision change.
+- Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16), [reviewed head](https://github.com/Ath-12/engram/commit/9b4341ebbf6246c739a2e628520b759f71905937), [CI](https://github.com/Ath-12/engram/actions/runs/48597689186)
+- My judgement:
+- Screenshot: [Ingest lease race review](screenshots/2026-12-11_review_ingest-lease-race.png)

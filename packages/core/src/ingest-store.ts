@@ -96,12 +96,23 @@ export async function claimNextChunk(pool: Pool, sourceId: string) {
 }
 
 export async function renewChunkClaim(pool: Pool, claim: ChunkClaim) {
-  const result = await pool.query(
-    `UPDATE engram.chunks SET claim_expires_at=clock_timestamp()+interval '5 minutes'
-    WHERE id=$1 AND claim_token=$2 AND claim_expires_at > clock_timestamp()`,
+  return withTransaction(pool, async (db) => {
+    await lockChunkClaim(db, claim);
+    const result = await db.query(
+      `UPDATE engram.chunks SET claim_expires_at=clock_timestamp()+interval '5 minutes'
+      WHERE id=$1 AND claim_token=$2 AND claim_expires_at > clock_timestamp()`,
+      [claim.id, claim.token],
+    );
+    return result.rowCount === 1;
+  });
+}
+
+async function lockChunkClaim(db: PoolClient, claim: ChunkClaim) {
+  // A predicate evaluated by an UPDATE before it waits for a row lock can be stale.
+  await db.query(
+    'SELECT id FROM engram.chunks WHERE id=$1 AND claim_token=$2 FOR UPDATE',
     [claim.id, claim.token],
   );
-  return result.rowCount === 1;
 }
 export async function releaseChunkClaim(pool: Pool, claim: ChunkClaim) {
   await pool.query(
@@ -148,7 +159,7 @@ export async function storeNoteWithEmbedding(
     [id, sourceId, chunkId, note.startByte, note.endByte],
   );
   await db.query(
-    `INSERT INTO engram.embeddings(note_id,model_id,model_revision,pooling,embedding) VALUES ($1,$2,$3,$4,$5::vector)`,
+    `INSERT INTO engram.embeddings(note_id,model_id,model_revision,pooling,embedding) VALUES ($1,$2,$3,$4,$5)`,
     [
       id,
       embeddingModel.id,
@@ -167,6 +178,7 @@ export async function checkpointChunk(
   output: ChunkOutput,
 ) {
   await withTransaction(pool, async (db) => {
+    await lockChunkClaim(db, claim);
     const fenced = await db.query(
       `UPDATE engram.chunks SET processing_state='complete',provider=$4,model=$5,claim_token=NULL,claim_expires_at=NULL
       WHERE id=$1 AND source_id=$2 AND claim_token=$3 AND claim_expires_at>clock_timestamp()`,

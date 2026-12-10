@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIngestPool } from './ingest-store.ts';
-import { resolveImportPath } from './ingest.ts';
+import { readImportSource, resolveImportPath } from './ingest.ts';
 import { runIngestCli } from '../../../scripts/ingest.mts';
 
 test('runtime requires the app connection even when a migration URL exists', () => {
@@ -22,14 +22,28 @@ test('resolves an in-root file and rejects absolute, traversal and symlink escap
     await mkdir(outside);
     await writeFile(join(root, 'ok.md'), 'Safe');
     await writeFile(join(outside, 'private.md'), 'Fixture');
+    await mkdir(join(root, 'directory.md'));
     await symlink(outside, join(root, 'link'), 'junction');
     expect(await resolveImportPath(root, 'ok.md')).toBe(join(root, 'ok.md'));
+    const input = {
+      importRoot: root,
+      sourceKey: 'fixture',
+      relativePath: 'ok.md',
+    };
+    expect((await readImportSource(input)).chunks[0].text).toBe('Safe');
+    await expect(
+      readImportSource({ ...input, relativePath: 'directory.md' }),
+    ).rejects.toThrow('regular import file');
     for (const path of [
       join(outside, 'private.md'),
       '../outside/private.md',
       'link/private.md',
-    ])
+    ]) {
       await expect(resolveImportPath(root, path)).rejects.toThrow();
+      await expect(
+        readImportSource({ ...input, relativePath: path }),
+      ).rejects.toThrow();
+    }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

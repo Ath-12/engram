@@ -42,5 +42,6 @@ CREATE TABLE engram.manual_requests (
 GRANT UPDATE (claim_token, claim_expires_at) ON engram.chunks TO engram_app;
 GRANT SELECT ON engram.brains, engram.library_state TO engram_app;
 GRANT UPDATE (revision) ON engram.library_state TO engram_app;
-GRANT SELECT, INSERT ON engram.chunk_reviews, engram.note_brain_memberships,
+GRANT INSERT ON engram.chunk_reviews TO engram_app;
+GRANT SELECT, INSERT ON engram.note_brain_memberships,
     engram.manual_requests TO engram_app;

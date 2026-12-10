@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
-import { realpath } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { open, realpath, stat } from 'node:fs/promises';
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Pool } from 'pg';
-import { readSourceFile } from './source.ts';
+import { prepareSource, sourceFormat } from './source.ts';
+import { openedFilePath } from './open-file-path.ts';
 import {
   distilChunk,
   redistilOversizedNote,
@@ -59,15 +61,55 @@ export async function resolveImportPath(root: string, path: string) {
   ]).catch(() => {
     throw new Error('Import path unavailable.');
   });
+  assertInsideImportRoot(base, file);
+  return file;
+}
+
+function assertInsideImportRoot(base: string, file: string) {
   const inside = relative(base, file);
+  const prefix = base.endsWith(sep) ? base : base + sep;
   if (
     !inside ||
     inside === '..' ||
     inside.startsWith('..' + sep) ||
-    isAbsolute(inside)
+    isAbsolute(inside) ||
+    !file.startsWith(prefix)
   )
     throw new Error('File is outside the import directory.');
-  return file;
+}
+
+export async function readImportSource(input: IngestInput) {
+  if (!input.importRoot.trim())
+    throw new Error('A configured import directory is required.');
+  const root = await realpath(input.importRoot).catch(() => {
+    throw new Error('Import path unavailable.');
+  });
+  const path = await resolveImportPath(root, input.relativePath);
+  try {
+    if (!(await stat(path)).isFile())
+      throw new Error('Select a regular import file.');
+    const file = await open(
+      path,
+      constants.O_RDONLY | (constants.O_NONBLOCK ?? 0),
+    );
+    try {
+      if (!(await file.stat()).isFile())
+        throw new Error('Select a regular import file.');
+      const openedPath = await openedFilePath(file.fd);
+      assertInsideImportRoot(root, openedPath);
+      return prepareSource(
+        input.sourceKey,
+        sourceFormat(openedPath),
+        await file.readFile(),
+      );
+    } finally {
+      await file.close();
+    }
+  } catch (error) {
+    if (error instanceof Error && 'code' in error)
+      throw new Error('Cannot read or verify the selected file.');
+    throw error;
+  }
 }
 
 async function withClaimRenewal<T>(
@@ -172,14 +214,7 @@ export async function ingestSource(
 ) {
   if (input.sourceKey.startsWith('manual:'))
     throw new Error('Reserved manual source key.');
-  const path = await resolveImportPath(input.importRoot, input.relativePath);
-  const source = await readSourceFile(input.sourceKey, path).catch(
-    (error: unknown) => {
-      if (error instanceof Error && 'code' in error)
-        throw new Error('Cannot read the selected file.');
-      throw error;
-    },
-  );
+  const source = await readImportSource(input);
   const { id, label } = await withTransaction(pool, (db) =>
     openSourceVersion(db, source, basename(input.relativePath)),
   );
@@ -194,7 +229,11 @@ export async function ingestSource(
       try {
         const chunk = source.chunks[claim.ordinal];
         if (!chunk || chunk.fingerprintSha256 !== claim.fingerprint)
-          throw new Error('Chunk fingerprint mismatch.');
+          throw new IngestError(
+            id,
+            false,
+            'Saved chunks differ from the current input. Restore the original file and chunking version before retrying.',
+          );
         const output = await withClaimRenewal(pool, claim, async (check) => {
           if (!provider) {
             provider = createProvider();
@@ -209,7 +248,8 @@ export async function ingestSource(
         });
         await checkpointChunk(pool, id, claim, output);
       } catch (error) {
-        await releaseChunkClaim(pool, claim);
+        // Leave the lease to expire if cleanup fails. Keep the failure that caused the interruption.
+        await releaseChunkClaim(pool, claim).catch(() => {});
         throw error;
       }
     }
@@ -222,6 +262,7 @@ export async function ingestSource(
       };
     });
   } catch (error) {
+    if (error instanceof IngestError) throw error;
     const providerError = error instanceof LlmProviderError;
     throw new IngestError(
       id,
