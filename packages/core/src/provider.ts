@@ -229,6 +229,7 @@ function sendChatCompletion(
   messages: readonly ChatMessage[],
   signal: AbortSignal,
   responseByteLimit: number,
+  headersOnly: boolean,
 ): Promise<ChatResponse> {
   const body = JSON.stringify({
     model: provider.model,
@@ -252,7 +253,7 @@ function sendChatCompletion(
       { method: 'POST', headers, signal, agent: false },
       (response) => {
         const status = response.statusCode ?? 0;
-        if (status < 200 || status >= 300) {
+        if (headersOnly || status < 200 || status >= 300) {
           resolve({ status, retryAfter: response.headers['retry-after'] });
           response.destroy();
           return;
@@ -459,6 +460,7 @@ async function runProvider<T>(
           request.messages,
           signal,
           responseByteLimit,
+          warmup,
         );
       } catch (error) {
         void reportAttempt(
@@ -468,6 +470,20 @@ async function runProvider<T>(
               ? 'timeout'
               : 'transport_error',
         );
+      }
+
+      if (
+        warmup &&
+        response &&
+        response.status >= 200 &&
+        response.status < 300
+      ) {
+        void reportAttempt(response.status);
+        return {
+          value: request.validate(undefined),
+          provider: provider.name,
+          model: provider.model,
+        };
       }
 
       if (response?.body !== undefined) {

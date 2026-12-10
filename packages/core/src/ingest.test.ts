@@ -8,7 +8,7 @@ import {
   ImportFileVerificationError,
   windowsOpenedFilePath,
 } from './open-file-path.ts';
-import { runIngestCli } from '../../../scripts/ingest.mts';
+import { formatImportError, runIngestCli } from '../../../scripts/ingest.mts';
 
 test('runtime requires the app connection even when a migration URL exists', () => {
   expect(() =>
@@ -75,21 +75,55 @@ test('resolves an in-root file and rejects absolute, traversal and symlink escap
     };
     expect((await readImportSource(input)).chunks[0].text).toBe('Safe');
     await expect(
-      readImportSource({ ...input, relativePath: 'directory.md' }),
-    ).rejects.toThrow('regular import file');
+      readImportSource({ ...input, relativePath: 'directory.md' }).catch(
+        formatImportError,
+      ),
+    ).resolves.toBe('Select a regular import file.');
+    await expect(
+      readImportSource({ ...input, relativePath: 'missing.md' }).catch(
+        formatImportError,
+      ),
+    ).resolves.toBe('The selected import file does not exist.');
     for (const path of [
       join(outside, 'private.md'),
       '../outside/private.md',
+      '../outside/missing.md',
       'link/private.md',
     ]) {
       await expect(resolveImportPath(root, path)).rejects.toThrow();
       await expect(
-        readImportSource({ ...input, relativePath: path }),
-      ).rejects.toThrow();
+        readImportSource({ ...input, relativePath: path }).catch(
+          formatImportError,
+        ),
+      ).resolves.toBe(
+        'The selected file is outside ENGRAM_IMPORT_ROOT. Use a relative path inside it.',
+      );
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test.each([
+  { args: [] },
+  { args: ['--wrong-flag', 'synthetic-secret', 'file.md'] },
+  { args: ['--source-key', ' ', 'file.md'] },
+  { args: ['--source-key', 'fixture', 'file.md', 'extra'] },
+])('prints safe usage for invalid CLI arguments (%j)', async ({ args }) => {
+  await expect(runIngestCli(args, {}).catch(formatImportError)).resolves.toBe(
+    'Usage: pnpm ingest --source-key <key> <relative-path>.',
+  );
+});
+
+test('prints a specific message for missing import root configuration', async () => {
+  await expect(
+    runIngestCli(['--source-key', 'fixture', 'file.md'], {}).catch(
+      formatImportError,
+    ),
+  ).resolves.toBe('Set ENGRAM_IMPORT_ROOT to an accessible import directory.');
+  expect(formatImportError(new Error('synthetic-secret'))).toBe(
+    'Import failed. Check the CLI arguments, file, and runtime configuration.',
+  );
 });
 test.each([false, true])(
   'prints effective destinations before import and safe counts after it (local-only %s)',

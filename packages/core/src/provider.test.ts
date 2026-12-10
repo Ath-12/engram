@@ -84,6 +84,29 @@ test('all local warm-ups failing leaves a local-only import resumable', async ()
   expect(provider.attempts).toBe(1);
 });
 
+test('warm-up accepts a successful response without decoding the body', async () => {
+  const local = await startFakeProvider((res, index) => {
+    res.end(index === 0 ? 'Ollama is ready' : completion);
+  });
+  const onAttempt = vi.fn();
+  const provider = createImportProvider(
+    {
+      LLM_PROVIDERS: 'local',
+      LOCAL_BASE_URL: local.origin,
+      LOCAL_MODEL: 'test',
+    },
+    { onAttempt },
+  );
+  await provider.warmLocalProviders();
+  expect(onAttempt).toHaveBeenCalledWith(
+    expect.objectContaining({ status: 200 }),
+  );
+  await expect(provider.generate(request)).resolves.toMatchObject({
+    value: outcome,
+  });
+  expect(provider.attempts).toBe(2);
+});
+
 test('an outage following invalid output stays retryable for ingest', async () => {
   const mixed = await startFakeProvider((res, i) => {
     if (!i) res.end('invalid');

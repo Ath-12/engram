@@ -52,15 +52,57 @@ export class IngestError extends Error {
   }
 }
 
-export async function resolveImportPath(root: string, path: string) {
-  if (!root.trim() || !path.trim() || isAbsolute(path))
-    throw new Error('A relative import path and configured root are required.');
-  const [base, file] = await Promise.all([
-    realpath(root),
-    realpath(resolve(root, path)),
-  ]).catch(() => {
-    throw new Error('Import path unavailable.');
+const importInputMessages = {
+  arguments: 'Usage: pnpm ingest --source-key <key> <relative-path>.',
+  root: 'Set ENGRAM_IMPORT_ROOT to an accessible import directory.',
+  missing: 'The selected import file does not exist.',
+  outside:
+    'The selected file is outside ENGRAM_IMPORT_ROOT. Use a relative path inside it.',
+  regular: 'Select a regular import file.',
+  unreadable: 'Cannot read or verify the selected import file.',
+  reserved: 'Source keys beginning with manual: are reserved.',
+} as const;
+
+export class ImportInputError extends Error {
+  constructor(problem: keyof typeof importInputMessages) {
+    super(importInputMessages[problem]);
+  }
+}
+
+function importFileError(error: unknown): ImportInputError {
+  const code =
+    error instanceof Error && 'code' in error ? error.code : undefined;
+  return new ImportInputError(
+    code === 'ENOENT' || code === 'ENOTDIR' ? 'missing' : 'unreadable',
+  );
+}
+
+async function resolveImportRoot(root: string) {
+  if (!root.trim()) throw new ImportInputError('root');
+  const base = await realpath(root).catch(() => {
+    throw new ImportInputError('root');
   });
+  const rootStats = await stat(base).catch(() => {
+    throw new ImportInputError('root');
+  });
+  if (!rootStats.isDirectory()) throw new ImportInputError('root');
+  return base;
+}
+
+export async function resolveImportPath(root: string, path: string) {
+  return resolveImportTarget(await resolveImportRoot(root), path);
+}
+
+async function resolveImportTarget(base: string, path: string) {
+  if (!path.trim()) throw new ImportInputError('arguments');
+  if (isAbsolute(path)) throw new ImportInputError('outside');
+  const target = resolve(base, path);
+  if (target === base) throw new ImportInputError('regular');
+  assertInsideImportRoot(base, target);
+  const file = await realpath(target).catch((error: unknown) => {
+    throw importFileError(error);
+  });
+  if (file === base) throw new ImportInputError('regular');
   assertInsideImportRoot(base, file);
   return file;
 }
@@ -75,26 +117,20 @@ function assertInsideImportRoot(base: string, file: string) {
     isAbsolute(inside) ||
     !file.startsWith(prefix)
   )
-    throw new Error('File is outside the import directory.');
+    throw new ImportInputError('outside');
 }
 
 export async function readImportSource(input: IngestInput) {
-  if (!input.importRoot.trim())
-    throw new Error('A configured import directory is required.');
-  const root = await realpath(input.importRoot).catch(() => {
-    throw new Error('Import path unavailable.');
-  });
-  const path = await resolveImportPath(root, input.relativePath);
+  const root = await resolveImportRoot(input.importRoot);
+  const path = await resolveImportTarget(root, input.relativePath);
   try {
-    if (!(await stat(path)).isFile())
-      throw new Error('Select a regular import file.');
+    if (!(await stat(path)).isFile()) throw new ImportInputError('regular');
     const file = await open(
       path,
       constants.O_RDONLY | (constants.O_NONBLOCK ?? 0),
     );
     try {
-      if (!(await file.stat()).isFile())
-        throw new Error('Select a regular import file.');
+      if (!(await file.stat()).isFile()) throw new ImportInputError('regular');
       const openedPath = await openedFilePath(file.fd);
       assertInsideImportRoot(root, openedPath);
       return prepareSource(
@@ -106,8 +142,7 @@ export async function readImportSource(input: IngestInput) {
       await file.close();
     }
   } catch (error) {
-    if (error instanceof Error && 'code' in error)
-      throw new Error('Cannot read or verify the selected file.');
+    if (error instanceof Error && 'code' in error) throw importFileError(error);
     throw error;
   }
 }
@@ -213,7 +248,7 @@ export async function ingestSource(
   { pool, embed, createProvider }: IngestRuntime,
 ) {
   if (input.sourceKey.startsWith('manual:'))
-    throw new Error('Reserved manual source key.');
+    throw new ImportInputError('reserved');
   const source = await readImportSource(input);
   const { id, label } = await withTransaction(pool, (db) =>
     openSourceVersion(db, source, basename(input.relativePath)),

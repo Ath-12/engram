@@ -214,6 +214,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - My judgement: Checked: ran `pnpm distil:smoke` on the synthetic sales call. Groq returned 2 notes, each with a word-for-word source quote and prompt version distillation-v1, and the "first-time outreach" condition survived. I changed Codex's plan to keep valid notes and flag only the bad ones, because rejecting a whole response for one bad quote wastes Groq's 200k-token daily limit. Still open: tested on one synthetic transcript only, so quality on real calls is unknown until T08.
 - Screenshot: [P9 distillation smoke](screenshots/2026-12-09%20codex-engram-distillation.png)
 
+## 2026-12-09 — Hosted storage migrations
+
+- Date: 2026-12-09
+- Stage: Build
+- Title: Apply and verify Engram storage migrations
+- Model / effort: GPT-6 / not reported
+- Why: Apply the committed storage schema to the configured database using the documented bootstrap and owner migration path.
+- Codex features used: PowerShell prerequisite checks, the pnpm migration runner, and read-only PostgreSQL checks.
+- What was asked: Bootstrap as required, apply migrations using the direct URL from .env.local, and verify the schema and filename/hash ledger without exposing credentials or caching on C:.
+- What was produced: After Atharva configured the app credential, ran pnpm db:migrate against the direct owner connection. Applied 0001_storage.sql and 0002_app_grants.sql. Verified the engram schema and both SHA-256 ledger rows. A read-only check on the pooled app connection confirmed engram_app could log in and lacked schema CREATE and database CREATE and TEMP privileges.
+- Commits / PR:
+- My judgement:
+- Screenshot:
+
 ## 2026-12-09 — Local TypeScript embeddings (T07)
 
 - Date: 2026-12-09
@@ -269,3 +283,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16)
 - My judgement:
 - Screenshot:
+
+## 2026-12-11 — First real ingest
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: First real ingest
+- Model / effort: GPT-6 for evidence logging. The ingest was run manually.
+- Why: Verify that the merged ingest pipeline can complete on a real transcript with the configured providers.
+- Codex features used: Workspace evidence logging and screenshot linking. Atharva ran the ingest CLI.
+- What was asked: Record the first real ingest and its provider outcomes.
+- What was produced: Source `9e2dc791` completed with 11 chunks, 44 notes, and 4,082 original tokens. The CLI reported 20 provider calls, including one skipped Ollama warm-up, eleven Groq HTTP 200s, and eight Groq HTTP 429s handled by automatic retries.
+- Commits / PR: [P11 ingest PR](https://github.com/Ath-12/engram/pull/16) · [P11 close-out branch](https://github.com/Ath-12/engram/tree/codex/p11-closeout)
+- My judgement: Checked: I ran pnpm ingest myself on one real transcript, about 4,000 tokens, and got 11 chunks and 44 notes; the Ollama warm-up was skipped and reported, and Groq rate limits were retried without my help. Still open: 44 notes from 4,000 tokens may be too fine-grained, and I haven't read the notes for quality yet.
+- Screenshot: [First real ingest](screenshots/2026-12-11_build_first-real-ingest.png)
