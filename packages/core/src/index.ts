@@ -1,4 +1,6 @@
 export const projectName = 'Engram';
+export { searchMemory } from './search.ts';
+export type { SearchInput, SearchRuntime, SearchResult } from './search.ts';
 export { ingestSource, addManualNote, IngestError } from './ingest.ts';
 export type { IngestInput, IngestRuntime, ManualNoteInput } from './ingest.ts';
 export { createIngestPool } from './ingest-store.ts';

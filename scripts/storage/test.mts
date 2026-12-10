@@ -13,6 +13,8 @@ import {
   verifyVectorOutsideSearchPath,
 } from './ingest-checks.mts';
 
+import { verifyBrainScopedSearch } from './search-checks.mts';
+
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
 const database = 'engram_fixture';
@@ -60,6 +62,7 @@ async function verifyMigrations(owner: Client) {
     '0001_storage.sql',
     '0002_app_grants.sql',
     '0003_ingest.sql',
+    '0004_contradictions.sql',
   ];
   try {
     const result = await Promise.all([
@@ -103,11 +106,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0004_rollback_probe.sql', directory),
+      new URL('0005_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0005_fail.sql', directory),
+      new URL('0006_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -278,6 +281,9 @@ async function verifyRuntime(app: Client) {
     "UPDATE engram.embeddings SET model_id = 'changed'",
     "UPDATE engram.embeddings SET model_revision = 'changed'",
     "UPDATE engram.embeddings SET pooling = 'changed'",
+    'DELETE FROM engram.contradictions',
+    'UPDATE engram.contradictions SET rationale=rationale',
+    'INSERT INTO engram.contradictions DEFAULT VALUES',
     'DELETE FROM engram.note_provenance',
     'TRUNCATE engram.note_provenance',
     'SELECT * FROM engram.chunk_reviews',
@@ -353,6 +359,7 @@ try {
     ssl: false,
   });
   try {
+    await verifyBrainScopedSearch(pool, owner);
     await verifyIngestPipeline(pool, owner);
     await verifyManualNotes(pool);
     await verifyVectorOutsideSearchPath(pool, admin);

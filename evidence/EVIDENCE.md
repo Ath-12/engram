@@ -297,3 +297,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [P11 ingest PR](https://github.com/Ath-12/engram/pull/16) · [P11 close-out branch](https://github.com/Ath-12/engram/tree/codex/p11-closeout)
 - My judgement: Checked: I ran pnpm ingest myself on one real transcript, about 4,000 tokens, and got 11 chunks and 44 notes; the Ollama warm-up was skipped and reported, and Groq rate limits were retried without my help. Still open: 44 notes from 4,000 tokens may be too fine-grained, and I haven't read the notes for quality yet.
 - Screenshot: [First real ingest](screenshots/2026-12-11_build_first-real-ingest.png)
+
+## 2026-12-11 — T09 brain-scoped search
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Brain-scoped search and local P4 evaluation
+- Model / effort: gpt-6.2-astra / high
+- Why: Give agents cited notes from one relevant brain and measure retrieval as corpus coverage grows.
+- Codex features used: Source inspection on main, approved implementation plan, TypeScript and SQL editing, Vitest, and disposable PostgreSQL integration tests.
+- What was asked: Route a locally embedded query, rerank within one brain, expose each note's scores and evidence, and run the 30-query evaluation locally with aggregate-only reporting.
+- What was produced: Core search with deterministic routing and ranking, read-only contradiction lookup, and a local eval runner with frozen fact matching. Lint, 164 Vitest tests, one pytest test, and the storage suite including synthetic evaluation passed. Migration 0004 was tested on disposable PostgreSQL. The Neon apply and first real evaluation await post-merge execution by Atharva.
+- Commits / PR: Local branch `codex/engram-search`, commit `feat(core): add brain-scoped search and retrieval evaluation`.
+- My judgement:
+- Screenshot:
