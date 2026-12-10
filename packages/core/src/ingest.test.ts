@@ -1,15 +1,58 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIngestPool } from './ingest-store.ts';
 import { readImportSource, resolveImportPath } from './ingest.ts';
+import {
+  ImportFileVerificationError,
+  windowsOpenedFilePath,
+} from './open-file-path.ts';
 import { runIngestCli } from '../../../scripts/ingest.mts';
 
 test('runtime requires the app connection even when a migration URL exists', () => {
   expect(() =>
     createIngestPool({ DATABASE_URL_DIRECT: 'postgres://unused' }),
   ).toThrow('DATABASE_URL is required');
+});
+test('uses PowerShell 7 when it verifies the file handle', async () => {
+  const readPath = vi.fn().mockResolvedValue('\\\\?\\E:\\imports\\note.txt');
+  await expect(windowsOpenedFilePath(4, readPath)).resolves.toBe(
+    'E:\\imports\\note.txt',
+  );
+  expect(readPath.mock.calls).toEqual([['pwsh.exe', 4]]);
+});
+
+test('uses Windows PowerShell when PowerShell 7 is unavailable', async () => {
+  const readPath = vi
+    .fn()
+    .mockRejectedValueOnce(
+      Object.assign(new Error('not found'), { code: 'ENOENT' }),
+    )
+    .mockResolvedValueOnce('\\\\?\\UNC\\server\\imports\\note.txt');
+  await expect(windowsOpenedFilePath(4, readPath)).resolves.toBe(
+    '\\\\server\\imports\\note.txt',
+  );
+  expect(readPath.mock.calls).toEqual([
+    ['pwsh.exe', 4],
+    ['powershell.exe', 4],
+  ]);
+});
+
+test('fails clearly when neither shell verifies the handle', async () => {
+  const readPath = vi
+    .fn()
+    .mockResolvedValueOnce('')
+    .mockRejectedValueOnce(new Error('blocked'));
+  const result = windowsOpenedFilePath(4, readPath);
+  await expect(result).rejects.toBeInstanceOf(ImportFileVerificationError);
+  await expect(result).rejects.toThrow(
+    'PowerShell 7 (pwsh.exe) or Windows PowerShell 5.1 (powershell.exe)',
+  );
+  expect(readPath.mock.calls).toEqual([
+    ['pwsh.exe', 4],
+    ['powershell.exe', 4],
+  ]);
 });
 test('resolves an in-root file and rejects absolute, traversal and symlink escapes', async () => {
   const cache = fileURLToPath(new URL('../../../.cache/', import.meta.url));

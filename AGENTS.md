@@ -57,7 +57,7 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm lint` runs ESLint, strict TypeScript checks, and Prettier checks on the scaffold.
 - `pnpm eval` loads the P4 golden set. T09 connects it to retrieval.
 - `pnpm ingest --source-key <key> <relative-path>` imports one file under `ENGRAM_IMPORT_ROOT` using the pooled app connection. It prints destinations before reading the file, then completed chunks, accepted notes, original source tokens and provider attempts made by this invocation (including warm-ups and retries).
-  File import verifies the opened handle before reading. Use PowerShell 7 on Windows or a mounted `/proc` on Linux.
+  File import verifies the opened handle before reading. On Windows it tries PowerShell 7, then Windows PowerShell 5.1. On Linux it uses `/proc`.
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.
 - `node scripts/check-gitignore.mjs` checks ignore rules and tracked paths without opening any private files. Keep the real corpus in `E:\engram-data` outside the checkout.
 

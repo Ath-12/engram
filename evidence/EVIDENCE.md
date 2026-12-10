@@ -255,3 +255,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16), [reviewed head](https://github.com/Ath-12/engram/commit/9b4341ebbf6246c739a2e628520b759f71905937), [CI](https://github.com/Ath-12/engram/actions/runs/48597689186)
 - My judgement:
 - Screenshot: [Ingest lease race review](screenshots/2026-12-11_review_ingest-lease-race.png)
+
+## 2026-12-11 — Windows PowerShell file verification fallback
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Windows PowerShell file verification fallback
+- Model / effort: gpt-6.2-sol / high
+- Why: Keep verified file imports available to Windows users with the built-in shell.
+- Codex features used: Source editing, Vitest, a local Windows shell selection check, and the disposable Postgres suite.
+- What was asked: Try PowerShell 7 first, fall back to Windows PowerShell 5.1, and give a clear error if neither can verify the file.
+- What was produced: Tested shell preference, fallback, and safe failure. A real import succeeded with Windows PowerShell 5.1 as the only available verifier. The real CLI reported the verification failure with both shells absent. Local lint, 154 Vitest tests, one pytest test, and the storage suite passed.
+- Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16)
+- My judgement:
+- Screenshot:

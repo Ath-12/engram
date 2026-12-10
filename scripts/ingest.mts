@@ -3,6 +3,7 @@ import { createImportProvider } from '../packages/core/src/provider.ts';
 import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
 import { createIngestPool } from '../packages/core/src/ingest-store.ts';
 import { ingestSource, IngestError } from '../packages/core/src/ingest.ts';
+import { ImportFileVerificationError } from '../packages/core/src/open-file-path.ts';
 
 export function formatDestinations(
   providers: readonly string[],
@@ -71,7 +72,9 @@ if (
     console.error(
       error instanceof IngestError
         ? `Source ${error.sourceId}: ${error.message} Retryable: ${error.retryable}.`
-        : 'Import failed. Check the CLI arguments, file, and runtime configuration.',
+        : error instanceof ImportFileVerificationError
+          ? error.message
+          : 'Import failed. Check the CLI arguments, file, and runtime configuration.',
     );
     process.exitCode = 1;
   });
