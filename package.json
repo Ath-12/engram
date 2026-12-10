@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "pnpm -r test",
+    "test:embeddings": "node --experimental-transform-types --disable-warning=ExperimentalWarning --test packages/core/src/embed.local.ts",
     "test:storage": "node --experimental-strip-types scripts/storage/test.mts",
     "db:migrate": "node --experimental-strip-types scripts/storage/migrate.mts",
     "llm:smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/llm-smoke.mts",
