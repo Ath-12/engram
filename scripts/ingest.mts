@@ -1,0 +1,81 @@
+import { pathToFileURL } from 'node:url';
+import { createImportProvider } from '../packages/core/src/provider.ts';
+import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
+import { createIngestPool } from '../packages/core/src/ingest-store.ts';
+import { ingestSource, IngestError } from '../packages/core/src/ingest.ts';
+import { ImportFileVerificationError } from '../packages/core/src/open-file-path.ts';
+
+export function formatDestinations(
+  providers: readonly string[],
+  databaseUrl: string,
+) {
+  const host = new URL(databaseUrl).hostname;
+  const storage = host.endsWith('.neon.tech')
+    ? 'Neon (' + host + ')'
+    : 'Postgres (' + host + ')';
+  return (
+    'Before import: ' +
+    providers.join(' → ') +
+    ' may receive source chunks, which together can contain the entire file. Embeddings run locally. ' +
+    storage +
+    ' stores notes, vectors, source references, and counts.'
+  );
+}
+export function formatImportCounts(
+  result: Awaited<ReturnType<typeof ingestSource>>,
+) {
+  return [
+    result.status,
+    'source ' + result.sourceId,
+    'chunks ' + result.completedChunks,
+    'notes ' + result.noteCount,
+    'original tokens ' + result.originalTokens,
+    'provider calls this run ' + result.providerCalls,
+  ].join(' | ');
+}
+export async function runIngestCli(
+  args: string[],
+  env = process.env,
+  write = (line: string) => console.log(line),
+  run = ingestSource,
+) {
+  const [flag, sourceKey, relativePath] = args;
+  if (
+    args.length !== 3 ||
+    flag !== '--source-key' ||
+    !sourceKey ||
+    !relativePath ||
+    !env.ENGRAM_IMPORT_ROOT
+  )
+    throw new Error(
+      'Usage: pnpm ingest --source-key <key> <relative-path> with ENGRAM_IMPORT_ROOT configured.',
+    );
+  const provider = createImportProvider(env);
+  const pool = createIngestPool(env);
+  try {
+    write(formatDestinations(provider.destinations, env.DATABASE_URL!));
+    const result = await run(
+      { sourceKey, relativePath, importRoot: env.ENGRAM_IMPORT_ROOT },
+      { pool, embed: createLocalEmbedder(), createProvider: () => provider },
+    );
+    write(formatImportCounts(result));
+  } finally {
+    await pool.end();
+  }
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  runIngestCli(process.argv.slice(2)).catch((error: unknown) => {
+    console.error(
+      error instanceof IngestError
+        ? `Source ${error.sourceId}: ${error.message} Retryable: ${error.retryable}.`
+        : error instanceof ImportFileVerificationError
+          ? error.message
+          : 'Import failed. Check the CLI arguments, file, and runtime configuration.',
+    );
+    process.exitCode = 1;
+  });
+}

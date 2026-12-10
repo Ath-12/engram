@@ -6,6 +6,12 @@ import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg, { type Client } from 'pg';
 import { applyMigrations, migrationDirectory } from './migrations.mts';
+import {
+  verifyIngestPipeline,
+  verifyLeaseExpiryWhileBlocked,
+  verifyManualNotes,
+  verifyVectorOutsideSearchPath,
+} from './ingest-checks.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
@@ -50,7 +56,11 @@ async function connectWhenReady() {
 async function verifyMigrations(owner: Client) {
   const secondOwner = databaseClient('engram_migrator');
   await secondOwner.connect();
-  const expected = ['0001_storage.sql', '0002_app_grants.sql'];
+  const expected = [
+    '0001_storage.sql',
+    '0002_app_grants.sql',
+    '0003_ingest.sql',
+  ];
   try {
     const result = await Promise.all([
       applyMigrations(owner),
@@ -93,11 +103,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0003_rollback_probe.sql', directory),
+      new URL('0004_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0004_fail.sql', directory),
+      new URL('0005_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -270,6 +280,16 @@ async function verifyRuntime(app: Client) {
     "UPDATE engram.embeddings SET pooling = 'changed'",
     'DELETE FROM engram.note_provenance',
     'TRUNCATE engram.note_provenance',
+    'SELECT * FROM engram.chunk_reviews',
+    "UPDATE engram.chunk_reviews SET reason = 'Changed'",
+    'DELETE FROM engram.chunk_reviews',
+    "UPDATE engram.brains SET name = 'Changed'",
+    'UPDATE engram.note_brain_memberships SET brain_id = NULL',
+    'DELETE FROM engram.note_brain_memberships',
+    'UPDATE engram.library_state SET singleton = false',
+    'DELETE FROM engram.library_state',
+    'UPDATE engram.manual_requests SET locator = NULL',
+    'DELETE FROM engram.manual_requests',
     'CREATE SCHEMA forbidden',
     'CREATE TABLE engram.forbidden (id int)',
     'CREATE TABLE public.forbidden (id int)',
@@ -324,6 +344,23 @@ try {
   app = databaseClient('engram_app');
   await app.connect();
   await verifyRuntime(app);
+  const pool = new pg.Pool({
+    host: '127.0.0.1',
+    port,
+    user: 'engram_app',
+    password,
+    database,
+    ssl: false,
+  });
+  try {
+    await verifyIngestPipeline(pool, owner);
+    await verifyManualNotes(pool);
+    await verifyVectorOutsideSearchPath(pool, admin);
+    await verifyLeaseExpiryWhileBlocked(pool, owner);
+    console.log('T08 file, lease, publication and manual-note checks passed.');
+  } finally {
+    await pool.end();
+  }
   await owner.query('CREATE TABLE engram.owner_ddl_probe (id int)');
   await owner.query('DROP TABLE engram.owner_ddl_probe');
   console.log('Storage fixture passed.');

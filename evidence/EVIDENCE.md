@@ -227,3 +227,45 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: T07 build commit on codex/engram-embeddings.
 - My judgement: Checked: I ran pnpm test:embeddings myself. It first failed because MODEL_CACHE_DIR was not set, which showed the guard refuses to fall back to C: instead of silently downloading there; after I set an E: folder it passed in 6.8 s. I asked Codex to make the 257-piece test prove the final qualifier sits beyond token 256, so truncation would really have lost it, and to point every Hugging Face cache variable at E:. Still open: the real-model test reads the shell environment, not .env.local; CI runs only the fake-based tests; and repeat-vector equality is verified on this CPU only.
 - Screenshot: [Local model test](screenshots/test%20embeddings.png)
+
+## 2026-12-10 — Resumable ingest and manual notes (T08)
+
+- Date: 2026-12-10
+- Stage: Build
+- Title: Resumable ingest and manual notes
+- Model / effort: gpt-6.2-astra / high
+- Why: Preserve completed work across provider outages and crashes while making a source searchable only after its accepted notes and vectors are ready.
+- Codex features used: Source inspection, Git stash and branch verification, TypeScript implementation, fake-provider tests, and a disposable Postgres and pgvector fixture.
+- What was asked: Connect T04, T06, T07 and T03, use short claims outside model calls, publish to Inbox atomically, support manual notes, and report import destinations and counts.
+- What was produced: An ingest CLI and core APIs using the app connection. A terminated worker left two of four chunks checkpointed. A fresh invocation processed only the last two after lease expiry. An independent client could lock the rows during inference and returned processing without generating a second time. Publication rollback, duplicate replay, independent files, review flags, local warm-up, manual request replay and the 256/257 boundary passed. Local verification passed with `pnpm lint`, `pnpm test` (151 Vitest tests and one pytest test), and `pnpm test:storage`. Migration 0003 was applied to the disposable fixture. Apply it to Neon with `pnpm db:migrate` after merge.
+- Commits / PR: [Build commit](https://github.com/Ath-12/engram/commit/5a40f956d52a36d2753208bf8b41e01cd7caf0d9) · [PR #16](https://github.com/Ath-12/engram/pull/16)
+- My judgement: Checked: I ran pnpm test:storage myself against the disposable Postgres and it passed, including the crash-after-chunk-2 resume and duplicate-import cases. I made three calls on the design: skip a failed local endpoint and report it instead of blocking the import while Groq is healthy; publish valid notes with durable review flags instead of holding the whole source; and no database lock held across model calls, which Codex replaced with a renewable lease. Still open: migration 0003 is not yet applied to Neon, and no real transcript has been ingested yet. The review thread reproduced a lease race (an expired worker could still checkpoint after a lock wait) and a pgvector search-path failure; I required a failing regression test before each fix.
+- Screenshot: [Disposable Postgres test](screenshots/2026-12-10_build_ingest-storage.png)
+
+## 2026-12-11 — Review P11 resumable ingest
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P11 resumable ingest
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify T08 acceptance and check whether the ingest pipeline is ready to merge.
+- Codex features used: Git diff inspection, GitHub CI verification, local test runs, disposable Postgres fixtures, and in-memory mutation testing.
+- What was asked: Review acceptance, lease expiry and renewal, concurrent workers, atomic publication, error handling, input security, grants, and CI hygiene.
+- What was produced: All T08 scenarios passed the committed synthetic storage suite. Separate checks reproduced expired renewals and checkpoints after row-lock waits and an embedding insert failure when pgvector is outside public. The storage suite still passed with the renewal timer delayed past the lease and the library revision increment disabled. Local lint, general tests, storage tests, and hosted CI passed on the reviewed code. The review pass made no implementation changes. The approved follow-up locked each claimed row before testing expiry, removed the explicit pgvector cast, verified the opened file handle, preserved the original error when releasing a lease failed, and narrowed the app grants. The new lease regression first reported [true, true] for expired checkpoint and renewal attempts. The pgvector regression first failed with SQLSTATE 42704. Both passed after the fixes. The suite now exercises the automatic heartbeat and the library revision change.
+- Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16), [reviewed head](https://github.com/Ath-12/engram/commit/9b4341ebbf6246c739a2e628520b759f71905937), [CI](https://github.com/Ath-12/engram/actions/runs/48597689186)
+- My judgement:
+- Screenshot: [Ingest lease race review](screenshots/2026-12-11_review_ingest-lease-race.png)
+
+## 2026-12-11 — Windows PowerShell file verification fallback
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Windows PowerShell file verification fallback
+- Model / effort: gpt-6.2-sol / high
+- Why: Keep verified file imports available to Windows users with the built-in shell.
+- Codex features used: Source editing, Vitest, a local Windows shell selection check, and the disposable Postgres suite.
+- What was asked: Try PowerShell 7 first, fall back to Windows PowerShell 5.1, and give a clear error if neither can verify the file.
+- What was produced: Tested shell preference, fallback, and safe failure. A real import succeeded with Windows PowerShell 5.1 as the only available verifier. The real CLI reported the verification failure with both shells absent. Local lint, 154 Vitest tests, one pytest test, and the storage suite passed.
+- Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16)
+- My judgement:
+- Screenshot:
