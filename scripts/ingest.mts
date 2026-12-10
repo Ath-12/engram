@@ -2,7 +2,11 @@ import { pathToFileURL } from 'node:url';
 import { createImportProvider } from '../packages/core/src/provider.ts';
 import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
 import { createIngestPool } from '../packages/core/src/ingest-store.ts';
-import { ingestSource, IngestError } from '../packages/core/src/ingest.ts';
+import {
+  ingestSource,
+  IngestError,
+  ImportInputError,
+} from '../packages/core/src/ingest.ts';
 import { ImportFileVerificationError } from '../packages/core/src/open-file-path.ts';
 
 export function formatDestinations(
@@ -43,13 +47,11 @@ export async function runIngestCli(
   if (
     args.length !== 3 ||
     flag !== '--source-key' ||
-    !sourceKey ||
-    !relativePath ||
-    !env.ENGRAM_IMPORT_ROOT
+    !sourceKey?.trim() ||
+    !relativePath?.trim()
   )
-    throw new Error(
-      'Usage: pnpm ingest --source-key <key> <relative-path> with ENGRAM_IMPORT_ROOT configured.',
-    );
+    throw new ImportInputError('arguments');
+  if (!env.ENGRAM_IMPORT_ROOT?.trim()) throw new ImportInputError('root');
   const provider = createImportProvider(env);
   const pool = createIngestPool(env);
   try {
@@ -64,18 +66,23 @@ export async function runIngestCli(
   }
 }
 
+export function formatImportError(error: unknown): string {
+  if (error instanceof IngestError)
+    return `Source ${error.sourceId}: ${error.message} Retryable: ${error.retryable}.`;
+  if (
+    error instanceof ImportInputError ||
+    error instanceof ImportFileVerificationError
+  )
+    return error.message;
+  return 'Import failed. Check the CLI arguments, file, and runtime configuration.';
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   runIngestCli(process.argv.slice(2)).catch((error: unknown) => {
-    console.error(
-      error instanceof IngestError
-        ? `Source ${error.sourceId}: ${error.message} Retryable: ${error.retryable}.`
-        : error instanceof ImportFileVerificationError
-          ? error.message
-          : 'Import failed. Check the CLI arguments, file, and runtime configuration.',
-    );
+    console.error(formatImportError(error));
     process.exitCode = 1;
   });
 }
