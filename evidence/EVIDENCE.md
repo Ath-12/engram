@@ -225,5 +225,5 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Pin quantized MiniLM, limit caches to E:, enforce the 256-piece budget including special tokens, and re-distil oversized generated notes once with their evidence and qualifications preserved.
 - What was produced: The Node embedder and T06 rewrite adapter passed lint, 144 Vitest tests, and one pytest test. The separate test:embeddings command downloaded the pinned public model without a token and verified the 256/257-piece boundary, both qualifier-loss cases, and repeatable normalized 384-component vectors. CI runs the unit tests. The real-model test runs locally. No Neon access was needed.
 - Commits / PR: T07 build commit on codex/engram-embeddings.
-- My judgement:
-- Screenshot:
+- My judgement: Checked: I ran pnpm test:embeddings myself. It first failed because MODEL_CACHE_DIR was not set, which showed the guard refuses to fall back to C: instead of silently downloading there; after I set an E: folder it passed in 6.8 s. I asked Codex to make the 257-piece test prove the final qualifier sits beyond token 256, so truncation would really have lost it, and to point every Hugging Face cache variable at E:. Still open: the real-model test reads the shell environment, not .env.local; CI runs only the fake-based tests; and repeat-vector equality is verified on this CPU only.
+- Screenshot: [Local model test](screenshots/test%20embeddings.png)
