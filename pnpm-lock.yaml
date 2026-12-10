@@ -252,6 +252,9 @@ importers:
       js-tiktoken:
         specifier: 1.0.21
         version: 1.0.21
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
 
   packages/mcp: {}
 

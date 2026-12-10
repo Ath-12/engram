@@ -1,0 +1,320 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { countTokens, tokenizerName } from './tokenizer.ts';
+import type { ManualNoteInput } from './ingest.ts';
+import pg, { type Pool, type PoolClient } from 'pg';
+import type { PreparedSource } from './source.ts';
+import { embeddingModel } from './embed.node.ts';
+
+export function createIngestPool(env = process.env) {
+  if (!env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required.');
+  return new pg.Pool({ connectionString: env.DATABASE_URL });
+}
+
+export async function withTransaction<T>(
+  pool: Pool,
+  work: (db: PoolClient) => Promise<T>,
+) {
+  const db = await pool.connect();
+  let discard = false;
+  try {
+    await db.query('BEGIN');
+    const result = await work(db);
+    await db.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await db.query('ROLLBACK');
+    } catch {
+      discard = true;
+    }
+    throw error;
+  } finally {
+    db.release(discard);
+  }
+}
+
+export async function openSourceVersion(
+  db: PoolClient,
+  source: PreparedSource,
+  label: string,
+) {
+  const args = [source.sourceKey, Buffer.from(source.contentSha256, 'hex')];
+  const created = await db.query<{ id: string }>(
+    `
+    INSERT INTO engram.sources(source_key,content_sha256,display_label,original_token_count,tokenizer,ingest_state)
+    VALUES ($1,$2,$3,$4,$5,'processing') ON CONFLICT (source_key,content_sha256) DO NOTHING RETURNING id`,
+    [...args, label, source.originalTokenCount, source.tokenizer],
+  );
+  if (!created.rowCount) {
+    const existing = await db.query<{ id: string; display_label: string }>(
+      `
+      SELECT id,display_label FROM engram.sources WHERE source_key=$1 AND content_sha256=$2`,
+      args,
+    );
+    return { id: existing.rows[0].id, label: existing.rows[0].display_label };
+  }
+  const id = created.rows[0].id;
+  for (const chunk of source.chunks) {
+    const { startByte, endByte, heading, timestamp } = chunk.locator;
+    await db.query(
+      `INSERT INTO engram.chunks(source_id,ordinal,start_byte,end_byte,heading,start_ms,end_ms,token_count,fingerprint_sha256)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [
+        id,
+        chunk.ordinal,
+        startByte,
+        endByte,
+        heading,
+        timestamp?.startMs,
+        timestamp?.endMs,
+        chunk.tokenCount,
+        Buffer.from(chunk.fingerprintSha256, 'hex'),
+      ],
+    );
+  }
+  return { id, label };
+}
+
+export interface ChunkClaim {
+  id: string;
+  ordinal: number;
+  token: string;
+  fingerprint: string;
+}
+
+export async function claimNextChunk(pool: Pool, sourceId: string) {
+  // Every caller targets the same earliest unfinished chunk, even when it is busy.
+  const result = await pool.query<ChunkClaim>(
+    `UPDATE engram.chunks
+    SET claim_token=gen_random_uuid(), claim_expires_at=clock_timestamp()+interval '5 minutes', processing_state='processing'
+    WHERE id=(SELECT id FROM engram.chunks WHERE source_id=$1 AND processing_state <> 'complete' ORDER BY ordinal LIMIT 1)
+    AND processing_state <> 'complete' AND (claim_token IS NULL OR claim_expires_at <= clock_timestamp())
+    RETURNING id,ordinal, claim_token AS token, encode(fingerprint_sha256,'hex') AS fingerprint`,
+    [sourceId],
+  );
+  return result.rows[0];
+}
+
+export async function renewChunkClaim(pool: Pool, claim: ChunkClaim) {
+  const result = await pool.query(
+    `UPDATE engram.chunks SET claim_expires_at=clock_timestamp()+interval '5 minutes'
+    WHERE id=$1 AND claim_token=$2 AND claim_expires_at > clock_timestamp()`,
+    [claim.id, claim.token],
+  );
+  return result.rowCount === 1;
+}
+export async function releaseChunkClaim(pool: Pool, claim: ChunkClaim) {
+  await pool.query(
+    `UPDATE engram.chunks SET processing_state='pending', claim_token=NULL,claim_expires_at=NULL
+    WHERE id=$1 AND claim_token=$2`,
+    [claim.id, claim.token],
+  );
+}
+
+export interface EmbeddedNote {
+  text: string;
+  startByte: number;
+  endByte: number;
+  vector: number[];
+  promptVersion?: string;
+}
+export interface ReviewFlag {
+  reason: string;
+  details: object;
+}
+export interface ChunkOutput {
+  notes: EmbeddedNote[];
+  flags: ReviewFlag[];
+  provider?: string;
+  model?: string;
+}
+
+export async function storeNoteWithEmbedding(
+  db: PoolClient,
+  sourceId: string,
+  chunkId: string,
+  note: EmbeddedNote,
+  method: 'manual' | 'distilled',
+) {
+  const {
+    rows: [{ id }],
+  } = await db.query<{ id: string }>(
+    `INSERT INTO engram.memory_notes(text,creation_method,prompt_revision)
+    VALUES ($1,$2,$3) RETURNING id`,
+    [note.text, method, note.promptVersion],
+  );
+  await db.query(
+    `INSERT INTO engram.note_provenance(note_id,source_id,chunk_id,span_start_byte,span_end_byte) VALUES ($1,$2,$3,$4,$5)`,
+    [id, sourceId, chunkId, note.startByte, note.endByte],
+  );
+  await db.query(
+    `INSERT INTO engram.embeddings(note_id,model_id,model_revision,pooling,embedding) VALUES ($1,$2,$3,$4,$5::vector)`,
+    [
+      id,
+      embeddingModel.id,
+      embeddingModel.revision,
+      embeddingModel.pooling,
+      JSON.stringify(note.vector),
+    ],
+  );
+  return id;
+}
+
+export async function checkpointChunk(
+  pool: Pool,
+  sourceId: string,
+  claim: ChunkClaim,
+  output: ChunkOutput,
+) {
+  await withTransaction(pool, async (db) => {
+    const fenced = await db.query(
+      `UPDATE engram.chunks SET processing_state='complete',provider=$4,model=$5,claim_token=NULL,claim_expires_at=NULL
+      WHERE id=$1 AND source_id=$2 AND claim_token=$3 AND claim_expires_at>clock_timestamp()`,
+      [claim.id, sourceId, claim.token, output.provider, output.model],
+    );
+    if (!fenced.rowCount) throw new Error('Chunk claim expired.');
+    for (const note of output.notes)
+      await storeNoteWithEmbedding(db, sourceId, claim.id, note, 'distilled');
+    for (const flag of output.flags)
+      await db.query(
+        `INSERT INTO engram.chunk_reviews(chunk_id,reason,details) VALUES ($1,$2,$3)`,
+        [claim.id, flag.reason, flag.details],
+      );
+  });
+}
+
+export async function publishSource(db: PoolClient, sourceId: string) {
+  const source = await db.query(
+    `SELECT ingest_state FROM engram.sources WHERE id=$1 FOR UPDATE`,
+    [sourceId],
+  );
+  if (source.rows[0].ingest_state === 'published') return false;
+  const pending = await db.query(
+    `SELECT 1 FROM engram.chunks WHERE source_id=$1 AND processing_state <> 'complete' LIMIT 1`,
+    [sourceId],
+  );
+  if (pending.rowCount) return false;
+  const missing = await db.query(
+    `SELECT 1 FROM engram.note_provenance p WHERE p.source_id=$1 AND
+    NOT EXISTS (SELECT 1 FROM engram.embeddings e WHERE e.note_id=p.note_id AND e.is_active) LIMIT 1`,
+    [sourceId],
+  );
+  if (missing.rowCount)
+    throw new Error('Source contains a note without an active vector.');
+  await db.query(
+    `INSERT INTO engram.note_brain_memberships (note_id,brain_id)
+    SELECT DISTINCT p.note_id,(SELECT id FROM engram.brains WHERE name='Inbox') FROM engram.note_provenance p WHERE p.source_id=$1`,
+    [sourceId],
+  );
+  await db.query(
+    `UPDATE engram.sources SET ingest_state='published',published_at=now() WHERE id=$1`,
+    [sourceId],
+  );
+  await db.query(
+    'UPDATE engram.library_state SET revision=revision+1 WHERE singleton',
+  );
+  return true;
+}
+
+export async function readImportResult(
+  db: Pool | PoolClient,
+  sourceId: string,
+) {
+  const result = await db.query<{
+    sourceId: string;
+    status: 'processing' | 'complete';
+    originalTokens: number;
+    completedChunks: number;
+    noteCount: number;
+  }>(
+    `
+    SELECT id AS "sourceId", CASE WHEN ingest_state='published' THEN 'complete' ELSE 'processing' END AS status,
+    original_token_count AS "originalTokens", (SELECT count(*)::int FROM engram.chunks WHERE source_id=s.id AND processing_state='complete') AS "completedChunks",
+    (SELECT count(DISTINCT note_id)::int FROM engram.note_provenance WHERE source_id=s.id) AS "noteCount"
+    FROM engram.sources s WHERE id=$1`,
+    [sourceId],
+  );
+  return result.rows[0];
+}
+
+export async function findManualRequest(
+  db: Pool | PoolClient,
+  requestId: string,
+  hash: Buffer,
+) {
+  const {
+    rows: [row],
+  } = await db.query<{
+    noteId: string;
+    sourceId: string;
+    chunkId: string;
+    brainId: string;
+    hash: Buffer;
+  }>(
+    `
+    SELECT r.note_id AS "noteId",r.source_id AS "sourceId",r.chunk_id AS "chunkId",b.id AS "brainId",r.payload_hash AS hash
+    FROM engram.manual_requests r CROSS JOIN engram.brains b WHERE b.name='Inbox' AND r.request_id=$1`,
+    [requestId],
+  );
+  if (!row) return;
+  if (!hash.equals(row.hash))
+    throw new Error('Request ID already used with a different payload.');
+  return {
+    noteId: row.noteId,
+    sourceId: row.sourceId,
+    chunkId: row.chunkId,
+    brainId: row.brainId,
+  };
+}
+
+export async function storeManualRequest(
+  pool: Pool,
+  { requestId, text, sourceLabel, locator }: ManualNoteInput,
+  payloadHash: Buffer,
+  vector: number[],
+) {
+  const hash = createHash('sha256').update(text).digest();
+  const size = Buffer.byteLength(text);
+  const tokenCount = countTokens(text);
+  return withTransaction(pool, async (db) => {
+    // Serialize concurrent writes for the same request only after inference.
+    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+      requestId,
+    ]);
+    const existing = await findManualRequest(db, requestId, payloadHash);
+    if (existing) return existing;
+    const {
+      rows: [{ id: sourceId }],
+    } = await db.query<{ id: string }>(
+      `INSERT INTO engram.sources(source_key,content_sha256,display_label,original_token_count,tokenizer)
+      VALUES($1,$2,$3,$4,$5) RETURNING id`,
+      ['manual:' + randomUUID(), hash, sourceLabel, tokenCount, tokenizerName],
+    );
+    const {
+      rows: [{ id: chunkId }],
+    } = await db.query<{ id: string }>(
+      `INSERT INTO engram.chunks(source_id,ordinal,start_byte,end_byte,token_count,fingerprint_sha256,processing_state)
+      VALUES($1,0,0,$2,$3,$4,'complete') RETURNING id`,
+      [sourceId, size, tokenCount, hash],
+    );
+    const noteId = await storeNoteWithEmbedding(
+      db,
+      sourceId,
+      chunkId,
+      { text, startByte: 0, endByte: size, vector },
+      'manual',
+    );
+    await db.query(
+      `INSERT INTO engram.manual_requests(request_id,payload_hash,note_id,source_id,chunk_id,locator) VALUES ($1,$2,$3,$4,$5,$6)`,
+      [requestId, payloadHash, noteId, sourceId, chunkId, locator],
+    );
+    await publishSource(db, sourceId);
+    const {
+      rows: [{ brain_id: brainId }],
+    } = await db.query<{ brain_id: string }>(
+      'SELECT brain_id FROM engram.note_brain_memberships WHERE note_id=$1',
+      [noteId],
+    );
+    return { noteId, sourceId, chunkId, brainId };
+  });
+}

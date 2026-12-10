@@ -1,0 +1,78 @@
+import { expect, test } from 'vitest';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createIngestPool } from './ingest-store.ts';
+import { resolveImportPath } from './ingest.ts';
+import { runIngestCli } from '../../../scripts/ingest.mts';
+
+test('runtime requires the app connection even when a migration URL exists', () => {
+  expect(() =>
+    createIngestPool({ DATABASE_URL_DIRECT: 'postgres://unused' }),
+  ).toThrow('DATABASE_URL is required');
+});
+test('resolves an in-root file and rejects absolute, traversal and symlink escapes', async () => {
+  const cache = fileURLToPath(new URL('../../../.cache/', import.meta.url));
+  await mkdir(cache, { recursive: true });
+  const dir = await mkdtemp(join(cache, 'containment-'));
+  try {
+    const root = join(dir, 'import'),
+      outside = join(dir, 'outside');
+    await mkdir(root);
+    await mkdir(outside);
+    await writeFile(join(root, 'ok.md'), 'Safe');
+    await writeFile(join(outside, 'private.md'), 'Fixture');
+    await symlink(outside, join(root, 'link'), 'junction');
+    expect(await resolveImportPath(root, 'ok.md')).toBe(join(root, 'ok.md'));
+    for (const path of [
+      join(outside, 'private.md'),
+      '../outside/private.md',
+      'link/private.md',
+    ])
+      await expect(resolveImportPath(root, path)).rejects.toThrow();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test.each([false, true])(
+  'prints effective destinations before import and safe counts after it (local-only %s)',
+  async (local) => {
+    const events: string[] = [];
+    await runIngestCli(
+      ['--source-key', 'fixture', 'safe.md'],
+      {
+        ENGRAM_IMPORT_ROOT: 'unused',
+        LLM_PROVIDERS: 'groq,ollama',
+        GROQ_BASE_URL: 'https://example.invalid',
+        GROQ_MODEL: 'test',
+        OLLAMA_BASE_URL: 'http://127.0.0.1',
+        OLLAMA_MODEL: 'test',
+        LLM_LOCAL_ONLY: String(local),
+        DATABASE_URL: local
+          ? 'postgres://localhost/test'
+          : 'postgres://user:fixture-secret@db.neon.tech/test',
+      },
+      (line) => events.push(line),
+      async () => {
+        events.push('import');
+        return {
+          sourceId: 'id',
+          status: 'complete',
+          completedChunks: 4,
+          noteCount: 3,
+          originalTokens: 500,
+          providerCalls: 7,
+          reused: false,
+        };
+      },
+    );
+    expect(events[0]).toContain('ollama');
+    expect(events[0].includes('groq')).toBe(!local);
+    expect(events[0].includes('Neon')).toBe(!local);
+    expect(events.join(' ')).not.toContain('fixture-secret');
+    expect(events[1]).toBe('import');
+    expect(events[2]).toContain(
+      'chunks 4 | notes 3 | original tokens 500 | provider calls this run 7',
+    );
+  },
+);

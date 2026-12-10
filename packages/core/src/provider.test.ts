@@ -1,3 +1,4 @@
+import { createImportProvider } from './provider.ts';
 import { execFile } from 'node:child_process';
 import http from 'node:http';
 import https from 'node:https';
@@ -32,6 +33,72 @@ const fakeKey = 'synthetic fake key';
 const outcome = { note: 'validated note' };
 const completion = JSON.stringify({
   choices: [{ message: { content: JSON.stringify(outcome) } }],
+});
+
+test('warms every eligible local model once, skips a failed model, and restores the ordinary deadline', async () => {
+  const unavailable = await startFakeProvider((res) => {
+    res.writeHead(503).end();
+  });
+  const local = await startFakeProvider();
+  // The simulated 115-second cold start would abort with the normal deadline.
+  let cold = true;
+  const deadlines: number[] = [];
+  vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+    deadlines.push(ms);
+    if (cold && ms < 115_000) return AbortSignal.abort();
+    return originalTimeout(2000);
+  });
+  const provider = createImportProvider({
+    LLM_PROVIDERS: 'failed,local,remote',
+    FAILED_BASE_URL: unavailable.origin,
+    FAILED_MODEL: 'offline',
+    LOCAL_BASE_URL: local.origin,
+    LOCAL_MODEL: 'ready',
+    REMOTE_BASE_URL: 'https://fixture.invalid',
+    REMOTE_MODEL: 'external',
+  });
+  await provider.warmLocalProviders();
+  cold = false;
+  await provider.generate(request);
+  expect(deadlines).toEqual([180000, 180000, 60000]);
+  expect(unavailable.requests).toHaveLength(1);
+  expect(local.requests).toHaveLength(2);
+  expect(JSON.stringify(local.requests[0].body)).not.toContain(sourceText);
+  expect(provider.attempts).toBe(3);
+});
+
+test('all local warm-ups failing leaves a local-only import resumable', async () => {
+  const offline = await startFakeProvider((res) => {
+    res.writeHead(500).end();
+  });
+  const provider = createImportProvider({
+    LLM_PROVIDERS: 'offline,remote',
+    LLM_LOCAL_ONLY: 'true',
+    OFFLINE_BASE_URL: offline.origin,
+    OFFLINE_MODEL: 'test',
+    REMOTE_BASE_URL: 'https://fixture.invalid',
+  });
+  await expect(provider.warmLocalProviders()).rejects.toMatchObject({
+    resumable: true,
+  });
+  expect(provider.attempts).toBe(1);
+});
+
+test('an outage following invalid output stays retryable for ingest', async () => {
+  const mixed = await startFakeProvider((res, i) => {
+    if (!i) res.end('invalid');
+    else res.writeHead(503).end();
+  });
+  const provider = createImportProvider({
+    LLM_PROVIDERS: 'mixed',
+    MIXED_BASE_URL: mixed.origin,
+    MIXED_MODEL: 'test',
+  });
+  await expect(provider.generate(request)).rejects.toMatchObject({
+    invalidResponse: false,
+    resumable: true,
+  });
+  expect(provider.attempts).toBe(3);
 });
 const request: GenerateRequest<typeof outcome> = {
   messages: [{ role: 'user', content: sourceText }],

@@ -227,3 +227,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: T07 build commit on codex/engram-embeddings.
 - My judgement: Checked: I ran pnpm test:embeddings myself. It first failed because MODEL_CACHE_DIR was not set, which showed the guard refuses to fall back to C: instead of silently downloading there; after I set an E: folder it passed in 6.8 s. I asked Codex to make the 257-piece test prove the final qualifier sits beyond token 256, so truncation would really have lost it, and to point every Hugging Face cache variable at E:. Still open: the real-model test reads the shell environment, not .env.local; CI runs only the fake-based tests; and repeat-vector equality is verified on this CPU only.
 - Screenshot: [Local model test](screenshots/test%20embeddings.png)
+
+## 2026-12-10 — Resumable ingest and manual notes (T08)
+
+- Date: 2026-12-10
+- Stage: Build
+- Title: Resumable ingest and manual notes
+- Model / effort: gpt-6.2-astra / high
+- Why: Preserve completed work across provider outages and crashes while making a source searchable only after its accepted notes and vectors are ready.
+- Codex features used: Source inspection, Git stash and branch verification, TypeScript implementation, fake-provider tests, and a disposable Postgres and pgvector fixture.
+- What was asked: Connect T04, T06, T07 and T03, use short claims outside model calls, publish to Inbox atomically, support manual notes, and report import destinations and counts.
+- What was produced: An ingest CLI and core APIs using the app connection. A terminated worker left two of four chunks checkpointed. A fresh invocation processed only the last two after lease expiry. An independent client could lock the rows during inference and returned processing without generating a second time. Publication rollback, duplicate replay, independent files, review flags, local warm-up, manual request replay and the 256/257 boundary passed. Local verification passed with `pnpm lint`, `pnpm test` (151 Vitest tests and one pytest test), and `pnpm test:storage`. Migration 0003 was applied to the disposable fixture. Apply it to Neon with `pnpm db:migrate` after merge.
+- Commits / PR: Local commit `feat(core): add resumable ingest and manual notes` on `codex/engram-ingest`.
+- My judgement:
+- Screenshot:

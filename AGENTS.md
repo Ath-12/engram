@@ -56,6 +56,7 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm db:migrate` applies committed migrations using the owner connection. See [migration steps](db/README.md#applying-migrations-later).
 - `pnpm lint` runs ESLint, strict TypeScript checks, and Prettier checks on the scaffold.
 - `pnpm eval` loads the P4 golden set. T09 connects it to retrieval.
+- `pnpm ingest --source-key <key> <relative-path>` imports one file under `ENGRAM_IMPORT_ROOT` using the pooled app connection. It prints destinations before reading the file, then completed chunks, accepted notes, original source tokens and provider attempts made by this invocation (including warm-ups and retries).
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.
 - `node scripts/check-gitignore.mjs` checks ignore rules and tracked paths without opening any private files. Keep the real corpus in `E:\engram-data` outside the checkout.
 

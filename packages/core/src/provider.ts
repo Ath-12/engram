@@ -402,6 +402,7 @@ async function runProvider<T>(
   retryBudget: RetryBudget,
   responseByteLimit: number,
   onAttempt: AttemptObserver,
+  warmup = false,
 ): Promise<GenerateResult<T> | undefined> {
   const endpoint = provider.endpoint.href;
   let state = endpoints.get(endpoint);
@@ -414,7 +415,11 @@ async function runProvider<T>(
   if (!(await acquireEndpoint(state, retryBudget))) return undefined;
   try {
     let retryAt = 0;
-    for (let attempt = 0; attempt <= retryBackoffMs.length; attempt++) {
+    for (
+      let attempt = 0;
+      attempt <= (warmup ? 0 : retryBackoffMs.length);
+      attempt++
+    ) {
       const deadline = Math.max(state.retryNotBefore, retryAt);
       const waitStarted = performance.now();
       let wait = Math.ceil(deadline - waitStarted);
@@ -446,7 +451,7 @@ async function runProvider<T>(
           // Diagnostics must not change the outcome or expose observer errors.
         }
       };
-      const signal = AbortSignal.timeout(requestTimeoutMs);
+      const signal = AbortSignal.timeout(warmup ? 180_000 : requestTimeoutMs);
       let response: ChatResponse | undefined;
       try {
         response = await sendChatCompletion(
@@ -508,21 +513,72 @@ async function runProvider<T>(
   }
 }
 
-export function createLlmProvider(
+export interface ImportProvider extends LlmProvider {
+  readonly destinations: readonly string[];
+  readonly attempts: number;
+  warmLocalProviders(): Promise<void>;
+}
+
+export function createImportProvider(
   env: NodeJS.ProcessEnv = process.env,
   { onAttempt = logAttempt }: { onAttempt?: AttemptObserver } = {},
-): LlmProvider {
+): ImportProvider {
   const { providers, maxRetryWaitMs, responseByteLimit } =
     readProviderConfig(env);
+  let eligible = providers;
+  let attempts = 0;
+  const countAttempt: AttemptObserver = (event) => {
+    attempts++;
+    return onAttempt(event);
+  };
   return {
+    destinations: providers.map(
+      (p) => p.name + ' (' + p.endpoint.hostname + ')',
+    ),
+    get attempts() {
+      return attempts;
+    },
+    async warmLocalProviders() {
+      const ready: ProviderConfig[] = [];
+      for (const provider of providers) {
+        if (isLoopbackHost(provider.endpoint.hostname)) {
+          try {
+            const result = await runProvider(
+              provider,
+              {
+                messages: [
+                  { role: 'user', content: 'Reply with the JSON number 1.' },
+                ],
+                validate: () => true,
+              },
+              { remainingMs: maxRetryWaitMs },
+              responseByteLimit,
+              countAttempt,
+              true,
+            );
+            if (!result) continue;
+          } catch (error) {
+            if (!(error instanceof LlmProviderError)) throw error;
+            continue;
+          }
+        }
+        ready.push(provider);
+      }
+      eligible = ready;
+      if (!ready.length)
+        throw new LlmProviderError(
+          'providers_exhausted',
+          'No eligible provider after local warm-up.',
+        );
+    },
     async generate<T>(request: GenerateRequest<T>): Promise<GenerateResult<T>> {
       const retryBudget = { remainingMs: maxRetryWaitMs };
       let invalidResponse = false;
       const observeAttempt: AttemptObserver = (event) => {
-        if (event.status === 'invalid_response') invalidResponse = true;
-        return onAttempt(event);
+        invalidResponse = event.status === 'invalid_response';
+        return countAttempt(event);
       };
-      for (const provider of providers) {
+      for (const provider of eligible) {
         const result = await runProvider(
           provider,
           request,
@@ -539,4 +595,11 @@ export function createLlmProvider(
       );
     },
   };
+}
+
+export function createLlmProvider(
+  env: NodeJS.ProcessEnv = process.env,
+  options: { onAttempt?: AttemptObserver } = {},
+): LlmProvider {
+  return createImportProvider(env, options);
 }

@@ -1,12 +1,20 @@
 export const projectName = 'Engram';
+export { ingestSource, addManualNote, IngestError } from './ingest.ts';
+export type { IngestInput, IngestRuntime, ManualNoteInput } from './ingest.ts';
+export { createIngestPool } from './ingest-store.ts';
 
-export { createLlmProvider, LlmProviderError } from './provider.ts';
+export {
+  createImportProvider,
+  createLlmProvider,
+  LlmProviderError,
+} from './provider.ts';
 export type {
   ChatMessage,
   GenerateRequest,
   GenerateResult,
   LlmProvider,
   LlmProviderAttempt,
+  ImportProvider,
 } from './provider.ts';
 export { prepareSource, readSourceFile } from './source.ts';
 export type { PreparedSource } from './source.ts';
