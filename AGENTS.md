@@ -58,6 +58,8 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm eval` runs the 30 P4 queries locally using `DATABASE_URL` and appends aggregate retrieval scores to `eval/RESULTS.md` after migration `0006`. CI runs a synthetic eval against disposable Postgres.
 - `pnpm ingest --source-key <key> <relative-path>` imports one file under `ENGRAM_IMPORT_ROOT` using the pooled app connection. It prints destinations before reading the file, then completed chunks, accepted notes, original source tokens and provider attempts made by this invocation (including warm-ups and retries).
   File import verifies the opened handle before reading. On Windows it tries PowerShell 7, then Windows PowerShell 5.1. On Linux it uses `/proc`.
+- `pnpm source:retire --source-id <id> --reason "<text>"` records retirement using the pooled app connection.
+- `pnpm source:correct --previous-source-id <id> --source-key <key> <relative-path> --reason "<text>"` imports a replacement under `ENGRAM_IMPORT_ROOT` using the pooled app connection. Publication retires the predecessor in the same transaction.
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.
 - `node scripts/check-gitignore.mjs` checks ignore rules and tracked paths without opening any private files. Keep the real corpus in `E:\engram-data` outside the checkout.
 

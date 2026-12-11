@@ -15,3 +15,11 @@ For an existing Engram database, rerun the updated bootstrap as the bootstrap ad
 3. Put the least-privilege app URL in `DATABASE_URL` in the same local file. Update the active vector inside one transaction by clearing the previous row’s `is_active` first and setting it on the replacement. Vector and model fields are immutable to the app role.
 
 T03 uses the disposable fixture for migration and runtime verification. Applying the schema to Neon is a separate step.
+
+## Source history
+
+An installation already through migration `0006` can apply `0007` using the existing migration owner. The existing bootstrap provisions both runtime roles. Migration `0007` grants `engram_app` select and insert on the retirement record, with inserts limited to the source ID and reason. It grants `engram_search` read access to the source ID for eligibility checks.
+
+Run `pnpm source:retire --source-id <id> --reason "<text>"` with the pooled `DATABASE_URL`. To publish a correction and retire its predecessor together, run `pnpm source:correct --previous-source-id <id> --source-key <key> <relative-path> --reason "<text>"` with the same connection and `ENGRAM_IMPORT_ROOT`. Correction uses the ingest provider and embedding configuration. Retry interrupted corrections with the same file, key, predecessor and reason to resume from saved checkpoints.
+
+Use core's `getSourceHistory({ sourceId }, { pool })` to read the retirement date and reason, version links, and stored notes with their passage references.

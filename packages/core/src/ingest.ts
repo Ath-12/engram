@@ -3,6 +3,10 @@ import { constants } from 'node:fs';
 import { open, realpath, stat } from 'node:fs/promises';
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Pool } from 'pg';
+import {
+  SourceLifecycleError,
+  validateRetirement,
+} from './source-lifecycle.ts';
 import { prepareSource, sourceFormat } from './source.ts';
 import { openedFilePath } from './open-file-path.ts';
 import {
@@ -30,6 +34,7 @@ import {
   withTransaction,
   type ChunkClaim,
   type ChunkOutput,
+  type CorrectionIntent,
 } from './ingest-store.ts';
 
 export interface IngestInput {
@@ -244,15 +249,42 @@ async function processClaimedChunk(
   return output;
 }
 
-export async function ingestSource(
+export function ingestSource(input: IngestInput, runtime: IngestRuntime) {
+  return runSourceImport(input, runtime);
+}
+
+export type CorrectSourceInput = IngestInput & CorrectionIntent;
+
+export async function correctSource(
+  input: CorrectSourceInput,
+  runtime: IngestRuntime,
+) {
+  validateRetirement({
+    sourceId: input.previousSourceId,
+    reason: input.reason,
+  });
+  const result = await runSourceImport(input, runtime, {
+    previousSourceId: input.previousSourceId.toLowerCase(),
+    reason: input.reason,
+  });
+  if (result.status === 'processing') return { ...result, retiredAt: null };
+  const retirement = await runtime.pool.query<{ retired_at: Date }>(
+    'SELECT retired_at FROM engram.source_retirements WHERE source_id=$1',
+    [input.previousSourceId],
+  );
+  return { ...result, retiredAt: retirement.rows[0].retired_at };
+}
+
+async function runSourceImport(
   input: IngestInput,
   { pool, embed, createProvider }: IngestRuntime,
+  correction?: CorrectionIntent,
 ) {
   if (input.sourceKey.startsWith('manual:'))
     throw new ImportInputError('reserved');
   const source = await readImportSource(input);
   const { id, label } = await withTransaction(pool, (db) =>
-    openSourceVersion(db, source, basename(input.relativePath)),
+    openSourceVersion(db, source, basename(input.relativePath), correction),
   );
   let provider: ImportProvider | undefined;
   try {
@@ -298,7 +330,8 @@ export async function ingestSource(
       };
     });
   } catch (error) {
-    if (error instanceof IngestError) throw error;
+    if (error instanceof IngestError || error instanceof SourceLifecycleError)
+      throw error;
     const providerError = error instanceof LlmProviderError;
     throw new IngestError(
       id,

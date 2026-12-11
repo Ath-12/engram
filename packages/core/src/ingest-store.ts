@@ -4,6 +4,15 @@ import type { ManualNoteInput } from './ingest.ts';
 import pg, { type Pool, type PoolClient } from 'pg';
 import type { PreparedSource } from './source.ts';
 import { embeddingModel } from './embed.node.ts';
+import {
+  recordSourceRetirement,
+  SourceLifecycleError,
+} from './source-lifecycle.ts';
+
+export interface CorrectionIntent {
+  previousSourceId: string;
+  reason: string;
+}
 
 export function createIngestPool(env = process.env) {
   if (!env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required.');
@@ -37,22 +46,67 @@ export async function openSourceVersion(
   db: PoolClient,
   source: PreparedSource,
   label: string,
+  correction?: CorrectionIntent,
 ) {
   const args = [source.sourceKey, Buffer.from(source.contentSha256, 'hex')];
+  if (correction) {
+    const predecessor = await db.query(
+      `SELECT 1 FROM engram.sources WHERE id=$3 AND source_key=$1
+        AND content_sha256 <> $2 AND ingest_state='published'`,
+      [...args, correction.previousSourceId],
+    );
+    if (!predecessor.rowCount)
+      throw new SourceLifecycleError(
+        'Select a published predecessor with the same key and different content.',
+      );
+  }
   const created = await db.query<{ id: string }>(
     `
-    INSERT INTO engram.sources(source_key,content_sha256,display_label,original_token_count,tokenizer,ingest_state)
-    VALUES ($1,$2,$3,$4,$5,'processing') ON CONFLICT (source_key,content_sha256) DO NOTHING RETURNING id`,
-    [...args, label, source.originalTokenCount, source.tokenizer],
+    INSERT INTO engram.sources(source_key,content_sha256,display_label,original_token_count,tokenizer,ingest_state,previous_source_id,correction_reason)
+    VALUES ($1,$2,$3,$4,$5,'processing',$6,$7) ON CONFLICT (source_key,content_sha256) DO NOTHING RETURNING id`,
+    [
+      ...args,
+      label,
+      source.originalTokenCount,
+      source.tokenizer,
+      correction?.previousSourceId,
+      correction?.reason,
+    ],
   );
   if (!created.rowCount) {
-    const existing = await db.query<{ id: string; display_label: string }>(
+    const existing = await db.query<{
+      id: string;
+      display_label: string;
+      previous_source_id: string | null;
+      correction_reason: string | null;
+      ingest_state: string;
+      predecessor_retired: boolean;
+    }>(
       `
-      SELECT id,display_label FROM engram.sources WHERE source_key=$1 AND content_sha256=$2`,
+      SELECT s.id,s.display_label,s.previous_source_id,s.correction_reason,s.ingest_state,
+        EXISTS (SELECT FROM engram.source_retirements r WHERE r.source_id=s.previous_source_id) AS predecessor_retired
+      FROM engram.sources s WHERE s.source_key=$1 AND s.content_sha256=$2`,
       args,
     );
-    return { id: existing.rows[0].id, label: existing.rows[0].display_label };
+    const row = existing.rows[0];
+    if (
+      correction
+        ? row.previous_source_id !== correction.previousSourceId ||
+          row.correction_reason !== correction.reason
+        : row.correction_reason !== null && row.ingest_state !== 'published'
+    )
+      throw new SourceLifecycleError(
+        'Source version belongs to a different import operation.',
+      );
+    if (
+      correction &&
+      row.ingest_state !== 'published' &&
+      row.predecessor_retired
+    )
+      throw new SourceLifecycleError('The predecessor is already retired.');
+    return { id: row.id, label: row.display_label };
   }
+  if (correction) await requireActivePredecessor(db, correction);
   const id = created.rows[0].id;
   for (const chunk of source.chunks) {
     const { startByte, endByte, heading, timestamp } = chunk.locator;
@@ -80,6 +134,18 @@ export interface ChunkClaim {
   ordinal: number;
   token: string;
   fingerprint: string;
+}
+
+async function requireActivePredecessor(
+  db: PoolClient,
+  correction: CorrectionIntent,
+) {
+  const retired = await db.query(
+    'SELECT 1 FROM engram.source_retirements WHERE source_id=$1',
+    [correction.previousSourceId],
+  );
+  if (retired.rowCount)
+    throw new SourceLifecycleError('The predecessor is already retired.');
 }
 
 export async function claimNextChunk(pool: Pool, sourceId: string) {
@@ -196,8 +262,12 @@ export async function checkpointChunk(
 }
 
 export async function publishSource(db: PoolClient, sourceId: string) {
-  const source = await db.query(
-    `SELECT ingest_state FROM engram.sources WHERE id=$1 FOR UPDATE`,
+  const source = await db.query<{
+    ingest_state: string;
+    previous_source_id: string | null;
+    correction_reason: string | null;
+  }>(
+    `SELECT ingest_state,previous_source_id,correction_reason FROM engram.sources WHERE id=$1 FOR UPDATE`,
     [sourceId],
   );
   if (source.rows[0].ingest_state === 'published') return false;
@@ -213,6 +283,15 @@ export async function publishSource(db: PoolClient, sourceId: string) {
   );
   if (missing.rowCount)
     throw new Error('Source contains a note without an active vector.');
+  const { previous_source_id, correction_reason } = source.rows[0];
+  if (previous_source_id !== null && correction_reason !== null) {
+    const { created } = await recordSourceRetirement(db, {
+      sourceId: previous_source_id,
+      reason: correction_reason,
+    });
+    if (!created)
+      throw new SourceLifecycleError('The predecessor is already retired.');
+  }
   await db.query(
     `INSERT INTO engram.note_brain_memberships (note_id,brain_id)
     SELECT DISTINCT p.note_id,(SELECT id FROM engram.brains WHERE name='Inbox') FROM engram.note_provenance p WHERE p.source_id=$1`,

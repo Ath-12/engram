@@ -7,6 +7,8 @@ packages:
 registry: https://registry.npmjs.org/
 storeDir: .pnpm-store
 cacheDir: .cache/pnpm
+# Keep source lifecycle arguments out of pnpm's script banner.
+reporter: silent
 engineStrict: true
 allowBuilds:
   onnxruntime-node@1.21.0: false

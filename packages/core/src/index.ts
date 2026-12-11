@@ -3,11 +3,19 @@ export { searchMemory } from './search.ts';
 export type { SearchInput, SearchRuntime, SearchResult } from './search.ts';
 export {
   ingestSource,
+  correctSource,
   addManualNote,
   IngestError,
   ImportInputError,
 } from './ingest.ts';
-export type { IngestInput, IngestRuntime, ManualNoteInput } from './ingest.ts';
+export type {
+  IngestInput,
+  IngestRuntime,
+  ManualNoteInput,
+  CorrectSourceInput,
+} from './ingest.ts';
+export { retireSource, getSourceHistory } from './source-lifecycle.ts';
+export type { RetireSourceInput } from './source-lifecycle.ts';
 export {
   createIngestPool,
   ManualRequestConflictError,
