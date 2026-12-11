@@ -311,3 +311,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local branch `codex/engram-search`, commit `feat(core): add brain-scoped search and retrieval evaluation`.
 - My judgement: Checked: I ran pnpm test:storage myself and it passed, including the cold-email routing, the explicit empty brain, and the check that retrieval never crosses into another brain. I made three calls: report recall over the 27 answerable queries and the three empty cases separately, plus a labelled all-30 figure; score support with a frozen text rule instead of LLM judging, so the eval costs no Groq quota and gives the same answer every run; and apply migration 0004 to Neon only after review and merge, by hand. Still open: the first real eval has not run, and with 1 of 16 corpus files ingested the score will be low; the text rule also misses paraphrases.
 - Screenshot: [Storage test](screenshots/2026-12-11_build_search-storage.png)
+
+## 2026-12-11 — T09 brain-scoped search review
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P12 brain-scoped search
+- Model / effort: GPT-6 / effort not exposed in this session.
+- Why: Verify retrieval scope, ranking, database permissions, and private eval reporting before merge.
+- Codex features used: Source and diff inspection, GitHub Actions verification, disposable PostgreSQL, local embedding checks, and in-memory regression probes.
+- What was asked: Review PR #18 against main, verify each T09 acceptance check, and report findings by severity with file and line references.
+- What was produced: Local lint, 164 Vitest tests, one pytest test, the cached MiniLM test, and disposable storage tests passed. Hosted CI passed on the reviewed head. The eval subprocess test timed out once and passed on a clean rerun. Reversing centroid order failed the storage suite. A fixed query sent to the embedder, a weakened candidate window, and dropping read-only mode each passed the suite. A synthetic mixed-provenance note remained visible after one supporting source became unpublished. The real P4 recall row is still pending. The initial review made no implementation changes. After approval, the provenance regression failed on the original SQL because it returned the mixed-provenance note and inline claim. Separate mutations failed for a substituted query, a shortened candidate window, and a read-write transaction. The final storage suite passed all four regression checks, including the incomplete-chunk case. The follow-up also bounded the eval CLI test and improved routing diagnostics.
+- Commits / PR: [PR #18](https://github.com/Ath-12/engram/pull/18) at `79a9ac61df2d321edd28b256608a5f95e70b6278` · [CI](https://github.com/Ath-12/engram/actions/runs/48721965632)
+- My judgement:
+- Screenshot: [Search provenance leak](screenshots/2026-12-11_review_search-provenance-leak.png)

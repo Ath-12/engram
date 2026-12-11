@@ -73,12 +73,14 @@ test('loaders find frozen fixtures independently of cwd and private CLI refuses 
       cwd: new URL('../../', import.meta.url),
       env: { ...process.env, CI: '1', DATABASE_URL: 'invalid' },
       encoding: 'utf8',
+      timeout: 15_000,
     },
   );
+  assert.ifError(result.error);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Private evaluation is disabled in CI/);
   assert.equal(result.stdout, '');
-});
+}, 25_000);
 test('frozen matching, coverage denominators and aggregate-only output', async () => {
   const sources = new Map([['uuid', 'A']]);
   const entries = [

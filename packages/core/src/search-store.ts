@@ -9,16 +9,22 @@ const model = [
 
 // One definition of searchable provenance for routing, candidates and flag details.
 const eligible = `
-  active_refs AS (
-    SELECT p.*, s.display_label, c.ordinal, c.heading, c.start_ms, c.end_ms
+  refs_with_state AS NOT MATERIALIZED (
+    SELECT p.*, s.display_label, c.ordinal, c.heading, c.start_ms, c.end_ms,
+      s.ingest_state='published' AND c.processing_state='complete' AS searchable
     FROM engram.note_provenance p
-    JOIN engram.sources s ON s.id=p.source_id AND s.ingest_state='published'
-    JOIN engram.chunks c ON c.id=p.chunk_id AND c.processing_state='complete'
+    JOIN engram.sources s ON s.id=p.source_id
+    JOIN engram.chunks c ON c.id=p.chunk_id
+  ), active_refs AS (
+    SELECT * FROM refs_with_state WHERE searchable
   ), eligible AS (
     SELECT m.brain_id, m.note_id, e.embedding
     FROM engram.note_brain_memberships m JOIN engram.embeddings e USING(note_id)
     WHERE e.is_active AND e.model_id=$1 AND e.model_revision=$2 AND e.pooling=$3
       AND EXISTS (SELECT FROM active_refs r WHERE r.note_id=m.note_id)
+      AND NOT EXISTS (
+        SELECT FROM refs_with_state r WHERE r.note_id=m.note_id AND NOT r.searchable
+      )
   )`;
 
 type BrainRow = {
