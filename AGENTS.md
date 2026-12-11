@@ -55,7 +55,7 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm test:storage` runs Postgres storage integration checks against a disposable container. Verify Docker's disk image is on E: first. See [storage setup](db/README.md).
 - `pnpm db:migrate` applies committed migrations using the owner connection. See [migration steps](db/README.md#applying-migrations-later).
 - `pnpm lint` runs ESLint, strict TypeScript checks, and Prettier checks on the scaffold.
-- `pnpm eval` runs the 30 P4 queries locally using `DATABASE_URL` and appends aggregate retrieval scores to `eval/RESULTS.md` after migration `0005`. CI runs a synthetic eval against disposable Postgres.
+- `pnpm eval` runs the 30 P4 queries locally using `DATABASE_URL` and appends aggregate retrieval scores to `eval/RESULTS.md` after migration `0006`. CI runs a synthetic eval against disposable Postgres.
 - `pnpm ingest --source-key <key> <relative-path>` imports one file under `ENGRAM_IMPORT_ROOT` using the pooled app connection. It prints destinations before reading the file, then completed chunks, accepted notes, original source tokens and provider attempts made by this invocation (including warm-ups and retries).
   File import verifies the opened handle before reading. On Windows it tries PowerShell 7, then Windows PowerShell 5.1. On Linux it uses `/proc`.
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.

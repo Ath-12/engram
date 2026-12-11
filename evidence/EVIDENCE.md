@@ -339,3 +339,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local T10 build commit on `codex/engram-proof-meter`.
 - My judgement: Checked: I ran pnpm test:storage myself and worked out the two headline sums by hand: 400 returned against 20,000 saves 19,600 tokens (98%), and against 4,000 saves 3,600 (90%); both match the tests. I made two calls: Engram stores no query text at all, because queries can contain secrets and the proof only needs counts, ranks and scores; and percentages are computed from exact counts and rounded only for display. Still open: the baselines come from only two ingested files, so real savings numbers are not meaningful yet, and migration 0005 is not yet applied to Neon.
 - Screenshot: [Token proof meter](screenshots/2026-12-11_build_token-proof.png)
+
+## 2026-12-11 — T10 token proof meter review
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P13 token proof meter
+- Model / effort: GPT-6 / effort not exposed in this session.
+- Why: Verify the token accounting, query privacy, and database behavior before merge.
+- Codex features used: Git and source inspection, GitHub Actions verification, disposable PostgreSQL, and in-memory regression probes.
+- What was asked: Review PR #19 against main. Verify the T10 acceptance checks, snapshot and rollback behavior, grants, query privacy, project rules, and CI.
+- What was produced: Severity-ranked review findings and regression fixes. The first sandboxed test run hit a Windows junction permission error and the rerun passed. The source eligibility race failed under read committed as expected. Before the fixes, the search transaction allowed all three library writes. New checks failed when a raw synthetic query crossed the SQL boundary, proof omitted citations, or the history write opened a second transaction. Migration `0006` restricts search to a transaction-local role with library reads and history inserts. Postgres denied all three library writes and the unmodified search passed the new checks, including distinct-source counts across notes and brains. Local lint, 167 Vitest tests, one pytest test, and disposable Postgres passed.
+- Commits / PR: [PR #19](https://github.com/Ath-12/engram/pull/19) at `d15b848b5d02e8ce50d3ddaee4063f040108b2b3` · [CI](https://github.com/Ath-12/engram/actions/runs/48734115613)
+- My judgement:
+- Screenshot: [Token proof write boundary](screenshots/2026-12-11_review_token-proof-write-boundary.png)

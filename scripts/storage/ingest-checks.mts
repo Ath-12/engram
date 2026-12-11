@@ -660,7 +660,9 @@ export async function verifyLeaseExpiryWhileBlocked(pool: Pool, owner: Client) {
 
 export async function verifyVectorOutsideSearchPath(pool: Pool, owner: Client) {
   await owner.query('CREATE SCHEMA fixture_extensions');
-  await owner.query('GRANT USAGE ON SCHEMA fixture_extensions TO engram_app');
+  await owner.query(
+    'GRANT USAGE ON SCHEMA fixture_extensions TO engram_app, engram_search',
+  );
   await owner.query('ALTER EXTENSION vector SET SCHEMA fixture_extensions');
   try {
     const {

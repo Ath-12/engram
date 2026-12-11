@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mock } from 'node:test';
-import type { Client, Pool } from 'pg';
+import pg, { type Client, type Pool } from 'pg';
 import { addManualNote } from '../../packages/core/src/ingest.ts';
 import {
   searchMemory,
   type SearchResult,
 } from '../../packages/core/src/search.ts';
+import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { evaluateQueries } from '../../eval/run.ts';
 
 function vector(x: number, y: number) {
@@ -110,6 +111,29 @@ async function verifySearchEvidence(
     leftNote.open_contradictions.find((f) => f.id === outsideFlag),
     { id: outsideFlag },
   );
+  const projected = result.notes.map((note) => {
+    const opposingNote = result.notes.find(
+      ({ id }) => id === (note.id === left ? right : left),
+    )!;
+    return {
+      text: note.text,
+      source_references: note.source_references,
+      open_contradictions: [
+        {
+          other_claim: {
+            text: opposingNote.text,
+            source_references: opposingNote.source_references,
+          },
+          rationale: 'Synthetic disagreement',
+        },
+      ],
+    };
+  });
+  assert.equal(
+    result.proof.tokens_returned,
+    countTokens(JSON.stringify(projected)),
+    'search proof counts both inline claims and their citations',
+  );
   const assertHidden = async (reason: string) => {
     const result = await search();
     assert.deepEqual(
@@ -172,6 +196,7 @@ async function verifySearchSnapshot(
   const before = await search();
   let observed = false;
   pool.once('acquire', (client: Client) => {
+    const ownQuery = Object.getOwnPropertyDescriptor(client, 'query');
     const originalQuery = client.query;
     client.query = new Proxy(originalQuery, {
       apply(target, _, args) {
@@ -201,11 +226,50 @@ async function verifySearchSnapshot(
       },
     });
     pool.once('release', () => {
-      client.query = originalQuery;
+      if (ownQuery) Object.defineProperty(client, 'query', ownQuery);
+      else Reflect.deleteProperty(client, 'query');
     });
   });
   try {
-    const inFlight = await search();
+    const queries = mock.method(pg.Client.prototype, 'query');
+    const inFlight = await search().finally(() => queries.mock.restore());
+    const calls = queries.mock.calls;
+    const boundaries = calls.filter(({ arguments: [sql] }) => {
+      return sql === 'BEGIN' || sql === 'COMMIT';
+    });
+    assert.deepEqual(
+      boundaries.map(({ arguments: [sql] }) => sql),
+      ['BEGIN', 'COMMIT'],
+      'search must open and commit exactly one transaction',
+    );
+    const searchClient = boundaries[0].this;
+    assert.ok(
+      boundaries[1].this === searchClient,
+      'commit uses the search connection',
+    );
+    for (const fragment of [
+      'FROM stats WHERE',
+      'SELECT n.id,n.text,s.similarity',
+      'AS open_contradictions FROM refs',
+      'FROM source_scope',
+      'INSERT INTO engram.retrieval_logs',
+      'INSERT INTO engram.retrieval_log_items',
+    ]) {
+      const found = calls.find(
+        ({ arguments: [sql] }) =>
+          typeof sql === 'string' && sql.includes(fragment),
+      );
+      assert.ok(found, `search issued SQL containing ${fragment}`);
+      assert.ok(
+        found.this === searchClient,
+        `${fragment} uses the search connection`,
+      );
+      assert.ok(
+        calls.indexOf(boundaries[0]) < calls.indexOf(found) &&
+          calls.indexOf(found) < calls.indexOf(boundaries[1]),
+        `${fragment} runs inside the search transaction`,
+      );
+    }
     assert.ok(
       observed,
       'source changed after routing and before candidates were read',
@@ -267,7 +331,8 @@ async function verifyRetrievalPrivacy(
   owner: Client,
   brain: string,
 ) {
-  const query = 'Synthetic private query ' + randomUUID();
+  const marker = randomUUID();
+  const query = 'Synthetic private query ' + marker;
   const search = () =>
     searchMemory(
       { query, brain_id: brain },
@@ -275,6 +340,7 @@ async function verifyRetrievalPrivacy(
     );
   const stdout = mock.method(process.stdout, 'write');
   const stderr = mock.method(process.stderr, 'write');
+  const sql = mock.method(pg.Client.prototype, 'query');
   try {
     const result = await search();
     assert.ok(!JSON.stringify(result.route).includes(query));
@@ -319,10 +385,80 @@ async function verifyRetrievalPrivacy(
         .join('')
         .includes(query),
     );
+    assert.ok(sql.mock.calls.length > 0, 'SQL boundary was observed');
+    assert.ok(
+      sql.mock.calls.every(
+        (call) => !JSON.stringify(call.arguments).includes(marker),
+      ),
+      'raw query marker must stay out of SQL statements and bound values',
+    );
   } finally {
+    sql.mock.restore();
     stdout.mock.restore();
     stderr.mock.restore();
   }
+}
+
+async function verifySearchWriteBoundary(pool: Pool, brain: string) {
+  const statements = [
+    'UPDATE engram.sources SET ingest_state=ingest_state WHERE false',
+    'UPDATE engram.chunks SET processing_state=processing_state WHERE false',
+    'UPDATE engram.embeddings SET is_active=is_active WHERE false',
+  ];
+  const outcomes: string[] = [];
+  const query = pg.Client.prototype.query;
+  const probe = mock.method(
+    pg.Client.prototype,
+    'query',
+    new Proxy(query, {
+      apply(target, client, args) {
+        if (
+          typeof args[0] !== 'string' ||
+          !args[0].includes('FROM stats WHERE')
+        ) {
+          return Reflect.apply(target, client, args);
+        }
+        return (async () => {
+          for (const statement of statements) {
+            await Reflect.apply(target, client, [
+              'SAVEPOINT search_write_probe',
+            ]);
+            try {
+              await Reflect.apply(target, client, [statement]);
+              outcomes.push('allowed');
+            } catch (error) {
+              outcomes.push((error as { code: string }).code);
+            } finally {
+              await Reflect.apply(target, client, [
+                'ROLLBACK TO SAVEPOINT search_write_probe',
+              ]);
+              await Reflect.apply(target, client, [
+                'RELEASE SAVEPOINT search_write_probe',
+              ]);
+            }
+          }
+          return Reflect.apply(target, client, args);
+        })();
+      },
+    }),
+  );
+  try {
+    await searchMemory(
+      { query: 'cold email', brain_id: brain },
+      { pool, embed: async () => vector(1, 0) },
+    );
+    assert.deepEqual(
+      outcomes,
+      ['42501', '42501', '42501'],
+      'search must deny writes to source publication, chunk state, and active embeddings',
+    );
+  } finally {
+    probe.mock.restore();
+  }
+  assert.equal(
+    (await pool.query('SELECT current_user')).rows[0].current_user,
+    'engram_app',
+  );
 }
 
 async function verifyTokenBaselines(pool: Pool, owner: Client) {
@@ -386,12 +522,32 @@ async function verifyTokenBaselines(pool: Pool, owner: Client) {
     SELECT $2, id, source_id, start_byte, end_byte FROM overlap`,
     [hit.chunkId, hit.noteId],
   );
+  await owner.query(
+    `INSERT INTO engram.note_provenance (note_id, chunk_id, source_id, span_start_byte, span_end_byte)
+     SELECT shared.note_id, p.chunk_id, p.source_id, p.span_start_byte, p.span_end_byte
+     FROM engram.note_provenance p CROSS JOIN unnest($2::uuid[]) AS shared(note_id)
+     WHERE p.note_id=$1`,
+    [miss.noteId, [hit.noteId, outside.noteId]],
+  );
   const result = await run(target);
   assert.deepEqual(
     result.notes.map((note) => note.id),
     [hit.noteId],
   );
-  assert.equal(result.notes[0].source_references.length, 2);
+  assert.equal(result.notes[0].source_references.length, 3);
+  assert.equal(
+    result.proof.tokens_returned,
+    countTokens(
+      JSON.stringify([
+        {
+          text: 'Cold email example.',
+          source_references: result.notes[0].source_references,
+          open_contradictions: [],
+        },
+      ]),
+    ),
+    'search proof counts the citations present in its response',
+  );
   assert.equal(result.proof.searched_brain_baseline.tokens, 4_000);
   assert.equal(
     result.proof.whole_library_baseline.tokens,
@@ -408,6 +564,7 @@ async function verifyTokenBaselines(pool: Pool, owner: Client) {
   await verifyRetrievalHistory(owner, emptyResult);
   await verifySearchSnapshot(pool, owner, target, hit.sourceId);
   await verifyRetrievalPrivacy(pool, owner, target);
+  await verifySearchWriteBoundary(pool, target);
 }
 async function verifySyntheticEval(pool: Pool, source: string) {
   const metrics = await evaluateQueries(

@@ -7,6 +7,8 @@
 
 Use a relational schema for one private library with pgvector for embeddings and centroids. Make schema and role changes through `db/migrations`. Use `DATABASE_URL` for least-privilege runtime access and reserve the direct `DATABASE_URL_DIRECT` owner connection for migrations. Grant each runtime the operations it needs. Preserve source and note records through retirement, merges, and nightly runs. [Architecture](../ARCHITECTURE.md) · [Project rules](../../AGENTS.md#tech-rules)
 
+Bootstrap provisions the restricted login and a `NOLOGIN` retrieval role. The login can switch to the retrieval role without inheriting or administering it. Search uses `SET LOCAL ROLE` for its transaction. Migration grants let that role read the search tables and insert retrieval history.
+
 ## Tables and constraints
 
 | Table | Main fields and invariants |

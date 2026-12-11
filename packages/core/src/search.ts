@@ -74,6 +74,7 @@ export async function searchMemory(
     await db.query(
       'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE',
     );
+    await db.query('SET LOCAL ROLE engram_search');
     const selected = await selectSearchBrain(db, vector, brain_id);
     if (brain_id && !selected) throw new Error('Unknown brain ID.');
     const brain = selected
