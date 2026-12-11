@@ -13,9 +13,10 @@ export const embeddingModel = {
   dimensions: 384,
 } as const;
 
-async function resolveModelCacheDir(
-  value = process.env.MODEL_CACHE_DIR,
-): Promise<string> {
+const onAllowedDrive = (path: string) =>
+  process.platform !== 'win32' || parse(path).root.toUpperCase() === 'E:\\';
+
+export function validateModelCachePath(value: string | undefined): string {
   const directory = value?.trim();
   if (!directory || !isAbsolute(directory)) {
     throw new Error(
@@ -24,15 +25,19 @@ async function resolveModelCacheDir(
   }
 
   const requested = resolve(directory);
-  const onAllowedDrive = (path: string) =>
-    process.platform !== 'win32' || parse(path).root.toUpperCase() === 'E:\\';
   // A drive-rooted Windows path can resolve against the current drive.
   if (!onAllowedDrive(directory) || !onAllowedDrive(requested)) {
     throw new Error(
       'MODEL_CACHE_DIR must be an absolute path on E: on Windows.',
     );
   }
+  return requested;
+}
 
+async function resolveModelCacheDir(
+  value = process.env.MODEL_CACHE_DIR,
+): Promise<string> {
+  const requested = validateModelCachePath(value);
   let resolved: string;
   try {
     resolved = await realpath(requested);

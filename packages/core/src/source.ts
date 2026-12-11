@@ -17,20 +17,22 @@ export interface PreparedSource {
   chunks: SourceChunk[];
 }
 
+export class SourceInputError extends Error {}
+
 export function prepareSource(
   sourceKey: string,
   format: SourceFormat,
   bytes: Uint8Array,
 ): PreparedSource {
   if (sourceKey.trim() === '') {
-    throw new Error('Source key must not be blank');
+    throw new SourceInputError('Source key must not be blank');
   }
 
   let text: string;
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch (cause) {
-    throw new Error('Source is not valid UTF-8', { cause });
+    throw new SourceInputError('Source is not valid UTF-8', { cause });
   }
 
   const bomBytes =
@@ -61,7 +63,9 @@ export async function readSourceFile(
 export function sourceFormat(filePath: string): SourceFormat {
   const extension = extname(filePath).toLowerCase();
   if (extension !== '.md' && extension !== '.txt') {
-    throw new Error('Unsupported source format. Expected a .md or .txt file.');
+    throw new SourceInputError(
+      'Unsupported source format. Expected a .md or .txt file.',
+    );
   }
 
   return extension === '.md' ? 'markdown' : 'text';

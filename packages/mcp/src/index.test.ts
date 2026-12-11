@@ -1,6 +1,248 @@
-import { expect, test } from 'vitest';
-import { transport } from './index.ts';
+import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { afterEach, expect, test, vi } from 'vitest';
+import {
+  IngestError,
+  LlmProviderError,
+  ManualRequestConflictError,
+  UnknownBrainError,
+} from '../../core/src/index.ts';
+import { createEngramServer } from './index.ts';
 
-test('uses stdio as the initial MCP transport', () => {
-  expect(transport).toBe('stdio');
+type Actions = Parameters<typeof createEngramServer>[0];
+const brain = {
+  id: randomUUID(),
+  name: 'Inbox',
+  summary: null,
+  searchable_note_count: 1,
+};
+const reference = {
+  source_id: randomUUID(),
+  chunk_id: randomUUID(),
+  source_label: 'Synthetic',
+  locator: { ordinal: 0, start_byte: 0, end_byte: 5, start_ms: 10, end_ms: 20 },
+};
+const note = {
+  id: randomUUID(),
+  text: 'Advice.',
+  source_references: [reference],
+  open_contradictions: [],
+};
+const search = {
+  search_id: randomUUID(),
+  brain,
+  route: {
+    mode: 'automatic',
+    reason: 'Highest centroid similarity.',
+    centroid_similarity: 1,
+  } as const,
+  notes: [
+    {
+      ...note,
+      rank: 1,
+      similarity: 1,
+      rerank_score: 0.9,
+      brain_id: brain.id,
+      brain_name: brain.name,
+      route_reason: 'Highest centroid similarity.',
+    },
+  ],
+  proof: {
+    tokenizer: 'o200k_base',
+    tokens_returned: 100,
+    whole_library_baseline: {
+      tokens: 1000,
+      tokens_saved: 900,
+      percent_saved: 90,
+    },
+    searched_brain_baseline: {
+      tokens: 400,
+      tokens_saved: 300,
+      percent_saved: 75,
+    },
+  },
+};
+const responses = {
+  search_memory: search,
+  list_brains: { brains: [brain], next_cursor: null },
+  get_brain: { brain, notes: [note], next_cursor: null },
+  add_memory: {
+    note_id: note.id,
+    source_id: reference.source_id,
+    chunk_id: reference.chunk_id,
+    brain_id: brain.id,
+  },
+  ingest_source: {
+    source_id: reference.source_id,
+    status: 'complete',
+    completed_chunks: 1,
+    note_count: 1,
+    reused: false,
+  } as const,
+};
+const goodInputs = {
+  search_memory: { query: 'Advice' },
+  list_brains: {},
+  get_brain: { brain_id: brain.id },
+  add_memory: {
+    request_id: 'fixture',
+    text: 'Advice.',
+    source_label: 'Synthetic',
+  },
+  ingest_source: { source_key: 'fixture', relative_path: 'advice.txt' },
+};
+const invalidInputs = {
+  search_memory: { query: '   ', k: 21 },
+  list_brains: { limit: 101 },
+  get_brain: { brain_id: 'not-an-id' },
+  add_memory: { request_id: 'fixture', text: 'Advice.' },
+  ingest_source: { source_key: 'fixture', relative_path: 7 },
+};
+const cleanup: (() => Promise<void>)[] = [];
+afterEach(async () => {
+  for (const close of cleanup.splice(0)) await close();
+});
+
+async function connect(overrides: Partial<Actions> = {}) {
+  const actions = {
+    search_memory: vi.fn(async () => responses.search_memory),
+    list_brains: vi.fn(async () => responses.list_brains),
+    get_brain: vi.fn(async () => responses.get_brain),
+    add_memory: vi.fn(async () => responses.add_memory),
+    ingest_source: vi.fn(async () => responses.ingest_source),
+  };
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const server = createEngramServer({ ...actions, ...overrides });
+  const client = new Client({ name: 'engram-test', version: '1.0.0' });
+  cleanup.push(
+    () => client.close(),
+    () => server.close(),
+  );
+  await server.connect(serverSide);
+  await client.connect(clientSide);
+  return { client, actions };
+}
+
+test('discovers five tools with schemas and preserves every core result field', async () => {
+  const { client } = await connect();
+  const { tools } = await client.listTools();
+  expect(tools.map(({ name }) => name).sort()).toEqual(
+    Object.keys(responses).sort(),
+  );
+  for (const { name, inputSchema, outputSchema } of tools) {
+    expect(inputSchema.type).toBe('object');
+    expect(outputSchema?.type).toBe('object');
+    const key = name as keyof typeof responses;
+    const result = await client.callTool({ name, arguments: goodInputs[key] });
+    expect(result.structuredContent).toEqual(responses[key]);
+    expect(result.content).toEqual([
+      { type: 'text', text: JSON.stringify(responses[key]) },
+    ]);
+  }
+});
+
+test('rejects invalid arguments for every tool before calling core and hides unexpected keys', async () => {
+  const { client, actions } = await connect();
+  for (const key of Object.keys(actions) as (keyof Actions)[]) {
+    const result = await client.callTool({
+      name: key,
+      arguments: invalidInputs[key],
+    });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain('invalid_input');
+    expect(actions[key]).not.toHaveBeenCalled();
+  }
+  const result = await client.callTool({
+    name: 'search_memory',
+    arguments: { query: 'Advice', '/private/synthetic-marker': true },
+  });
+  expect(result.isError).toBe(true);
+  expect(JSON.stringify(result)).not.toContain('synthetic-marker');
+});
+
+test.each([
+  ['search_memory', new UnknownBrainError(), 'unknown_id'],
+  ['add_memory', new ManualRequestConflictError(), 'invalid_input'],
+  [
+    'list_brains',
+    new Error('Synthetic credential secret-marker in /private/cache-marker'),
+    'internal_error',
+  ],
+  [
+    'ingest_source',
+    new IngestError(reference.source_id, true, 'secret-marker', {
+      cause: new LlmProviderError(
+        'providers_exhausted',
+        '/private/cache-marker',
+      ),
+    }),
+    'provider_unavailable',
+  ],
+  [
+    'ingest_source',
+    new IngestError(reference.source_id, false, '/private/cache-marker'),
+    'ingest_failed',
+  ],
+] as const)('returns a safe %s error for %s', async (name, error, code) => {
+  const { client } = await connect({
+    [name]: async () => {
+      throw error;
+    },
+  });
+  const result = await client.callTool({ name, arguments: goodInputs[name] });
+  const json = JSON.stringify(result);
+  expect(result.isError).toBe(true);
+  expect(json).toContain(code);
+  expect(json).not.toMatch(/secret-marker|cache-marker/);
+  if (error instanceof IngestError) {
+    const [content] = result.content as { text: string }[];
+    expect(JSON.parse(content.text)).toMatchObject({
+      code,
+      retryable: error.retryable,
+      source_id: reference.source_id,
+    });
+  }
+});
+
+const entrypoint = fileURLToPath(new URL('./index.ts', import.meta.url));
+const cache = fileURLToPath(
+  new URL('../../../.cache/mcp-models', import.meta.url),
+);
+test.each([
+  ['ENGRAM_IMPORT_ROOT', undefined],
+  ['ENGRAM_IMPORT_ROOT', '   '],
+  ['MODEL_CACHE_DIR', undefined],
+  ['MODEL_CACHE_DIR', '   '],
+  ['MODEL_CACHE_DIR', 'relative-private-marker'],
+  ['DATABASE_URL', undefined],
+  ['DATABASE_URL', 'malformed-private-marker'],
+  ...(process.platform === 'win32'
+    ? ([['MODEL_CACHE_DIR', 'C:\\other-private-marker']] as const)
+    : []),
+] as const)('fails safely on invalid startup setting %s (%s)', (key, value) => {
+  const env: NodeJS.ProcessEnv = {
+    ...getDefaultEnvironment(),
+    ENGRAM_IMPORT_ROOT: 'synthetic-imports',
+    MODEL_CACHE_DIR: cache,
+  };
+  if (value === undefined) delete env[key];
+  else env[key] = value;
+  const child = spawnSync(
+    process.execPath,
+    ['--experimental-transform-types', '--no-warnings', entrypoint],
+    {
+      env,
+      encoding: 'utf8',
+      timeout: 5000,
+    },
+  );
+  expect(child.error).toBeUndefined();
+  expect(child.status).toBe(1);
+  expect(child.stdout).toBe('');
+  expect(child.stderr).toMatch(new RegExp(`^Set ${key} [^\\r\\n]+\\r?\\n$`));
+  expect(child.stderr).not.toMatch(/private-marker|synthetic-imports/);
 });

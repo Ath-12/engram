@@ -353,3 +353,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #19](https://github.com/Ath-12/engram/pull/19) at `d15b848b5d02e8ce50d3ddaee4063f040108b2b3` · [CI](https://github.com/Ath-12/engram/actions/runs/48734115613)
 - My judgement: The review thread found that search had lost its database-enforced write guard when history logging made it read-write, and that three tests would not have caught real regressions; I required a restricted search role and failing-first tests, and reran the real eval before merge.
 - Screenshot: [Token proof write boundary](screenshots/2026-12-11_review_token-proof-write-boundary.png) · [Real P4 eval aggregates](screenshots/2026-12-11_test_eval-after-proof-meter.png)
+
+## 2026-12-11 — T11 five stdio MCP tools
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Expose five core operations over stdio MCP
+- Model / effort: gpt-6.2-sol / high
+- Why: Let two independent agents ingest and retrieve cited memories from the same library and verify both token savings figures.
+- Codex features used: Source and contract inspection, an approved plan, the npm registry `dist-tag latest` metadata check that returned `@modelcontextprotocol/sdk` version `1.32.2`, and local verification with MCP clients and disposable Postgres.
+- What was asked: Implement all five ADR 0003 tools, validate input and startup configuration, keep protocol traffic and operational diagnostics on their designated streams, test two-client retrieval and interrupted import replay, and document the Codex setup.
+- What was produced: The stdio server, paged core brain reads, and a Codex configuration example with a 900-second tool timeout. Two independent stdio clients used a synthetic transcript to verify a timestamped citation, route explanation, and both savings calculations. The storage fixture also verified explicit empty search, cursor scope, manual replay, rejected path escapes, and reuse of a committed chunk after process loss. The startup suite covered missing and invalid settings. `pnpm lint`, `pnpm test` (181 Vitest tests and one pytest test), and `pnpm test:storage` passed locally. The first storage attempt stopped because Docker was off, and the rerun used the existing E: disk image. Local verification used no external providers, private corpus, or Neon. The build uses the existing migrations through `0006`.
+- Commits / PR: Local Build commit on `codex/engram-mcp` based on `578db96`.
+- My judgement:
+- Screenshot:

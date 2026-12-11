@@ -5,6 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg, { type Client } from 'pg';
+import { verifyMcpStdio } from '../../packages/mcp/test/stdio-checks.ts';
 import { applyMigrations, migrationDirectory } from './migrations.mts';
 import {
   verifyIngestPipeline,
@@ -19,26 +20,47 @@ const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
 const database = 'engram_fixture';
 // These credentials exist only inside the isolated, short-lived fixture.
-const password = 'engram-fixture-only';
+const password = randomUUID();
 let port: number;
 
 function docker(...args: string[]) {
   return execFileSync('docker', args, {
     encoding: 'utf8',
     timeout: 180_000,
+    env: { ...process.env, POSTGRES_PASSWORD: password },
   }).trim();
 }
 
-function databaseClient(user: string) {
+function databaseClient(user: string, target = database) {
   return new pg.Client({
     host: '127.0.0.1',
     port,
     user,
     password,
-    database,
+    database: target,
     ssl: false,
     connectionTimeoutMillis: 1_000,
   });
+}
+
+async function runMcpStorageChecks(admin: Client, bootstrap: string) {
+  const target = 'engram_mcp_fixture';
+  await admin.query('CREATE DATABASE engram_mcp_fixture OWNER engram_migrator');
+  const bootstrapClient = databaseClient('postgres', target);
+  const owner = databaseClient('engram_migrator', target);
+  const url = new URL(`postgresql://127.0.0.1:${port}/${target}`);
+  url.username = 'engram_app';
+  url.password = password;
+  const pool = new pg.Pool({ connectionString: url.href, ssl: false });
+  try {
+    await bootstrapClient.connect();
+    await bootstrapClient.query(bootstrap);
+    await owner.connect();
+    await applyMigrations(owner);
+    await verifyMcpStdio(pool, owner, url.href);
+  } finally {
+    await Promise.all([pool.end(), owner.end(), bootstrapClient.end()]);
+  }
 }
 
 async function connectWhenReady() {
@@ -338,7 +360,7 @@ try {
     '--env',
     `POSTGRES_DB=${database}`,
     '--env',
-    `POSTGRES_PASSWORD=${password}`,
+    'POSTGRES_PASSWORD',
     image,
   );
   started = true;
@@ -382,6 +404,7 @@ try {
   }
   await owner.query('CREATE TABLE engram.owner_ddl_probe (id int)');
   await owner.query('DROP TABLE engram.owner_ddl_probe');
+  await runMcpStorageChecks(admin, bootstrap);
   console.log('Storage fixture passed.');
 } finally {
   try {

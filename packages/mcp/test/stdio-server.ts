@@ -1,0 +1,72 @@
+import { pathToFileURL } from 'node:url';
+import type { GenerateRequest, ImportProvider } from '../../core/src/index.ts';
+import { runStdioServer } from '../src/index.ts';
+
+const vectors = [0, 1].map((axis) =>
+  Array.from({ length: 384 }, (_, index) => Number(index === axis)),
+);
+
+export async function fixtureEmbed(text: string) {
+  return vectors[Number(text.startsWith('Unrelated'))];
+}
+
+function fixtureProvider(): ImportProvider {
+  let attempts = 0;
+  return {
+    destinations: ['synthetic'],
+    get attempts() {
+      return attempts;
+    },
+    async warmLocalProviders() {},
+    async generate<T>(request: GenerateRequest<T>) {
+      attempts++;
+      const source = JSON.parse(
+        request.messages[1].content.split('\n')[1],
+      ) as string;
+      const text = source.trim().split('\n').at(-1)!;
+      if (
+        process.env.ENGRAM_FIXTURE_MODE === 'interrupt' &&
+        text === 'Checkpoint two.'
+      ) {
+        // Keep the process and claim alive until the test disconnects it.
+        await new Promise<void>(() => {
+          setInterval(() => {}, 1000);
+        });
+      }
+      if (
+        process.env.ENGRAM_FIXTURE_MODE === 'resume' &&
+        text === 'Checkpoint one.'
+      )
+        throw new Error(
+          'The committed chunk must not reach the provider again.',
+        );
+      // Exercise the production console boundary without emitting a synthetic path.
+      console.info('Synthetic diagnostic /private/fixture-path-marker');
+      return {
+        value: request.validate([{ text, supportingQuote: text }]),
+        provider: 'synthetic',
+        model: 'fixture',
+      };
+    },
+  };
+}
+
+async function startFixtureServer() {
+  globalThis.fetch = async () => {
+    throw new Error('External requests are disabled in the MCP fixture.');
+  };
+  await runStdioServer({
+    embed: fixtureEmbed,
+    createProvider: fixtureProvider,
+  });
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  startFixtureServer().catch(() => {
+    process.stderr.write('Engram fixture startup failed.\n');
+    process.exitCode = 1;
+  });
+}
