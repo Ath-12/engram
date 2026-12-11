@@ -383,3 +383,25 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #20](https://github.com/Ath-12/engram/pull/20) at `82b310de7abdf76babd587cbf2f640f5b4943c56` against `578db968527317f10f5b0bf55583bc8b5fce2458`.
 - My judgement: The review thread reproduced a real leak: with Node child-process debugging on, the Windows import helper printed the server's DATABASE_URL and a provider key to stderr. I required a failing-first test, then a minimal environment for the helper, and I had the weak tests on queries and path checks tightened before merge.
 - Screenshot: [Windows MCP stderr review](screenshots/2026-12-11_review_mcp-stderr-leak.png)
+
+## 2026-12-11 — P14 Engram MCP dogfood
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Dogfood Engram's stdio MCP server on project documentation
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify that the merged MCP server can import project documentation and return cited notes with a route explanation and both token comparisons.
+- Codex features used: Engram MCP over stdio from a local SDK client, Git branch verification, and workspace evidence logging. The client normalized the configured Windows model-cache path before starting the server.
+- What was asked: Call `list_brains`, import the decisions and architecture documents with `ingest_source`, and ask `search_memory` “why do we use two token baselines?” Record the live results and commit the evidence locally.
+- What was produced: `list_brains` returned one brain, Inbox, with 108 searchable notes and no next page. `engram-decisions.md` completed with 5 chunks and 38 notes (source `0144d672-701c-463e-b062-ba0515978ca2`). `engram-architecture.md` completed with 9 chunks and 69 notes (source `d5bdd941-f7b3-4848-81c3-ea7b75b9d4c8`). Both imports reported `reused: false`, for a total of 14 chunks and 107 notes.
+- Search result: Search `e2fb8d29-1648-4bc1-aed4-99c91ca442ee` automatically routed to Inbox, which had 215 searchable notes. The route reason was “This brain had the highest centroid similarity.” (centroid similarity 0.207523606684187). The five notes returned 700 `o200k_base` tokens. The whole-library baseline was 13,983 tokens, saving 13,283 (94.99%). The searched-brain baseline was also 13,983 tokens, saving 13,283 (94.99%). Inbox was the only searchable brain. The first note mentioned two baselines. None of the five explained their different purposes.
+- Returned notes and citations (byte spans are end-exclusive):
+  1. “A writing agent can search the Marketing / Cold Email category, retrieve only the relevant notes, and view token savings compared with two original‑text baselines.” `engram-architecture.md`, Engram architecture, chunk 0, UTF-8 bytes `100–246`, source `d5bdd941-f7b3-4848-81c3-ea7b75b9d4c8`, chunk ID `04db0c12-56f1-4675-b156-7abf1cbe54c0`.
+  2. “Start with a target of 600 tokens per chunk and an 800‑token maximum, prefer heading, paragraph, or transcript‑turn boundaries, and use the P4 golden set to confirm or adjust these settings.” `engram-decisions.md`, Decisions, chunk 2, UTF-8 bytes `2850–3035`, source `0144d672-701c-463e-b062-ba0515978ca2`, chunk ID `9669a4ce-2e68-4c72-87ec-07cfeafc0bdf`.
+  3. A transcript note about the approximate number of words per token. Existing transcript, Transcript, chunk 3, UTF-8 bytes `2558–2666`, 0–94 seconds, source `fcc7243a-8dd5-407e-8e49-2f14b0b9d9f6`, chunk ID `ee72d906-85f5-4405-a8b8-04467f71a88a`.
+  4. “The model’s 256‑word‑piece budget fits short notes; length is checked with its own tokenizer, including special tokens.” `engram-architecture.md`, Ingest, distil, and embed, chunk 2, UTF-8 bytes `4082–4196`, source `d5bdd941-f7b3-4848-81c3-ea7b75b9d4c8`, chunk ID `b8c6d338-3350-4ff1-b09b-7e2a4d9f98cf`.
+  5. “Passage offsets are defined as zero-based, end‑exclusive UTF‑8 byte positions into the original source.” `engram-decisions.md`, Decisions, chunk 3, UTF-8 bytes `5264–5362`, source `0144d672-701c-463e-b062-ba0515978ca2`, chunk ID `9c5737aa-32be-4dc7-ab68-e689ba76389f`.
+- Verification: `pnpm lint` passed. `pnpm test` passed with 184 Vitest tests and one pytest test after rerunning with Windows junction permissions.
+- Commits / PR: Local evidence commit on `codex/p14-dogfood` based on `1ea979b`.
+- My judgement: Engram worked end to end inside my own Codex: two imports, a cited search and both savings figures. I read the five returned notes and none explained why we use two baselines, and an unrelated video note ranked third because everything is in Inbox. I recorded that as a retrieval-quality finding for P26 and did not tune ranking in this change.
+- Screenshot: [Codex search through Engram MCP](screenshots/2026-12-11_build_codex-uses-engram.png)
