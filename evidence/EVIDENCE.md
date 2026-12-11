@@ -367,3 +367,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local Build commit on `codex/engram-mcp` based on `578db96`.
 - My judgement: Codex's first plan did not say how a long import behaves against the client's tool timeout or which environment variables the server needs. I required a long timeout in the README, a clear startup failure when MODEL_CACHE_DIR or ENGRAM_IMPORT_ROOT is missing, and a test that a repeated ingest resumes from the committed chunks. I have not yet registered the server in my own Codex; that dogfood check comes after merge.
 - Screenshot:
+
+## 2026-12-11 — T11 five stdio MCP tools review
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P14 stdio MCP contract and boundaries
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the tool contract, private runtime boundaries, and test sensitivity before merge.
+- Codex features used: GitHub and source inspection, real stdio clients, disposable Postgres, offline Linux symlink verification, and in-memory regression probes.
+- What was asked: Review PR #20 against main for ADR output parity, stdio and error hygiene, containment, replay, interruption recovery, pagination, and regressions.
+- What was produced: Local lint, workspace tests, and storage passed. Two clients verified all five tools and search parity with direct core. Windows junction and target-swap checks passed, along with a real POSIX symlink check of core. Child-process debug output exposed synthetic credentials on stderr during a Windows import. An injected uncaught exception exposed raw text and an absolute path on stderr. The stock tests caught a raw stdout write and removed input validation. The storage suite missed a fixed MCP query, removal of explicit absolute-path rejection, and removal of the opened-handle containment check. The dashboard comparison remains pending because the dashboard is a scaffold.
+- Commits / PR: [PR #20](https://github.com/Ath-12/engram/pull/20) at `82b310de7abdf76babd587cbf2f640f5b4943c56` against `578db968527317f10f5b0bf55583bc8b5fce2458`.
+- My judgement:
+- Screenshot:
