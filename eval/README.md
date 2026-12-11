@@ -17,14 +17,18 @@ The standalone scorer in `score.ts` takes each case's expected claims and result
 
 ## Run locally
 
-Install the pinned workspace dependencies from the repository root with `pnpm install --frozen-lockfile`. Run the fixture loader and the evaluation package tests with:
+Install the pinned workspace dependencies from the repository root with `pnpm install --frozen-lockfile`. Run the local retrieval evaluation and its package tests with the following commands.
 
 ```powershell
 pnpm eval
 pnpm --filter @engram/eval test
 ```
 
-The runner loads the YAML and prints `not implemented` until T09 connects it to retrieval. The standalone scorer and its hand-calculated checks are the T02 deliverables. [Backlog](../docs/BACKLOG.md#core--due-december-14-2026)
+After migration `0004`, run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
+
+The automated fact judgment is conservative. Both the note and the golden fact undergo NFKC normalization, lowercasing and Unicode word tokenization. The note must contain the complete fact as consecutive words and cite an accepted source. Paraphrases can miss. Coverage counts a query once if any acceptable source is ingested. Covered-query recall still scores every claim for that query. With only one of 16 sources, expect a low overall score.
+
+The runner appends one aggregate row to [RESULTS.md](RESULTS.md) after all queries finish. It reports P4 recall over the 27 answerable cases, the three empty-case outcomes in aggregate, and an all-30 average that gives each empty case one for no results or zero otherwise. Covered recall is unavailable when there are no covered queries. CI runs the scorer tests and a synthetic eval through real retrieval on disposable Postgres.
 
 ## Distillation smoke command
 

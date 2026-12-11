@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { searchMemory } from '../../packages/core/src/search.ts';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -681,6 +682,11 @@ export async function verifyVectorOutsideSearchPath(pool: Pool, owner: Client) {
       [added.noteId],
     );
     assert.equal(stored.rowCount, 1);
+    const result = await searchMemory(
+      { query: 'Synthetic note.', brain_id: added.brainId, k: 20 },
+      { pool, embed },
+    );
+    assert.ok(result.notes.some((n) => n.id === added.noteId));
   } finally {
     await owner.query('ALTER EXTENSION vector SET SCHEMA public');
   }

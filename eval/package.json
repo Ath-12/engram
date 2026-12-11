@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "evaluate": "node --disable-warning=ExperimentalWarning --experimental-strip-types run.ts"
+    "evaluate": "node --env-file-if-exists=../.env.local --disable-warning=ExperimentalWarning --experimental-transform-types run.ts"
   },
   "dependencies": {
     "yaml": "2.8.2"

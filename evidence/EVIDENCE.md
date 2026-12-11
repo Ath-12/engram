@@ -297,3 +297,31 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [P11 ingest PR](https://github.com/Ath-12/engram/pull/16) · [P11 close-out branch](https://github.com/Ath-12/engram/tree/codex/p11-closeout)
 - My judgement: Checked: I ran pnpm ingest myself on one real transcript, about 4,000 tokens, and got 11 chunks and 44 notes; the Ollama warm-up was skipped and reported, and Groq rate limits were retried without my help. Still open: 44 notes from 4,000 tokens may be too fine-grained, and I haven't read the notes for quality yet.
 - Screenshot: [First real ingest](screenshots/2026-12-11_build_first-real-ingest.png)
+
+## 2026-12-11 — T09 brain-scoped search
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Brain-scoped search and local P4 evaluation
+- Model / effort: gpt-6.2-astra / high
+- Why: Give agents cited notes from one relevant brain and measure retrieval as corpus coverage grows.
+- Codex features used: Source inspection on main, approved implementation plan, TypeScript and SQL editing, Vitest, and disposable PostgreSQL integration tests.
+- What was asked: Route a locally embedded query, rerank within one brain, expose each note's scores and evidence, and run the 30-query evaluation locally with aggregate-only reporting.
+- What was produced: Core search with deterministic routing and ranking, read-only contradiction lookup, and a local eval runner with frozen fact matching. Lint, 164 Vitest tests, one pytest test, and the storage suite including synthetic evaluation passed. Migration 0004 was tested on disposable PostgreSQL. The Neon apply and first real evaluation await post-merge execution by Atharva.
+- Commits / PR: Local branch `codex/engram-search`, commit `feat(core): add brain-scoped search and retrieval evaluation`.
+- My judgement: Checked: I ran pnpm test:storage myself and it passed, including the cold-email routing, the explicit empty brain, and the check that retrieval never crosses into another brain. I made three calls: report recall over the 27 answerable queries and the three empty cases separately, plus a labelled all-30 figure; score support with a frozen text rule instead of LLM judging, so the eval costs no Groq quota and gives the same answer every run; and apply migration 0004 to Neon only after review and merge, by hand. Still open: the first real eval has not run, and with 1 of 16 corpus files ingested the score will be low; the text rule also misses paraphrases.
+- Screenshot: [Storage test](screenshots/2026-12-11_build_search-storage.png)
+
+## 2026-12-11 — T09 brain-scoped search review
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P12 brain-scoped search
+- Model / effort: GPT-6 / effort not exposed in this session.
+- Why: Verify retrieval scope, ranking, database permissions, and private eval reporting before merge.
+- Codex features used: Source and diff inspection, GitHub Actions verification, disposable PostgreSQL, local embedding checks, and in-memory regression probes.
+- What was asked: Review PR #18 against main, verify each T09 acceptance check, and report findings by severity with file and line references.
+- What was produced: Local lint, 164 Vitest tests, one pytest test, the cached MiniLM test, and disposable storage tests passed. Hosted CI passed on the reviewed head. The eval subprocess test timed out once and passed on a clean rerun. Reversing centroid order failed the storage suite. A fixed query sent to the embedder, a weakened candidate window, and dropping read-only mode each passed the suite. A synthetic mixed-provenance note remained visible after one supporting source became unpublished. The second real P4 run covered 2 of 16 frozen files and 2 of 30 queries, with 0.00% recall@5 and 1 of 3 empty queries passing. [Aggregate results](../eval/RESULTS.md) The initial review made no implementation changes. After approval, the provenance regression failed on the original SQL because it returned the mixed-provenance note and inline claim. Separate mutations failed for a substituted query, a shortened candidate window, and a read-write transaction. The final storage suite passed all four regression checks, including the incomplete-chunk case. The follow-up also bounded the eval CLI test and improved routing diagnostics.
+- Commits / PR: [PR #18](https://github.com/Ath-12/engram/pull/18) at `79a9ac61df2d321edd28b256608a5f95e70b6278` · [CI](https://github.com/Ath-12/engram/actions/runs/48721965632)
+- My judgement: The review thread found that a note citing one published and one unpublished source would have leaked the unpublished text; I required the stricter all-sources-published rule and failing-first tests, and ran the first real eval before merge so the PR carries a measured score. I compared the top note for one covered query with its golden fact and its cited passage: the note is faithful to its source but is a different claim, and it says 'the model' instead of naming its subject, so the 0.00% is a real product gap and not only the strict text rule.
+- Screenshot: [Search provenance leak](screenshots/2026-12-11_review_search-provenance-leak.png) · [Real eval aggregates](screenshots/2026-12-11_test_first-eval.png)
