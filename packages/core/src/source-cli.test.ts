@@ -146,6 +146,9 @@ test('formats only fixed errors and closes the pool on failures', async () => {
   ).resolves.toBe(
     'Correction interrupted before publication. Retry with the same arguments.',
   );
+  expect(formatCorrectError(new IngestError(newId, true, marker))).toBe(
+    `Staged source ${newId}. Correction interrupted before publication. Retry with the same arguments.`,
+  );
   expect(formatRetireError(new Error(marker))).toBe(
     'Retirement failed. Check the runtime configuration.',
   );

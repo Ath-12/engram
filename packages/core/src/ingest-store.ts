@@ -14,6 +14,8 @@ export interface CorrectionIntent {
   reason: string;
 }
 
+export class EmptyCorrectionError extends Error {}
+
 export function createIngestPool(env = process.env) {
   if (!env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required.');
   return new pg.Pool({ connectionString: env.DATABASE_URL });
@@ -242,13 +244,21 @@ export async function checkpointChunk(
   sourceId: string,
   claim: ChunkClaim,
   output: ChunkOutput,
+  retry = false,
 ) {
   await withTransaction(pool, async (db) => {
     await lockChunkClaim(db, claim);
     const fenced = await db.query(
-      `UPDATE engram.chunks SET processing_state='complete',provider=$4,model=$5,claim_token=NULL,claim_expires_at=NULL
+      `UPDATE engram.chunks SET processing_state=$4,provider=$5,model=$6,claim_token=NULL,claim_expires_at=NULL
       WHERE id=$1 AND source_id=$2 AND claim_token=$3 AND claim_expires_at>clock_timestamp()`,
-      [claim.id, sourceId, claim.token, output.provider, output.model],
+      [
+        claim.id,
+        sourceId,
+        claim.token,
+        retry ? 'pending' : 'complete',
+        retry ? null : output.provider,
+        retry ? null : output.model,
+      ],
     );
     if (!fenced.rowCount) throw new Error('Chunk claim expired.');
     for (const note of output.notes)
@@ -285,6 +295,14 @@ export async function publishSource(db: PoolClient, sourceId: string) {
     throw new Error('Source contains a note without an active vector.');
   const { previous_source_id, correction_reason } = source.rows[0];
   if (previous_source_id !== null && correction_reason !== null) {
+    const accepted = await db.query(
+      'SELECT 1 FROM engram.note_provenance WHERE source_id=$1 LIMIT 1',
+      [sourceId],
+    );
+    if (!accepted.rowCount)
+      throw new EmptyCorrectionError(
+        'The replacement has no searchable notes.',
+      );
     const { created } = await recordSourceRetirement(db, {
       sourceId: previous_source_id,
       reason: correction_reason,

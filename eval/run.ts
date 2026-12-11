@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFile, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import type { Pool } from 'pg';
 import { parse } from 'yaml';
 import { createIngestPool } from '../packages/core/src/ingest-store.ts';
 import { searchMemory } from '../packages/core/src/search.ts';
@@ -98,6 +99,21 @@ export function formatResultsRow(
     n === null ? 'N/A' : (100 * n).toFixed(2) + '%';
   return `| ${date} | \`${commit}\` | ${m.files}/${files} | ${m.covered}/${m.total} | ${percent(m.recallAt5)} | ${m.emptyPassed}/${m.emptyTotal} | ${percent(m.all)} | ${percent(m.coveredRecall)} |`;
 }
+
+export async function loadEvalCoverageSources(
+  pool: Pool,
+  hashes: Map<string, string>,
+) {
+  const { rows } = await pool.query<{ id: string; hash: string }>(
+    `SELECT s.id, encode(s.content_sha256,'hex') AS hash
+      FROM engram.sources s
+      WHERE s.ingest_state='published' AND encode(s.content_sha256,'hex')=ANY($1::text[])
+        AND NOT EXISTS (SELECT FROM engram.source_retirements r WHERE r.source_id=s.id)`,
+    [[...hashes.keys()]],
+  );
+  return new Map(rows.map(({ id, hash }) => [id, hashes.get(hash)!]));
+}
+
 export async function runEvalCli() {
   if (process.env.CI) throw new Error('Private evaluation is disabled in CI.');
   const entries = await loadGoldenSet();
@@ -108,14 +124,7 @@ export async function runEvalCli() {
   }).trim();
   const pool = createIngestPool();
   try {
-    const { rows } = await pool.query<{ id: string; hash: string }>(
-      `SELECT id, encode(content_sha256,'hex') AS hash
-      FROM engram.sources WHERE ingest_state='published' AND encode(content_sha256,'hex')=ANY($1::text[])`,
-      [[...hashes.keys()]],
-    );
-    const sources = new Map(
-      rows.map(({ id, hash }) => [id, hashes.get(hash)!]),
-    );
+    const sources = await loadEvalCoverageSources(pool, hashes);
     const metrics = await evaluateQueries(entries, sources, (query) =>
       searchMemory({ query, k: 5 }, { pool }),
     );
@@ -127,12 +136,12 @@ export async function runEvalCli() {
     );
     await appendFile(new URL('eval/RESULTS.md', root), row + '\n');
     console.log(
-      'UTC date | commit | files | covered queries | P4 recall@5 | empty passes | all-query average | covered recall@5',
+      'UTC date | commit | active frozen files | covered queries | P4 recall@5 | empty passes | all-query average | covered recall@5',
     );
     console.log(row);
     if (metrics.files === 1)
       console.log(
-        'Only one of 16 corpus files is ingested. Most expected sources are missing, so the overall score is expected to be low.',
+        'Only one of 16 frozen corpus files has an active published version. The overall score is expected to be low.',
       );
   } finally {
     await pool.end();
@@ -146,7 +155,7 @@ if (
     console.error(
       process.env.CI
         ? 'Private evaluation is disabled in CI.'
-        : 'Evaluation failed. Check the local model cache, app connection, migration 0006 and frozen snapshot.',
+        : 'Evaluation failed. Check the local model cache, app connection, migration 0007 and frozen snapshot.',
     );
     process.exitCode = 1;
   });

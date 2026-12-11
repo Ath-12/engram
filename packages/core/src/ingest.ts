@@ -24,6 +24,7 @@ import {
 import {
   claimNextChunk,
   checkpointChunk,
+  EmptyCorrectionError,
   findManualRequest,
   openSourceVersion,
   publishSource,
@@ -314,7 +315,15 @@ async function runSourceImport(
             check,
           );
         });
-        await checkpointChunk(pool, id, claim, output);
+        const retry =
+          !!correction && output.notes.length === 0 && output.flags.length > 0;
+        await checkpointChunk(pool, id, claim, output, retry);
+        if (retry)
+          throw new IngestError(
+            id,
+            true,
+            'The replacement chunk requires another distillation attempt.',
+          );
       } catch (error) {
         // Leave the lease to expire if cleanup fails. Keep the failure that caused the interruption.
         await releaseChunkClaim(pool, claim).catch(() => {});
@@ -332,6 +341,8 @@ async function runSourceImport(
   } catch (error) {
     if (error instanceof IngestError || error instanceof SourceLifecycleError)
       throw error;
+    if (error instanceof EmptyCorrectionError)
+      throw new IngestError(id, false, error.message, { cause: error });
     const providerError = error instanceof LlmProviderError;
     throw new IngestError(
       id,

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Client, Pool } from 'pg';
+import { evaluateQueries, loadEvalCoverageSources } from '../../eval/run.ts';
 import {
   addManualNote,
   correctSource,
@@ -17,6 +18,7 @@ import {
   type IngestRuntime,
 } from '../../packages/core/src/index.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
+import { LlmProviderError } from '../../packages/core/src/provider.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 
 const vector = (x: number, y: number) => [x, y, ...Array<number>(382).fill(0)];
@@ -371,6 +373,110 @@ async function verifyAtomicCorrection(
   assert.equal(await revision(pool), initialRevision + 1n);
 }
 
+async function verifyCorrectionDistillation(
+  root: string,
+  runtime: IngestRuntime,
+) {
+  for (const empty of [false, true]) {
+    const initial = {
+      sourceKey: empty ? 'valid-empty-correction' : 'invalid-correction',
+      relativePath: 'distillation-original.txt',
+      importRoot: root,
+    };
+    await writeFile(
+      join(root, initial.relativePath),
+      'Searchable predecessor.',
+    );
+    await writeFile(
+      join(root, 'distillation-replacement.md'),
+      '# First\nFirst replacement claim.\n\n# Second\nSecond replacement claim.',
+    );
+    const old = await ingestSource(initial, runtime);
+    const input = {
+      ...initial,
+      relativePath: 'distillation-replacement.md',
+      previousSourceId: old.sourceId,
+      reason: 'Replace fixture',
+    };
+    const search = () => searchMemory({ query: 'replacement', k: 20 }, runtime);
+    const before = await search();
+    const checkStaged = async (firstPass: boolean) => {
+      let sourceId = '';
+      await assert.rejects(
+        correctSource(input, {
+          ...runtime,
+          createProvider: () => {
+            const provider = fixtureProvider();
+            return {
+              ...provider,
+              async generate(request) {
+                if (empty)
+                  return {
+                    value: request.validate([]),
+                    provider: 'synthetic',
+                    model: 'fixture',
+                  };
+                if (
+                  firstPass ||
+                  request.messages[1].content.includes(
+                    'Second replacement claim.',
+                  )
+                )
+                  throw new LlmProviderError(
+                    'providers_exhausted',
+                    'Synthetic invalid response budget exhausted',
+                    true,
+                  );
+                return provider.generate(request);
+              },
+            };
+          },
+        }),
+        (error) => {
+          assert.ok(error instanceof IngestError);
+          assert.equal(error.retryable, !empty);
+          sourceId = error.sourceId;
+          return true;
+        },
+        empty
+          ? 'a valid empty replacement cannot publish'
+          : 'invalid correction distillation must fail before publication',
+      );
+      const history = await getSourceHistory({ sourceId }, runtime);
+      assert.equal(history.status, 'processing');
+      assert.equal(history.notes.length, !empty && !firstPass ? 1 : 0);
+      assert.equal(
+        (await getSourceHistory({ sourceId: old.sourceId }, runtime)).retiredAt,
+        null,
+      );
+      const after = await search();
+      assert.deepEqual(after.notes, before.notes);
+      assert.deepEqual(after.proof, before.proof);
+      return sourceId;
+    };
+    const stagedId = await checkStaged(true);
+    if (!empty) {
+      assert.equal(await checkStaged(false), stagedId);
+      const corrected = await correctSource(input, runtime);
+      assert.equal(corrected.sourceId, stagedId);
+      assert.equal(corrected.noteCount, 2);
+      assert.equal(corrected.providerCalls, 1);
+      const notes = (await search()).notes;
+      assert.ok(
+        !notes.some((n) =>
+          n.source_references.some((ref) => ref.source_id === old.sourceId),
+        ),
+      );
+      assert.equal(
+        notes.filter((n) =>
+          n.source_references.some((ref) => ref.source_id === stagedId),
+        ).length,
+        2,
+      );
+    }
+  }
+}
+
 async function verifyLifecycleConflicts(
   pool: Pool,
   root: string,
@@ -455,6 +561,126 @@ async function verifyLifecycleConflicts(
   assert.equal(await revision(pool), before + 1n);
 }
 
+async function verifyEarlyRetiredPredecessorGuards(
+  root: string,
+  runtime: IngestRuntime,
+) {
+  const input = {
+    sourceKey: 'retired-before-staging',
+    relativePath: 'retired-original.txt',
+    importRoot: root,
+  };
+  await writeFile(join(root, input.relativePath), 'Original guard fixture.');
+  await writeFile(join(root, 'staged.txt'), 'Previously staged replacement.');
+  await writeFile(join(root, 'unstaged.txt'), 'Fresh replacement.');
+  const old = await ingestSource(input, runtime);
+  const staged = {
+    ...input,
+    relativePath: 'staged.txt',
+    previousSourceId: old.sourceId,
+    reason: 'Synthetic retirement',
+  };
+  const fresh = { ...staged, relativePath: 'unstaged.txt' };
+  await assert.rejects(
+    correctSource(staged, {
+      ...runtime,
+      createProvider: () => {
+        throw new Error('Interrupt staged correction');
+      },
+    }),
+    (error) => error instanceof IngestError && error.retryable,
+  );
+  await retireSource(
+    { sourceId: old.sourceId, reason: staged.reason },
+    runtime,
+  );
+
+  const checks = await Promise.allSettled(
+    [fresh, staged].map(async (correction) => {
+      let inferenceStarted = false;
+      await assert.rejects(
+        correctSource(correction, {
+          ...runtime,
+          createProvider: () => {
+            inferenceStarted = true;
+            return fixtureProvider();
+          },
+        }),
+        /already retired/,
+      );
+      assert.equal(
+        inferenceStarted,
+        false,
+        `${correction.relativePath} must be rejected before inference`,
+      );
+    }),
+  );
+  const errors = checks.flatMap((result) =>
+    result.status === 'rejected' ? [result.reason] : [],
+  );
+  if (errors.length)
+    throw new AggregateError(
+      errors,
+      'Early retired-predecessor guard checks failed',
+    );
+  const persisted = await runtime.pool.query(
+    'SELECT 1 FROM engram.sources WHERE previous_source_id=$1',
+    [old.sourceId],
+  );
+  assert.equal(
+    persisted.rowCount,
+    1,
+    'Only the previously staged correction has a source row',
+  );
+}
+
+async function verifyEvalCoverageAfterRetirement(
+  root: string,
+  runtime: IngestRuntime,
+) {
+  const retiredText = 'Fixture with retired support.';
+  const activeText = 'Fixture with active support.';
+  const hashes = new Map<string, string>();
+  for (const [fileId, text] of [
+    ['file-01', retiredText],
+    ['file-02', activeText],
+  ]) {
+    const relativePath = `${fileId}.txt`;
+    await writeFile(join(root, relativePath), text);
+    const source = await ingestSource(
+      { sourceKey: `coverage-${fileId}`, relativePath, importRoot: root },
+      runtime,
+    );
+    hashes.set(createHash('sha256').update(text).digest('hex'), fileId);
+    if (fileId === 'file-01')
+      await retireSource(
+        { sourceId: source.sourceId, reason: 'Coverage fixture' },
+        runtime,
+      );
+  }
+  const sources = await loadEvalCoverageSources(runtime.pool, hashes);
+  const metrics = await evaluateQueries(
+    [
+      {
+        query: retiredText,
+        expected: [{ fact: retiredText, sources: ['file-01'] }],
+      },
+      {
+        query: activeText,
+        expected: [{ fact: activeText, sources: ['file-02'] }],
+      },
+    ],
+    sources,
+    (query) => searchMemory({ query, k: 20 }, runtime),
+  );
+  assert.equal(
+    metrics.covered,
+    1,
+    'A retired frozen file must not cover a query',
+  );
+  assert.equal(metrics.files, 1);
+}
+
 async function verifyRetirementPrivileges(pool: Pool) {
   for (const sql of [
     "UPDATE engram.source_retirements SET reason='changed'",
@@ -494,7 +720,10 @@ export async function verifySourceLifecycle(pool: Pool, owner: Client) {
   try {
     await verifySourceRetirement(pool, owner, root, runtime);
     await verifyAtomicCorrection(pool, owner, root, runtime);
+    await verifyCorrectionDistillation(root, runtime);
     await verifyLifecycleConflicts(pool, root, runtime);
+    await verifyEarlyRetiredPredecessorGuards(root, runtime);
+    await verifyEvalCoverageAfterRetirement(root, runtime);
     await verifyRetirementPrivileges(pool);
   } finally {
     await rm(root, { recursive: true, force: true });

@@ -24,9 +24,9 @@ pnpm eval
 pnpm --filter @engram/eval test
 ```
 
-After migration `0006`, run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
+After migration `0007`, run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches active published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
 
-The automated fact judgment is conservative. Both the note and the golden fact undergo NFKC normalization, lowercasing and Unicode word tokenization. The note must contain the complete fact as consecutive words and cite an accepted source. Paraphrases can miss. Coverage counts a query once if any acceptable source is ingested. Covered-query recall still scores every claim for that query. With only one of 16 sources, expect a low overall score.
+The automated fact judgment is conservative. Both the note and the golden fact undergo NFKC normalization, lowercasing and Unicode word tokenization. The note must contain the complete fact as consecutive words and cite an accepted source. Paraphrases can miss. Coverage counts a query once if any acceptable frozen source has a published version that remains active. Covered-query recall still scores every claim for that query. With only one of 16 sources, expect a low overall score.
 
 The runner appends one aggregate row to [RESULTS.md](RESULTS.md) after all queries finish. It reports P4 recall over the 27 answerable cases, the three empty-case outcomes in aggregate, and an all-30 average that gives each empty case one for no results or zero otherwise. Covered recall is unavailable when there are no covered queries. CI runs the scorer tests and a synthetic eval through real retrieval on disposable Postgres.
 

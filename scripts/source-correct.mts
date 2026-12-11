@@ -2,7 +2,10 @@ import { isAbsolute, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { formatImportCounts } from './ingest.mts';
 import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
-import { createIngestPool } from '../packages/core/src/ingest-store.ts';
+import {
+  createIngestPool,
+  EmptyCorrectionError,
+} from '../packages/core/src/ingest-store.ts';
 import {
   correctSource,
   ImportInputError,
@@ -92,8 +95,15 @@ export function formatCorrectError(error: unknown): string {
     return 'Select an accessible UTF-8 .md or .txt file inside ENGRAM_IMPORT_ROOT.';
   if (error instanceof SourceLifecycleError)
     return 'Correction rejected. Check the predecessor, source key, file version and correction history.';
-  if (error instanceof IngestError && error.retryable)
-    return 'Correction interrupted before publication. Retry with the same arguments.';
+  if (error instanceof IngestError) {
+    const staged = sourceIdPattern.test(error.sourceId)
+      ? `Staged source ${error.sourceId}. `
+      : '';
+    if (error.retryable)
+      return `${staged}Correction interrupted before publication. Retry with the same arguments.`;
+    if (error.cause instanceof EmptyCorrectionError)
+      return `${staged}Correction has no searchable notes. Select a replacement with usable content.`;
+  }
   return 'Correction failed. Check the runtime configuration.';
 }
 
