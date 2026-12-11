@@ -421,3 +421,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [T12 Build commit](https://github.com/Ath-12/engram/commit/e2694da6e6d9c3b88c15bd9072b0af0a138b49ba) on `codex/engram-retirement`.
 - My judgement: Codex asked when a corrected version should become searchable. I chose the atomic switch, so a search can never see both the old and the new version, and a failed publication leaves the old one in place. I also required local retire and correct commands, because core functions alone could not be run on my real library. I have not yet run them against my real library; that check comes after review.
 - Screenshot:
+
+## 2026-12-12 — T12 source correction and retirement review
+
+- Date: 2026-12-12
+- Stage: Review
+- Title: Review P15 source correction and retirement
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that retiring or replacing a source preserves history and keeps search and both token baselines consistent.
+- Codex features used: GitHub Actions inspection, source review, disposable pgvector Postgres, real runtime role probes, CLI stream capture, and in-memory mutations.
+- What was asked: Review draft PR #22 against main, reproduce findings, verify retirement and correction including races, check role grants and CLI output, and publish only this evidence entry.
+- What was produced: A merge-blocking reproduction. When distillation exhausted its invalid-response budget, correction published zero notes, stored one review flag, and retired a searchable predecessor. Neither version appeared in search, and a retry with a working provider reused the empty result with zero provider calls. The frozen evaluation also counted a retired source as covering a query that had no searchable support. Disposable checks passed for retirement visibility, both brain counts and token baselines, historical retrieval rows, successful correction with a new citation, transaction rollback, competing corrections, ordinary ingest of a staged replacement, retirement during correction, and migration from 0006 without bootstrap. Real SET ROLE probes confirmed retirement history permissions. Both CLI commands redacted synthetic markers, and the MCP startup check emitted zero stdout bytes with missing configuration.
+- Mutation checks: The storage suite caught the missing candidate filter, a separate commit before predecessor retirement, acceptance of a conflicting retirement replay, and removal of the predecessor selection check. It still passed when the staging-only retired-predecessor guards were removed. Reordering the writes inside the same transaction also passed and preserved atomic visibility.
+- Verification: Local pnpm lint and pnpm test:storage passed. The exact pnpm test command passed with Windows junction access and workspace concurrency set to one. The serial diagnostic run showed 204 Vitest tests and one pytest test. Earlier failed attempts showed only a package-level pnpm diagnostic. A controlled failing Vitest assertion stayed visible with either reporter and exited nonzero. Fixtures, caches, and Docker storage used E:. The review used synthetic data and disposable databases.
+- Commits / PR: [PR #22](https://github.com/Ath-12/engram/pull/22), reviewed at [d5a3d60](https://github.com/Ath-12/engram/commit/d5a3d60f5263f21c28bb2522fbfa415c3fe2e74b) against b4c1229. [CI on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48883989473).
+- My judgement:
+- Screenshot:
