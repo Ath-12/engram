@@ -63,6 +63,8 @@ async function verifyMigrations(owner: Client) {
     '0002_app_grants.sql',
     '0003_ingest.sql',
     '0004_contradictions.sql',
+    '0005_retrieval_logs.sql',
+    '0006_search_role.sql',
   ];
   try {
     const result = await Promise.all([
@@ -106,11 +108,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0005_rollback_probe.sql', directory),
+      new URL('0007_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0006_fail.sql', directory),
+      new URL('0008_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -302,6 +304,13 @@ async function verifyRuntime(app: Client) {
     'CREATE TEMP TABLE forbidden (id int)',
     'ALTER TABLE engram.memory_notes ADD COLUMN forbidden int',
     'SELECT * FROM engram.schema_migrations',
+    'SELECT * FROM engram.retrieval_logs',
+    'SELECT * FROM engram.retrieval_log_items',
+    "UPDATE engram.retrieval_logs SET route_reason='changed'",
+    'UPDATE engram.retrieval_log_items SET rank=20',
+    'DELETE FROM engram.retrieval_logs',
+    'DELETE FROM engram.retrieval_log_items',
+    'INSERT INTO engram.retrieval_logs DEFAULT VALUES',
     'SET ROLE engram_migrator',
   ]) {
     await assert.rejects(app.query(sql), { code: '42501' }, sql);
@@ -340,9 +349,12 @@ try {
   admin = await connectWhenReady();
   await admin.query(`CREATE ROLE engram_migrator LOGIN PASSWORD '${password}'`);
   await admin.query('ALTER DATABASE engram_fixture OWNER TO engram_migrator');
-  await admin.query(
-    await readFile(new URL('../../db/bootstrap.sql', import.meta.url), 'utf8'),
+  const bootstrap = await readFile(
+    new URL('../../db/bootstrap.sql', import.meta.url),
+    'utf8',
   );
+  await admin.query(bootstrap);
+  await admin.query(bootstrap);
   await admin.query(`ALTER ROLE engram_app PASSWORD '${password}'`);
   owner = databaseClient('engram_migrator');
   await owner.connect();

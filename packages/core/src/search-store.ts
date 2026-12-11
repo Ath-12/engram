@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { embeddingModel } from './embed.node.ts';
+import type { buildTokenProof } from './token-proof.ts';
 
 const model = [
   embeddingModel.id,
@@ -7,10 +9,10 @@ const model = [
   embeddingModel.pooling,
 ];
 
-// One definition of searchable provenance for routing, candidates and flag details.
+// Share searchable provenance across routing, candidates, evidence and baselines.
 const eligible = `
   refs_with_state AS NOT MATERIALIZED (
-    SELECT p.*, s.display_label, c.ordinal, c.heading, c.start_ms, c.end_ms,
+    SELECT p.*, s.display_label, s.original_token_count, c.ordinal, c.heading, c.start_ms, c.end_ms,
       s.ingest_state='published' AND c.processing_state='complete' AS searchable
     FROM engram.note_provenance p
     JOIN engram.sources s ON s.id=p.source_id
@@ -93,7 +95,7 @@ type Flag = {
   other_claim?: { id: string; text: string; source_references: Reference[] };
   rationale?: string;
 };
-type Evidence = {
+export type Evidence = {
   id: string;
   source_references: Reference[];
   open_contradictions: Flag[];
@@ -128,4 +130,84 @@ export async function loadResultEvidence(
     [...model, ids, brainId],
   );
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+export async function loadTokenBaselines(
+  db: PoolClient,
+  brainId: string | null,
+) {
+  const {
+    rows: [totals],
+  } = await db.query<{ whole_library: string; searched_brain: string }>(
+    `WITH ${eligible}, source_scope AS (
+      SELECT r.source_id, r.original_token_count,
+        bool_or(e.brain_id = $4::uuid) AS in_brain
+      FROM eligible e JOIN active_refs r USING (note_id)
+      GROUP BY r.source_id, r.original_token_count
+    )
+    SELECT coalesce(sum(original_token_count), 0) AS whole_library,
+      coalesce(sum(original_token_count) FILTER (WHERE in_brain), 0) AS searched_brain
+    FROM source_scope`,
+    [...model, brainId],
+  );
+  const wholeLibrary = Number(totals.whole_library);
+  const searchedBrain = Number(totals.searched_brain);
+  if (
+    !Number.isSafeInteger(wholeLibrary) ||
+    !Number.isSafeInteger(searchedBrain)
+  )
+    throw new RangeError('Token baseline exceeds the supported integer range.');
+  return { wholeLibrary, searchedBrain };
+}
+
+export async function insertRetrievalLog(
+  db: PoolClient,
+  brain: { id: string; name: string } | null,
+  route: { mode: 'explicit' | 'automatic'; reason: string },
+  proof: ReturnType<typeof buildTokenProof>,
+  notes: readonly {
+    id: string;
+    rank: number;
+    similarity: number;
+    rerank_score: number;
+  }[],
+) {
+  const id = randomUUID();
+  await db.query(
+    `INSERT INTO engram.retrieval_logs
+      (id, brain_id, brain_name, route_mode, route_reason, tokenizer, tokens_returned,
+       whole_library_tokens, searched_brain_tokens)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    [
+      id,
+      brain?.id ?? null,
+      brain?.name ?? null,
+      route.mode,
+      route.reason,
+      proof.tokenizer,
+      proof.tokens_returned,
+      proof.whole_library_baseline.tokens,
+      proof.searched_brain_baseline.tokens,
+    ],
+  );
+  if (notes.length) {
+    await db.query(
+      `INSERT INTO engram.retrieval_log_items (retrieval_id, note_id, rank, similarity, rerank_score)
+      SELECT $1, id, rank, similarity, rerank_score
+      FROM jsonb_to_recordset($2::jsonb) AS items
+        (id uuid, rank integer, similarity double precision, rerank_score double precision)`,
+      [
+        id,
+        JSON.stringify(
+          notes.map(({ id, rank, similarity, rerank_score }) => ({
+            id,
+            rank,
+            similarity,
+            rerank_score,
+          })),
+        ),
+      ],
+    );
+  }
+  return id;
 }

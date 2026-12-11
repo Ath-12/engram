@@ -325,3 +325,31 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #18](https://github.com/Ath-12/engram/pull/18) at `79a9ac61df2d321edd28b256608a5f95e70b6278` · [CI](https://github.com/Ath-12/engram/actions/runs/48721965632)
 - My judgement: The review thread found that a note citing one published and one unpublished source would have leaked the unpublished text; I required the stricter all-sources-published rule and failing-first tests, and ran the first real eval before merge so the PR carries a measured score. I compared the top note for one covered query with its golden fact and its cited passage: the note is faithful to its source but is a different claim, and it says 'the model' instead of naming its subject, so the 0.00% is a real product gap and not only the strict text rule.
 - Screenshot: [Search provenance leak](screenshots/2026-12-11_review_search-provenance-leak.png) · [Real eval aggregates](screenshots/2026-12-11_test_first-eval.png)
+
+## 2026-12-11 — T10 token proof and retrieval history
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Token proof meter and query-free retrieval history
+- Model / effort: gpt-6.2-sol / high
+- Why: Measure the context returned by search and preserve the comparison when library contents change. Queries may contain secrets, so retrieval history omits query text.
+- Codex features used: Source inspection, approved implementation plan, TypeScript and SQL editing, Vitest, and disposable Postgres integration checks.
+- What was asked: Count a deterministic memory projection with pinned o200k_base, compare it with distinct original source totals from the same database snapshot, and log both baselines with ranks and scores.
+- What was produced: A controlled 400-token projection gave exactly 19,600 saved (98%) and 3,600 saved (90%). Tests covered unrounded percentages, zero baselines, increases, overlapping chunks, unmatched notes, concurrent eligibility changes, history rollback, and query privacy. Lint, 167 Vitest tests, one pytest test, and the disposable storage suite passed. The synthetic eval measured 50% overall recall@5 and 100% on the covered query. The private P4 eval was not rerun. Migration 0005 was verified on disposable Postgres only.
+- Commits / PR: Local T10 build commit on `codex/engram-proof-meter`.
+- My judgement: Checked: I ran pnpm test:storage myself and worked out the two headline sums by hand: 400 returned against 20,000 saves 19,600 tokens (98%), and against 4,000 saves 3,600 (90%); both match the tests. I made two calls: Engram stores no query text at all, because queries can contain secrets and the proof only needs counts, ranks and scores; and percentages are computed from exact counts and rounded only for display. Still open: the baselines come from only two ingested files, so real savings numbers are not meaningful yet, and migration 0005 is not yet applied to Neon.
+- Screenshot: [Token proof meter](screenshots/2026-12-11_build_token-proof.png)
+
+## 2026-12-11 — T10 token proof meter review
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P13 token proof meter
+- Model / effort: GPT-6 / effort not exposed in this session.
+- Why: Verify the token accounting, query privacy, and database behavior before merge.
+- Codex features used: Git and source inspection, GitHub Actions verification, disposable PostgreSQL, and in-memory regression probes.
+- What was asked: Review PR #19 against main. Verify the T10 acceptance checks, snapshot and rollback behavior, grants, query privacy, project rules, and CI.
+- What was produced: Severity-ranked review findings and regression fixes. The first sandboxed test run hit a Windows junction permission error and the rerun passed. The source eligibility race failed under read committed as expected. Before the fixes, the search transaction allowed all three library writes. New checks failed when a raw synthetic query crossed the SQL boundary, proof omitted citations, or the history write opened a second transaction. Migration `0006` restricts search to a transaction-local role with library reads and history inserts. Postgres denied all three library writes and the unmodified search passed the new checks, including distinct-source counts across notes and brains. Local lint, 167 Vitest tests, one pytest test, and disposable Postgres passed.
+- Commits / PR: [PR #19](https://github.com/Ath-12/engram/pull/19) at `d15b848b5d02e8ce50d3ddaee4063f040108b2b3` · [CI](https://github.com/Ath-12/engram/actions/runs/48734115613)
+- My judgement: The review thread found that search had lost its database-enforced write guard when history logging made it read-write, and that three tests would not have caught real regressions; I required a restricted search role and failing-first tests, and reran the real eval before merge.
+- Screenshot: [Token proof write boundary](screenshots/2026-12-11_review_token-proof-write-boundary.png) · [Real P4 eval aggregates](screenshots/2026-12-11_test_eval-after-proof-meter.png)

@@ -5,3 +5,4 @@ Only aggregate results from completed local runs are recorded. P4 recall average
 | Date (UTC) | Commit | Frozen files ingested | Queries covered | P4 recall@5 | Empty passes | All-30 average | Covered recall@5 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-11 | `1aedbbcaae8f4bd0c99ea5a9b1dc82ec27e39101` | 2/16 | 2/30 | 0.00% | 1/3 | 3.33% | 0.00% |
+| 2026-12-11 | `520116861bc39a5a22c09836d0d5cb8789ff9512` | 2/16 | 2/30 | 0.00% | 1/3 | 3.33% | 0.00% |
