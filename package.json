@@ -11,10 +11,12 @@
     "test:embeddings": "node --experimental-transform-types --disable-warning=ExperimentalWarning --test packages/core/src/embed.local.ts",
     "test:storage": "node --experimental-transform-types scripts/storage/test.mts",
     "ingest": "node --env-file-if-exists=.env.local --experimental-transform-types scripts/ingest.mts",
+    "source:retire": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/source-retire.mts",
+    "source:correct": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/source-correct.mts",
     "db:migrate": "node --experimental-strip-types scripts/storage/migrate.mts",
     "llm:smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/llm-smoke.mts",
     "distil:smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/distil-smoke.mts",
-    "lint": "eslint . --max-warnings 0 && tsc --noEmit && pnpm --filter @engram/web typecheck && prettier --check .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json eslint.config.mjs .github/workflows/ci.yml packages apps workers/dream/package.json workers/dream/test.mjs eval/package.json scripts/check-gitignore.mjs scripts/llm-smoke.mts scripts/distil-smoke.mts scripts/ingest.mts scripts/storage",
+    "lint": "eslint . --max-warnings 0 && tsc --noEmit && pnpm --filter @engram/web typecheck && prettier --check .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json eslint.config.mjs .github/workflows/ci.yml packages apps workers/dream/package.json workers/dream/test.mjs eval/package.json scripts/check-gitignore.mjs scripts/llm-smoke.mts scripts/distil-smoke.mts scripts/ingest.mts scripts/source-retire.mts scripts/source-correct.mts scripts/source-env.mts scripts/storage",
     "eval": "pnpm --filter @engram/eval run evaluate"
   },
   "devDependencies": {

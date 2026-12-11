@@ -15,6 +15,7 @@ import {
 } from './ingest-checks.mts';
 
 import { verifyBrainScopedSearch } from './search-checks.mts';
+import { verifySourceLifecycle } from './retirement-checks.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
@@ -43,9 +44,13 @@ function databaseClient(user: string, target = database) {
   });
 }
 
-async function runMcpStorageChecks(admin: Client, bootstrap: string) {
-  const target = 'engram_mcp_fixture';
-  await admin.query('CREATE DATABASE engram_mcp_fixture OWNER engram_migrator');
+async function runIsolatedStorageChecks(
+  admin: Client,
+  bootstrap: string,
+  target: 'engram_mcp_fixture' | 'engram_retirement_fixture',
+  verify: (pool: pg.Pool, owner: Client, url: string) => Promise<void>,
+) {
+  await admin.query(`CREATE DATABASE ${target} OWNER engram_migrator`);
   const bootstrapClient = databaseClient('postgres', target);
   const owner = databaseClient('engram_migrator', target);
   const url = new URL(`postgresql://127.0.0.1:${port}/${target}`);
@@ -57,7 +62,7 @@ async function runMcpStorageChecks(admin: Client, bootstrap: string) {
     await bootstrapClient.query(bootstrap);
     await owner.connect();
     await applyMigrations(owner);
-    await verifyMcpStdio(pool, owner, url.href);
+    await verify(pool, owner, url.href);
   } finally {
     await Promise.all([pool.end(), owner.end(), bootstrapClient.end()]);
   }
@@ -87,6 +92,7 @@ async function verifyMigrations(owner: Client) {
     '0004_contradictions.sql',
     '0005_retrieval_logs.sql',
     '0006_search_role.sql',
+    '0007_source_retirements.sql',
   ];
   try {
     const result = await Promise.all([
@@ -130,11 +136,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0007_rollback_probe.sql', directory),
+      new URL('0008_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0008_fail.sql', directory),
+      new URL('0009_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -404,7 +410,18 @@ try {
   }
   await owner.query('CREATE TABLE engram.owner_ddl_probe (id int)');
   await owner.query('DROP TABLE engram.owner_ddl_probe');
-  await runMcpStorageChecks(admin, bootstrap);
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_retirement_fixture',
+    verifySourceLifecycle,
+  );
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_mcp_fixture',
+    verifyMcpStdio,
+  );
   console.log('Storage fixture passed.');
 } finally {
   try {

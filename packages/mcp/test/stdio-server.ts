@@ -10,7 +10,7 @@ export async function fixtureEmbed(text: string) {
   return vectors[Number(text.startsWith('Unrelated'))];
 }
 
-function fixtureProvider(): ImportProvider {
+export function fixtureProvider(emitDiagnostic = false): ImportProvider {
   let attempts = 0;
   return {
     destinations: ['synthetic'],
@@ -41,7 +41,8 @@ function fixtureProvider(): ImportProvider {
           'The committed chunk must not reach the provider again.',
         );
       // Exercise the production console boundary without emitting a synthetic path.
-      console.info('Synthetic diagnostic /private/fixture-path-marker');
+      if (emitDiagnostic)
+        console.info('Synthetic diagnostic /private/fixture-path-marker');
       return {
         value: request.validate([{ text, supportingQuote: text }]),
         provider: 'synthetic',
@@ -57,7 +58,7 @@ async function startFixtureServer() {
   };
   await runStdioServer({
     embed: fixtureEmbed,
-    createProvider: fixtureProvider,
+    createProvider: () => fixtureProvider(true),
   });
 }
 

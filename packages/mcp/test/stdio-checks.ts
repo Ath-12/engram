@@ -8,10 +8,14 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { EmptyResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import type { Client as DbClient, Pool } from 'pg';
-import { searchMemory } from '../../core/src/index.ts';
+import {
+  correctSource,
+  retireSource,
+  searchMemory,
+} from '../../core/src/index.ts';
 import { countTokens } from '../../core/src/tokenizer.ts';
 import { schemas } from '../src/schemas.ts';
-import { fixtureEmbed } from './stdio-server.ts';
+import { fixtureEmbed, fixtureProvider } from './stdio-server.ts';
 
 const repo = new URL('../../../', import.meta.url);
 const debugCredentials = {
@@ -207,6 +211,83 @@ async function verifyInterruptedImport(
   }
 }
 
+async function verifyLifecycleVisibility(
+  a: Client,
+  b: Client,
+  pool: Pool,
+  importRoot: string,
+  brain_id: string,
+) {
+  const source_key = 'lifecycle-stdio';
+  const relative_path = 'stdio-lifecycle.txt';
+  const originalText = 'Use the old outreach template.';
+  const correctedText = 'Use the updated outreach template.';
+  await writeFile(join(importRoot, relative_path), originalText);
+  const original = schemas.ingest_source.output.parse(
+    await call(a, 'ingest_source', { source_key, relative_path }),
+  );
+  const runtime = {
+    pool,
+    embed: fixtureEmbed,
+    createProvider: fixtureProvider,
+  };
+  await writeFile(join(importRoot, relative_path), correctedText);
+  const replacement = await correctSource(
+    {
+      previousSourceId: original.source_id,
+      sourceKey: source_key,
+      relativePath: relative_path,
+      importRoot,
+      reason: 'Updated template',
+    },
+    runtime,
+  );
+  const search = async () =>
+    schemas.search_memory.output.parse(
+      await call(b, 'search_memory', {
+        query: 'outreach template',
+        brain_id,
+        k: 20,
+      }),
+    );
+  const active = await search();
+  assert.ok(
+    active.notes.some(
+      (n) =>
+        n.text === correctedText &&
+        n.source_references.some((r) => r.source_id === replacement.sourceId),
+    ),
+  );
+  assert.ok(active.notes.every((n) => n.text !== originalText));
+  await retireSource(
+    { sourceId: replacement.sourceId, reason: 'Template withdrawn' },
+    runtime,
+  );
+  const retired = await search();
+  assert.ok(retired.notes.every((n) => n.text !== correctedText));
+  assert.equal(
+    active.proof.searched_brain_baseline.tokens -
+      retired.proof.searched_brain_baseline.tokens,
+    countTokens(correctedText),
+  );
+  const page = schemas.get_brain.output.parse(
+    await call(b, 'get_brain', { brain_id }),
+  );
+  assert.ok(
+    page.notes.every((n) =>
+      n.source_references.every(
+        (r) =>
+          r.source_id !== replacement.sourceId &&
+          r.source_id !== original.source_id,
+      ),
+    ),
+  );
+  assert.equal(
+    page.brain.searchable_note_count,
+    active.brain!.searchable_note_count - 1,
+  );
+}
+
 export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
   const directory = await mkdtemp(fileURLToPath(new URL('.cache/mcp-', repo)));
   const root = join(directory, 'import');
@@ -221,7 +302,13 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     const a = b1.client;
     const b = b2.client;
     assert.notEqual(b1.transport.pid, b2.transport.pid);
-    const names = Object.keys(schemas).sort();
+    const names = [
+      'add_memory',
+      'get_brain',
+      'ingest_source',
+      'list_brains',
+      'search_memory',
+    ];
     for (const client of [a, b])
       assert.deepEqual(
         (await client.listTools()).tools.map(({ name }) => name).sort(),
@@ -506,6 +593,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       ).rowCount,
       0,
     );
+    await verifyLifecycleVisibility(a, b, pool, root, inbox.id);
     const diagnostics = connections.map((connection) =>
       connection.diagnostics(),
     );

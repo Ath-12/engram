@@ -13,7 +13,8 @@ const model = [
 const eligible = `
   refs_with_state AS NOT MATERIALIZED (
     SELECT p.*, s.display_label, s.original_token_count, c.ordinal, c.heading, c.start_ms, c.end_ms,
-      s.ingest_state='published' AND c.processing_state='complete' AS searchable
+      s.ingest_state='published' AND c.processing_state='complete'
+        AND NOT EXISTS (SELECT FROM engram.source_retirements r WHERE r.source_id=s.id) AS searchable
     FROM engram.note_provenance p
     JOIN engram.sources s ON s.id=p.source_id
     JOIN engram.chunks c ON c.id=p.chunk_id
