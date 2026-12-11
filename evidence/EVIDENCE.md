@@ -309,5 +309,5 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Route a locally embedded query, rerank within one brain, expose each note's scores and evidence, and run the 30-query evaluation locally with aggregate-only reporting.
 - What was produced: Core search with deterministic routing and ranking, read-only contradiction lookup, and a local eval runner with frozen fact matching. Lint, 164 Vitest tests, one pytest test, and the storage suite including synthetic evaluation passed. Migration 0004 was tested on disposable PostgreSQL. The Neon apply and first real evaluation await post-merge execution by Atharva.
 - Commits / PR: Local branch `codex/engram-search`, commit `feat(core): add brain-scoped search and retrieval evaluation`.
-- My judgement:
-- Screenshot:
+- My judgement: Checked: I ran pnpm test:storage myself and it passed, including the cold-email routing, the explicit empty brain, and the check that retrieval never crosses into another brain. I made three calls: report recall over the 27 answerable queries and the three empty cases separately, plus a labelled all-30 figure; score support with a frozen text rule instead of LLM judging, so the eval costs no Groq quota and gives the same answer every run; and apply migration 0004 to Neon only after review and merge, by hand. Still open: the first real eval has not run, and with 1 of 16 corpus files ingested the score will be low; the text rule also misses paraphrases.
+- Screenshot: [Storage test](screenshots/2026-12-11_build_search-storage.png)
