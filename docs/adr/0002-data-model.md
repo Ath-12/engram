@@ -33,6 +33,22 @@ Bootstrap provisions the restricted login and a `NOLOGIN` retrieval role. The lo
 - **Retire sources.** Exclude notes that depend on a retired source immediately. Withdraw any affected merged note. Restore original notes whose own active sources independently support them and return only their surviving citations. Keep merge and retirement history. Compute routing centroids and baseline inputs from the resulting searchable set. History remains available for explicit inspection.
 - **Read retrieval consistently.** Use one database snapshot for brain selection, ranking, citations, contradiction state, and baseline inputs. Count distinct source IDs over the relevant eligible set. Retain the calculated values in the log even after memberships or source eligibility change. [Retrieval and token proof](../ARCHITECTURE.md#retrieval-and-token-proof)
 
+### T13 publication boundary · 2026-12-12
+
+Use the pooled app login with a transaction-local `engram_dream` role.
+Share source eligibility through `note_refs_with_state` and
+`eligible_note_vectors` so retrieval and maintenance agree on retired,
+partial and mixed support. Both use the pinned embedding configuration.
+
+For T13, stage a versioned snapshot of existing note and brain IDs in
+`dream_memberships`. Leave live assignments unchanged. Lock the singleton
+library state at publication and check the input revision, the prior run ID
+and the exact eligible membership set. The prior run ID distinguishes two
+runs that read the same library revision. Commit the successful run metadata
+and current pointer together. Filter the current view by live eligibility
+while retaining historical snapshots. Later stages extend this transaction
+to cover their results. [Run lifecycle](../../workers/dream/README.md)
+
 ## Indexes
 
 Use B-tree indexes for source versions and ingest status, chunk source/ordinal, provenance in both directions, current membership by brain and note, merge fingerprints and inputs, open contradiction lookups on both note IDs, and retrieval logs by brain and time. Index the required foreign-key lookup paths and use the unique retirement key for eligibility checks.

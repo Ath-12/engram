@@ -16,6 +16,38 @@ For an existing Engram database, rerun the updated bootstrap as the bootstrap ad
 
 T03 uses the disposable fixture for migration and runtime verification. Applying the schema to Neon is a separate step.
 
+## Dream runner
+
+Before applying `0008` to an existing installation, the bootstrap administrator
+must rerun the updated `db/bootstrap.sql` transactionally as described above.
+This provisions the restricted `NOLOGIN` role `engram_dream` and allows
+`engram_app` to switch to it with SET only, without inheritance or administration.
+Then the migration owner applies `0008_dream_runs.sql` through the normal
+migration runner. Deploy this migration before updating search or running the
+worker. Existing connection strings stay the same.
+
+The worker uses pooled `DATABASE_URL` and `SET LOCAL ROLE engram_dream`
+inside every transaction. Its grants are:
+
+- Schema usage on `engram` and the installed vector schema.
+- Select on `eligible_note_vectors`, `dream_runs`, `dream_memberships` and
+  `current_dream_memberships`, plus `singleton`, `revision` and
+  `published_dream_run_id` on `library_state`.
+- Execute on `start_dream_run`, `read_dream_input`, `stage_dream_memberships`,
+  `publish_dream_run`, `fail_dream_run` and `expire_dream_runs`. These use
+  static SQL, a fixed search path and owner permissions. Only the dream role
+  receives runtime execution privileges.
+
+Search gains select on `note_refs_with_state` and `eligible_note_vectors`.
+The app login retains its ingest grants. The role switch limits operations
+within the worker transaction. Both roles use the same login, so this does
+not isolate processes that share that credential.
+
+See [the worker guide](../workers/dream/README.md) for the command, status
+codes and recovery. Verify locally with `pnpm test:storage`. Setting
+`ENGRAM_EXPLAIN_SEARCH=1` also reports synthetic routing and candidate
+query plans and warm timings.
+
 ## Source history
 
 An installation already through migration `0006` can apply `0007` using the existing migration owner. The existing bootstrap provisions both runtime roles. Migration `0007` grants `engram_app` select and insert on the retirement record, with inserts limited to the source ID and reason. It grants `engram_search` read access to the source ID for eligibility checks.

@@ -441,3 +441,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #22](https://github.com/Ath-12/engram/pull/22), reviewed at [d5a3d60](https://github.com/Ath-12/engram/commit/d5a3d60f5263f21c28bb2522fbfa415c3fe2e74b) against b4c1229. [CI on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48883989473).
 - My judgement:
 - Screenshot: [Correction data-loss reproduction](screenshots/2026-12-12_review_correction-data-loss.png) · [Real-library correction](screenshots/2026-12-12_test_real-library-correction.png)
+
+## 2026-12-12 — T13 nightly Python dream runner
+
+- Date: 2026-12-12
+- Stage: Build
+- Title: Publish versioned dream snapshots from stored vectors
+- Model / effort: gpt-6.3-astra / high
+- Why: Nightly processing must preserve the last successful result when work is interrupted, a source is retired or another run publishes first.
+- Codex features used: Plan Mode, GitHub comparison, source inspection, PowerShell, Git, TypeScript, Vitest, pytest and disposable PostgreSQL 17 with pgvector.
+- What was asked: Build a one-cycle Python runner and TypeScript provider bridge, prove unchanged retrieval and restricted database access, and stop at the local commit.
+- What was produced: Migration `0008`, a restricted dream role, shared eligibility views, run history, versioned membership staging, atomic publication, expiry recovery and `pnpm dream`. The worker reads existing vectors and leaves live assignments unchanged. The bootstrap administrator must rerun the updated bootstrap before migration. Labels and claim checks use a private stdio bridge to core. No hosted database or real provider was used.
+- Before editing search: On base `ba9a584`, the existing cold-email fixture routed automatically to Marketing / Cold Email with 2 notes and centroid similarity 0.9486832854847513. Ranks 1 and 2 had cosine scores 1 and 0.800000011920929 and rerank scores 1 and 0.6800000101327895. Whole-library and brain baselines were 19 and 9. Explicit Operations had 1 searchable note, 0 hits and baselines 19 and 4. The retirement fixture changed baselines from 24 and 20 to 10 and 6, left 1 searchable note in each brain and routed to Retirement comparison. The overlap test counted 4,000 brain tokens and a 6,000-token whole-library increase.
+- Search proof: Captured the [fixed-ID fixture](../scripts/storage/fixtures/search-before-dream.json) before changing search. Exact comparison passed before and after the change, including rank ties, notes, flags, citations, route, scores, brain counts and both token comparisons. The routing and candidate plans retained the same operation sequences. In 301 alternating warm samples per version, median execution times in milliseconds were 0.266 to 0.267 for routing and 0.227 to 0.216 for candidates. These measurements describe only the synthetic fixture.
+- Verification: Local `pnpm lint`, `pnpm test` and `pnpm test:storage` passed. The worker had 12 unit tests and 15 database-backed tests. The disposable suite verified upgrade from 0007, role denials, fixed function search paths, provider round trips with a fake, interruption, rollback, stale publication, retirement and recovery. Synthetic recall@5 remained 0.5 with 1/1 empty cases passing. The private P4 evaluation was not run. Earlier migrations were unchanged.
+- Commits / PR: This commit, `feat(dream): add atomic nightly Python dream runner` on `codex/engram-dream-runner` from `ba9a584`. Local only.
+- My judgement:
+- Screenshot:
