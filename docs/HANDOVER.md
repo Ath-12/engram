@@ -23,6 +23,7 @@
 - Distilled notes sometimes omit the named subject.
 - Check whether distillation dropped the G21 claim or retrieval ranked it below the returned results.
 - The 0.30 cutoff let one of the three empty queries return notes in the first real eval. In the second run, two returned notes.
+- Dogfood search (Dec 11): the top five notes for 'why do we use two token baselines?' did not explain the answer and one unrelated transcript note ranked third, because all notes sit in Inbox; revisit ranking and cutoffs in P26 and clustering in P16-P17.
 
 ## Exact next task
 
