@@ -1,4 +1,5 @@
 import { Console } from 'node:console';
+import { writeSync } from 'node:fs';
 import { Writable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -335,6 +336,13 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
+  process.once('uncaughtException', () => {
+    try {
+      writeSync(2, 'Engram MCP runtime failed.\n');
+    } finally {
+      process.exit(1);
+    }
+  });
   runStdioServer().catch((error: unknown) => {
     process.stderr.write(
       `${error instanceof StartupError ? error.message : 'Engram MCP startup failed.'}\n`,

@@ -212,6 +212,37 @@ const entrypoint = fileURLToPath(new URL('./index.ts', import.meta.url));
 const cache = fileURLToPath(
   new URL('../../../.cache/mcp-models', import.meta.url),
 );
+
+test('exits with a fixed stderr message after an uncaught runtime exception', () => {
+  const child = spawnSync(
+    process.execPath,
+    [
+      '--experimental-transform-types',
+      '--no-warnings',
+      '--input-type=module',
+      '--eval',
+      `import { pathToFileURL } from 'node:url';
+       await import(pathToFileURL(process.argv[1]).href);
+       setImmediate(() => { throw new Error('synthetic-secret /private/fixture-marker'); });`,
+      entrypoint,
+    ],
+    {
+      env: {
+        ...getDefaultEnvironment(),
+        DATABASE_URL: 'postgresql://engram_app:synthetic@127.0.0.1/fixture',
+        ENGRAM_IMPORT_ROOT: 'synthetic-imports',
+        MODEL_CACHE_DIR: cache,
+      },
+      encoding: 'utf8',
+      timeout: 5000,
+    },
+  );
+  expect(child.error).toBeUndefined();
+  expect(child.status).toBe(1);
+  expect(child.stdout).toBe('');
+  expect(child.stderr).toBe('Engram MCP runtime failed.\n');
+});
+
 test.each([
   ['ENGRAM_IMPORT_ROOT', undefined],
   ['ENGRAM_IMPORT_ROOT', '   '],

@@ -14,8 +14,18 @@ import { schemas } from '../src/schemas.ts';
 import { fixtureEmbed } from './stdio-server.ts';
 
 const repo = new URL('../../../', import.meta.url);
+const debugCredentials = {
+  GROQ_API_KEY: 'synthetic-mcp-provider-key',
+  DATABASE_URL_DIRECT: 'synthetic-mcp-owner-url',
+  ENGRAM_FIXTURE_SECRET: 'synthetic-mcp-unrelated-secret',
+};
 
-async function connectClient(url: string, importRoot: string, mode = 'normal') {
+async function connectClient(
+  url: string,
+  importRoot: string,
+  mode = 'normal',
+  debugChildProcess = false,
+) {
   // The fixture URL lives only in the parent and child environments.
   const launcher = new URL('./stdio-server.ts', import.meta.url);
   const transport = new StdioClientTransport({
@@ -32,6 +42,10 @@ async function connectClient(url: string, importRoot: string, mode = 'normal') {
         new URL('.cache/mcp-fixture-models', repo),
       ),
       ENGRAM_FIXTURE_MODE: mode,
+      ...(debugChildProcess && {
+        NODE_DEBUG: 'child_process',
+        ...debugCredentials,
+      }),
     },
     stderr: 'pipe',
   });
@@ -199,7 +213,8 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
   await mkdir(root);
   const connections: Awaited<ReturnType<typeof connectClient>>[] = [];
   try {
-    const b1 = await connectClient(url, root);
+    const debugChildProcess = process.platform === 'win32';
+    const b1 = await connectClient(url, root, 'normal', debugChildProcess);
     connections.push(b1);
     const b2 = await connectClient(url, root);
     connections.push(b2);
@@ -233,6 +248,25 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     assert.equal(ingested.status, 'complete');
     assert.equal(ingested.note_count, 1);
     assert.equal(ingested.completed_chunks, 1);
+    if (debugChildProcess) {
+      const { stderr } = b1.diagnostics();
+      assert.ok(
+        /^CHILD_PROCESS \d+: spawn/m.test(stderr),
+        'Node logged the actual Windows file-handle helper spawn',
+      );
+      const markers = {
+        DATABASE_URL: new URL(url).password,
+        ...debugCredentials,
+      };
+      const exposed = Object.entries(markers)
+        .filter(([, marker]) => stderr.includes(marker))
+        .map(([name]) => name);
+      assert.deepEqual(
+        exposed,
+        [],
+        'Windows import stderr exposes credentials',
+      );
+    }
     const repeatedImport = await call(b, 'ingest_source', importArgs);
     assert.deepEqual(repeatedImport, { ...ingested, reused: true });
 
@@ -313,6 +347,19 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     });
     assert.notEqual(result.search_id, direct.search_id);
     assert.deepEqual(result, { ...direct, search_id: result.search_id });
+
+    const otherResult = schemas.search_memory.output.parse(
+      await call(b, 'search_memory', { query: 'Unrelated guidance' }),
+    );
+    assert.equal(
+      otherResult.brain?.id,
+      otherBrain.id,
+      'the second query should route to Other',
+    );
+    assert.deepEqual(
+      otherResult.notes.map(({ id }) => id),
+      [other.note_id],
+    );
 
     const empty = schemas.search_memory.output.parse(
       await call(b, 'search_memory', {
@@ -437,6 +484,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       process.platform === 'win32' ? 'junction' : 'dir',
     );
     for (const relative_path of [
+      join(root, importArgs.relative_path),
       outsideFile,
       '../outside-private-marker/sample.txt',
       'escape/sample.txt',
