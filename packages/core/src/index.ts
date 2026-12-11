@@ -1,9 +1,26 @@
 export const projectName = 'Engram';
 export { searchMemory } from './search.ts';
 export type { SearchInput, SearchRuntime, SearchResult } from './search.ts';
-export { ingestSource, addManualNote, IngestError } from './ingest.ts';
+export {
+  ingestSource,
+  addManualNote,
+  IngestError,
+  ImportInputError,
+} from './ingest.ts';
 export type { IngestInput, IngestRuntime, ManualNoteInput } from './ingest.ts';
-export { createIngestPool } from './ingest-store.ts';
+export {
+  createIngestPool,
+  ManualRequestConflictError,
+} from './ingest-store.ts';
+export { listBrains, getBrain, BrainInputError } from './brains.ts';
+export { UnknownBrainError } from './search-store.ts';
+export {
+  addMemory,
+  importMemorySource,
+  ManualNoteInputError,
+} from './memory.ts';
+export { createLocalEmbedder, validateModelCachePath } from './embed.node.ts';
+export { ImportFileVerificationError } from './open-file-path.ts';
 
 export {
   createImportProvider,
@@ -18,7 +35,7 @@ export type {
   LlmProviderAttempt,
   ImportProvider,
 } from './provider.ts';
-export { prepareSource, readSourceFile } from './source.ts';
+export { prepareSource, readSourceFile, SourceInputError } from './source.ts';
 export type { PreparedSource } from './source.ts';
 export type { PassageLocator, SourceChunk, SourceFormat } from './chunk.ts';
 export { distilChunk, redistilOversizedNote } from './distil.ts';

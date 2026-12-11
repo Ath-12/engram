@@ -1,0 +1,539 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { EmptyResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import type { Client as DbClient, Pool } from 'pg';
+import { searchMemory } from '../../core/src/index.ts';
+import { countTokens } from '../../core/src/tokenizer.ts';
+import { schemas } from '../src/schemas.ts';
+import { fixtureEmbed } from './stdio-server.ts';
+
+const repo = new URL('../../../', import.meta.url);
+const debugCredentials = {
+  GROQ_API_KEY: 'synthetic-mcp-provider-key',
+  DATABASE_URL_DIRECT: 'synthetic-mcp-owner-url',
+  ENGRAM_FIXTURE_SECRET: 'synthetic-mcp-unrelated-secret',
+};
+
+async function connectClient(
+  url: string,
+  importRoot: string,
+  mode = 'normal',
+  debugChildProcess = false,
+) {
+  // The fixture URL lives only in the parent and child environments.
+  const launcher = new URL('./stdio-server.ts', import.meta.url);
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [
+      '--experimental-transform-types',
+      '--no-warnings',
+      fileURLToPath(launcher),
+    ],
+    env: {
+      DATABASE_URL: url,
+      ENGRAM_IMPORT_ROOT: importRoot,
+      MODEL_CACHE_DIR: fileURLToPath(
+        new URL('.cache/mcp-fixture-models', repo),
+      ),
+      ENGRAM_FIXTURE_MODE: mode,
+      ...(debugChildProcess && {
+        NODE_DEBUG: 'child_process',
+        ...debugCredentials,
+      }),
+    },
+    stderr: 'pipe',
+  });
+  const client = new Client({
+    name: `engram-fixture-${mode}`,
+    version: '1.0.0',
+  });
+  const protocolErrors: Error[] = [];
+  let stderr = '';
+  client.onerror = (error) => protocolErrors.push(error);
+  transport.stderr?.on('data', (bytes: Buffer) => {
+    stderr += bytes.toString();
+  });
+  try {
+    await client.connect(transport);
+  } catch {
+    await transport.close();
+    throw new Error('Could not connect to the disposable MCP server.');
+  }
+  return {
+    client,
+    transport,
+    diagnostics: () => ({ protocolErrors, stderr }),
+  };
+}
+
+async function call(
+  client: Client,
+  name: keyof typeof schemas,
+  args: Record<string, unknown> = {},
+) {
+  const response = await client.callTool({ name, arguments: args }, undefined, {
+    timeout: 15_000,
+  });
+  assert.equal(response.isError ?? false, false, `${name} should succeed`);
+  assert.deepEqual(response.content, [
+    { type: 'text', text: JSON.stringify(response.structuredContent) },
+  ]);
+  return response.structuredContent;
+}
+
+async function assertToolError(
+  client: Client,
+  name: keyof typeof schemas,
+  args: Record<string, unknown>,
+  code: string,
+) {
+  const response = await client.callTool({ name, arguments: args });
+  assert.equal(response.isError, true);
+  assert.ok(Array.isArray(response.content));
+  const [{ text }] = response.content as { text: string }[];
+  const error = JSON.parse(text) as { code: string; retryable?: boolean };
+  assert.ok(error.code === code, `${name} should return ${code}`);
+  return error;
+}
+
+async function verifyInterruptedImport(
+  owner: DbClient,
+  url: string,
+  root: string,
+) {
+  const args = {
+    source_key: 'mcp-interruption',
+    relative_path: 'interrupted.md',
+  };
+  await writeFile(
+    join(root, args.relative_path),
+    '# First\nCheckpoint one.\n\n# Second\nCheckpoint two.\n',
+  );
+  const before = await connectClient(url, root, 'interrupt');
+  const pending = before.client
+    .callTool({ name: 'ingest_source', arguments: args }, undefined, {
+      timeout: 15_000,
+    })
+    .then(
+      () => false,
+      () => true,
+    );
+  const checkpoint = async () =>
+    (
+      await owner.query<{
+        source_id: string;
+        chunk_id: string;
+        note_id: string | null;
+        processing_state: string;
+        claimed: boolean;
+      }>(
+        `SELECT s.id AS source_id,c.id AS chunk_id,p.note_id,c.processing_state,
+      c.claim_token IS NOT NULL AS claimed
+    FROM engram.sources s JOIN engram.chunks c ON c.source_id=s.id
+    LEFT JOIN engram.note_provenance p ON p.chunk_id=c.id
+    WHERE s.source_key=$1 ORDER BY c.ordinal`,
+        [args.source_key],
+      )
+    ).rows;
+  let first: Awaited<ReturnType<typeof checkpoint>>[number] | undefined;
+  try {
+    const deadline = performance.now() + 10_000;
+    while (performance.now() < deadline) {
+      const [head, tail] = await checkpoint();
+      if (
+        head?.processing_state === 'complete' &&
+        head.note_id &&
+        tail?.claimed
+      ) {
+        first = head;
+        break;
+      }
+      await delay(40);
+    }
+    assert.ok(
+      first,
+      'first checkpoint committed and the second chunk was claimed',
+    );
+    const pid = before.transport.pid;
+    assert.ok(pid);
+    process.kill(pid, 'SIGKILL');
+    assert.equal(await pending, true, 'client lost the in-flight import');
+  } finally {
+    await before.client.close();
+  }
+  const after = await connectClient(url, root, 'resume');
+  try {
+    const blocked = schemas.ingest_source.output.parse(
+      await call(after.client, 'ingest_source', args),
+    );
+    assert.deepEqual(blocked, {
+      source_id: first.source_id,
+      status: 'processing',
+      completed_chunks: 1,
+      note_count: 1,
+      reused: false,
+    });
+    await owner.query(
+      "UPDATE engram.chunks SET claim_expires_at=now()-interval '1 second' WHERE source_id=$1 AND claim_token IS NOT NULL",
+      [first.source_id],
+    );
+    const result = schemas.ingest_source.output.parse(
+      await call(after.client, 'ingest_source', args),
+    );
+    assert.deepEqual(result, {
+      source_id: first.source_id,
+      status: 'complete',
+      completed_chunks: 2,
+      note_count: 2,
+      reused: false,
+    });
+    const rows = await checkpoint();
+    assert.equal(rows.length, 2);
+    assert.deepEqual(rows[0], first);
+    assert.ok(
+      rows.every(
+        (row) =>
+          row.processing_state === 'complete' && row.note_id && !row.claimed,
+      ),
+    );
+  } finally {
+    await after.client.close();
+  }
+}
+
+export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
+  const directory = await mkdtemp(fileURLToPath(new URL('.cache/mcp-', repo)));
+  const root = join(directory, 'import');
+  await mkdir(root);
+  const connections: Awaited<ReturnType<typeof connectClient>>[] = [];
+  try {
+    const debugChildProcess = process.platform === 'win32';
+    const b1 = await connectClient(url, root, 'normal', debugChildProcess);
+    connections.push(b1);
+    const b2 = await connectClient(url, root);
+    connections.push(b2);
+    const a = b1.client;
+    const b = b2.client;
+    assert.notEqual(b1.transport.pid, b2.transport.pid);
+    const names = Object.keys(schemas).sort();
+    for (const client of [a, b])
+      assert.deepEqual(
+        (await client.listTools()).tools.map(({ name }) => name).sort(),
+        names,
+      );
+    await assert.rejects(
+      b.request({ method: 'unknown/private-marker' }, EmptyResultSchema),
+      (error: unknown) =>
+        error instanceof Error &&
+        error.message.includes('Unknown MCP method.') &&
+        !error.message.includes('private-marker'),
+    );
+
+    const advice = 'Keep outreach subject lines specific to the recipient.';
+    const transcript = `[00:02.250] --> [00:04.000]\n${'filler '.repeat(300)}\n${advice}\n`;
+    await writeFile(join(root, 'transcript.txt'), transcript);
+    const importArgs = {
+      source_key: 'mcp-transcript',
+      relative_path: 'transcript.txt',
+    };
+    const ingested = schemas.ingest_source.output.parse(
+      await call(a, 'ingest_source', importArgs),
+    );
+    assert.equal(ingested.status, 'complete');
+    assert.equal(ingested.note_count, 1);
+    assert.equal(ingested.completed_chunks, 1);
+    if (debugChildProcess) {
+      const { stderr } = b1.diagnostics();
+      assert.ok(
+        /^CHILD_PROCESS \d+: spawn/m.test(stderr),
+        'Node logged the actual Windows file-handle helper spawn',
+      );
+      const markers = {
+        DATABASE_URL: new URL(url).password,
+        ...debugCredentials,
+      };
+      const exposed = Object.entries(markers)
+        .filter(([, marker]) => stderr.includes(marker))
+        .map(([name]) => name);
+      assert.deepEqual(
+        exposed,
+        [],
+        'Windows import stderr exposes credentials',
+      );
+    }
+    const repeatedImport = await call(b, 'ingest_source', importArgs);
+    assert.deepEqual(repeatedImport, { ...ingested, reused: true });
+
+    const {
+      rows: [inbox],
+    } = await owner.query<{ id: string }>(
+      "SELECT id FROM engram.brains WHERE name='Inbox'",
+    );
+    const {
+      rows: [emptyBrain, otherBrain],
+    } = await owner.query<{ id: string }>(
+      "INSERT INTO engram.brains(name) VALUES ('Empty'),('Other') RETURNING id",
+    );
+    const unrelated = 'Unrelated guidance uses a different vector.';
+    const other = schemas.add_memory.output.parse(
+      await call(a, 'add_memory', {
+        request_id: 'other-note',
+        text: unrelated,
+        source_label: 'Synthetic author',
+      }),
+    );
+    await owner.query(
+      'UPDATE engram.note_brain_memberships SET brain_id=$1 WHERE note_id=$2',
+      [otherBrain.id, other.note_id],
+    );
+
+    const searchArgs = { query: 'specific outreach subject lines' };
+    const wire = await call(b, 'search_memory', searchArgs);
+    const result = schemas.search_memory.output.parse(wire);
+    assert.equal(result.brain?.id, inbox.id);
+    assert.deepEqual(result.route, {
+      mode: 'automatic',
+      reason: 'This brain had the highest centroid similarity.',
+      centroid_similarity: 1,
+    });
+    assert.equal(result.notes.length, 1);
+    const [note] = result.notes;
+    assert.equal(note.text, advice);
+    assert.equal(note.route_reason, result.route.reason);
+    const [citation] = note.source_references;
+    assert.equal(citation.source_id, ingested.source_id);
+    assert.equal(citation.locator.start_ms, 2250);
+    assert.equal(citation.locator.end_ms, 4000);
+    assert.equal(
+      Buffer.from(transcript)
+        .subarray(citation.locator.start_byte, citation.locator.end_byte)
+        .toString(),
+      advice,
+    );
+
+    // Use the wire references in their original key order, as core does before framing.
+    const wireNotes = (wire as typeof result).notes;
+    const returned = countTokens(
+      JSON.stringify([
+        {
+          text: advice,
+          source_references: wireNotes[0].source_references,
+          open_contradictions: [],
+        },
+      ]),
+    );
+    const scoped = countTokens(transcript);
+    const calculations = (tokens: number) => ({
+      tokens,
+      tokens_saved: tokens - returned,
+      percent_saved: (100 * (tokens - returned)) / tokens,
+    });
+    assert.ok(scoped > returned);
+    assert.deepEqual(result.proof, {
+      tokenizer: 'o200k_base',
+      tokens_returned: returned,
+      whole_library_baseline: calculations(scoped + countTokens(unrelated)),
+      searched_brain_baseline: calculations(scoped),
+    });
+    const direct = await searchMemory(searchArgs, {
+      pool,
+      embed: fixtureEmbed,
+    });
+    assert.notEqual(result.search_id, direct.search_id);
+    assert.deepEqual(result, { ...direct, search_id: result.search_id });
+
+    const otherResult = schemas.search_memory.output.parse(
+      await call(b, 'search_memory', { query: 'Unrelated guidance' }),
+    );
+    assert.equal(
+      otherResult.brain?.id,
+      otherBrain.id,
+      'the second query should route to Other',
+    );
+    assert.deepEqual(
+      otherResult.notes.map(({ id }) => id),
+      [other.note_id],
+    );
+
+    const empty = schemas.search_memory.output.parse(
+      await call(b, 'search_memory', {
+        query: searchArgs.query,
+        brain_id: emptyBrain.id,
+      }),
+    );
+    assert.equal(empty.brain?.id, emptyBrain.id);
+    assert.equal(empty.route.mode, 'explicit');
+    assert.match(empty.empty_reason ?? '', /no searchable notes/i);
+    assert.deepEqual(empty.notes, []);
+    assert.deepEqual(empty.proof.searched_brain_baseline, {
+      tokens: 0,
+      tokens_saved: 0,
+      percent_saved: null,
+    });
+    const firstBrains = schemas.list_brains.output.parse(
+      await call(a, 'list_brains', { limit: 2 }),
+    );
+    assert.ok(firstBrains.next_cursor);
+    const secondBrains = schemas.list_brains.output.parse(
+      await call(b, 'list_brains', { cursor: firstBrains.next_cursor }),
+    );
+    assert.equal(secondBrains.next_cursor, null);
+    const allBrains = [...firstBrains.brains, ...secondBrains.brains];
+    assert.deepEqual(
+      allBrains.map(({ id }) => id),
+      [inbox.id, emptyBrain.id, otherBrain.id].sort(),
+    );
+    assert.equal(
+      allBrains.find(({ id }) => id === emptyBrain.id)?.searchable_note_count,
+      0,
+    );
+
+    const manualArgs = {
+      request_id: 'manual-replay',
+      text: 'Save a synthetic note.',
+      source_label: 'Synthetic author',
+      locator: 'Call notes',
+    };
+    const manual = schemas.add_memory.output.parse(
+      await call(a, 'add_memory', manualArgs),
+    );
+    assert.equal(manual.brain_id, inbox.id);
+    assert.deepEqual(await call(b, 'add_memory', manualArgs), manual);
+    await assertToolError(
+      b,
+      'add_memory',
+      { ...manualArgs, text: 'Different note.' },
+      'invalid_input',
+    );
+    await assertToolError(
+      b,
+      'add_memory',
+      { ...manualArgs, request_id: 'too-many', text: 'One. Two. Three. Four.' },
+      'invalid_input',
+    );
+    const {
+      rows: [{ id: flag }],
+    } = await owner.query<{ id: string }>(
+      "INSERT INTO engram.contradictions(left_note_id,right_note_id,rationale) VALUES ($1,$2,'Synthetic disagreement') RETURNING id",
+      [note.id, manual.note_id].sort(),
+    );
+    const firstNotes = schemas.get_brain.output.parse(
+      await call(a, 'get_brain', { brain_id: inbox.id, limit: 1 }),
+    );
+    assert.ok(firstNotes.next_cursor);
+    const secondNotes = schemas.get_brain.output.parse(
+      await call(b, 'get_brain', {
+        brain_id: inbox.id,
+        cursor: firstNotes.next_cursor,
+      }),
+    );
+    assert.equal(secondNotes.next_cursor, null);
+    const allNotes = [...firstNotes.notes, ...secondNotes.notes];
+    assert.deepEqual(
+      allNotes.map(({ id }) => id),
+      [note.id, manual.note_id].sort(),
+    );
+    assert.deepEqual(
+      allNotes.find(({ id }) => id === note.id)?.source_references,
+      note.source_references,
+    );
+    assert.deepEqual(
+      allNotes.find(({ id }) => id === manual.note_id)?.open_contradictions,
+      [
+        {
+          id: flag,
+          other_claim: {
+            id: note.id,
+            text: note.text,
+            source_references: note.source_references,
+          },
+          rationale: 'Synthetic disagreement',
+        },
+      ],
+    );
+    assert.equal(
+      allNotes.find(({ id }) => id === manual.note_id)?.source_references[0]
+        .locator.manual_locator,
+      'Call notes',
+    );
+    for (const args of [
+      { brain_id: inbox.id, cursor: firstBrains.next_cursor },
+      { brain_id: otherBrain.id, cursor: firstNotes.next_cursor },
+    ])
+      await assertToolError(a, 'get_brain', args, 'invalid_input');
+    await assertToolError(
+      a,
+      'get_brain',
+      { brain_id: randomUUID() },
+      'unknown_id',
+    );
+
+    const outsideDir = join(directory, 'outside-private-marker');
+    await mkdir(outsideDir);
+    const outsideFile = join(outsideDir, 'sample.txt');
+    await writeFile(outsideFile, 'This must never be read.');
+    await symlink(
+      outsideDir,
+      join(root, 'escape'),
+      process.platform === 'win32' ? 'junction' : 'dir',
+    );
+    for (const relative_path of [
+      join(root, importArgs.relative_path),
+      outsideFile,
+      '../outside-private-marker/sample.txt',
+      'escape/sample.txt',
+    ]) {
+      const error = await assertToolError(
+        a,
+        'ingest_source',
+        { source_key: 'blocked-path', relative_path },
+        'invalid_input',
+      );
+      assert.equal(error.retryable, false);
+      assert.ok(!JSON.stringify(error).includes('private-marker'));
+    }
+    assert.equal(
+      (
+        await owner.query(
+          "SELECT 1 FROM engram.sources WHERE source_key='blocked-path'",
+        )
+      ).rowCount,
+      0,
+    );
+    const diagnostics = connections.map((connection) =>
+      connection.diagnostics(),
+    );
+    assert.ok(
+      diagnostics[0].stderr.includes('Engram dependency emitted a diagnostic.'),
+    );
+    for (const { protocolErrors, stderr } of diagnostics) {
+      assert.equal(
+        protocolErrors.length,
+        0,
+        'stdout contains only protocol messages',
+      );
+      assert.ok(
+        !stderr.includes('fixture-path-marker') &&
+          !stderr.includes(directory) &&
+          !stderr.includes(url),
+        'stderr is sanitized',
+      );
+    }
+    await verifyInterruptedImport(owner, url, root);
+  } finally {
+    try {
+      await Promise.all(connections.map(({ client }) => client.close()));
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  }
+  console.log(
+    'MCP stdio passed: two clients, proof, pagination, replay, containment, and checkpoint recovery.',
+  );
+}

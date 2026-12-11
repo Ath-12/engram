@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, open, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIngestPool } from './ingest-store.ts';
@@ -9,6 +9,15 @@ import {
   windowsOpenedFilePath,
 } from './open-file-path.ts';
 import { formatImportError, runIngestCli } from '../../../scripts/ingest.mts';
+
+vi.mock(import('node:fs/promises'), async (importOriginal) => {
+  const fs = await importOriginal();
+  return { ...fs, open: vi.fn(fs.open) };
+});
+
+const cache = fileURLToPath(new URL('../../../.cache/', import.meta.url));
+const outsideRoot =
+  'The selected file is outside ENGRAM_IMPORT_ROOT. Use a relative path inside it.';
 
 test('runtime requires the app connection even when a migration URL exists', () => {
   expect(() =>
@@ -55,7 +64,6 @@ test('fails clearly when neither shell verifies the handle', async () => {
   ]);
 });
 test('resolves an in-root file and rejects absolute, traversal and symlink escapes', async () => {
-  const cache = fileURLToPath(new URL('../../../.cache/', import.meta.url));
   await mkdir(cache, { recursive: true });
   const dir = await mkdtemp(join(cache, 'containment-'));
   try {
@@ -95,9 +103,50 @@ test('resolves an in-root file and rejects absolute, traversal and symlink escap
         readImportSource({ ...input, relativePath: path }).catch(
           formatImportError,
         ),
-      ).resolves.toBe(
-        'The selected file is outside ENGRAM_IMPORT_ROOT. Use a relative path inside it.',
-      );
+      ).resolves.toBe(outsideRoot);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('rejects an absolute path to an existing in-root file', async () => {
+  await mkdir(cache, { recursive: true });
+  const root = await mkdtemp(join(cache, 'import-absolute-'));
+  try {
+    const path = join(root, 'note.md');
+    await writeFile(path, 'In-root fixture');
+    await expect(resolveImportPath(root, path)).rejects.toThrow(outsideRoot);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('rejects an out-of-root handle after checking a valid in-root path', async () => {
+  await mkdir(cache, { recursive: true });
+  const dir = await mkdtemp(join(cache, 'import-swap-'));
+  try {
+    const root = join(dir, 'import');
+    const outside = join(dir, 'outside.md');
+    await mkdir(root);
+    await writeFile(join(root, 'note.md'), 'In-root fixture');
+    await writeFile(outside, 'Out-of-root fixture');
+    const opened = await open(outside, 'r');
+    try {
+      const read = vi.spyOn(opened, 'readFile');
+      // Simulate the target changing at open time while using a real OS handle.
+      vi.mocked(open).mockResolvedValueOnce(opened);
+      await expect(
+        readImportSource({
+          importRoot: root,
+          sourceKey: 'fixture',
+          relativePath: 'note.md',
+        }),
+      ).rejects.toThrow(outsideRoot);
+      expect(read).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(open).mockReset();
+      await opened.close();
     }
   } finally {
     await rm(dir, { recursive: true, force: true });

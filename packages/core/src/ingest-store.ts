@@ -249,6 +249,12 @@ export async function readImportResult(
   return result.rows[0];
 }
 
+export class ManualRequestConflictError extends Error {
+  constructor() {
+    super('Request ID already used with a different payload.');
+  }
+}
+
 export async function findManualRequest(
   db: Pool | PoolClient,
   requestId: string,
@@ -269,8 +275,7 @@ export async function findManualRequest(
     [requestId],
   );
   if (!row) return;
-  if (!hash.equals(row.hash))
-    throw new Error('Request ID already used with a different payload.');
+  if (!hash.equals(row.hash)) throw new ManualRequestConflictError();
   return {
     noteId: row.noteId,
     sourceId: row.sourceId,

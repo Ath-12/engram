@@ -116,7 +116,7 @@ function buildDistillationMessages(
   ];
 }
 
-function countNoteSentences(text: string): number {
+export function countNoteSentences(text: string): number {
   const forSegmentation = text.replace(inlineAbbreviation, (abbreviation) =>
     abbreviation.replaceAll('.', ''),
   );

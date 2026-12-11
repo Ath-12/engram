@@ -47,8 +47,9 @@ export class IngestError extends Error {
     readonly sourceId: string,
     readonly retryable: boolean,
     message: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
   }
 }
 
@@ -303,6 +304,7 @@ export async function ingestSource(
       id,
       providerError ? error.resumable : true,
       providerError ? error.message : 'Ingest interrupted before publication.',
+      { cause: error },
     );
   }
 }

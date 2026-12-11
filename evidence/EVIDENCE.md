@@ -353,3 +353,33 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #19](https://github.com/Ath-12/engram/pull/19) at `d15b848b5d02e8ce50d3ddaee4063f040108b2b3` · [CI](https://github.com/Ath-12/engram/actions/runs/48734115613)
 - My judgement: The review thread found that search had lost its database-enforced write guard when history logging made it read-write, and that three tests would not have caught real regressions; I required a restricted search role and failing-first tests, and reran the real eval before merge.
 - Screenshot: [Token proof write boundary](screenshots/2026-12-11_review_token-proof-write-boundary.png) · [Real P4 eval aggregates](screenshots/2026-12-11_test_eval-after-proof-meter.png)
+
+## 2026-12-11 — T11 five stdio MCP tools
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Expose five core operations over stdio MCP
+- Model / effort: gpt-6.2-sol / high
+- Why: Let two independent agents ingest and retrieve cited memories from the same library and verify both token savings figures.
+- Codex features used: Source and contract inspection, an approved plan, the npm registry `dist-tag latest` metadata check that returned `@modelcontextprotocol/sdk` version `1.32.2`, and local verification with MCP clients and disposable Postgres.
+- What was asked: Implement all five ADR 0003 tools, validate input and startup configuration, keep protocol traffic and operational diagnostics on their designated streams, test two-client retrieval and interrupted import replay, and document the Codex setup.
+- What was produced: The stdio server, paged core brain reads, and a Codex configuration example with a 900-second tool timeout. Two independent stdio clients used a synthetic transcript to verify a timestamped citation, route explanation, and both savings calculations. The storage fixture also verified explicit empty search, cursor scope, manual replay, rejected path escapes, and reuse of a committed chunk after process loss. The startup suite covered missing and invalid settings. `pnpm lint`, `pnpm test` (181 Vitest tests and one pytest test), and `pnpm test:storage` passed locally. The first storage attempt stopped because Docker was off, and the rerun used the existing E: disk image. Local verification used no external providers, private corpus, or Neon. The build uses the existing migrations through `0006`.
+- Commits / PR: Local Build commit on `codex/engram-mcp` based on `578db96`.
+- My judgement: Codex's first plan did not say how a long import behaves against the client's tool timeout or which environment variables the server needs. I required a long timeout in the README, a clear startup failure when MODEL_CACHE_DIR or ENGRAM_IMPORT_ROOT is missing, and a test that a repeated ingest resumes from the committed chunks. I have not yet registered the server in my own Codex; that dogfood check comes after merge.
+- Screenshot:
+
+## 2026-12-11 — T11 five stdio MCP tools review
+
+- Date: 2026-12-11
+- Stage: Review
+- Title: Review P14 stdio MCP contract and boundaries
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the tool contract, private runtime boundaries, and test sensitivity before merge.
+- Codex features used: GitHub and source inspection, real stdio clients, disposable Postgres, offline Linux symlink verification, and in-memory regression probes.
+- What was asked: Review PR #20 against main for ADR output parity, stdio and error hygiene, containment, replay, interruption recovery, pagination, and regressions.
+- What was produced: Local lint, workspace tests, and storage passed. Two clients verified all five tools and search parity with direct core. Windows junction and target-swap checks passed, along with a real POSIX symlink check of core. Child-process debug output exposed synthetic credentials on stderr during a Windows import. An injected uncaught exception exposed raw text and an absolute path on stderr. The stock tests caught a raw stdout write and removed input validation. The storage suite missed a fixed MCP query, removal of explicit absolute-path rejection, and removal of the opened-handle containment check. The dashboard comparison remains pending because the dashboard is a scaffold.
+- Review fixes: A real Windows stdio import with Node child-process debugging detected four synthetic credential markers before the fix. With the PowerShell environment limited to `SystemRoot`, `PATH`, and two PowerShell settings, the import completed with no markers on stderr. A live handle check also passed with `pwsh.exe` off `PATH`, exercising the Windows PowerShell fallback. The injected uncaught exception test initially received the exception text and an absolute path. It now checks for exactly `Engram MCP runtime failed.` on stderr, empty stdout, and exit code 1. Forcing the first query made the second client query fail its brain assertion. Removing the explicit absolute-path guard accepted a valid in-root absolute path. Removing the opened-handle check let a simulated swap read a synthetic out-of-root file. Both guards and normal query handling were restored.
+- Fix verification: `pnpm lint`, `pnpm test` (184 Vitest tests and one pytest test), and `pnpm test:storage` passed with caches and Docker storage on E:. The first workspace run timed out in an existing MCP startup test while the other checks ran. The standalone rerun passed.
+- Commits / PR: [PR #20](https://github.com/Ath-12/engram/pull/20) at `82b310de7abdf76babd587cbf2f640f5b4943c56` against `578db968527317f10f5b0bf55583bc8b5fce2458`.
+- My judgement: The review thread reproduced a real leak: with Node child-process debugging on, the Windows import helper printed the server's DATABASE_URL and a provider key to stderr. I required a failing-first test, then a minimal environment for the helper, and I had the weak tests on queries and path checks tightened before merge.
+- Screenshot: [Windows MCP stderr review](screenshots/2026-12-11_review_mcp-stderr-leak.png)

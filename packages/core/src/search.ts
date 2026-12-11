@@ -8,6 +8,7 @@ import {
   insertRetrievalLog,
   loadResultEvidence,
   loadTokenBaselines,
+  UnknownBrainError,
   type Candidate,
 } from './search-store.ts';
 import { buildTokenProof } from './token-proof.ts';
@@ -76,11 +77,12 @@ export async function searchMemory(
     );
     await db.query('SET LOCAL ROLE engram_search');
     const selected = await selectSearchBrain(db, vector, brain_id);
-    if (brain_id && !selected) throw new Error('Unknown brain ID.');
+    if (brain_id && !selected) throw new UnknownBrainError();
     const brain = selected
       ? {
           id: selected.id,
           name: selected.name,
+          summary: selected.summary,
           searchable_note_count: selected.searchable_note_count,
         }
       : null;

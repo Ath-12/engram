@@ -29,12 +29,55 @@ const eligible = `
       )
   )`;
 
-type BrainRow = {
+export type BrainSummary = {
   id: string;
   name: string;
+  summary: string | null;
   searchable_note_count: number;
+};
+type BrainRow = BrainSummary & {
   centroid_similarity: number | null;
 };
+
+export class UnknownBrainError extends Error {
+  constructor() {
+    super('Unknown brain ID.');
+  }
+}
+
+export async function loadBrainSummaries(
+  db: PoolClient,
+  brainId: string | null,
+  after: string | null,
+  limit: number,
+) {
+  const { rows } = await db.query<BrainSummary>(
+    `WITH ${eligible}
+     SELECT b.id, b.name, NULL::text AS summary, count(e.note_id)::int AS searchable_note_count
+     FROM engram.brains b LEFT JOIN eligible e ON b.id=e.brain_id
+     WHERE ($4::uuid IS NULL OR b.id=$4) AND ($5::uuid IS NULL OR b.id>$5)
+     GROUP BY b.id ORDER BY b.id LIMIT $6`,
+    [...model, brainId, after, limit],
+  );
+  return rows;
+}
+
+export async function loadBrainNotes(
+  db: PoolClient,
+  brainId: string,
+  after: string | null,
+  limit: number,
+) {
+  const { rows } = await db.query<{ id: string; text: string }>(
+    `WITH ${eligible}
+     SELECT n.id,n.text FROM eligible e JOIN engram.memory_notes n ON n.id=e.note_id
+     WHERE e.brain_id=$4 AND ($5::uuid IS NULL OR n.id>$5)
+     ORDER BY n.id LIMIT $6`,
+    [...model, brainId, after, limit],
+  );
+  return rows;
+}
+
 export async function selectSearchBrain(
   db: PoolClient,
   vector: string,
@@ -49,7 +92,7 @@ export async function selectSearchBrain(
     FROM engram.brains b LEFT JOIN eligible e ON b.id=e.brain_id
     WHERE $5::uuid IS NULL OR b.id=$5 GROUP BY b.id
   )
-  SELECT id,name,searchable_note_count,
+  SELECT id,name,NULL::text AS summary,searchable_note_count,
     CASE WHEN $5::uuid IS NULL THEN 1-(centroid <=> $4::vector) END AS centroid_similarity
   FROM stats WHERE $5::uuid IS NOT NULL OR vector_norm(centroid)>0
   ORDER BY centroid_similarity DESC NULLS LAST,id LIMIT 1`,

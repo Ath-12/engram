@@ -1,0 +1,121 @@
+import { z } from 'zod';
+
+export const id = z
+  .string()
+  .regex(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
+const nonblank = z.string().regex(/\S/u);
+const count = z.int().nonnegative();
+const page = {
+  cursor: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,128}$/)
+    .optional(),
+  limit: z.int().min(1).max(100).optional().describe('Defaults to 20.'),
+};
+const next_cursor = z.string().nullable();
+const brain = z.strictObject({
+  id,
+  name: nonblank,
+  summary: z.string().nullable(),
+  searchable_note_count: count,
+});
+const reference = z.strictObject({
+  source_id: id,
+  chunk_id: id,
+  source_label: nonblank,
+  locator: z.strictObject({
+    ordinal: count,
+    start_byte: count,
+    end_byte: count,
+    heading: z.string().optional(),
+    start_ms: count.optional(),
+    end_ms: count.optional(),
+    manual_locator: z.string().optional(),
+  }),
+});
+const claim = z.strictObject({
+  id,
+  text: nonblank,
+  source_references: z.array(reference).min(1),
+});
+const note = claim.extend({
+  open_contradictions: z.array(
+    z.union([
+      z.strictObject({ id }),
+      z.strictObject({ id, other_claim: claim, rationale: z.string() }),
+    ]),
+  ),
+});
+const baseline = z.strictObject({
+  tokens: count,
+  tokens_saved: z.int(),
+  percent_saved: z.number().nullable(),
+});
+
+export const schemas = {
+  search_memory: {
+    input: z.strictObject({
+      query: nonblank,
+      brain_id: id.optional(),
+      k: z.int().min(1).max(20).optional().describe('Defaults to 5.'),
+    }),
+    output: z.strictObject({
+      search_id: id,
+      brain: brain.nullable(),
+      route: z.strictObject({
+        mode: z.enum(['explicit', 'automatic']),
+        reason: nonblank,
+        centroid_similarity: z.number().optional(),
+      }),
+      notes: z.array(
+        note.extend({
+          rank: z.int().min(1).max(20),
+          similarity: z.number(),
+          rerank_score: z.number(),
+          brain_id: id,
+          brain_name: nonblank,
+          route_reason: nonblank,
+        }),
+      ),
+      proof: z.strictObject({
+        tokenizer: z.string().regex(/^o200k_base$/),
+        tokens_returned: count,
+        whole_library_baseline: baseline,
+        searched_brain_baseline: baseline,
+      }),
+      empty_reason: nonblank.optional(),
+    }),
+  },
+  list_brains: {
+    input: z.strictObject(page),
+    output: z.strictObject({ brains: z.array(brain), next_cursor }),
+  },
+  get_brain: {
+    input: z.strictObject({ brain_id: id, ...page }),
+    output: z.strictObject({ brain, notes: z.array(note), next_cursor }),
+  },
+  add_memory: {
+    input: z.strictObject({
+      text: nonblank,
+      source_label: nonblank,
+      request_id: nonblank,
+      locator: z.string().optional(),
+    }),
+    output: z.strictObject({
+      note_id: id,
+      source_id: id,
+      chunk_id: id,
+      brain_id: id,
+    }),
+  },
+  ingest_source: {
+    input: z.strictObject({ source_key: nonblank, relative_path: nonblank }),
+    output: z.strictObject({
+      source_id: id,
+      status: z.enum(['processing', 'complete']),
+      completed_chunks: count,
+      note_count: count,
+      reused: z.boolean(),
+    }),
+  },
+} as const;
