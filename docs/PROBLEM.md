@@ -21,6 +21,8 @@ A larger context window lets an AI model read more in a session. Rereading still
 
 **Hosted by default.** Engram sends the source text in chunks, with instructions for making notes, to Groq for distillation. Taken together, the chunks can contain the full transcript. A local embedding model turns notes and task requests into embeddings on the machine running Engram. Neon hosts the Postgres database and stores the notes, note embeddings, source references and token counts, brain assignments, and dream-cycle records. Retrieval sends the task embedding to Neon to search the stored notes. The user keeps the original source file in their own storage. Groq's data policy applies to the text sent to Groq. [Groq data policy](https://console.groq.com/docs/your-data) · [Neon documentation](https://neon.com/docs)
 
+Engram stores no query text. The configured Postgres database keeps retrieval history with the selected brain, a query-free routing explanation, token counts, and each returned note's ID, rank and scores. Engram uses the task embedding for search without saving it in retrieval history.
+
 **Local-only configuration, tested later.** The same Engram application can be configured to use local Postgres with pgvector, Ollama with cloud features disabled for distillation, and the same local embedding model. This is a configuration to verify after the minimum viable product (MVP). In either configuration, notes returned through MCP reach the requesting agent. A hosted agent or its model provider may send or store that text outside the machine, so keeping a whole workflow local also requires a local agent and model. [Ollama local configuration](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
 
 ## Where existing tools overlap

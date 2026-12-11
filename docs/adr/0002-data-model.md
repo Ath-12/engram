@@ -22,7 +22,7 @@ Use a relational schema for one private library with pgvector for embeddings and
 | `merges`, `merge_inputs` | Merge ID, resulting note ID, producing run, unique sorted input-set fingerprint, and links to each original. The result uses one original's wording and vector and cites all inputs. Original records remain inspectable. |
 | `contradictions` | ID, ordered pair of distinct note IDs, rationale, `open` or `resolved` status, detection run, and resolution details. Unique ordered pair. Keep both claims and their references. |
 | `source_retirements` | Unique source version ID, required reason, and retirement time. A corrected file is a new source version with its own provenance. |
-| `retrieval_logs`, `retrieval_log_items` | Log query text, time, brain ID and name at search time, route mode/reason, tokenizer, returned-token count, and both baseline values. Child rows store the returned note ID, rank, raw cosine similarity, and rerank score. Persist the log and its items together. |
+| `retrieval_logs`, `retrieval_log_items` | Log time, brain ID and name at search time, query-free route mode and reason, tokenizer, returned-token count, and both baseline values. Child rows store the returned note ID, rank, raw cosine similarity, and rerank score. Persist the log and its items together. Store no query text or task embedding in the history. |
 
 ## Lifecycle and consistency
 

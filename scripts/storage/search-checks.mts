@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { mock } from 'node:test';
 import type { Client, Pool } from 'pg';
 import { addManualNote } from '../../packages/core/src/ingest.ts';
-import { searchMemory } from '../../packages/core/src/search.ts';
+import {
+  searchMemory,
+  type SearchResult,
+} from '../../packages/core/src/search.ts';
 import { evaluateQueries } from '../../eval/run.ts';
 
 function vector(x: number, y: number) {
@@ -154,7 +158,18 @@ async function verifySearchEvidence(
     [right, outside.chunkId],
   );
 }
-async function verifyReadOnlySearch(pool: Pool, brain: string) {
+async function verifySearchSnapshot(
+  pool: Pool,
+  owner: Client,
+  brain: string,
+  source: string,
+) {
+  const search = () =>
+    searchMemory(
+      { query: 'cold email', brain_id: brain },
+      { pool, embed: async () => vector(1, 0) },
+    );
+  const before = await search();
   let observed = false;
   pool.once('acquire', (client: Client) => {
     const originalQuery = client.query;
@@ -162,19 +177,24 @@ async function verifyReadOnlySearch(pool: Pool, brain: string) {
       apply(target, _, args) {
         if (
           typeof args[0] === 'string' &&
-          args[0].includes("set_config('search_path'")
+          args[0].includes('FROM stats WHERE')
         ) {
           return client
             .query<{ read_only: string; isolation: string }>(
               "SELECT current_setting('transaction_read_only') AS read_only, current_setting('transaction_isolation') AS isolation",
             )
-            .then(({ rows }) => {
+            .then(async ({ rows }) => {
               assert.deepEqual(rows[0], {
-                read_only: 'on',
+                read_only: 'off',
                 isolation: 'repeatable read',
               });
+              const selected = await Reflect.apply(target, client, args);
+              await owner.query(
+                "UPDATE engram.sources SET ingest_state='processing',published_at=NULL WHERE id=$1",
+                [source],
+              );
               observed = true;
-              return Reflect.apply(target, client, args);
+              return selected;
             });
         }
         return Reflect.apply(target, client, args);
@@ -184,11 +204,210 @@ async function verifyReadOnlySearch(pool: Pool, brain: string) {
       client.query = originalQuery;
     });
   });
-  await searchMemory(
-    { query: 'cold email', brain_id: brain },
-    { pool, embed: async () => vector(1, 0) },
+  try {
+    const inFlight = await search();
+    assert.ok(
+      observed,
+      'source changed after routing and before candidates were read',
+    );
+    assert.deepEqual(inFlight.notes, before.notes);
+    assert.deepEqual(inFlight.proof, before.proof);
+    const fresh = await search();
+    assert.deepEqual(fresh.notes, []);
+    assert.equal(fresh.proof.searched_brain_baseline.tokens, 2_000);
+    assert.equal(
+      fresh.proof.whole_library_baseline.tokens,
+      before.proof.whole_library_baseline.tokens - 2_000,
+    );
+    await verifyRetrievalHistory(owner, inFlight);
+  } finally {
+    await owner.query(
+      "UPDATE engram.sources SET ingest_state='published',published_at=now() WHERE id=$1",
+      [source],
+    );
+  }
+}
+
+async function verifyRetrievalHistory(owner: Client, result: SearchResult) {
+  const {
+    rows: [header],
+  } = await owner.query(
+    `SELECT brain_id, brain_name, route_mode, route_reason, tokenizer, tokens_returned,
+      whole_library_tokens::text, searched_brain_tokens::text
+    FROM engram.retrieval_logs WHERE id=$1`,
+    [result.search_id],
   );
-  assert.ok(observed, 'search transaction settings were observed');
+  assert.deepEqual(header, {
+    brain_id: result.brain?.id ?? null,
+    brain_name: result.brain?.name ?? null,
+    route_mode: result.route.mode,
+    route_reason: result.route.reason,
+    tokenizer: result.proof.tokenizer,
+    tokens_returned: result.proof.tokens_returned,
+    whole_library_tokens: String(result.proof.whole_library_baseline.tokens),
+    searched_brain_tokens: String(result.proof.searched_brain_baseline.tokens),
+  });
+  const { rows } = await owner.query(
+    'SELECT note_id, rank, similarity, rerank_score FROM engram.retrieval_log_items WHERE retrieval_id=$1 ORDER BY rank',
+    [result.search_id],
+  );
+  assert.deepEqual(
+    rows,
+    result.notes.map(({ id: note_id, rank, similarity, rerank_score }) => ({
+      note_id,
+      rank,
+      similarity,
+      rerank_score,
+    })),
+  );
+}
+
+async function verifyRetrievalPrivacy(
+  pool: Pool,
+  owner: Client,
+  brain: string,
+) {
+  const query = 'Synthetic private query ' + randomUUID();
+  const search = () =>
+    searchMemory(
+      { query, brain_id: brain },
+      { pool, embed: async () => vector(1, 0) },
+    );
+  const stdout = mock.method(process.stdout, 'write');
+  const stderr = mock.method(process.stderr, 'write');
+  try {
+    const result = await search();
+    assert.ok(!JSON.stringify(result.route).includes(query));
+    const { rows } = await owner.query(
+      `SELECT to_jsonb(l) AS header,
+        (SELECT jsonb_agg(to_jsonb(i)) FROM engram.retrieval_log_items i WHERE i.retrieval_id=l.id) AS items
+      FROM engram.retrieval_logs l WHERE l.id=$1`,
+      [result.search_id],
+    );
+    assert.equal(rows.length, 1);
+    assert.ok(rows[0].items?.length);
+    assert.ok(!JSON.stringify(rows).includes(query));
+
+    const countLogs = async () =>
+      (await owner.query('SELECT count(*) AS total FROM engram.retrieval_logs'))
+        .rows[0].total;
+    const beforeFailure = await countLogs();
+    await owner.query(
+      'ALTER TABLE engram.retrieval_log_items ADD CONSTRAINT fixture_reject_item CHECK (rank < 0) NOT VALID',
+    );
+    try {
+      await assert.rejects(search(), { code: '23514' });
+      assert.equal(
+        await countLogs(),
+        beforeFailure,
+        'failed item insert rolls back the header',
+      );
+    } finally {
+      await owner.query(
+        'ALTER TABLE engram.retrieval_log_items DROP CONSTRAINT fixture_reject_item',
+      );
+    }
+    assert.ok(
+      !stdout.mock.calls
+        .map((call) => String(call.arguments[0]))
+        .join('')
+        .includes(query),
+    );
+    assert.ok(
+      !stderr.mock.calls
+        .map((call) => String(call.arguments[0]))
+        .join('')
+        .includes(query),
+    );
+  } finally {
+    stdout.mock.restore();
+    stderr.mock.restore();
+  }
+}
+
+async function verifyTokenBaselines(pool: Pool, owner: Client) {
+  const target = await addBrain(owner, 'Proof fixture');
+  const other = await addBrain(owner, 'Another proof brain');
+  const empty = await addBrain(owner, 'Empty proof brain');
+  const run = (brain_id: string) =>
+    searchMemory(
+      { query: 'cold email', brain_id },
+      { pool, embed: async () => vector(1, 0) },
+    );
+  const initial = await run(empty);
+  const hit = await addFixtureNote(
+    pool,
+    owner,
+    target,
+    'Cold email example.',
+    1,
+    0,
+  );
+  const miss = await addFixtureNote(
+    pool,
+    owner,
+    target,
+    'Orthogonal example.',
+    0,
+    1,
+  );
+  const outside = await addFixtureNote(
+    pool,
+    owner,
+    other,
+    'Another brain example.',
+    1,
+    0,
+  );
+  const unpublished = await addFixtureNote(
+    pool,
+    owner,
+    target,
+    'Unpublished example.',
+    1,
+    0,
+  );
+  await owner.query(
+    'UPDATE engram.sources SET original_token_count=2000 WHERE id=ANY($1::uuid[])',
+    [[hit.sourceId, miss.sourceId, outside.sourceId, unpublished.sourceId]],
+  );
+  await owner.query(
+    "UPDATE engram.sources SET ingest_state='processing',published_at=NULL WHERE id=$1",
+    [unpublished.sourceId],
+  );
+  await owner.query(
+    `WITH overlap AS (
+      INSERT INTO engram.chunks
+        (source_id, ordinal, start_byte, end_byte, token_count, fingerprint_sha256, processing_state)
+      SELECT source_id, ordinal+1, start_byte+1, end_byte+1, token_count, fingerprint_sha256, 'complete'
+      FROM engram.chunks WHERE id=$1 RETURNING id, source_id, start_byte, end_byte
+    )
+    INSERT INTO engram.note_provenance (note_id, chunk_id, source_id, span_start_byte, span_end_byte)
+    SELECT $2, id, source_id, start_byte, end_byte FROM overlap`,
+    [hit.chunkId, hit.noteId],
+  );
+  const result = await run(target);
+  assert.deepEqual(
+    result.notes.map((note) => note.id),
+    [hit.noteId],
+  );
+  assert.equal(result.notes[0].source_references.length, 2);
+  assert.equal(result.proof.searched_brain_baseline.tokens, 4_000);
+  assert.equal(
+    result.proof.whole_library_baseline.tokens,
+    initial.proof.whole_library_baseline.tokens + 6_000,
+  );
+  await verifyRetrievalHistory(owner, result);
+  const emptyResult = await run(empty);
+  assert.equal(emptyResult.proof.tokens_returned, 0);
+  assert.equal(emptyResult.proof.searched_brain_baseline.tokens, 0);
+  assert.equal(
+    emptyResult.proof.whole_library_baseline.tokens,
+    result.proof.whole_library_baseline.tokens,
+  );
+  await verifyRetrievalHistory(owner, emptyResult);
+  await verifySearchSnapshot(pool, owner, target, hit.sourceId);
+  await verifyRetrievalPrivacy(pool, owner, target);
 }
 async function verifySyntheticEval(pool: Pool, source: string) {
   const metrics = await evaluateQueries(
@@ -243,7 +462,11 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   const cold = await addBrain(owner, 'Marketing / Cold Email');
   const ops = await addBrain(owner, 'Operations');
   const empty = await addBrain(owner, 'Empty');
-  assert.equal((await run('cold email')).brain, null);
+  const noBrain = await run('cold email');
+  assert.equal(noBrain.brain, null);
+  assert.equal(noBrain.proof.tokens_returned, 0);
+  assert.equal(noBrain.proof.whole_library_baseline.percent_saved, null);
+  await verifyRetrievalHistory(owner, noBrain);
   const cancels = await addBrain(owner, 'Opposing directions');
   await addFixtureNote(pool, owner, cancels, 'Positive axis.', 1, 0);
   await addFixtureNote(pool, owner, cancels, 'Negative axis.', -1, 0);
@@ -295,8 +518,8 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   assert.equal(result.notes[0].source_references[0].locator.start_ms, 1000);
   assert.equal(result.notes[0].source_references[0].locator.end_ms, 2500);
   assert.equal((await run('  operations workflow  ')).brain?.id, ops);
-  await verifyReadOnlySearch(pool, cold);
-  assert.match(result.route.reason, /cold email.*Marketing \/ Cold Email/);
+  assert.match(result.route.reason, /highest centroid similarity/);
+  await verifyRetrievalHistory(owner, result);
   for (const [i, n] of result.notes.entries()) {
     assert.equal(n.rank, i + 1);
     assert.equal(n.brain_id, cold);
@@ -403,6 +626,7 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
     [other.noteId],
   );
   assert.equal((await run('cold email', ops)).brain?.searchable_note_count, 0);
+  await verifyTokenBaselines(pool, owner);
   console.log(
     'Brain-scoped retrieval, contradiction visibility and synthetic evaluation passed.',
   );

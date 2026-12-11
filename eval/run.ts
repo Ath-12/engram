@@ -146,7 +146,7 @@ if (
     console.error(
       process.env.CI
         ? 'Private evaluation is disabled in CI.'
-        : 'Evaluation failed. Check the local model cache, app connection, migration 0004 and frozen snapshot.',
+        : 'Evaluation failed. Check the local model cache, app connection, migration 0005 and frozen snapshot.',
     );
     process.exitCode = 1;
   });

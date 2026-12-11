@@ -325,3 +325,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #18](https://github.com/Ath-12/engram/pull/18) at `79a9ac61df2d321edd28b256608a5f95e70b6278` · [CI](https://github.com/Ath-12/engram/actions/runs/48721965632)
 - My judgement: The review thread found that a note citing one published and one unpublished source would have leaked the unpublished text; I required the stricter all-sources-published rule and failing-first tests, and ran the first real eval before merge so the PR carries a measured score. I compared the top note for one covered query with its golden fact and its cited passage: the note is faithful to its source but is a different claim, and it says 'the model' instead of naming its subject, so the 0.00% is a real product gap and not only the strict text rule.
 - Screenshot: [Search provenance leak](screenshots/2026-12-11_review_search-provenance-leak.png) · [Real eval aggregates](screenshots/2026-12-11_test_first-eval.png)
+
+## 2026-12-11 — T10 token proof and retrieval history
+
+- Date: 2026-12-11
+- Stage: Build
+- Title: Token proof meter and query-free retrieval history
+- Model / effort: gpt-6.2-sol / high
+- Why: Measure the context returned by search and preserve the comparison when library contents change. Queries may contain secrets, so retrieval history omits query text.
+- Codex features used: Source inspection, approved implementation plan, TypeScript and SQL editing, Vitest, and disposable Postgres integration checks.
+- What was asked: Count a deterministic memory projection with pinned o200k_base, compare it with distinct original source totals from the same database snapshot, and log both baselines with ranks and scores.
+- What was produced: A controlled 400-token projection gave exactly 19,600 saved (98%) and 3,600 saved (90%). Tests covered unrounded percentages, zero baselines, increases, overlapping chunks, unmatched notes, concurrent eligibility changes, history rollback, and query privacy. Lint, 167 Vitest tests, one pytest test, and the disposable storage suite passed. The synthetic eval measured 50% overall recall@5 and 100% on the covered query. The private P4 eval was not rerun. Migration 0005 was verified on disposable Postgres only.
+- Commits / PR: Local T10 build commit on `codex/engram-proof-meter`.
+- My judgement:
+- Screenshot:

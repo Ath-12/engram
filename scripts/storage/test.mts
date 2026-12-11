@@ -63,6 +63,7 @@ async function verifyMigrations(owner: Client) {
     '0002_app_grants.sql',
     '0003_ingest.sql',
     '0004_contradictions.sql',
+    '0005_retrieval_logs.sql',
   ];
   try {
     const result = await Promise.all([
@@ -106,11 +107,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0005_rollback_probe.sql', directory),
+      new URL('0006_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0006_fail.sql', directory),
+      new URL('0007_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -302,6 +303,12 @@ async function verifyRuntime(app: Client) {
     'CREATE TEMP TABLE forbidden (id int)',
     'ALTER TABLE engram.memory_notes ADD COLUMN forbidden int',
     'SELECT * FROM engram.schema_migrations',
+    'SELECT * FROM engram.retrieval_logs',
+    'SELECT * FROM engram.retrieval_log_items',
+    "UPDATE engram.retrieval_logs SET route_reason='changed'",
+    'UPDATE engram.retrieval_log_items SET rank=20',
+    'DELETE FROM engram.retrieval_logs',
+    'DELETE FROM engram.retrieval_log_items',
     'SET ROLE engram_migrator',
   ]) {
     await assert.rejects(app.query(sql), { code: '42501' }, sql);

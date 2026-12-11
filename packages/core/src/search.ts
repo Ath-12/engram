@@ -1,13 +1,16 @@
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import type { Embedder } from './embed.ts';
 import { createLocalEmbedder } from './embed.node.ts';
 import { withTransaction } from './ingest-store.ts';
 import {
   selectSearchBrain,
   fetchCandidates,
+  insertRetrievalLog,
   loadResultEvidence,
+  loadTokenBaselines,
   type Candidate,
 } from './search-store.ts';
+import { buildTokenProof } from './token-proof.ts';
 
 export type SearchInput = { query: string; brain_id?: string; k?: number };
 export type SearchRuntime = { pool: Pool; embed?: Embedder };
@@ -69,7 +72,7 @@ export async function searchMemory(
   const vector = JSON.stringify(await embed(query));
   return withTransaction(pool, async (db) => {
     await db.query(
-      'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY',
+      'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE',
     );
     const selected = await selectSearchBrain(db, vector, brain_id);
     if (brain_id && !selected) throw new Error('Unknown brain ID.');
@@ -80,12 +83,12 @@ export async function searchMemory(
           searchable_note_count: selected.searchable_note_count,
         }
       : null;
-    const mode = brain_id ? 'explicit' : 'automatic';
+    const mode: 'explicit' | 'automatic' = brain_id ? 'explicit' : 'automatic';
     const reason = !brain
       ? 'No searchable brain has a usable centroid.'
       : brain_id
-        ? `You selected ${brain.name} for “${query}”.`
-        : `Your request “${query}” matched ${brain.name} most closely.`;
+        ? 'You selected this brain explicitly.'
+        : 'This brain had the highest centroid similarity.';
     const route = {
       mode,
       reason,
@@ -93,43 +96,55 @@ export async function searchMemory(
         ? { centroid_similarity: selected.centroid_similarity }
         : {}),
     };
-    if (!brain || !brain.searchable_note_count)
-      return {
-        brain,
-        route,
-        notes: [],
-        empty_reason: brain
-          ? `${brain.name} contains no searchable notes.`
-          : reason,
-      };
-    const ranked = rerankCandidates(
-      query,
-      await fetchCandidates(db, vector, brain.id, k),
-      k,
-    );
-    const evidence = await loadResultEvidence(
+    const notes = brain?.searchable_note_count
+      ? await loadRankedNotes(db, vector, brain, query, k, reason)
+      : [];
+    const { wholeLibrary, searchedBrain } = await loadTokenBaselines(
       db,
-      ranked.map((n) => n.id),
-      brain.id,
+      brain?.id ?? null,
     );
-    const notes = ranked.map((note, index) => ({
-      ...note,
-      ...evidence.get(note.id)!,
-      rank: index + 1,
-      brain_id: brain.id,
-      brain_name: brain.name,
-      route_reason: reason,
-    }));
+    const proof = buildTokenProof(notes, wholeLibrary, searchedBrain);
+    const search_id = await insertRetrievalLog(db, brain, route, proof, notes);
+    const emptyReason = !brain
+      ? reason
+      : !brain.searchable_note_count
+        ? `${brain.name} contains no searchable notes.`
+        : `No note in ${brain.name} scored above the 0.30 similarity cutoff.`;
     return {
+      search_id,
       brain,
       route,
       notes,
-      ...(!notes.length
-        ? {
-            empty_reason: `No note in ${brain.name} scored above the 0.30 similarity cutoff.`,
-          }
-        : {}),
+      proof,
+      ...(!notes.length ? { empty_reason: emptyReason } : {}),
     };
   });
+}
+async function loadRankedNotes(
+  db: PoolClient,
+  vector: string,
+  brain: { id: string; name: string },
+  query: string,
+  k: number,
+  reason: string,
+) {
+  const ranked = rerankCandidates(
+    query,
+    await fetchCandidates(db, vector, brain.id, k),
+    k,
+  );
+  const evidence = await loadResultEvidence(
+    db,
+    ranked.map((note) => note.id),
+    brain.id,
+  );
+  return ranked.map((note, index) => ({
+    ...note,
+    ...evidence.get(note.id)!,
+    rank: index + 1,
+    brain_id: brain.id,
+    brain_name: brain.name,
+    route_reason: reason,
+  }));
 }
 export type SearchResult = Awaited<ReturnType<typeof searchMemory>>;
