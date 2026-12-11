@@ -411,12 +411,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-12
 - Stage: Build
 - Title: Source correction and retirement
-- Model / effort: gpt-6.2-sol / high
+- Model / effort: Planned on gpt-6.2-astra / high. Implemented on gpt-6.2-sol / high.
 - Why: Withdraw outdated support immediately and preserve the source versions and citations needed to inspect what changed.
 - Codex features used: Source inspection, PowerShell and Git, synthetic fixtures, disposable Postgres, and MCP stdio tests.
 - What was asked: Implement T12 with atomic correction, an append-only retirement record, consistent retrieval snapshots, and two local commands with redacted output.
 - What was produced: Migration 0007, core retirement and history operations, resumable correction, retirement-aware retrieval, local commands, and regression tests. A failed publication leaves the old version searchable. The existing five MCP tools use committed lifecycle state. The workspace pnpm reporter suppresses command banners that would echo retirement reasons.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The unit suite required Windows junction permission on rerun. The disposable storage suite verified snapshots, both baselines, centroid changes, rollback, replay, grants, and two-client MCP visibility. The existing synthetic scorer asserted recall@5 of 0.50 for its fixture. No private P4 corpus evaluation or Neon migration was run.
-- Commits / PR: Local Build commit on `codex/engram-retirement` based on `b4c1229`.
-- My judgement:
+- Commits / PR: [T12 Build commit](https://github.com/Ath-12/engram/commit/e2694da6e6d9c3b88c15bd9072b0af0a138b49ba) on `codex/engram-retirement`.
+- My judgement: Codex asked when a corrected version should become searchable. I chose the atomic switch, so a search can never see both the old and the new version, and a failed publication leaves the old one in place. I also required local retire and correct commands, because core functions alone could not be run on my real library. I have not yet run them against my real library; that check comes after review.
 - Screenshot:
