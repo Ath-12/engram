@@ -20,6 +20,9 @@
 
 - Set `sslmode=verify-full` in `DATABASE_URL` and `DATABASE_URL_DIRECT` to silence the `pg` SSL warning.
 - Once search works in T09, check the quality and granularity of the first real import. Review whether 44 notes from 4,082 tokens are too fine-grained and whether the notes retain qualifications and useful citations.
+- Distilled notes sometimes omit the named subject.
+- Check whether distillation dropped the G21 claim or retrieval ranked it below the returned results.
+- The 0.30 cutoff let one of the three empty queries return notes in the first real eval. In the second run, two returned notes.
 
 ## Exact next task
 
