@@ -409,6 +409,34 @@ try {
   );
   await admin.query(bootstrap);
   await admin.query(bootstrap);
+  await admin.query('CREATE ROLE engram_unrelated NOLOGIN');
+  const unexpectedRecipients = [];
+  for (const role of ['engram_app', 'engram_search', 'engram_dream']) {
+    await admin.query(`GRANT ${role} TO engram_unrelated`);
+    try {
+      await admin.query(bootstrap);
+      unexpectedRecipients.push(role);
+    } catch (error) {
+      assert.deepEqual(
+        {
+          code: (error as { code?: string }).code,
+          message: (error as Error).message,
+        },
+        {
+          code: 'P0001',
+          message: 'Engram runtime roles have unexpected recipients',
+        },
+      );
+    } finally {
+      await admin.query(`REVOKE ${role} FROM engram_unrelated`);
+    }
+  }
+  assert.deepEqual(
+    unexpectedRecipients,
+    [],
+    'bootstrap accepted unexpected role recipients',
+  );
+  await admin.query(bootstrap);
   await admin.query(`ALTER ROLE engram_app PASSWORD '${password}'`);
   owner = databaseClient('engram_migrator');
   await owner.connect();

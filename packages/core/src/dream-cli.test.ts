@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import type { GenerateRequest, LlmProvider } from './provider.ts';
@@ -111,4 +113,54 @@ test('real CLI and Python worker redact configuration failures on both streams',
   expect(result.status).toBe(1);
   expect(result.stdout).toBe('');
   expect(result.stderr.trim()).toBe(formatDreamError());
+}, 15000);
+
+test('real Python crash under child-process debugging exposes no paths', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
+  mkdirSync(join(root, '.cache'), { recursive: true });
+  const fixture = mkdtempSync(join(root, '.cache', 'dream-crash-'));
+  const receipt = join(fixture, 'exited');
+  const preload = [
+    "import cp from 'node:child_process';",
+    "import { writeFileSync } from 'node:fs';",
+    "import { syncBuiltinESMExports } from 'node:module';",
+    'const spawn = cp.spawn;',
+    'cp.spawn = (file, args, options) => {',
+    "  if (args[0] !== '-m' || args[1] !== 'dream') return spawn(file, args, options);",
+    "  const child = spawn(file, ['-c', 'import sys; exec(sys.stdin.readline())'], options);",
+    '  child.stdin.write("import os; print(sys.executable, file=sys.stderr, flush=True); os._exit(97)\\n");',
+    `  child.on('exit', (code) => { if (code === 97) writeFileSync(${JSON.stringify(receipt)}, 'crashed'); });`,
+    '  return child;',
+    '};',
+    'syncBuiltinESMExports();',
+  ].join('\n');
+
+  try {
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--experimental-transform-types',
+        '--no-warnings',
+        '--import=data:text/javascript;base64,' +
+          Buffer.from(preload).toString('base64'),
+        'scripts/dream.mts',
+      ],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 12000,
+        env: {
+          ...workerEnvironment(process.env),
+          DATABASE_URL: 'synthetic-dsn',
+          NODE_DEBUG: 'child_process',
+        },
+      },
+    );
+    expect(readFileSync(receipt, 'utf8')).toBe('crashed');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr.trim()).toBe(formatDreamError());
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
 }, 15000);

@@ -49,6 +49,30 @@ async function verifyDreamFunctionDefinitions(owner: Client) {
 
 async function verifyDreamGrants(pool: Pool, owner: Client) {
   await verifyDreamFunctionDefinitions(owner);
+  const { rows: tables } = await owner.query<{
+    table_name: string;
+    relation: string;
+    columns: string[];
+  }>(`SELECT table_name, format('%I.%I', table_schema, table_name) AS relation,
+       array_agg(quote_ident(column_name) ORDER BY ordinal_position) AS columns
+     FROM information_schema.columns JOIN information_schema.tables USING (table_schema, table_name)
+     WHERE table_schema='engram' AND table_type='BASE TABLE'
+     GROUP BY table_schema, table_name ORDER BY table_name`);
+  const appUpdates = new Map([
+    ['sources', ['ingest_state', 'published_at']],
+    [
+      'chunks',
+      [
+        'processing_state',
+        'provider',
+        'model',
+        'claim_token',
+        'claim_expires_at',
+      ],
+    ],
+    ['embeddings', ['is_active']],
+    ['library_state', ['revision']],
+  ]);
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
@@ -56,6 +80,23 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
       await db.query('SAVEPOINT denied');
       await assert.rejects(db.query(sql), { code: '42501' }, sql);
       await db.query('ROLLBACK TO SAVEPOINT denied');
+      await db.query('RELEASE SAVEPOINT denied');
+    }
+    for (const role of ['engram_dream', 'engram_search', 'engram_app']) {
+      await db.query(`SET LOCAL ROLE ${role}`);
+      for (const { table_name, relation, columns } of tables) {
+        await denied(`TRUNCATE ${relation}`);
+        await denied(`DELETE FROM ${relation} WHERE false`);
+        const writable =
+          role === 'engram_app' ? (appUpdates.get(table_name) ?? []) : [];
+        for (const column of columns) {
+          if (!writable.includes(column)) {
+            await denied(
+              `UPDATE ${relation} SET ${column}=DEFAULT WHERE false`,
+            );
+          }
+        }
+      }
     }
     await db.query('SET LOCAL ROLE engram_search');
     for (const fn of functions) await denied('SELECT * FROM engram.' + fn);
@@ -79,20 +120,10 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
       'dream_memberships',
     ]) {
       await denied('INSERT INTO engram.' + table + ' DEFAULT VALUES');
-      await denied('DELETE FROM engram.' + table + ' WHERE false');
     }
     for (const statement of [
-      "UPDATE engram.sources SET ingest_state='published',published_at=now()",
-      "UPDATE engram.sources SET correction_reason='fixture'",
-      "UPDATE engram.chunks SET processing_state='complete',provider=NULL,model=NULL",
-      'UPDATE engram.chunks SET claim_token=NULL,claim_expires_at=NULL',
-      'UPDATE engram.embeddings SET is_active=false',
-      "UPDATE engram.memory_notes SET text='fixture'",
-      'UPDATE engram.note_brain_memberships SET brain_id=NULL',
       "INSERT INTO engram.source_retirements(source_id,reason) VALUES(gen_random_uuid(),'fixture')",
       'SELECT id FROM engram.sources FOR NO KEY UPDATE',
-      'UPDATE engram.library_state SET revision=0',
-      'UPDATE engram.library_state SET published_dream_run_id=NULL',
       'SELECT * FROM engram.schema_migrations',
       'CREATE TABLE engram.forbidden(id int)',
     ])

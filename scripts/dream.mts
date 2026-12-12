@@ -1,6 +1,13 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { debuglog } from 'node:util';
+import {
+  isMainThread,
+  parentPort,
+  Worker,
+  workerData,
+} from 'node:worker_threads';
 import { embeddingModel } from '../packages/core/src/embed.node.ts';
 import {
   createLlmProvider,
@@ -99,7 +106,7 @@ export function formatDreamError() {
   return 'Dream failed. Check the worker setup, migration and app connection.';
 }
 
-export async function startWorker(env: NodeJS.ProcessEnv) {
+async function runPython(env: NodeJS.ProcessEnv) {
   const cwd = new URL('../workers/dream/', import.meta.url);
   const python = fileURLToPath(
     new URL(
@@ -148,6 +155,28 @@ export async function startWorker(env: NodeJS.ProcessEnv) {
   }
 }
 
+export async function startWorker(env: NodeJS.ProcessEnv) {
+  if (!debuglog('child_process').enabled) return runPython(env);
+
+  // Node configures child-process debugging at startup, before spawn sees its env.
+  // Start the launcher in a thread with its own debug-free environment.
+  const launcher = new Worker(new URL(import.meta.url), {
+    env: workerEnvironment(env),
+    workerData: { dreamEnvironment: env },
+    stdout: true,
+    stderr: true,
+  });
+  launcher.stdout.resume();
+  launcher.stderr.resume();
+  return new Promise<Awaited<ReturnType<typeof runPython>>>(
+    (resolve, reject) => {
+      launcher.once('message', resolve);
+      launcher.once('error', reject);
+      launcher.once('exit', () => reject(new Error('Dream launcher stopped')));
+    },
+  );
+}
+
 export async function runDreamCli(
   args: string[],
   env = process.env,
@@ -163,7 +192,10 @@ export async function runDreamCli(
   }
 }
 
-if (
+if (!isMainThread && parentPort && workerData?.dreamEnvironment) {
+  parentPort.postMessage(await runPython(workerData.dreamEnvironment));
+} else if (
+  isMainThread &&
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {

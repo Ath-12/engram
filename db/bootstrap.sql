@@ -44,6 +44,18 @@ BEGIN
     END IF;
 
     IF EXISTS (
+        SELECT FROM pg_auth_members
+        WHERE roleid IN ('engram_app'::regrole, 'engram_search'::regrole, 'engram_dream'::regrole)
+          AND NOT (roleid IN ('engram_search'::regrole, 'engram_dream'::regrole)
+                   AND member = 'engram_app'::regrole)
+          -- PostgreSQL gives a non-superuser role creator ADMIN without SET or INHERIT.
+          AND NOT (member = current_user::regrole AND admin_option AND NOT inherit_option AND NOT set_option
+                   AND EXISTS (SELECT FROM pg_roles WHERE oid = member AND rolcreaterole AND NOT rolsuper))
+    ) THEN
+        RAISE EXCEPTION 'Engram runtime roles have unexpected recipients';
+    END IF;
+
+    IF EXISTS (
         SELECT FROM pg_database
         WHERE datname = current_database()
           AND datdba IN ('engram_app'::regrole, 'engram_search'::regrole, 'engram_dream'::regrole)
