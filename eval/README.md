@@ -24,7 +24,9 @@ pnpm eval
 pnpm --filter @engram/eval test
 ```
 
-After migration `0007`, run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches active published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
+Apply the [current schema](../db/README.md#current-schema), then run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches active published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
+
+If the evaluator reports a migration error, use the storage guide's current schema as the setup requirement. The generic diagnostic still names the older `0007` migration.
 
 The v2 matcher applies NFKC normalization, lowercasing, and Unicode tokenization. It requires a consecutive phrase within a sentence or semicolon-delimited clause, keeps decimal separators and currency and percent signs, and checks that explicit negation markers match those in the expected phrase. This conservative lexical rule can miss paraphrases and can misread the scope of a qualifier or negation. Assess factual accuracy separately with a human-reviewed sample. Coverage counts a query once if any acceptable frozen source has a published version that remains active. The covered-query metric still scores every claim in that query.
 

@@ -21,7 +21,7 @@ Bootstrap provisions the restricted login and a `NOLOGIN` retrieval role. The lo
 | `brains` | Stable ID, name, summary, normalized mean `vector(384)` centroid, and publication run. `Inbox` holds new and unclustered notes. Exclude empty centroids from automatic routing. |
 | `note_brain_memberships`, `note_layout` | Version membership and XYZ coordinates by publication. Enforce at most one current brain per searchable note. Coordinates are keyed by note and run. |
 | `dream_runs` | ID, input version, status, start and completion times, and publication time. |
-| `merges`, `merge_inputs` | Merge ID, resulting note ID, producing run, unique sorted input-set fingerprint, and links to each original. The result uses one original's wording and vector and cites all inputs. Original records remain inspectable. |
+| `merges`, `merge_inputs` | Merge ID, resulting note ID, producing run, unique fingerprint of the sorted inputs and embedding configuration, and links to each original. The result uses one original's wording and vector and cites all inputs. Original records remain inspectable. |
 | `contradictions` | ID, ordered pair of distinct note IDs, rationale, `open` or `resolved` status, detection run, and resolution details. Unique ordered pair. Keep both claims and their references. |
 | `source_retirements` | Unique source version ID, required reason, and retirement time. A corrected file is a new source version with its own provenance. |
 | `retrieval_logs`, `retrieval_log_items` | Log time, brain ID and name at search time, query-free route mode and reason, tokenizer, returned-token count, and both baseline values. Child rows store the returned note ID, rank, raw cosine similarity, and rerank score. Persist the log and its items together. Store no query text or task embedding in the history. |
@@ -53,9 +53,11 @@ to cover their results. [Run lifecycle](../../workers/dream/README.md)
 
 Compare stored original vectors within one brain. Require provider confirmation
 for every new pair, including every pair across two groups being combined.
-Use the lowest original UUID as representative. The SHA-256 fingerprint of
-comma-separated, sorted original UUIDs identifies a reusable result. An
-extension creates a new flat group and preserves the previous result.
+Use the lowest original UUID as representative. The SHA-256 fingerprint of a
+JSON array containing the sorted original UUID array, embedding model ID,
+revision, and pooling identifies a reusable result. An extension creates a
+new flat group and preserves the previous result. Search follows a superseded
+result to a current group that contains its complete original input set.
 
 Stage the complete original input set in `dream_staged_inputs`. Check its
 IDs, assignments and prior groups under the T13 publication lock. In the same
@@ -70,11 +72,12 @@ independently eligible originals. The all-citations rule still excludes an
 original with mixed support. New imports are searchable immediately without
 appearing in an earlier snapshot.
 
-### T15 contradiction publication · 2026-12-12
+### T15 contradiction publication
 
 Classify same-brain original pairs in descending stored cosine similarity,
-then ascending ordered note IDs. Policy 3 uses the pair IDs and a digest
-of both texts and their source IDs and labels. Spend the run budget only
+then ascending ordered note IDs. The cache key combines the pair IDs, claim-policy
+version, and a digest of both texts and their source IDs and labels. Policy 4
+checks the quoted conditions against the notes. Spend the run budget only
 on cache misses. Deferred pairs have no decision and cannot authorize a
 merge or a flag. Publish new decisions and incompatible pairs in the same
 transaction as the T14 snapshot. Record the deferred count on the run.
@@ -92,7 +95,7 @@ only the flag ID, as specified by [ADR 0003](0003-mcp-contract.md).
 
 A human resolution records a nonblank reason and database time once.
 Publication never replaces an existing pair or reopens a resolved flag.
-[Storage and role setup](../../db/README.md#upgrade-from-0012-to-0013)
+[Storage and role setup](../../db/README.md#current-schema)
 
 ## Indexes
 
