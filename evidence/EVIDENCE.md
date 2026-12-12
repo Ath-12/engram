@@ -585,5 +585,5 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: Linked setup guides to the migration ledger through `0014`, documented the synthetic quickstart, updated handover and current design decisions, dated T14 synthetic and human verification, and corrected the stage list. The T14 judgement text was preserved.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The storage suite exercised a populated dream upgrade, 51 dream storage tests, synthetic evaluation, nonempty and empty MCP search, citations and token proof, and source retirement.
 - Commits / PR: Local documentation commit on `codex/docs-fixes`, based on `df4a019`.
-- My judgement:
+- My judgement: I asked for this after the whole-project review found stale migration numbers and no quickstart. Codex made the changes. I have not yet followed the quickstart myself on a clean checkout.
 - Screenshot:
