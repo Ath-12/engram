@@ -21,9 +21,14 @@
 - Review the first real import for note granularity, retained qualifications, and useful citations. It produced 44 notes from 4,082 source tokens. [First real ingest](../evidence/EVIDENCE.md#2026-12-11--first-real-ingest)
 - Distilled notes sometimes omit the named subject. Improve this in P26 to support search and conservative duplicate checks.
 - Check whether distillation dropped the G21 claim or retrieval ranked it below the returned results.
+- The recorded G21 miss remains unresolved. The [eval trace](EVAL-MISS.md) records its known aggregate context and follows a separate synthetic miss through retrieval.
 - The 0.30 cutoff let one of the three empty queries return notes in the first real eval. In the second run, two returned notes.
 - In the December 11 dogfood check, the top five results for the purpose of the two token baselines missed the answer. An unrelated note ranked third. Revisit with T16 clustering and P26 ranking work.
 
 ## Exact next task
 
 **T16 · Named brains.** Cluster eligible notes with HDBSCAN, label brains through the TypeScript provider interface, and compute centroids. Verify two distinct topics, stable brain IDs, and a sparse library whose notes remain searchable in `Inbox`. [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
+
+### Earlier T09 handover
+
+**P12 / T09 · Brain-scoped search.** Use the original P12 runbook prompt. Embed the query, choose an explicit brain or route by centroid, and rerank notes within it. Verify cold-email routing, explicit empty results, and each note's own similarity and route explanation. Report P4 cited phrase recall@5 from this build onward. [Core backlog](BACKLOG.md#core--due-december-14-2026)

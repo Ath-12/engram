@@ -587,3 +587,18 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local documentation commit on `codex/docs-fixes`, based on `df4a019`.
 - My judgement: I asked for this after the whole-project review found stale migration numbers and no quickstart. Codex made the changes. I have not yet followed the quickstart myself on a clean checkout.
 - Screenshot:
+
+## 2026-12-13 — Cited phrase recall and synthetic miss trace
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Reject negated and wrong-unit phrase matches
+- Model / effort: gpt-6.2-sol / medium
+- Why: A correctly cited note could receive full credit while explicitly negating the expected claim or using a different unit. Earlier records also lacked a stage-by-stage miss trace and a consistent per-build evaluation record.
+- Codex features used: Source inspection, PowerShell, Git, Vitest, a fake distillation provider, and disposable PostgreSQL with pgvector.
+- What was asked: Address S2, S3, and S10 with synthetic data, keep the frozen set, report cited phrase recall, trace an actual synthetic miss without note text, and add recent build records.
+- What was produced: Scorer v2 rejects the tested negation and wrong-unit cases. Historical scores retain their v1 label. The PR template and build ledger record available measurements or why they are missing. The [miss trace](../docs/EVAL-MISS.md) follows the source citation and distilled claim through automatic routing, the shortlist, and final rank. It records only the published legacy aggregates and unknowns for G21.
+- Verification: On the old scorer, all four negative regression cases incorrectly earned full credit. On v2, all 16 eval unit tests passed, including exact, wrong-citation, and paraphrase controls. `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The synthetic miss was sixth in the shortlist and sixth after reranking. The fixture covered 2/3 queries with 50% cited phrase recall@5 and 1/1 empty check passing.
+- Commits / PR: Local test commit on `codex/eval-honesty`, based on `df4a019`.
+- My judgement: The whole-project review showed the eval gave full credit to a negated claim and mixed up percentages with dollars. All four cases earned credit before the fix and zero after. The rank-six miss is synthetic. The real G21 miss is still unexplained, and my real recall is unchanged until I rerun on real data.
+- Screenshot:
