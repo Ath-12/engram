@@ -173,7 +173,7 @@ async function verifySourceRetirement(
     after.notes[0].source_references.map((r) => r.source_id),
     [kept.sourceId],
   );
-  assert.equal(after.notes[0].open_contradictions[0].other_claim, undefined);
+  assert.deepEqual(after.notes[0].open_contradictions, []);
   for (const key of [
     'whole_library_baseline',
     'searched_brain_baseline',

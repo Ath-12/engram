@@ -70,6 +70,30 @@ independently eligible originals. The all-citations rule still excludes an
 original with mixed support. New imports are searchable immediately without
 appearing in an earlier snapshot.
 
+### T15 contradiction publication · 2026-12-12
+
+Classify same-brain original pairs in descending stored cosine similarity,
+then ascending ordered note IDs. Policy 3 uses the pair IDs and a digest
+of both texts and their source IDs and labels. Spend the run budget only
+on cache misses. Deferred pairs have no decision and cannot authorize a
+merge or a flag. Publish new decisions and incompatible pairs in the same
+transaction as the T14 snapshot. Record the deferred count on the run.
+
+Keep the flag on the ordered originals. Map both ends through current
+and superseded merge lineage for retrieval and review. Show one flag per
+distinct visible pair, preferring an existing human resolution and then
+the earliest detection. When support disappears, hide the flag without
+changing its history. If both sides become eligible again, the same
+open flag can return. An independently supported original retains its own
+pair history if a merge is withdrawn. Within the selected brain, include
+the opposing claim, active citations and rationale in the existing token
+projection. An eligible opponent outside the selected brain contributes
+only the flag ID, as specified by [ADR 0003](0003-mcp-contract.md).
+
+A human resolution records a nonblank reason and database time once.
+Publication never replaces an existing pair or reopens a resolved flag.
+[Storage and role setup](../../db/README.md#upgrade-from-0012-to-0013)
+
 ## Indexes
 
 Use B-tree indexes for source versions and ingest status, chunk source/ordinal, provenance in both directions, current membership by brain and note, merge fingerprints and inputs, open contradiction lookups on both note IDs, and retrieval logs by brain and time. Index the required foreign-key lookup paths and use the unique retirement key for eligibility checks.

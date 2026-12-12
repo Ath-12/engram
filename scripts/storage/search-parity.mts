@@ -140,9 +140,24 @@ export async function verifySearchParity(pool: Pool, owner: Client) {
     './fixtures/search-before-dream.json',
     import.meta.url,
   );
+  const frozen = JSON.parse(await readFile(expected, 'utf8'));
+  // T15's only intentional difference from T13: retirement hides the whole flag.
+  for (const key of ['automatic', 'explicit', 'details'] as const) {
+    const note = after[key].notes[0];
+    assert.deepEqual(
+      note.open_contradictions,
+      [],
+      'T15: retired opponent hides the entire flag',
+    );
+    const prior = frozen.after[key].notes[0];
+    assert.equal(prior.id, id(31));
+    assert.deepEqual(prior.open_contradictions, [{ id: id(50) }]);
+    prior.open_contradictions = [];
+  }
   assert.deepEqual(
     { before, after },
-    JSON.parse(await readFile(expected, 'utf8')),
+    frozen,
+    'All other frozen search fields must match',
   );
   console.log('Search parity passed.');
 }

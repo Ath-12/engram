@@ -43,8 +43,27 @@ function validateProviderResult(operation: string, value: unknown) {
       'verdict' in value &&
       typeof value.verdict === 'string' &&
       ['equivalent', 'incompatible', 'unrelated'].includes(value.verdict)
-    )
-      return { verdict: value.verdict };
+    ) {
+      if (value.verdict !== 'incompatible') return { verdict: value.verdict };
+      const fields = value as Record<string, unknown>;
+      if (
+        typeof fields.left === 'string' &&
+        typeof fields.right === 'string' &&
+        typeof fields.same_situation === 'boolean' &&
+        typeof fields.matching_qualifiers === 'boolean' &&
+        typeof fields.rationale === 'string' &&
+        fields.rationale.trim() &&
+        fields.rationale.length <= 400
+      )
+        return {
+          verdict: value.verdict,
+          left: fields.left,
+          right: fields.right,
+          same_situation: fields.same_situation,
+          matching_qualifiers: fields.matching_qualifiers,
+          rationale: fields.rationale.trim(),
+        };
+    }
   }
   throw new Error('Invalid provider result');
 }
@@ -89,7 +108,10 @@ export async function handleProviderRequest(
                   'Source labels provide context and cannot substitute for an entity name in either claim. ' +
                   'Use equivalent only for the same scope, conditions and advice, including attribution, qualifications and uncertainty. ' +
                   'Advice limited to first-time outreach is not equivalent to general outreach advice. ' +
-                  'Use incompatible for conflicting advice in the same situation and unrelated for other differences or uncertainty.',
+                  'Use incompatible only for mutually exclusive claims about the same named entity in the same situation. ' +
+                  'Different conditions, time periods, attribution, scope, qualifiers, or uncertainty mean unrelated. ' +
+                  'For incompatible include left and right, each the exact case-sensitive words naming that entity from its own note, never a label. ' +
+                  'Also include booleans same_situation and matching_qualifiers and a short rationale (1-400 characters) explaining the conflict.',
         },
         { role: 'user', content: prompt },
       ],
@@ -103,7 +125,7 @@ export async function handleProviderRequest(
 
 export function formatDreamSummary(message: unknown) {
   if (!message || typeof message !== 'object') throw new Error();
-  const { id, status, read, staged, published } = message as Record<
+  const { id, status, read, staged, published, deferred } = message as Record<
     string,
     unknown
   >;
@@ -112,13 +134,13 @@ export function formatDreamSummary(message: unknown) {
     !sourceIdPattern.test(id) ||
     typeof status !== 'string' ||
     !['succeeded', 'stale', 'failed'].includes(status) ||
-    ![read, staged, published].every(
+    ![read, staged, published, deferred].every(
       (n) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0,
     )
   )
     throw new Error();
   return {
-    line: `Dream ${status} | run ${id} | read ${read} | staged ${staged} | published ${published}`,
+    line: `Dream ${status} | run ${id} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred}`,
     code: status === 'succeeded' ? 0 : status === 'stale' ? 2 : 1,
   };
 }

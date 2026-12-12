@@ -1,0 +1,102 @@
+from dataclasses import replace
+import json
+from math import sqrt
+from unittest.mock import Mock
+from uuid import UUID
+
+import pytest
+
+from dream.contradictions import classify_pair, CONTRADICTION_COSINE_THRESHOLD
+from dream.merges import pair_key
+from dream.runner import build_snapshot
+from dream.store import Input, PairVerdict
+
+
+LEFT = Input(UUID(int=1), UUID(int=20), [1, 0], "Acorn requires approval.", None, (("1", "A"),))
+RIGHT = Input(UUID(int=2), LEFT.brain_id, [0.8, 0.6], "Acorn forbids approval.", None, (("2", "B"),))
+CONFLICT = dict(verdict="incompatible", same_situation=True, matching_qualifiers=True,
+                left="Acorn", right="Acorn", rationale="Opposite approval requirements.")
+
+
+def test_planted_contradiction(monkeypatch):
+    fake = Mock(return_value=CONFLICT)
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    plan = build_snapshot([RIGHT, LEFT], 2)
+    assert plan.decisions == {pair_key(LEFT, RIGHT): PairVerdict("incompatible", CONFLICT["rationale"])}
+    assert all(m.note_id == m.representative_id for m in plan.memberships)
+    assert fake.call_count == 2
+    for call in fake.call_args_list:
+        op, prompt = call.args
+        assert op == "claim_check"
+        assert json.loads(prompt)["claims"] == [
+            {"text": LEFT.text, "source_labels": ["A"]}, {"text": RIGHT.text, "source_labels": ["B"]}]
+
+
+@pytest.mark.parametrize("field", ["same_situation", "matching_qualifiers"])
+def test_conditions_and_qualifiers(monkeypatch, field):
+    fake = Mock(return_value={**CONFLICT, field: False})
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    right = replace(RIGHT, text="Acorn forbids approval only for renewals.")
+    assert classify_pair(LEFT, right).verdict == "unrelated"
+
+
+@pytest.mark.parametrize("quote", ["ACORN", "corn", "acorn", "Acorn!", "none", "A", "Cedar", ""])
+def test_verbatim_entity_quotes(monkeypatch, quote):
+    fake = Mock(return_value={**CONFLICT, "left": quote})
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    assert classify_pair(LEFT, replace(RIGHT, sources=LEFT.sources)).verdict == "unrelated"
+
+
+def test_unnamed_cross_source(monkeypatch):
+    fake = Mock(return_value={**CONFLICT, "left": "The video", "right": "The video"})
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    assert classify_pair(replace(LEFT, text="The video has captions."),
+                         replace(RIGHT, text="The video has no captions.")).verdict == "unrelated"
+
+
+@pytest.mark.parametrize("second", [{"verdict": "unrelated"}, {"verdict": "equivalent"},
+                                    {**CONFLICT, "right": "invented"}])
+def test_flipping_provider(monkeypatch, second):
+    fake = Mock(side_effect=[CONFLICT, second])
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    first = build_snapshot([LEFT, RIGHT], 2)
+    assert first.decisions == {pair_key(LEFT, RIGHT): PairVerdict("unrelated")}
+    assert not build_snapshot([LEFT, RIGHT], 2, first.decisions).decisions
+    assert fake.call_count == 2
+
+
+def test_candidate_threshold(monkeypatch):
+    assert CONTRADICTION_COSINE_THRESHOLD == 0.75
+    fake = Mock(return_value=CONFLICT)
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    below = replace(RIGHT, vector=[0.74, sqrt(1 - 0.74**2)])
+    assert not build_snapshot([LEFT, below], 2).decisions
+    assert not build_snapshot([LEFT, replace(RIGHT, brain_id=UUID(int=99))], 2).decisions
+    fake.assert_not_called()
+    assert build_snapshot([LEFT, replace(RIGHT, vector=[0.75, sqrt(1 - 0.75**2)])], 2).decisions
+
+
+def test_highest_similarity_first_and_deferred_pairs_have_no_effect(monkeypatch):
+    monkeypatch.setattr("dream.contradictions.NEW_PAIR_BUDGET", 1)
+    fake = Mock(return_value={"verdict": "unrelated"})
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    third = replace(RIGHT, note_id=UUID(int=3))
+    first = build_snapshot([third, RIGHT, LEFT], 2)
+    assert first.deferred_count == 2
+    assert list(first.decisions) == [pair_key(RIGHT, third)]
+    assert len({m.representative_id for m in first.memberships}) == 3
+    fake.return_value = CONFLICT
+    second = build_snapshot([LEFT, RIGHT, third], 2, first.decisions)
+    assert second.deferred_count == 1
+    assert list(second.decisions) == [pair_key(LEFT, RIGHT)]
+    assert second.decisions[pair_key(LEFT, RIGHT)].verdict == "incompatible"
+
+
+def test_deferred_edge_blocks_transitive_merge(monkeypatch):
+    monkeypatch.setattr("dream.contradictions.NEW_PAIR_BUDGET", 0)
+    third = replace(LEFT, note_id=UUID(int=3))
+    second = replace(LEFT, note_id=RIGHT.note_id)
+    cached = {pair_key(LEFT, n): PairVerdict("equivalent") for n in (second, third)}
+    snapshot = build_snapshot([LEFT, second, third], 2, cached)
+    assert snapshot.deferred_count == 1 and not snapshot.decisions
+    assert [m.representative_id for m in snapshot.memberships] == [LEFT.note_id, LEFT.note_id, third.note_id]
