@@ -526,7 +526,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-12
 - Stage: Build
 - Title: Detect contradictory claims and preserve human resolutions
-- Model / effort: gpt-6.3-astra / high
+- Model / effort: Planned and implemented on gpt-6.3-astra / high. The push and PR step was started on gpt-6.2-astra by a model-picker mistake, hit the session limit, and finished on gpt-6.2 at low effort.
 - Why: Keep incompatible advice inspectable with both sets of citations and let a human settle a disagreement once. Bound the number of new pairs sent for provider checks each night.
 - Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, MCP stdio and disposable PostgreSQL 17 with pgvector.
 - What was asked: Extend the merged dream runner using stored vectors, conservative provider checks, a 40-pair budget, inline MCP evidence and token accounting. Preserve flags through merges and support changes. Add safe local listing and resolution commands. Leave dashboard presentation for T19 and T21.
@@ -535,4 +535,24 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed on Windows, including 48 worker unit tests and 51 dream storage tests. The migration upgrade from `0012` passed without rerunning bootstrap. Used fake providers, synthetic data and disposable local Postgres with the venv, caches and Docker disk on E:. No Neon changes, real provider requests or private corpus evaluation.
 - Commits / PR: [Implementation](https://github.com/Ath-12/engram/commit/d4ea7673cc9f397c1138f515f01a4665b658a0ae) · [P18 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-contradictions)
 - My judgement: Codex's plan proposed a throwaway dashboard search page and had no cap on provider calls. I took the dashboard page out of scope, because MCP search already covers the acceptance check, and I required a per-run budget of new claim checks, because one real dream on my 215 notes could have used up Groq's daily token limit. The 0.75 contradiction threshold is a provisional guess, and I have not yet run the new step on my real library.
+- Screenshot:
+
+## 2026-12-12 — T15 contradictions review
+
+- Date: 2026-12-12
+- Stage: Review
+- Title: Review P18 contradiction detection, publication and retrieval
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify whether the worker can safely publish a disagreement, bound provider traffic and preserve human resolutions.
+- Codex features used: Source inspection, PowerShell, Git, GitHub Actions, local fake providers, MCP stdio, disposable PostgreSQL and isolated mutation tests.
+- What was asked: Review PR #25 at `121edc6` against `4f8c2bb`, reproduce findings, verify acceptance and test strength, and publish evidence only.
+- What was produced: Changes requested. An always-incompatible fake returned exact Acorn quotes and asserted matching conditions and scope twice. The worker accepted a contradiction between approval for new orders only and a prohibition for renewals only. Grounding validates the entity string, while both statements about applicability are trusted provider booleans. The bridge kept instruction-like synthetic note content in the user JSON message, but fake-provider tests do not establish resistance to model-level prompt injection.
+- Budget: Forty cross-source equivalent pairs produced 120 bridge requests locally, including grounding and repeat calls. A loopback fake exercised three attempts on each of two providers for one bridge request. The derived maximum is 360 times the configured provider count, or 720 attempts with two providers. There is no absolute configured-chain or per-dream attempt cap. Deferrals remained undecided, were checked on the next run and produced no side effects before being checked. A seeded policy-2 row was ignored by policy 3, and the new verdict was reused on the next run.
+- Retrieval and lifecycle: Both originals remained searchable with unchanged rank and scores. The storage suite checked inline opposing evidence, independent compact-JSON token counts, retrieval-log agreement, cross-brain ID-only responses, merge extension, retirement and restored support, and resolution through reruns and republication. The frozen fixture bytes were unchanged. Windows pnpm CLI probes under child-process debugging produced expected success, unknown-ID, replay and usage statuses, with no synthetic credentials, path, note text, rationale or reason in either stream.
+- Roles and migration: Disposable fixtures exercised a populated upgrade to 0013 without bootstrap and real role checks for restricted functions and table writes, including TRUNCATE, DELETE and UPDATE. An additional catalog and SQL probe verified the resolution function's fixed search path, revoked PUBLIC execute, and blank-reason and unknown-ID behavior.
+- Mutation checks: All seven targeted regressions caught the injected errors. Grounding, repeat, deferral caching and inline token omission were caught by unit assertions. Hiding a flagged note, reopening a resolution and skipping retirement hiding were caught by disposable-storage assertions. Mutations ran only in ignored E: copies.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally, including 51 dream storage tests. Initial concurrent runs hit Windows subprocess timeouts and passed when rerun sequentially. Docker VHDs, temporary files, caches and Python venv were on E:. Used synthetic data and loopback fixtures. No private corpus, real provider or Neon access.
+- Trailers: `d4ea767` matches gpt-6.3-astra / high. `121edc6` records the gpt-6.2-astra / low session that wrote the evidence commit. The Build entry records the separate session that finished publication. Existing commits and trailers were preserved.
+- Commits / PR: [Draft PR #25](https://github.com/Ath-12/engram/pull/25) · [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48981624930).
+- My judgement:
 - Screenshot:
