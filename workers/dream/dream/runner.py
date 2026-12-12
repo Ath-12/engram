@@ -19,12 +19,14 @@ class Snapshot:
 
 
 def build_snapshot(rows: list[Input], dimensions: int,
-                   cached: dict[PairKey, PairVerdict] | None = None) -> Snapshot:
+                   cached: dict[PairKey, PairVerdict] | None = None, *,
+                   neutral_source_labels: bool = False) -> Snapshot:
     for row in rows:
         validate_vector(row.vector, dimensions)
     candidates = scored_candidates(rows, CONTRADICTION_COSINE_THRESHOLD)
     equivalent, decisions, deferred = classify_candidates(
-        ((a, b) for _, a, b in candidates), {r.note_id: r for r in rows}, cached or {})
+        ((a, b) for _, a, b in candidates), {r.note_id: r for r in rows}, cached or {},
+        neutral_source_labels=neutral_source_labels)
     merge_pairs = [(a, b) for score, a, b in candidates
                    if score >= MERGE_COSINE_THRESHOLD and (a, b) in equivalent]
     representatives = build_merge_groups(rows, merge_pairs)
@@ -33,13 +35,13 @@ def build_snapshot(rows: list[Input], dimensions: int,
     return Snapshot(memberships, decisions, deferred)
 
 
-def run_dream(store: Store, dimensions: int) -> Run:
+def run_dream(store: Store, dimensions: int, *, neutral_source_labels: bool = False) -> Run:
     store.expire_runs()
     run = store.start_run()
     try:
         inputs = store.read_vectors(run.id)
         cached = store.read_pair_verdicts(inputs, CLAIM_POLICY_VERSION)
-        snapshot = build_snapshot(inputs, dimensions, cached)
+        snapshot = build_snapshot(inputs, dimensions, cached, neutral_source_labels=neutral_source_labels)
         store.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count)
         return store.publish_run(run.id)
     except KeyboardInterrupt:

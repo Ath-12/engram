@@ -13,8 +13,7 @@ No scheduler is installed by this project.
 
 Apply migrations through [`0015`](../../db/README.md#upgrade-from-0014-to-0015) before using this worker.
 Check `LLM_PROVIDERS` before running the worker on private notes. A claim check sends the text of two original
-notes and their source labels to the configured provider via TypeScript. Use a local-only provider
-configuration if the text must stay on this machine.
+notes and their source labels to the configured provider via TypeScript. By default, labels include imported file names and manual note labels. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` to send neutral labels such as `Source 1` and `Source 2` within each pair. Claim text still goes to the provider. Use a local-only provider configuration if the text must stay on this machine.
 
 ## Pair budget and contradictions
 
@@ -30,7 +29,7 @@ The summary's `deferred` count covers eligible pairs left unchecked or interrupt
 cannot create flags or merges. No rejection is stored for them. Run
 `pnpm dream` again to continue. A successful run publishes the completed decisions even if the attempt budget runs out. It caches those decisions by
 policy version, ordered note IDs and the digest of note text and source
-metadata. Policy 6 rechecks older decisions within that budget.
+metadata. Neutral labels use a separate cache key. Policy 6 rechecks older decisions within that budget.
 
 A contradiction requires two incompatible verdicts on the same named
 entity under matching conditions and qualifications. Each reply must

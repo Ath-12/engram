@@ -78,7 +78,8 @@ def test_verdict_only_equivalence_abstains_even_for_same_source(monkeypatch):
 def test_requires_complete_equivalence(monkeypatch):
     calls = []
 
-    def check(a, b):
+    def check(a, b, *, neutral_source_labels=False):
+        assert not neutral_source_labels
         calls.append((a.text, b.text))
         return PairVerdict("unrelated" if (a.text, b.text) == ("1", "3") else "equivalent")
 

@@ -204,7 +204,11 @@ async function runPython(env: NodeJS.ProcessEnv) {
   try {
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
     child.stdin.write(
-      JSON.stringify({ url: env.DATABASE_URL, model: embeddingModel }) + '\n',
+      JSON.stringify({
+        url: env.DATABASE_URL,
+        model: embeddingModel,
+        neutral_source_labels: env.ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS === '1',
+      }) + '\n',
     );
     for await (const line of lines) {
       const frame = JSON.parse(line);

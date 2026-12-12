@@ -677,3 +677,18 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Policy 6 fix](https://github.com/Ath-12/engram/commit/7e0c40ec32f65cf60532f0a5c7c7b69975fa33b5) · [PR #27](https://github.com/Ath-12/engram/pull/27).
 - My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
 - Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
+
+## 2026-12-13 — Revision-safe corrections and neutral claim labels
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Address review findings S4 and S8
+- Model / effort: gpt-6.2-sol / medium
+- Why: A resumed correction could retire its predecessor before the replacement was searchable, and hosted claim checks could disclose identifying source labels.
+- Codex features used: Plan approval, workspace editing, PowerShell, Git, and disposable PostgreSQL with fake provider requests.
+- What was asked: Prove the S4 regression failing first, protect correction publication without a migration, disclose hosted label sharing, and add an off-by-default neutral-label option with tests.
+- What was produced: Before the fix, `pnpm test:storage` failed with `Missing expected rejection` when a resumed correction had an active vector from an old revision. After the fix, it rejected publication without exposing vector values, preserved predecessor search and both token baselines, and published once after the fixture restored the matching vector. A loopback fake provider received the imported filename and manual label with default settings, then received pair-local aliases with neutral labels enabled. The worker tests covered shared aliases, confirmation payloads, and verdict cache separation. Updated the privacy disclosure and `.env.example`.
+- Verification: `pnpm test`, `pnpm lint`, and `pnpm test:storage` passed. The unit check needed permission to create its Windows junction fixture. Storage used synthetic data, fake providers, and disposable PostgreSQL on E:.
+- Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels`.
+- My judgement:
+- Screenshot:

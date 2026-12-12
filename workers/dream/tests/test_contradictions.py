@@ -33,6 +33,42 @@ def test_planted_contradiction(monkeypatch):
             {"text": LEFT.text, "source_labels": ["A"]}, {"text": RIGHT.text, "source_labels": ["B"]}]
 
 
+def test_neutral_claim_labels_and_cache(monkeypatch):
+    imported = ("imported-source-id", "synthetic-client.txt")
+    manual = ("manual-source-id", "Synthetic Manual Author")
+    left = replace(LEFT, sources=(imported,))
+    right = replace(RIGHT, sources=(manual, imported))
+    fake = Mock(return_value=CONFLICT)
+    monkeypatch.setattr("dream.bridge.generate", fake)
+
+    descriptive = build_snapshot([right, left], 2)
+    assert json.loads(fake.call_args.args[1])["claims"] == [
+        {"text": left.text, "source_labels": [imported[1]]},
+        {"text": right.text, "source_labels": [manual[1], imported[1]]},
+    ]
+    fake.reset_mock()
+    neutral = build_snapshot([right, left], 2, descriptive.decisions, neutral_source_labels=True)
+    assert set(neutral.decisions).isdisjoint(descriptive.decisions)
+    assert list(neutral.decisions.values()) == list(descriptive.decisions.values())
+    assert fake.call_count == 2
+    for call in fake.call_args_list:
+        op, prompt = call.args
+        assert op == "claim_check"
+        assert json.loads(prompt) == {
+            "same_sources": False,
+            "claims": [
+                {"text": left.text, "source_labels": ["Source 1"]},
+                {"text": right.text, "source_labels": ["Source 1", "Source 2"]},
+            ],
+        }
+    fake.reset_mock()
+    assert not build_snapshot([left, right], 2, neutral.decisions, neutral_source_labels=True).decisions
+    fake.assert_not_called()
+
+    classify_pair(left, replace(right, sources=left.sources), neutral_source_labels=True)
+    assert json.loads(fake.call_args.args[1])["same_sources"] is True
+
+
 @pytest.mark.parametrize("value", [["only for renewals"], ["invented"], None, []])
 def test_conditions_and_qualifiers(monkeypatch, value):
     right = replace(RIGHT, text="Acorn forbids approval only for renewals.")

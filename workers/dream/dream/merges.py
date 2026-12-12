@@ -38,12 +38,19 @@ def same_sources(left: Input, right: Input) -> bool:
     return bool(left_sources) and left_sources == right_sources
 
 
-def claim_check_prompt(left: Input, right: Input) -> str:
+def claim_check_prompt(left: Input, right: Input, *, neutral_source_labels: bool = False) -> str:
+    notes = (left, right)
+    if neutral_source_labels:
+        source_ids = sorted({source_id for note in notes for source_id, _ in note.sources})
+        aliases = {source_id: f"Source {index}" for index, source_id in enumerate(source_ids, 1)}
+        labels = [[aliases[source_id] for source_id, _ in sorted(note.sources)] for note in notes]
+    else:
+        labels = [[label for _, label in note.sources] for note in notes]
     return json.dumps({
         "same_sources": same_sources(left, right),
         "claims": [
-            {"text": note.text, "source_labels": [label for _, label in note.sources]}
-            for note in (left, right)
+            {"text": note.text, "source_labels": source_labels}
+            for note, source_labels in zip(notes, labels, strict=True)
         ],
     })
 
@@ -83,11 +90,14 @@ def grounded_subject(value: object, claim: object, note: Input) -> str | None:
     return None
 
 
-def pair_key(left: Input, right: Input) -> PairKey:
+def pair_key(left: Input, right: Input, *, neutral_source_labels: bool = False) -> PairKey:
     ordered = sorted((left, right), key=lambda note: note.note_id)
     payload = [(note.text, sorted(note.sources)) for note in ordered]
-    digest = sha256(json.dumps(payload, ensure_ascii=False).encode("utf-8")).hexdigest()
-    return ordered[0].note_id, ordered[1].note_id, digest
+    digest = sha256()
+    if neutral_source_labels:
+        digest.update(b"neutral-source-labels:")
+    digest.update(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    return ordered[0].note_id, ordered[1].note_id, digest.hexdigest()
 
 
 def build_merge_groups(rows: list[Input], pairs: list[tuple[UUID, UUID]]) -> dict[UUID, UUID]:

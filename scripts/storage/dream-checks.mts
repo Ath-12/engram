@@ -823,6 +823,62 @@ async function verifyDreamAttemptBudget(
   }
 }
 
+async function verifyDreamSourceLabels(pool: Pool, owner: Client, url: string) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await importFixture(pool);
+  await seedMergeFixture(pool, owner, 'a');
+  const prompts: {
+    same_sources: boolean;
+    claims: { text: string; source_labels: string[] }[];
+  }[] = [];
+  const server = createServer(async (req, res) => {
+    const [, user] = JSON.parse(await text(req)).messages;
+    prompts.push(JSON.parse(user.content));
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: '{"verdict":"unrelated"}' } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const descriptive = await runDreamCli([], env);
+    assert.equal(descriptive.code, 0, descriptive.line);
+    const neutralEnv = { ...env, ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS: '1' };
+    const neutral = await runDreamCli([], neutralEnv);
+    assert.equal(neutral.code, 0, neutral.line);
+    const cached = await runDreamCli([], neutralEnv);
+    assert.equal(cached.code, 0, cached.line);
+    assert.match(cached.line, /attempts 0$/);
+    assert.equal(prompts.length, 2);
+    const [named, aliased] = prompts;
+    assert.deepEqual(
+      named.claims.flatMap((claim) => claim.source_labels).sort(),
+      ['a', 'note.md'],
+    );
+    assert.deepEqual(
+      aliased.claims.flatMap((claim) => claim.source_labels).sort(),
+      ['Source 1', 'Source 2'],
+    );
+    assert.deepEqual(
+      aliased.claims.map((claim) => claim.text),
+      named.claims.map((claim) => claim.text),
+    );
+    assert.equal(aliased.same_sources, named.same_sources);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
 export async function verifyDreamRunner(
   pool: Pool,
   owner: Client,
@@ -841,6 +897,7 @@ export async function verifyDreamRunner(
     result.line,
     /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1 \| deferred 0 \| attempts 0$/,
   );
+  await verifyDreamSourceLabels(pool, owner, url);
   await verifyDreamAttemptBudget(pool, owner, url);
   console.log(
     'Dream grants, CLI, attempt budget and PostgreSQL checks passed.',

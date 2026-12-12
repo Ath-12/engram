@@ -15,6 +15,7 @@ export interface CorrectionIntent {
 }
 
 export class EmptyCorrectionError extends Error {}
+export class CorrectionEmbeddingMismatchError extends Error {}
 
 export function createIngestPool(env = process.env) {
   if (!env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required.');
@@ -286,15 +287,31 @@ export async function publishSource(db: PoolClient, sourceId: string) {
     [sourceId],
   );
   if (pending.rowCount) return false;
-  const missing = await db.query(
-    `SELECT 1 FROM engram.note_provenance p WHERE p.source_id=$1 AND
-    NOT EXISTS (SELECT 1 FROM engram.embeddings e WHERE e.note_id=p.note_id AND e.is_active) LIMIT 1`,
-    [sourceId],
-  );
-  if (missing.rowCount)
-    throw new Error('Source contains a note without an active vector.');
   const { previous_source_id, correction_reason } = source.rows[0];
-  if (previous_source_id !== null && correction_reason !== null) {
+  const isCorrection =
+    previous_source_id !== null && correction_reason !== null;
+  const missing = await db.query(
+    `SELECT 1 FROM engram.note_provenance p WHERE p.source_id=$1 AND NOT EXISTS (
+      SELECT 1 FROM engram.embeddings e WHERE e.note_id=p.note_id AND e.is_active
+      AND (NOT $2::boolean OR (e.model_id,e.model_revision,e.pooling)=($3,$4,$5))
+      FOR SHARE
+    ) LIMIT 1`,
+    [
+      sourceId,
+      isCorrection,
+      embeddingModel.id,
+      embeddingModel.revision,
+      embeddingModel.pooling,
+    ],
+  );
+  if (missing.rowCount) {
+    if (isCorrection)
+      throw new CorrectionEmbeddingMismatchError(
+        'The replacement has a note without an active vector for the search embedding configuration. Backfill the matching vector before retrying.',
+      );
+    throw new Error('Source contains a note without an active vector.');
+  }
+  if (isCorrection) {
     const accepted = await db.query(
       'SELECT 1 FROM engram.note_provenance WHERE source_id=$1 LIMIT 1',
       [sourceId],
