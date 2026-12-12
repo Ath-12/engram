@@ -24,6 +24,8 @@ class Input:
     vector: list[float]
     text: str
     merge_id: UUID | None
+    sources: tuple[tuple[str, str], ...] = ()
+    entity_checked: bool = True
 
 
 @dataclass(frozen=True)
@@ -60,8 +62,12 @@ class Store:
     def read_vectors(self, run_id: UUID) -> list[Input]:
         with self.transaction() as db:
             rows = db.execute("SELECT * FROM engram.read_dream_input(%s)", (run_id,))
-            return [Input(note, brain, json.loads(vector), text, merge_id)
-                    for note, brain, vector, text, merge_id in rows]
+            return [
+                Input(note, brain, json.loads(vector), text, merge_id,
+                      tuple((source["id"], source["label"]) for source in sources),
+                      entity_checked)
+                for note, brain, vector, text, merge_id, sources, entity_checked in rows
+            ]
 
     def stage_memberships(self, run_id: UUID, entries: list[Membership]):
         items = [{

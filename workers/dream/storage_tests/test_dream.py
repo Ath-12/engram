@@ -57,6 +57,15 @@ def stage(db):
     return run.id
 
 
+def test_upgrade_rechecks_legacy_merge_and_reuses_accepted_result(store):
+    legacy, = fixture_client("history")
+    assert run_dream(store, 384).published_count == 1
+    assert fixture_client("calls") == 1
+    assert fixture_client("history") == [legacy]
+    assert run_dream(store, 384).published_count == 1
+    assert fixture_client("calls") == 1
+
+
 def test_reads_stored_vectors(db):
     note = fixture_client("add")
     run_id = db.start_run().id
@@ -283,6 +292,49 @@ def test_qualifier_difference(db):
     assert run_dream(db, 384).published_count == 2
     assert fixture_client("calls") == 1
     assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
+
+
+@pytest.mark.parametrize("subject", ["video", "curriculum"])
+def test_unresolved_subjects_from_distinct_sources_do_not_merge(db, subject):
+    a, b = seed(subject + "-a", subject + "-b")
+    run = run_dream(db, 384)
+    assert (run.status, run.published_count) == ("succeeded", 2)
+    assert fixture_client("calls") == 1
+    assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
+    assert fixture_client("history") == []
+
+
+def test_explicitly_named_entity_can_merge_across_sources(db):
+    seed("named-a", "named-b")
+    assert run_dream(db, 384).published_count == 1
+    assert fixture_client("calls") == 1
+
+
+@pytest.mark.parametrize("subject", ["video", "curriculum"])
+def test_rejected_legacy_merge_restores_searchable_originals(db, subject):
+    a, b = seed(subject + "-a", subject + "-b")
+    fixture_client("mode", "legacy")
+    assert run_dream(db, 384).published_count == 1
+    merged, = fixture_client("history")
+    assert ids(fixture_client("search")) == [merged["result_note_id"]]
+    originals = fixture_client("originals")
+    fixture_client("markLegacy", merged["id"])
+
+    fixture_client("mode", "timeout")
+    assert run_dream(db, 384).status == "failed"
+    assert ids(fixture_client("search")) == [merged["result_note_id"]]
+
+    fixture_client("mode", "normal")
+    assert run_dream(db, 384).published_count == 2
+    restored = fixture_client("search")
+    assert ids(restored) == sorted([a["noteId"], b["noteId"]])
+    for note in (a, b):
+        hit = next(hit for hit in restored["notes"] if hit["id"] == note["noteId"])
+        assert [ref["source_id"] for ref in hit["source_references"]] == [note["sourceId"]]
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("search") == restored
+    assert fixture_client("history") == [merged]
+    assert fixture_client("originals") == originals
 
 
 def test_embedding_revision_change_publishes_new_merge(db):

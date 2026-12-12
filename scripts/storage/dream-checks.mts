@@ -177,6 +177,12 @@ const variants: Record<string, string> = {
     'For first-time outreach, name the specific problem in the subject line.',
   other: 'Other brain note.',
   opposite: 'Avoid naming the problem.',
+  'video-a': 'The video uses automatic captions.',
+  'video-b': 'The video uses automatic captions.',
+  'curriculum-a': 'The curriculum covers more than ten AI tools.',
+  'curriculum-b': 'The curriculum covers more than ten AI tools.',
+  'named-a': 'The Acorn curriculum covers more than ten AI tools.',
+  'named-b': 'The Acorn curriculum covers more than ten AI tools.',
 };
 
 async function seedMergeFixture(pool: Pool, owner: Client, kind: string) {
@@ -301,6 +307,12 @@ async function handleFixtureRequest(
       return countTokens(id);
     case 'history':
       return inspectMergeHistory(owner);
+    case 'markLegacy':
+      await owner.query(
+        'UPDATE engram.merges SET entity_checked=false WHERE id=$1',
+        [id],
+      );
+      return true;
     case 'log':
       return (
         await owner.query(
@@ -388,14 +400,29 @@ async function handleFixtureRequest(
   }
 }
 
-function fakeClaimVerdict(prompt: string, mode: string) {
+function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
   if (mode === 'timeout')
     throw new DOMException('Synthetic timeout', 'TimeoutError');
   if (mode === 'invalid') return { verdict: 'maybe' };
   if (mode === 'reject') return { verdict: 'unrelated' };
   if (prompt === 'synthetic') return { verdict: 'equivalent' };
-  const claims = JSON.parse(prompt) as string[];
+  const payload = JSON.parse(prompt);
+  const claims: string[] = Array.isArray(payload)
+    ? payload
+    : payload.claims.map((claim: { text: string }) => claim.text);
   assert.equal(claims.length, 2);
+  if (
+    mode !== 'legacy' &&
+    instructions.includes('unresolved references') &&
+    !Array.isArray(payload)
+  ) {
+    const [left, right] = payload.claims;
+    if (left.source_labels[0] !== right.source_labels[0]) {
+      assert.equal(payload.same_sources, false);
+      if (claims.some((claim) => /^The (?:video|curriculum)\b/.test(claim)))
+        return { verdict: 'unrelated' };
+    }
+  }
   return {
     verdict: claims.includes(variants.qualified) ? 'unrelated' : 'equivalent',
   };
@@ -435,11 +462,11 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
         if (request.operation === 'claim_check') calls++;
         reply(
           await handleProviderRequest(request, () => ({
-            async generate({ validate }) {
+            async generate({ messages, validate }) {
               const value =
                 request.operation === 'label'
                   ? { label: 'Outreach' }
-                  : fakeClaimVerdict(request.prompt, mode);
+                  : fakeClaimVerdict(request.prompt, messages[0].content, mode);
               return {
                 provider: 'fixture',
                 model: 'fixture',
@@ -472,9 +499,9 @@ export async function verifyDreamRunner(
   url: string,
 ) {
   await verifyDreamGrants(pool, owner);
-  // The upgrade fixture already contains a merge published under 0009.
-  const history = await inspectMergeHistory(owner);
-  assert.equal(history.length, 1);
+  await runDreamPytest(pool, owner, url);
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await seedDreamFixture(pool);
   const result = await runDreamCli([], {
     ...workerEnvironment(process.env),
     DATABASE_URL: url,
@@ -482,9 +509,7 @@ export async function verifyDreamRunner(
   assert.equal(result.code, 0, result.line);
   assert.match(
     result.line,
-    /^Dream succeeded \| run [a-f0-9-]+ \| read 2 \| staged 2 \| published 1$/,
+    /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1$/,
   );
-  assert.deepEqual(await inspectMergeHistory(owner), history);
-  await runDreamPytest(pool, owner, url);
   console.log('Dream grants, CLI and PostgreSQL checks passed.');
 }

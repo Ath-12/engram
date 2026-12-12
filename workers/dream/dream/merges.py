@@ -17,7 +17,9 @@ def candidate_pairs(rows: list[Input]) -> list[tuple[UUID, UUID]]:
     norms = {r.note_id: math.hypot(*r.vector) for r in rows}
     scored = []
     for a, b in combinations(sorted(rows, key=lambda r: r.note_id), 2):
-        if a.brain_id != b.brain_id or (a.merge_id and a.merge_id == b.merge_id):
+        if a.brain_id != b.brain_id or (
+            a.entity_checked and b.entity_checked and a.merge_id and a.merge_id == b.merge_id
+        ):
             continue
         score = math.sumprod(a.vector, b.vector) / (norms[a.note_id] * norms[b.note_id])
         if score >= MERGE_COSINE_THRESHOLD:
@@ -25,12 +27,20 @@ def candidate_pairs(rows: list[Input]) -> list[tuple[UUID, UUID]]:
     return [(a, b) for _, a, b in sorted(scored)]
 
 
-def claim_check_prompt(left: str, right: str) -> str:
+def claim_check_prompt(left: Input, right: Input) -> str:
     # The trusted comparison instructions live in the bridge's system message.
-    return json.dumps([left, right])
+    left_sources = {source_id for source_id, _ in left.sources}
+    right_sources = {source_id for source_id, _ in right.sources}
+    return json.dumps({
+        "same_sources": bool(left_sources) and left_sources == right_sources,
+        "claims": [
+            {"text": note.text, "source_labels": [label for _, label in note.sources]}
+            for note in (left, right)
+        ],
+    })
 
 
-def confirm_equivalent(left: str, right: str) -> bool:
+def confirm_equivalent(left: Input, right: Input) -> bool:
     reply = bridge.generate("claim_check", claim_check_prompt(left, right))
     verdict = reply.get("verdict")
     if verdict not in ("equivalent", "incompatible", "unrelated"):
@@ -39,22 +49,22 @@ def confirm_equivalent(left: str, right: str) -> bool:
 
 
 def build_merge_groups(rows: list[Input]) -> dict[UUID, UUID]:
-    """Keep published groups intact. Each extension must pass every cross-pair."""
+    """Keep entity-checked groups intact and reconsider groups accepted before that check."""
     existing: dict[UUID, set[UUID]] = {}
     groups = {}
-    texts = {}
+    notes = {}
     for row in rows:
-        group = existing.setdefault(row.merge_id, set()) if row.merge_id else set()
+        group = existing.setdefault(row.merge_id, set()) if row.merge_id and row.entity_checked else set()
         group.add(row.note_id)
         groups[row.note_id] = group
-        texts[row.note_id] = row.text
+        notes[row.note_id] = row
 
     pairs = candidate_pairs(rows)
     candidates = set(pairs)
 
     @cache
     def matches(a: UUID, b: UUID) -> bool:
-        return (a, b) in candidates and confirm_equivalent(texts[a], texts[b])
+        return (a, b) in candidates and confirm_equivalent(notes[a], notes[b])
 
     for a, b in pairs:
         left, right = groups[a], groups[b]
