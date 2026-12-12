@@ -1,3 +1,12 @@
+export {
+  listOpenContradictions,
+  resolveContradiction,
+  ContradictionError,
+} from './contradictions.ts';
+export type {
+  ResolveContradictionInput,
+  ContradictionSummary,
+} from './contradictions.ts';
 export const projectName = 'Engram';
 export { searchMemory } from './search.ts';
 export type { SearchInput, SearchRuntime, SearchResult } from './search.ts';

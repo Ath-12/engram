@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from dataclasses import dataclass
 import json
+from typing import Literal
 from uuid import UUID
 
 import psycopg
@@ -9,7 +10,13 @@ from psycopg.types.json import Jsonb
 
 
 PairKey = tuple[UUID, UUID, str]
-CLAIM_POLICY_VERSION = 2
+CLAIM_POLICY_VERSION = 3
+
+
+@dataclass(frozen=True)
+class PairVerdict:
+    verdict: Literal["equivalent", "unrelated", "incompatible"]
+    rationale: str | None = None
 
 
 @dataclass(frozen=True)
@@ -19,6 +26,7 @@ class Run:
     input_count: int
     staged_count: int
     published_count: int
+    deferred_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -58,7 +66,7 @@ class Store:
     def start_run(self) -> Run:
         with self.transaction() as db:
             return Run(*db.execute(
-                """SELECT id,status,input_count,staged_count,published_count
+                """SELECT id,status,input_count,staged_count,published_count,deferred_count
                    FROM engram.start_dream_run(%(id)s,%(revision)s,%(pooling)s)""",
                 self.model,
             ).fetchone())
@@ -74,41 +82,42 @@ class Store:
             ]
 
     def stage_memberships(self, run_id: UUID, entries: list[Membership],
-                          verdicts: dict[PairKey, bool] | None = None):
+                          verdicts: dict[PairKey, PairVerdict] | None = None, deferred_count: int = 0):
         items = [{
             "note_id": str(m.note_id), "brain_id": str(m.brain_id),
             "merge_id": str(m.merge_id) if m.merge_id else None,
             "representative_id": str(m.representative_id),
         } for m in entries]
         decisions = [{"left_note_id": str(left), "right_note_id": str(right),
-                      "input_digest": digest, "equivalent": equivalent}
-                     for (left, right, digest), equivalent in (verdicts or {}).items()]
+                      "input_digest": digest, "verdict": decision.verdict, "rationale": decision.rationale}
+                     for (left, right, digest), decision in (verdicts or {}).items()]
         with self.transaction() as db:
             db.execute("SELECT engram.stage_dream_memberships(%s,%s)", (run_id, Jsonb(items)))
-            db.execute("SELECT engram.stage_dream_pair_verdicts(%s,%s,%s)",
-                       (run_id, CLAIM_POLICY_VERSION, Jsonb(decisions)))
+            db.execute("SELECT engram.stage_dream_pair_verdicts(%s,%s,%s,%s)",
+                       (run_id, CLAIM_POLICY_VERSION, Jsonb(decisions), deferred_count))
 
     def publish_run(self, run_id: UUID) -> Run:
         with self.transaction() as db:
             return Run(*db.execute(
-                """SELECT id,status,input_count,staged_count,published_count
+                """SELECT id,status,input_count,staged_count,published_count,deferred_count
                    FROM engram.publish_dream_run(%s)""", (run_id,),
             ).fetchone())
 
-    def read_pair_verdicts(self, inputs: list[Input], policy_version: int) -> dict[PairKey, bool]:
+    def read_pair_verdicts(self, inputs: list[Input], policy_version: int) -> dict[PairKey, PairVerdict]:
         ids = [row.note_id for row in inputs]
         with self.transaction() as db:
             rows = db.execute(
-                """SELECT left_note_id,right_note_id,encode(input_digest,'hex'),equivalent
+                """SELECT left_note_id,right_note_id,encode(input_digest,'hex'),verdict,rationale
                    FROM engram.claim_pair_verdicts WHERE policy_version=%s
                    AND left_note_id=ANY(%s::uuid[]) AND right_note_id=ANY(%s::uuid[])""",
                 (policy_version, ids, ids),
             )
-            return {(left, right, digest): equivalent for left, right, digest, equivalent in rows}
+            return {(left, right, digest): PairVerdict(verdict, rationale)
+                    for left, right, digest, verdict, rationale in rows}
 
     def fail_run(self, run_id: UUID, reason: str) -> Run:
         with self.transaction() as db:
             return Run(*db.execute(
-                """SELECT id,status,input_count,staged_count,published_count
+                """SELECT id,status,input_count,staged_count,published_count,deferred_count
                    FROM engram.fail_dream_run(%s,%s)""", (run_id, reason),
             ).fetchone())

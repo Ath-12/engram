@@ -144,7 +144,7 @@ async function verifySearchEvidence(
           ?.open_contradictions.find((f) => f.id === insideFlag),
         searchable: result.brain?.searchable_note_count,
       },
-      { ids: [left], flag: { id: insideFlag }, searchable: 1 },
+      { ids: [left], flag: undefined, searchable: 1 },
       reason,
     );
   };
@@ -768,11 +768,7 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
     remaining.notes[0].source_references.map((r) => r.source_id),
     [b.sourceId],
   );
-  assert.ok(
-    remaining.notes[0].open_contradictions.every(
-      (f) => !f.other_claim && !f.rationale,
-    ),
-  );
+  assert.deepEqual(remaining.notes[0].open_contradictions, []);
   await owner.query(
     'UPDATE engram.embeddings SET is_active=false WHERE note_id=$1',
     [b.noteId],

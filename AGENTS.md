@@ -58,7 +58,9 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm eval` runs the 30 P4 queries locally using `DATABASE_URL` and appends aggregate retrieval scores to `eval/RESULTS.md` after migration `0006`. CI runs a synthetic eval against disposable Postgres.
 - `pnpm ingest --source-key <key> <relative-path>` imports one file under `ENGRAM_IMPORT_ROOT` using the pooled app connection. It prints destinations before reading the file, then completed chunks, accepted notes, original source tokens and provider attempts made by this invocation (including warm-ups and retries).
   File import verifies the opened handle before reading. On Windows it tries PowerShell 7, then Windows PowerShell 5.1. On Linux it uses `/proc`.
-- `pnpm dream` runs one [dream cycle](workers/dream/README.md) in the worker venv. It requires migration `0009` and the T13 bootstrap. It can send candidate note pairs to the configured provider through TypeScript. It publishes duplicate merges, lineage and the membership snapshot together using the pooled app connection.
+- `pnpm dream` runs one [dream cycle](workers/dream/README.md) in the worker venv. It requires migration `0013` and the T13 bootstrap. Up to 40 new candidate pairs per run can go to the configured provider through TypeScript. It publishes duplicate merges, lineage, contradictions, pair decisions and memberships together using the pooled app connection. Unchecked pairs are deferred.
+- `pnpm contradictions:list` lists visible open flags, short note IDs and source counts.
+- `pnpm contradictions:resolve --flag-id <id> --reason "<text>"` records a human resolution through the pooled app connection.
 - `pnpm source:retire --source-id <id> --reason "<text>"` records retirement using the pooled app connection.
 - `pnpm source:correct --previous-source-id <id> --source-key <key> <relative-path> --reason "<text>"` imports a replacement under `ENGRAM_IMPORT_ROOT` using the pooled app connection. Publication retires the predecessor in the same transaction.
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.

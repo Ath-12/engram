@@ -16,7 +16,7 @@ def write_summary(run: Run):
     print(json.dumps({
         "type": "summary", "id": str(run.id), "status": run.status,
         "read": run.input_count, "staged": run.staged_count,
-        "published": run.published_count,
+        "published": run.published_count, "deferred": run.deferred_count,
     }), flush=True)
 
 
