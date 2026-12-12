@@ -458,3 +458,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/5b83ceed239b6c14bfe757184241763ccdbe0f87) · [T13 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-dream-runner)
 - My judgement: Codex asked what T13 should publish and which database role the worker should use. I chose a versioned snapshot that leaves live memberships untouched, and a restricted engram_dream role switched on inside each transaction. I also required proof that moving eligibility into shared database objects left search results, scores and baselines identical. I have not yet run the runner on my real library; that check comes after review.
 - Screenshot:
+
+## 2026-12-12 — T13 nightly dream runner review
+
+- Date: 2026-12-12
+- Stage: Review
+- Title: Review P16 nightly dream runner and provider bridge
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that the last successful snapshot survives interruption and library changes, that search stays consistent, and that the worker runs with limited access and redacted output.
+- Codex features used: GitHub Actions inspection, source review, PowerShell, two-session disposable PostgreSQL probes with real runtime roles, Windows CLI and Python stream capture, and in-memory SQL mutations.
+- What was asked: Review draft PR #23 at `a1b6de8` against `main`. Reproduce all findings, run the three local checks, and publish the review evidence entry.
+- What was produced: A changes-requested review. With `NODE_DEBUG=child_process` on Windows, `pnpm dream` printed the absolute interpreter and working-directory paths to stderr. The forced Python crash reproduced the path leak. The captured streams contained none of the synthetic credential, note, vector, raw traceback, or database-error markers. Bootstrap reran successfully and rejected unexpected memberships and options on the three managed roles, but it also accepted pre-existing grants of `engram_dream` and `engram_search` to an unrelated principal. That principal retained inherited access.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally. Independent Postgres checks confirmed stored vector reads, invisible staging, rollback, atomic publication, same-revision competition, failure and expiry handling, hard-kill recovery, ingest and retirement staleness, retirement filtering of older snapshots, and rejection of extra or substituted memberships. Both a fresh database and a database seeded on `0007` and upgraded to `0008` matched the frozen search fixture, including scores, routes, both baselines and brain counts. The upgraded data included a retired source and a note with mixed provenance. Real `SET ROLE` probes produced 116 expected denials. All six owner functions had fixed search paths, qualified Engram relations, static SQL and revoked PUBLIC execute. The Python summary and provider round trip used only protocol frames on stdout. Docker disks, the Python venv and test caches used E:.
+- Mutation checks: The storage suite caught removal of the revision, previous-publication and expiry checks, and caught removal of retirement filtering from the current view. It caught an extra search grant to update active embeddings. It passed with an extra dream grant to truncate retrieval log items. The unmodified migration denied that operation in a real dream-role session.
+- Commits / PR: [Draft PR #23](https://github.com/Ath-12/engram/pull/23), reviewed at [a1b6de8](https://github.com/Ath-12/engram/commit/a1b6de837c089e3b878cb0745d21bc7e27e24b09) against `ba9a584`. [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48897053477).
+- My judgement:
+- Screenshot:
