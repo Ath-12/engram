@@ -47,14 +47,13 @@ def claim_check_prompt(left: Input, right: Input) -> str:
     })
 
 
-def grounded_entity(value: object, note: Input, *, verbatim: bool = False) -> str | None:
+def grounded_entity(value: object, note: Input) -> str | None:
     if not isinstance(value, str):
         return None
-    quote = value if verbatim else value.strip()
-    normalized = " ".join(quote.casefold().split()).strip(" .,!?:;'\"")
+    normalized = " ".join(value.casefold().split()).strip(" .,!?:;'\"")
     if not normalized or normalized in GENERIC_ENTITIES:
         return None
-    if not re.search(r"(?<!\w)" + re.escape(quote) + r"(?!\w)", note.text, 0 if verbatim else re.IGNORECASE):
+    if not re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", note.text):
         return None
     return normalized
 

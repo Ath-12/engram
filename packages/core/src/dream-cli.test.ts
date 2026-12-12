@@ -84,7 +84,16 @@ test.each([
 });
 test.each([
   ['label', { label: 'Outreach' }],
-  ['claim_check', { verdict: 'equivalent' }],
+  [
+    'claim_check',
+    {
+      verdict: 'equivalent',
+      left: 'Acorn',
+      right: 'Acorn',
+      left_condition: 'new orders only',
+      right_condition: 'new orders only',
+    },
+  ],
 ] as const)('validates %s inside generate', async (operation, value) => {
   const fake = (data: unknown): LlmProvider => ({
     async generate<T>({ validate, messages, temperature }: GenerateRequest<T>) {
@@ -130,6 +139,30 @@ test('malformed request never initializes a provider', async () => {
     error: 'provider_failed',
   });
   expect(provider).not.toHaveBeenCalled();
+});
+
+test('equivalent without evidence reaches the worker as an abstention candidate', async () => {
+  const result = await handleProviderRequest(
+    { operation: 'claim_check', prompt: 'synthetic' },
+    () => ({
+      async generate({ validate }) {
+        return {
+          provider: 'fake',
+          model: 'fake',
+          value: validate({ verdict: 'equivalent', left: 7 }),
+        };
+      },
+    }),
+  );
+  expect(result).toEqual({
+    value: {
+      verdict: 'equivalent',
+      left: null,
+      right: null,
+      left_condition: null,
+      right_condition: null,
+    },
+  });
 });
 test('real CLI and Python worker redact configuration failures on both streams', () => {
   const result = spawnSync(

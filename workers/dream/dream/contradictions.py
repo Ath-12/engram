@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from uuid import UUID
 
 from . import bridge
-from .merges import claim_check_prompt, grounded_entity, pair_key, same_sources
+from .merges import claim_check_prompt, grounded_entity, pair_key
 from .store import Input, PairKey, PairVerdict
 
 
@@ -25,14 +25,12 @@ def normalized_condition(value: object, note: Input) -> str | None:
     return " ".join(quote.split()).strip(" .,;:!?") or None
 
 
-def validate_incompatibility(reply: dict, left: Input, right: Input) -> tuple[str, str] | None:
-    if reply.get("verdict") != "incompatible":
-        return None
+def grounded_claim_evidence(reply: dict, left: Input, right: Input) -> tuple[str, str] | None:
     condition = normalized_condition(reply.get("left_condition"), left)
     if condition is None or condition != normalized_condition(reply.get("right_condition"), right):
         return None
-    entity = grounded_entity(reply.get("left"), left, verbatim=True)
-    if entity and entity == grounded_entity(reply.get("right"), right, verbatim=True):
+    entity = grounded_entity(reply.get("left"), left)
+    if entity and entity == grounded_entity(reply.get("right"), right):
         return entity, condition
     return None
 
@@ -47,19 +45,17 @@ def confirm_claim(prompt: str) -> dict:
 def classify_pair(left: Input, right: Input) -> PairVerdict:
     prompt = claim_check_prompt(left, right)
     reply = confirm_claim(prompt)
-    if reply["verdict"] == "incompatible":
-        entity = validate_incompatibility(reply, left, right)
-        if entity and validate_incompatibility(confirm_claim(prompt), left, right) == entity:
-            return PairVerdict("incompatible", reply["rationale"])
+    verdict = reply["verdict"]
+    if verdict == "unrelated":
         return REJECTED
-    if reply["verdict"] == "equivalent":
-        if not same_sources(left, right):
-            grounded = bridge.generate("entity_grounding", prompt)
-            entity = grounded_entity(grounded.get("left"), left)
-            if not entity or entity != grounded_entity(grounded.get("right"), right):
-                return REJECTED
-        if confirm_claim(prompt)["verdict"] == "equivalent":
-            return PairVerdict("equivalent")
+    evidence = grounded_claim_evidence(reply, left, right)
+    if evidence is not None:
+        confirmation = confirm_claim(prompt)
+        if confirmation["verdict"] != verdict or grounded_claim_evidence(confirmation, left, right) != evidence:
+            return REJECTED
+        if verdict == "incompatible":
+            return PairVerdict("incompatible", reply["rationale"])
+        return PairVerdict("equivalent")
     return REJECTED
 
 

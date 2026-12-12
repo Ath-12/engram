@@ -230,7 +230,7 @@ def test_abandoned_run_recovery(db):
 def test_provider_round_trip(db):
     print(flush=True)
     assert generate("label", "synthetic") == {"label": "Outreach"}
-    assert generate("claim_check", "synthetic") == {"verdict": "equivalent"}
+    assert generate("claim_check", "synthetic") == {"verdict": "unrelated"}
 
 
 def test_worker_role_is_restricted(db):
@@ -296,6 +296,44 @@ def test_qualifier_difference(db):
     assert run_dream(db, 384).published_count == 2
     assert fixture_client("calls") == 1
     assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
+
+
+@pytest.mark.parametrize("same_source", [True, False], ids=["subjects", "scope"])
+def test_always_equivalent_cannot_merge_distinct_claims(db, same_source):
+    notes = fixture_client("shared-subjects") if same_source else seed("new-orders", "renewals")
+    fixture_client("mode", "always-equivalent")
+
+    run = run_dream(db, 384)
+    assert (run.status, run.published_count) == ("succeeded", 2)
+    assert fixture_client("history") == []
+    hits = {hit["id"]: hit for hit in fixture_client("search")["notes"]}
+    assert set(hits) == {note["noteId"] for note in notes}
+    for note in notes:
+        hit = hits[note["noteId"]]
+        assert hit["text"] == note["text"]
+        assert [ref["source_id"] for ref in hit["source_references"]] == [note["sourceId"]]
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 1}
+
+
+def test_policy_4_acceptance_cannot_authorize_a_merge(db):
+    notes = seed("new-orders", "renewals")
+    prior = db.start_run()
+    rows = db.read_vectors(prior.id)
+    key = pair_key(*rows)
+    db.stage_memberships(prior.id, build_snapshot(rows, 384, {key: PairVerdict("equivalent")}).memberships)
+    assert db.publish_run(prior.id).published_count == 1
+    legacy = fixture_client("history")
+    fixture_client("acceptUnderPolicy4", json.dumps(list(map(str, key))))
+    assert db.read_pair_verdicts(rows, 4) == {key: PairVerdict("equivalent")}
+    assert db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION) == {}
+
+    fixture_client("mode", "always-equivalent")
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("calls") == 1
+    assert ids(fixture_client("search")) == sorted(note["noteId"] for note in notes)
+    assert db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION) == {key: PairVerdict("unrelated")}
+    assert db.read_pair_verdicts(rows, 4) == {key: PairVerdict("equivalent")}
+    assert fixture_client("history") == legacy
 
 
 @pytest.mark.parametrize("subject", ["video", "curriculum"])

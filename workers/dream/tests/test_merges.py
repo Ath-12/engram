@@ -68,6 +68,13 @@ def test_provider_failure(monkeypatch):
         confirm_equivalent(row(1), row(2))
 
 
+def test_verdict_only_equivalence_abstains_even_for_same_source(monkeypatch):
+    left = replace(row(1), text="Acorn permits returns.", sources=(("a", "Shared"),))
+    right = replace(row(2), text="Birch permits returns.", sources=left.sources)
+    monkeypatch.setattr("dream.bridge.generate", Mock(return_value={"verdict": "equivalent"}))
+    assert not confirm_equivalent(left, right)
+
+
 def test_requires_complete_equivalence(monkeypatch):
     calls = []
 
@@ -108,20 +115,24 @@ def test_cached_group_skips_provider_and_extends(monkeypatch):
 def test_grounding_rejects_generic_missing_and_invented_quotes(quote):
     note = replace(row(1), text="Acorn appears in the video about this curriculum.")
     assert grounded_entity(quote, note) is None
-    assert grounded_entity("ACORN", note) == "acorn"
+    assert grounded_entity("ACORN", note) is None
+    assert grounded_entity("Acorn", note) == "acorn"
 
 
-def test_grounding_must_match_and_positive_verdict_must_repeat(monkeypatch):
-    left = replace(row(1), text="Acorn works.", sources=(("a", "A"),))
-    right = replace(row(2), text="Acorn works with Cedar.", sources=(("b", "B"),))
-    fake = Mock(side_effect=[{"verdict": "equivalent"}, {"left": "Acorn", "right": "Cedar"}])
+def test_grounded_paraphrase_requires_the_same_evidence_on_confirmation(monkeypatch):
+    left = replace(row(1), text="Acorn permits returns for new orders only.")
+    right = replace(row(2), text="For new orders only, returns are permitted by Acorn.")
+    valid = {"verdict": "equivalent", "left": "Acorn", "right": "Acorn",
+             "left_condition": "new orders only", "right_condition": "new orders only"}
+    fake = Mock(return_value={**valid, "right": "Cedar"})
     monkeypatch.setattr("dream.bridge.generate", fake)
     assert not confirm_equivalent(left, right)
-    fake.side_effect = [{"verdict": "equivalent"}, {"left": "ACORN", "right": "Acorn"},
-                        {"verdict": "unrelated"}]
+    fake.side_effect = [valid, {"verdict": "unrelated"}]
+    assert not confirm_equivalent(left, right)
+    fake.side_effect = [valid, {**valid, "left_condition": "none stated", "right_condition": "none stated"}]
     assert not confirm_equivalent(left, right)
     fake.reset_mock(side_effect=True)
-    fake.return_value = {"verdict": "equivalent"}
+    fake.return_value = valid
     assert confirm_equivalent(left, replace(right, sources=left.sources))
     assert [call.args[0] for call in fake.call_args_list] == ["claim_check", "claim_check"]
 

@@ -572,3 +572,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #25](https://github.com/Ath-12/engram/pull/25).
 - My judgement:
 - Screenshot: [Real-library contradictions test](screenshots/2026-12-12_test_real-library-contradictions.png)
+
+## 2026-12-13 — Grounded merge subjects and scope
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Require grounded evidence for duplicate merges
+- Model / effort: gpt-6.2-sol / high
+- Why: A provider that repeats an incorrect equivalent verdict could hide distinct advice behind one searchable merge.
+- Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, the stdio bridge, a loopback fake provider, and disposable PostgreSQL with pgvector.
+- What was asked: Address M1 and M2 from the December 12 review. Reuse T15 grounding, keep grounded paraphrases, prove the regression failing-first, and verify partial publication under the shared attempt limit. Use only synthetic fixtures and commit locally.
+- What was produced: Both equivalent replies must agree on grounded subjects and scope, including within one source. Migration `0015` advances the verdict cache to policy 5 and preserves the existing publication and lineage during upgrade. The decisions log records the risk of incomplete or selectively quoted evidence.
+- Regression evidence: The verdict-only unit test failed on the old worker. With an always-equivalent fake, both the same-source Acorn/Birch pair and the cross-source new-orders/renewals pair published one searchable result each. Both now keep two searchable originals with their citations. Grounded paraphrases still merge. A cached policy-4 acceptance was retained as history and the worker rechecked and rejected the pair under policy 5.
+- Shared attempt budget: A 28-pair mixed fixture hit exactly 120 outbound attempts during confirmation. The run published 20 completed decisions with both merges and contradiction flags. The interrupted pair and seven unchecked pairs had no stored decision. The next run used 16 attempts for those eight pairs alone and finished with 14 merges and 14 flags.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The worker passed 54 unit and 54 storage tests, including populated `0014` → `0015` upgrade, role grants, and search parity. Verification used disposable Postgres and fake providers.
+- Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019`.
+- My judgement:
+- Screenshot:

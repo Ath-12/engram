@@ -10,7 +10,7 @@ from psycopg.types.json import Jsonb
 
 
 PairKey = tuple[UUID, UUID, str]
-CLAIM_POLICY_VERSION = 4
+CLAIM_POLICY_VERSION = 5
 
 
 @dataclass(frozen=True)
