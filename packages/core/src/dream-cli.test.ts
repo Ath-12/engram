@@ -75,9 +75,10 @@ test.each([
   ['claim_check', { verdict: 'equivalent' }],
 ] as const)('validates %s inside generate', async (operation, value) => {
   const fake = (data: unknown): LlmProvider => ({
-    async generate<T>({ validate, messages }: GenerateRequest<T>) {
+    async generate<T>({ validate, messages, temperature }: GenerateRequest<T>) {
       expect(messages[1].content).toBe('synthetic');
       if (operation === 'claim_check') {
+        expect(temperature).toBe(0);
         expect(messages[0].content).toMatch(/scope, conditions and advice/);
         expect(messages[0].content).toContain('first-time outreach');
       }

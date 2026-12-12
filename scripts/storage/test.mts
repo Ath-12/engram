@@ -75,7 +75,7 @@ async function runIsolatedStorageChecks(
       try {
         await cp(migrationDirectory, previous, {
           recursive: true,
-          filter: (source) => !/(?:000[89]|001[01])_.*\.sql$/.test(source),
+          filter: (source) => !/(?:000[89]|001[012])_.*\.sql$/.test(source),
         });
         const applied = await applyMigrations(
           owner,
@@ -144,6 +144,7 @@ async function runIsolatedStorageChecks(
         assert.deepEqual(await applyMigrations(owner), [
           '0010_merge_identity_and_lineage.sql',
           '0011_entity_aware_merges.sql',
+          '0012_claim_pair_verdicts.sql',
         ]);
       } finally {
         await rm(previous, { recursive: true, force: true });
@@ -184,6 +185,7 @@ async function verifyMigrations(owner: Client) {
     '0009_duplicate_merges.sql',
     '0010_merge_identity_and_lineage.sql',
     '0011_entity_aware_merges.sql',
+    '0012_claim_pair_verdicts.sql',
   ];
   try {
     const result = await Promise.all([
@@ -227,11 +229,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0012_rollback_probe.sql', directory),
+      new URL('0013_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0013_fail.sql', directory),
+      new URL('0014_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });

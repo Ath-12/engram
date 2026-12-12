@@ -42,7 +42,7 @@ inside every transaction. Its grants are:
 
 An installation through `0008` already has the required roles. No bootstrap
 rerun or credential change is needed. Finish any running T13 worker, then
-apply migrations through `0011_entity_aware_merges.sql` using the usual
+apply migrations through `0012_claim_pair_verdicts.sql` using the usual
 migration runner before deploying the updated search and worker. The return columns of
 `read_dream_input` and the staging payload change together.
 
@@ -70,6 +70,12 @@ results when their entire original group belongs to the current merge.
 `0011` adds source labels to the dream input and marks existing merges for an
 entity check. The next successful dream restores eligible originals from any
 group it no longer proposes. Historical results and their lineage are retained.
+`0012` caches pair decisions by note IDs, a digest of note text and source
+metadata, and claim-policy version. The next updated dream rechecks eligible
+legacy pairs. An equivalent cross-source pair needs matching names quoted
+from both notes and a second equivalent verdict. The dream role can read
+cached decisions. Its owner-defined publication function writes them together
+with the snapshot.
 The app login retains its ingest grants. The role switch limits operations
 within the worker transaction. Both roles use the same login, so this does
 not isolate processes that share that credential.

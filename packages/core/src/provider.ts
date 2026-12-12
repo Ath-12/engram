@@ -10,6 +10,7 @@ export interface ChatMessage {
 
 export interface GenerateRequest<T> {
   messages: readonly ChatMessage[];
+  temperature?: number;
   validate: (value: unknown) => T;
 }
 
@@ -226,7 +227,7 @@ class ResponseTooLargeError extends Error {}
 
 function sendChatCompletion(
   provider: ProviderConfig,
-  messages: readonly ChatMessage[],
+  { messages, temperature }: GenerateRequest<unknown>,
   signal: AbortSignal,
   responseByteLimit: number,
   headersOnly: boolean,
@@ -234,6 +235,7 @@ function sendChatCompletion(
   const body = JSON.stringify({
     model: provider.model,
     messages,
+    temperature,
     stream: false,
   });
   const headers: http.OutgoingHttpHeaders = {
@@ -457,7 +459,7 @@ async function runProvider<T>(
       try {
         response = await sendChatCompletion(
           provider,
-          request.messages,
+          request,
           signal,
           responseByteLimit,
           warmup,

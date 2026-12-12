@@ -35,6 +35,7 @@ def test_provider_failure_preserves_publication(monkeypatch):
     db = Mock()
     brain = uuid4()
     db.read_vectors.return_value = [Input(uuid4(), brain, [1, 0], "A", None) for _ in range(2)]
+    db.read_pair_verdicts.return_value = {}
     monkeypatch.setattr("dream.bridge.generate", Mock(side_effect=TimeoutError))
     assert run_dream(db, 2) == db.fail_run.return_value
     db.fail_run.assert_called_once_with(db.start_run.return_value.id, "worker_error")

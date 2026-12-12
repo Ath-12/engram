@@ -10,7 +10,8 @@ import pytest
 
 from dream.bridge import generate
 from dream.runner import build_snapshot, run_dream
-from dream.store import Store
+from dream.merges import pair_key
+from dream.store import CLAIM_POLICY_VERSION, Store
 
 
 def fixture_client(action, target=None):
@@ -53,17 +54,20 @@ def read_run(db, run_id):
 
 def stage(db):
     run = db.start_run()
-    db.stage_memberships(run.id, build_snapshot(db.read_vectors(run.id), 384))
+    rows = db.read_vectors(run.id)
+    decided = {}
+    snapshot = build_snapshot(rows, 384, db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION), decided)
+    db.stage_memberships(run.id, snapshot, decided)
     return run.id
 
 
 def test_upgrade_rechecks_legacy_merge_and_reuses_accepted_result(store):
     legacy, = fixture_client("history")
     assert run_dream(store, 384).published_count == 1
-    assert fixture_client("calls") == 1
+    assert fixture_client("calls") == 2
     assert fixture_client("history") == [legacy]
     assert run_dream(store, 384).published_count == 1
-    assert fixture_client("calls") == 1
+    assert fixture_client("calls") == 2
 
 
 def test_reads_stored_vectors(db):
@@ -254,6 +258,7 @@ def test_provider_failure_preserves_previous_publication(db, mode):
     assert run_dream(db, 384).published_count == 2
     published = read_publication(db)
     before = fixture_client("search")
+    fixture_client("clearVerdicts")
     assert ids(before) == sorted([a["noteId"], b["noteId"]])
     fixture_client("mode", mode)
     failed = run_dream(db, 384)
@@ -273,7 +278,7 @@ def test_merge_twice(db):
     result = fixture_client("search")
     second = run_dream(db, 384)
     assert second.id != first.id and second.status == "succeeded"
-    assert second.published_count == 1 and fixture_client("calls") == 1
+    assert second.published_count == 1 and fixture_client("calls") == 2
     assert fixture_client("originals") == originals
     assert fixture_client("history") == history
     assert fixture_client("search") == result
@@ -304,21 +309,52 @@ def test_unresolved_subjects_from_distinct_sources_do_not_merge(db, subject):
     assert fixture_client("history") == []
 
 
+@pytest.mark.parametrize("subject", ["video", "curriculum"])
+def test_grounding_overrules_always_equivalent_provider(db, subject):
+    a, b = seed(subject + "-a", subject + "-b")
+    fixture_client("mode", "always-equivalent")
+    for _ in range(3):
+        assert run_dream(db, 384).published_count == 2
+        assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
+    assert fixture_client("history") == []
+    assert fixture_client("calls") == 1
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 1}
+
+
+def test_cached_rejection_prevents_flipping_provider_from_merging(db):
+    a, _ = seed("named-a", "named-b")
+    fixture_client("mode", "flipping")
+    assert run_dream(db, 384).published_count == 2
+    before = fixture_client("search")
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("search") == before
+    assert fixture_client("calls") == 1
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 1}
+    fixture_client("renameSource", a["sourceId"])
+    assert run_dream(db, 384).published_count == 1
+    assert fixture_client("calls") == 3
+    assert fixture_client("verdictCounts") == {"accepted": 1, "rejected": 1}
+
+
 def test_explicitly_named_entity_can_merge_across_sources(db):
     seed("named-a", "named-b")
     assert run_dream(db, 384).published_count == 1
-    assert fixture_client("calls") == 1
+    assert fixture_client("calls") == 2
+    assert fixture_client("verdictCounts") == {"accepted": 1, "rejected": 0}
+    rows = db.read_vectors(db.start_run().id)
+    assert db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION + 1) == {}
 
 
 @pytest.mark.parametrize("subject", ["video", "curriculum"])
 def test_rejected_legacy_merge_restores_searchable_originals(db, subject):
     a, b = seed(subject + "-a", subject + "-b")
-    fixture_client("mode", "legacy")
-    assert run_dream(db, 384).published_count == 1
+    run = db.start_run()
+    rows = db.read_vectors(run.id)
+    db.stage_memberships(run.id, build_snapshot(rows, 384, {pair_key(*rows): True}))
+    assert db.publish_run(run.id).published_count == 1
     merged, = fixture_client("history")
     assert ids(fixture_client("search")) == [merged["result_note_id"]]
     originals = fixture_client("originals")
-    fixture_client("markLegacy", merged["id"])
 
     fixture_client("mode", "timeout")
     assert run_dream(db, 384).status == "failed"
@@ -374,7 +410,7 @@ def test_extend_merge(db):
     assert ids(fixture_client("search")) == sorted([old["result_note_id"], c["noteId"]])
     assert len(read_publication(db)[1]) == 1
     assert run_dream(db, 384).published_count == 1
-    assert fixture_client("calls") == 3
+    assert fixture_client("calls") == 6
     history = fixture_client("history")
     history.remove(old)
     extended, = history
@@ -403,7 +439,7 @@ def test_retire_merge_input(db, retire_representative):
     total = a["tokens"] + b["tokens"]
     assert_proof(before, total + other["tokens"], total)
     run = run_dream(db, 384)
-    assert run.published_count == 2 and fixture_client("calls") == 1
+    assert run.published_count == 2 and fixture_client("calls") == 2
     merged = fixture_client("search", a["brainId"])
     assert_proof(merged, total + other["tokens"], total)
     note, = merged["notes"]
@@ -542,6 +578,7 @@ def test_merge_rollback(db):
     seed("a", "b")
     before = fixture_client("search")
     pending = stage(db)
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
     with pytest.raises(psycopg.errors.DivisionByZero), db.transaction() as conn:
         assert conn.execute("SELECT published_count FROM engram.publish_dream_run(%s)",
                             (pending,)).fetchone() == (1,)
@@ -549,6 +586,7 @@ def test_merge_rollback(db):
     assert read_publication(db) == (first.id, [])
     assert fixture_client("history") == []
     assert fixture_client("search") == before
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
 
 
 def test_competing_and_expired_merge_runs(db):
@@ -557,11 +595,13 @@ def test_competing_and_expired_merge_runs(db):
     fixture_client("expire", expired)
     assert db.publish_run(expired).status == "failed"
     assert fixture_client("history") == []
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
     assert db.publish_run(newer).published_count == 1
     assert db.publish_run(older).status == "stale"
     merge, = fixture_client("history")
     assert merge["run_id"] == str(newer)
     assert ids(fixture_client("search")) == [merge["result_note_id"]]
+    assert fixture_client("verdictCounts") == {"accepted": 1, "rejected": 0}
 
 
 def test_inactive_result_cannot_mask_originals_or_publish_again(db):

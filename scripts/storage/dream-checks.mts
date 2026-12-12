@@ -29,6 +29,7 @@ const functions = [
   "start_dream_run('fixture','fixture','mean')",
   'read_dream_input(NULL::uuid)',
   "stage_dream_memberships(NULL::uuid,'[]'::jsonb)",
+  "stage_dream_pair_verdicts(NULL::uuid,2,'[]'::jsonb)",
   'publish_dream_run(NULL::uuid)',
   "fail_dream_run(NULL::uuid,'worker_error')",
   'expire_dream_runs()',
@@ -50,7 +51,7 @@ async function verifyDreamFunctionDefinitions(owner: Client) {
     assert.doesNotMatch(row.prosrc, /\bEXECUTE\b/i);
     assert.doesNotMatch(
       row.prosrc,
-      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships)\b/i,
+      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts)\b/i,
     );
     assert.deepEqual(
       [row.allowed, row.inherited, row.searchable],
@@ -102,6 +103,10 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
           await denied('SELECT * FROM engram.' + table);
         else await db.query('SELECT * FROM engram.' + table);
       }
+      await denied('INSERT INTO engram.claim_pair_verdicts DEFAULT VALUES');
+      if (role === 'engram_dream')
+        await db.query('SELECT * FROM engram.claim_pair_verdicts');
+      else await denied('SELECT * FROM engram.claim_pair_verdicts');
       for (const { table_name, relation, columns } of tables) {
         await denied(`TRUNCATE ${relation}`);
         await denied(`DELETE FROM ${relation} WHERE false`);
@@ -156,7 +161,7 @@ export async function seedDreamFixture(pool: Pool) {
   const note = await addManualNote(
     {
       requestId: randomUUID(),
-      text: 'Synthetic private note.',
+      text: 'Acorn stores private notes.',
       sourceLabel: 'Fixture',
     },
     {
@@ -168,13 +173,13 @@ export async function seedDreamFixture(pool: Pool) {
 }
 
 const vector = (x: number, y: number) => [x, y, ...Array<number>(382).fill(0)];
-const advice = 'Name the specific problem in the subject line.';
+const advice = 'For Acorn, name the specific problem in the subject line.';
 const variants: Record<string, string> = {
   a: advice,
-  b: 'In the subject line, name the specific problem.',
-  c: 'Name the specific problem in your subject line.',
+  b: 'In the subject line for Acorn, name the specific problem.',
+  c: 'Name the specific problem in your subject line for Acorn.',
   qualified:
-    'For first-time outreach, name the specific problem in the subject line.',
+    'For first-time outreach about Acorn, name the specific problem in the subject line.',
   other: 'Other brain note.',
   opposite: 'Avoid naming the problem.',
   'video-a': 'The video uses automatic captions.',
@@ -307,9 +312,19 @@ async function handleFixtureRequest(
       return countTokens(id);
     case 'history':
       return inspectMergeHistory(owner);
-    case 'markLegacy':
+    case 'clearVerdicts':
+      await owner.query('TRUNCATE engram.claim_pair_verdicts');
+      return true;
+    case 'verdictCounts':
+      return (
+        await owner.query(`SELECT
+        count(*) FILTER (WHERE equivalent)::int AS accepted,
+        count(*) FILTER (WHERE NOT equivalent)::int AS rejected
+        FROM engram.claim_pair_verdicts`)
+      ).rows[0];
+    case 'renameSource':
       await owner.query(
-        'UPDATE engram.merges SET entity_checked=false WHERE id=$1',
+        "UPDATE engram.sources SET display_label='Renamed source' WHERE id=$1",
         [id],
       );
       return true;
@@ -405,6 +420,7 @@ function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
     throw new DOMException('Synthetic timeout', 'TimeoutError');
   if (mode === 'invalid') return { verdict: 'maybe' };
   if (mode === 'reject') return { verdict: 'unrelated' };
+  if (mode === 'always-equivalent') return { verdict: 'equivalent' };
   if (prompt === 'synthetic') return { verdict: 'equivalent' };
   const payload = JSON.parse(prompt);
   const claims: string[] = Array.isArray(payload)
@@ -426,6 +442,17 @@ function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
   return {
     verdict: claims.includes(variants.qualified) ? 'unrelated' : 'equivalent',
   };
+}
+
+function fakeGrounding(prompt: string) {
+  const { claims } = JSON.parse(prompt) as { claims: { text: string }[] };
+  const [left, right] = claims.map(
+    ({ text }) =>
+      text.match(/\bAcorn\b/i)?.[0] ??
+      text.match(/^The (?:video|curriculum)\b/i)?.[0] ??
+      'none',
+  );
+  return { left, right };
 }
 
 async function runDreamPytest(pool: Pool, owner: Client, url: string) {
@@ -462,11 +489,20 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
         if (request.operation === 'claim_check') calls++;
         reply(
           await handleProviderRequest(request, () => ({
-            async generate({ messages, validate }) {
+            async generate({ messages, temperature, validate }) {
+              if (request.operation !== 'label') assert.equal(temperature, 0);
               const value =
                 request.operation === 'label'
                   ? { label: 'Outreach' }
-                  : fakeClaimVerdict(request.prompt, messages[0].content, mode);
+                  : request.operation === 'entity_grounding'
+                    ? fakeGrounding(request.prompt)
+                    : mode === 'flipping'
+                      ? { verdict: calls === 1 ? 'unrelated' : 'equivalent' }
+                      : fakeClaimVerdict(
+                          request.prompt,
+                          messages[0].content,
+                          mode,
+                        );
               return {
                 provider: 'fixture',
                 model: 'fixture',
