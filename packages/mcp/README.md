@@ -4,7 +4,7 @@ Engram exposes `search_memory`, `list_brains`, `get_brain`, `add_memory`, and `i
 
 ## Register in Codex
 
-Install the workspace dependencies using the repository's pinned Node and pnpm versions. The database needs the [Engram bootstrap and migrations through 0006](../../db/README.md#applying-migrations-later).
+Install the workspace dependencies using the repository's pinned Node and pnpm versions. Apply the [Engram bootstrap and current schema](../../db/README.md#current-schema) before starting the MCP server.
 
 Set these required variables:
 

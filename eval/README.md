@@ -24,7 +24,9 @@ pnpm eval
 pnpm --filter @engram/eval test
 ```
 
-After migration `0007`, run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches active published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
+Apply the [current schema](../db/README.md#current-schema), then run from a clean checkout of the commit you want to measure. The local runner reads `.env.local`, embeds each query locally, and uses the app connection in `DATABASE_URL`. It matches active published source hashes to the frozen snapshot. Run it with a stable library during evaluation.
+
+If the evaluator reports a migration error, use the storage guide's current schema as the setup requirement. The generic diagnostic still names the older `0007` migration.
 
 The automated fact judgment is conservative. Both the note and the golden fact undergo NFKC normalization, lowercasing and Unicode word tokenization. The note must contain the complete fact as consecutive words and cite an accepted source. Paraphrases can miss. Coverage counts a query once if any acceptable frozen source has a published version that remains active. Covered-query recall still scores every claim for that query. With only one of 16 sources, expect a low overall score.
 

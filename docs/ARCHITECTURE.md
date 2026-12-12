@@ -4,6 +4,8 @@ Engram ingests a source once and turns it into short, source-linked notes. A wri
 
 ## Components and data flow
 
+The diagram shows the target architecture, including planned dashboard routes, brain labels, and 3D coordinates.
+
 ```mermaid
 flowchart LR
     Source[Local Markdown or text] --> Ingest[Core ingest and chunking]
@@ -26,7 +28,7 @@ flowchart LR
     Web -->|Map, history and review via core| DB
 ```
 
-`packages/core` owns the TypeScript pipeline, database queries, provider switch, and token accounting. `packages/mcp` adapts core operations for agents using stdio. The Next.js app in `apps/web` calls core from server-side routes for the private dashboard. `workers/dream` reads stored vectors and writes nightly results. `eval` holds the golden tasks and recall@5 scorer. [Stack ADR](adr/0001-stack.md) · [Data model ADR](adr/0002-data-model.md) · [MCP ADR](adr/0003-mcp-contract.md)
+`packages/core` owns the TypeScript pipeline, database queries, provider switch, and token accounting. `packages/mcp` adapts core operations for agents using stdio. The Next.js app in `apps/web` is a scaffold for the planned private dashboard and its server-side calls to core. `workers/dream` reads stored vectors and publishes results when invoked. `eval` holds the golden tasks and recall@5 scorer. [Stack ADR](adr/0001-stack.md) · [Data model ADR](adr/0002-data-model.md) · [MCP ADR](adr/0003-mcp-contract.md)
 
 ### Ingest, distil, and embed
 
@@ -46,9 +48,11 @@ Set `MODEL_CACHE_DIR` to an absolute directory on `E:` on Windows, such as `E:\P
 
 ### Nightly dream cycle
 
-The local scheduler runs Python 3.13 in `workers/dream/.venv`. Python uses stored vectors to find candidates for duplicate and contradiction checks and invokes the TypeScript provider interface for claim checks and labels. Merge claims with equivalent scope, conditions, and advice. Copy a representative original's wording and vector, union the citations, and retain the originals. Flag incompatible claims in the same situation for human review. A repeat run preserves existing merges and flag resolutions.
+`pnpm dream` launches Python 3.13 in `workers/dream/.venv` and can be scheduled locally. Python uses stored vectors to find candidates for duplicate and contradiction checks and invokes the TypeScript provider interface for claim checks. The worker merges claims with equivalent scope, conditions, and advice. It copies a representative original's wording and vector, combines citations, and retains the originals. It flags incompatible claims in the same situation for human review. A repeat run preserves existing merges and flag resolutions.
 
-Run HDBSCAN on eligible canonical notes and use UMAP for three-dimensional coordinates. Keep noise points in `Inbox` and use deterministic coordinates for tiny libraries. Match clusters to previous brains by membership overlap to retain stable IDs where possible. Publish memberships, centroids, and coordinates together when a run completes. A failed or stale run leaves the prior successful publication available. Retiring a source withdraws affected merges and restores any independently supported originals with surviving citations. The dashboard lets users rotate and zoom the map, inspect citations and merge history, and review contradictions and retirement.
+A failed or stale run leaves the prior successful publication available. Retiring a source withdraws affected merges and restores any independently supported originals with surviving citations.
+
+T16 and T17 target HDBSCAN on eligible canonical notes, TypeScript provider labels, and UMAP for three-dimensional coordinates. The design keeps noise points in `Inbox`, uses deterministic coordinates for tiny libraries, and matches clusters to previous brains by membership overlap to retain stable IDs where possible. A successful run will publish memberships, centroids, and coordinates together. T20 and T21 target map rotation and zoom, citation inspection, merge history, contradiction review, and retirement in the dashboard. [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
 
 ## Retrieval and token proof
 
