@@ -1,6 +1,6 @@
 # Run one dream cycle
 
-After [storage setup](../../db/README.md#dream-runner), install the worker dependencies using [AGENTS.md](../../AGENTS.md#commands-update-this-section-as-the-project-grows). From the checkout root run:
+After applying the [current schema and any dream upgrades](../../db/README.md#current-schema), install the worker dependencies using [AGENTS.md](../../AGENTS.md#commands-update-this-section-as-the-project-grows). From the checkout root run:
 
 ```powershell
 pnpm dream
@@ -11,8 +11,8 @@ Node 22 launches CPython 3.13.6 in this directory's `.venv`. Use the pooled
 database and writes run history. Schedule the command locally if desired.
 No scheduler is installed by this project.
 
-Apply migrations through [`0015`](../../db/README.md#upgrade-from-0014-to-0015) before using this worker. Check `LLM_PROVIDERS` before
-running it on private notes. A claim check sends the text of two original
+Apply migrations through [`0015`](../../db/README.md#upgrade-from-0014-to-0015) before using this worker.
+Check `LLM_PROVIDERS` before running the worker on private notes. A claim check sends the text of two original
 notes and their source labels to the configured provider via TypeScript. Use a local-only provider
 configuration if the text must stay on this machine.
 

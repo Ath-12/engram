@@ -6,6 +6,12 @@ T03 stores source versions, chunk checkpoints, notes, citations, and embeddings 
 
 Run `pnpm test:storage` from the repository root with a Linux Docker engine available. On this Windows machine, first verify **Docker Desktop → Settings → Resources → Advanced → Disk image location** points to an E: directory. The test starts a temporary PostgreSQL 17 + pgvector container with a loopback-only port and synthetic inputs, then removes the container. CI runs the same command using its local Docker engine.
 
+## Current schema
+
+Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
+
+For a fresh database, follow [bootstrap and migration setup](#applying-migrations-later). For an existing installation, follow any applicable bootstrap steps below. Finish running workers before applying migrations and read the [dream upgrade notes](#dream-runner).
+
 ## Applying migrations later
 
 For an existing Engram database, rerun the updated bootstrap as the bootstrap administrator before applying migration `0006`. It creates the credential-free `engram_search` role and allows the existing app login to switch to it. Continue using the existing connection strings.
@@ -22,9 +28,8 @@ Before applying `0008` to an existing installation, the bootstrap administrator
 must rerun the updated `db/bootstrap.sql` transactionally as described above.
 This provisions the restricted `NOLOGIN` role `engram_dream` and allows
 `engram_app` to switch to it with SET only, without inheritance or administration.
-Then the migration owner applies `0008_dream_runs.sql` through the normal
-migration runner. Deploy this migration before updating search or running the
-worker. Existing connection strings stay the same.
+The migration runner applies `0008_dream_runs.sql` as part of the current schema.
+Existing connection strings stay the same.
 
 The worker uses pooled `DATABASE_URL` and `SET LOCAL ROLE engram_dream`
 inside every transaction. Its grants are:
@@ -38,12 +43,12 @@ inside every transaction. Its grants are:
   static SQL, a fixed search path and owner permissions. Only the dream role
   receives runtime execution privileges.
 
-### Upgrade from 0008 to 0009
+### Upgrade from 0008 through 0012
 
-An installation through `0008` already has the required roles. No bootstrap
-rerun or credential change is needed. Finish any running T13 worker, then
-apply migrations through `0012_claim_pair_verdicts.sql` using the usual
-migration runner before deploying the updated search and worker. The return columns of
+An installation through `0008` already has the required roles. It can keep its
+bootstrap and credentials. Finish any running T13 worker, then run the migration
+runner through the [current schema](#current-schema) before deploying updated
+search and worker code. Between `0009` and `0012`, the return columns of
 `read_dream_input` and the staging payload change together.
 
 The worker invokes the owner-defined publication function under
@@ -101,6 +106,14 @@ roles can read `visible_contradictions`. Only `engram_app` can execute
 `resolve_contradiction(uuid,text)` at runtime. It updates an open flag
 once with its reason and timestamp. No runtime role has direct write
 access to the flag table.
+
+### Upgrade from 0013 to 0014
+
+Finish any running workers and run `pnpm db:migrate` to apply
+`0014_grounded_conditions.sql`. The existing bootstrap and credentials still
+apply. Deploy the updated worker and TypeScript bridge together. The migration
+marks running legacy snapshots stale. The worker uses policy 4 to recheck
+eligible pairs under the existing per-run limits.
 
 ### Upgrade from 0014 to 0015
 

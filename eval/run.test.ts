@@ -81,6 +81,25 @@ test('loaders find frozen fixtures independently of cwd and private CLI refuses 
   assert.match(result.stderr, /Private evaluation is disabled in CI/);
   assert.equal(result.stdout, '');
 }, 25_000);
+test.each([
+  ['Acorn allows returns', 'It is false that Acorn allows returns.', 0],
+  ['Acorn earns 12%', 'Acorn earns 12 dollars.', 0],
+  ['Acorn earns 12%', 'Acorn earns $12.', 0],
+  ['Acorn earns 12%', 'Acorn earns 12.5%.', 0],
+  ['Acorn allows returns', 'Acorn allows returns.', 1],
+  ['Acorn earns 12%', 'Acorn earns 12%.', 1],
+  ['Acorn allows returns', 'Returns are allowed by Acorn.', 0],
+])('matches %s against %s with score %s', async (fact, text, score) => {
+  const result = await evaluateQueries(
+    [{ query: 'synthetic', expected: [{ fact, sources: ['A'] }] }],
+    new Map([['fixture', 'A']]),
+    async () => ({
+      notes: [{ text, source_references: [{ source_id: 'fixture' }] }],
+    }),
+  );
+  assert.equal(result.citedPhraseRecallAt5, score);
+});
+
 test('frozen matching, coverage denominators and aggregate-only output', async () => {
   const sources = new Map([['uuid', 'A']]);
   const entries = [
@@ -115,16 +134,16 @@ test('frozen matching, coverage denominators and aggregate-only output', async (
   });
   const m = await evaluateQueries(entries, sources, search);
   assert.equal(m.covered, 3);
-  assert.equal(m.coveredRecall, 0.5 / 3);
-  assert.equal(m.recallAt5, 0.5 / 4);
+  assert.equal(m.coveredCitedPhraseRecallAt5, 0.5 / 3);
+  assert.equal(m.citedPhraseRecallAt5, 0.5 / 4);
   assert.equal(m.all, 1.5 / 5);
   assert.equal(
     formatResultsRow('2026-12-11', 'abc', m, 16),
-    '| 2026-12-11 | `abc` | 1/16 | 3/5 | 12.50% | 1/1 | 30.00% | 16.67% |',
+    '| 2026-12-11 | `abc` | v2 | 1/16 | 3/5 | 12.50% | 1/1 | 30.00% | 16.67% |',
   );
   const missing = await evaluateQueries(entries, new Map(), search);
-  assert.equal(missing.coveredRecall, null);
-  assert.equal(missing.recallAt5, 0);
+  assert.equal(missing.coveredCitedPhraseRecallAt5, null);
+  assert.equal(missing.citedPhraseRecallAt5, 0);
   assert.match(formatResultsRow('2026-12-11', 'abc', missing, 16), /N\/A/);
   const full = await evaluateQueries(
     entries,
@@ -132,5 +151,5 @@ test('frozen matching, coverage denominators and aggregate-only output', async (
     search,
   );
   assert.equal(full.covered, 4);
-  assert.equal(full.coveredRecall, full.recallAt5);
+  assert.equal(full.coveredCitedPhraseRecallAt5, full.citedPhraseRecallAt5);
 });

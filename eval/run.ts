@@ -35,13 +35,30 @@ export async function loadSnapshotSources() {
     throw new Error('Expected 16 distinct P4 source hashes.');
   return hashes;
 }
-function normalizeFactText(text: string) {
+function phraseTokens(text: string) {
   return (
     text
-      .normalize('NFKC')
       .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  ).join(' ');
+      .match(
+        /\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{N}]+(?:['’]\p{L}+)*|[+−-](?=\p{N})|[%\p{Sc}]/gu,
+      ) ?? []
+  );
+}
+
+const negation =
+  /^(?:no|not|never|neither|nor|without|cannot|false|untrue|incorrect)$|n['’]t$/u;
+
+function matchesCitedPhrase(phrase: string[], sentences: string[][]) {
+  if (!phrase.length) return false;
+  const expectedNegation = phrase
+    .filter((token) => negation.test(token))
+    .join(' ');
+  const expected = ` ${phrase.join(' ')} `;
+  return sentences.some(
+    (tokens) =>
+      tokens.filter((token) => negation.test(token)).join(' ') ===
+        expectedNegation && ` ${tokens.join(' ')} `.includes(expected),
+  );
 }
 
 export async function evaluateQueries(
@@ -54,15 +71,20 @@ export async function evaluateQueries(
   const covered: RetrievalCase[] = [];
   for (const { query, expected } of entries) {
     const { notes } = await search(query);
+    const phrases = expected.map(({ fact }) =>
+      phraseTokens(fact.normalize('NFKC')),
+    );
     const results = notes.map((note) => {
-      const text = ' ' + normalizeFactText(note.text) + ' ';
+      const sentences = note.text
+        .normalize('NFKC')
+        .split(/[!?;\r\n]+|(?<!\p{N})\.|\.(?!\p{N})/u)
+        .map(phraseTokens);
       const sourceIds = note.source_references.flatMap(
         (ref) => sources.get(ref.source_id) ?? [],
       );
-      const supportedClaimIndexes = expected.flatMap(({ fact }, i) => {
-        const normalized = normalizeFactText(fact);
-        return normalized && text.includes(' ' + normalized + ' ') ? [i] : [];
-      });
+      const supportedClaimIndexes = phrases.flatMap((phrase, i) =>
+        matchesCitedPhrase(phrase, sentences) ? [i] : [],
+      );
       return { sourceIds, supportedClaimIndexes };
     });
     const item = { expected, results };
@@ -83,10 +105,10 @@ export async function evaluateQueries(
     total: cases.length,
     covered: covered.length,
     all,
-    recallAt5,
+    citedPhraseRecallAt5: recallAt5,
     emptyPassed,
     emptyTotal,
-    coveredRecall: scoreRetrieval(covered).recallAt5,
+    coveredCitedPhraseRecallAt5: scoreRetrieval(covered).recallAt5,
   };
 }
 export function formatResultsRow(
@@ -97,7 +119,7 @@ export function formatResultsRow(
 ) {
   const percent = (n: number | null) =>
     n === null ? 'N/A' : (100 * n).toFixed(2) + '%';
-  return `| ${date} | \`${commit}\` | ${m.files}/${files} | ${m.covered}/${m.total} | ${percent(m.recallAt5)} | ${m.emptyPassed}/${m.emptyTotal} | ${percent(m.all)} | ${percent(m.coveredRecall)} |`;
+  return `| ${date} | \`${commit}\` | v2 | ${m.files}/${files} | ${m.covered}/${m.total} | ${percent(m.citedPhraseRecallAt5)} | ${m.emptyPassed}/${m.emptyTotal} | ${percent(m.all)} | ${percent(m.coveredCitedPhraseRecallAt5)} |`;
 }
 
 export async function loadEvalCoverageSources(
@@ -136,7 +158,7 @@ export async function runEvalCli() {
     );
     await appendFile(new URL('eval/RESULTS.md', root), row + '\n');
     console.log(
-      'UTC date | commit | active frozen files | covered queries | P4 recall@5 | empty passes | all-query average | covered recall@5',
+      'UTC date | commit | scorer | active frozen files | covered queries | cited phrase recall@5 | empty passes | all-query average | covered cited phrase recall@5',
     );
     console.log(row);
     if (metrics.files === 1)
