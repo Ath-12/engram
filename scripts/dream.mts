@@ -1,0 +1,205 @@
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { debuglog } from 'node:util';
+import {
+  isMainThread,
+  parentPort,
+  Worker,
+  workerData,
+} from 'node:worker_threads';
+import { embeddingModel } from '../packages/core/src/embed.node.ts';
+import {
+  createLlmProvider,
+  type LlmProvider,
+} from '../packages/core/src/provider.ts';
+import { sourceIdPattern } from '../packages/core/src/source-lifecycle.ts';
+
+export function workerEnvironment(env: NodeJS.ProcessEnv) {
+  const result: NodeJS.ProcessEnv = { PYTHONUTF8: '1' };
+  for (const key of ['SystemRoot', 'TEMP', 'TMP', 'TMPDIR'])
+    if (env[key]) result[key] = env[key];
+  return result;
+}
+
+function validateProviderResult(operation: string, value: unknown) {
+  if (value && typeof value === 'object') {
+    if (
+      operation === 'label' &&
+      'label' in value &&
+      typeof value.label === 'string' &&
+      value.label.trim()
+    )
+      return { label: value.label.trim() };
+    if (
+      operation === 'claim_check' &&
+      'verdict' in value &&
+      typeof value.verdict === 'string' &&
+      ['equivalent', 'incompatible', 'unrelated'].includes(value.verdict)
+    )
+      return { verdict: value.verdict };
+  }
+  throw new Error('Invalid provider result');
+}
+
+export async function handleProviderRequest(
+  request: unknown,
+  provider: () => LlmProvider,
+) {
+  try {
+    if (
+      !request ||
+      typeof request !== 'object' ||
+      !('operation' in request) ||
+      !('prompt' in request)
+    )
+      throw new Error();
+    const { operation, prompt } = request;
+    if (
+      (operation !== 'label' && operation !== 'claim_check') ||
+      typeof prompt !== 'string' ||
+      !prompt.trim()
+    )
+      throw new Error();
+    const result = await provider().generate({
+      messages: [
+        {
+          role: 'system',
+          content:
+            operation === 'label'
+              ? 'Return JSON with a nonempty label string.'
+              : 'Return JSON with verdict equivalent, incompatible or unrelated.',
+        },
+        { role: 'user', content: prompt },
+      ],
+      validate: (value) => validateProviderResult(operation, value),
+    });
+    return { value: result.value };
+  } catch {
+    return { error: 'provider_failed' };
+  }
+}
+
+export function formatDreamSummary(message: unknown) {
+  if (!message || typeof message !== 'object') throw new Error();
+  const { id, status, read, staged, published } = message as Record<
+    string,
+    unknown
+  >;
+  if (
+    typeof id !== 'string' ||
+    !sourceIdPattern.test(id) ||
+    typeof status !== 'string' ||
+    !['succeeded', 'stale', 'failed'].includes(status) ||
+    ![read, staged, published].every(
+      (n) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0,
+    )
+  )
+    throw new Error();
+  return {
+    line: `Dream ${status} | run ${id} | read ${read} | staged ${staged} | published ${published}`,
+    code: status === 'succeeded' ? 0 : status === 'stale' ? 2 : 1,
+  };
+}
+
+export function formatDreamError() {
+  return 'Dream failed. Check the worker setup, migration and app connection.';
+}
+
+async function runPython(env: NodeJS.ProcessEnv) {
+  const cwd = new URL('../workers/dream/', import.meta.url);
+  const python = fileURLToPath(
+    new URL(
+      process.platform === 'win32'
+        ? '.venv/Scripts/python.exe'
+        : '.venv/bin/python',
+      cwd,
+    ),
+  );
+  const child = spawn(python, ['-m', 'dream'], {
+    cwd,
+    env: workerEnvironment(env),
+    stdio: ['pipe', 'pipe', 'ignore'],
+    windowsHide: true,
+  });
+  const finished = new Promise<number | null>((resolve) => {
+    child.once('error', () => resolve(null));
+    child.once('close', resolve);
+  });
+  child.stdin.on('error', () => child.kill());
+  let provider: LlmProvider | undefined;
+  let result;
+  try {
+    const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
+    child.stdin.write(
+      JSON.stringify({ url: env.DATABASE_URL, model: embeddingModel }) + '\n',
+    );
+    for await (const line of lines) {
+      const frame = JSON.parse(line);
+      if (result) throw new Error();
+      if (frame.type === 'generate') {
+        const response = await handleProviderRequest(
+          frame,
+          () => (provider ??= createLlmProvider(env, { onAttempt: () => {} })),
+        );
+        child.stdin.write(JSON.stringify(response) + '\n');
+      } else if (frame.type === 'summary') {
+        result = formatDreamSummary(frame);
+      } else throw new Error();
+    }
+    if ((await finished) !== 0 || !result) throw new Error();
+    return result;
+  } finally {
+    child.stdin.end();
+    if (child.exitCode === null) child.kill();
+  }
+}
+
+export async function startWorker(env: NodeJS.ProcessEnv) {
+  if (!debuglog('child_process').enabled) return runPython(env);
+
+  // Node configures child-process debugging at startup, before spawn sees its env.
+  // Start the launcher in a thread with its own debug-free environment.
+  const launcher = new Worker(new URL(import.meta.url), {
+    env: workerEnvironment(env),
+    workerData: { dreamEnvironment: env },
+    stdout: true,
+    stderr: true,
+  });
+  launcher.stdout.resume();
+  launcher.stderr.resume();
+  return new Promise<Awaited<ReturnType<typeof runPython>>>(
+    (resolve, reject) => {
+      launcher.once('message', resolve);
+      launcher.once('error', reject);
+      launcher.once('exit', () => reject(new Error('Dream launcher stopped')));
+    },
+  );
+}
+
+export async function runDreamCli(
+  args: string[],
+  env = process.env,
+  run = startWorker,
+) {
+  if (args.length) return { line: 'Usage: pnpm dream', code: 1 };
+  if (!env.DATABASE_URL?.trim())
+    return { line: 'Set DATABASE_URL to the Engram app connection.', code: 1 };
+  try {
+    return await run(env);
+  } catch {
+    return { line: formatDreamError(), code: 1 };
+  }
+}
+
+if (!isMainThread && parentPort && workerData?.dreamEnvironment) {
+  parentPort.postMessage(await runPython(workerData.dreamEnvironment));
+} else if (
+  isMainThread &&
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const { line, code } = await runDreamCli(process.argv.slice(2));
+  (code === 0 ? process.stdout : process.stderr).write(line + '\n');
+  process.exitCode = code;
+}

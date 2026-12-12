@@ -1,0 +1,166 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test, vi } from 'vitest';
+import type { GenerateRequest, LlmProvider } from './provider.ts';
+import {
+  formatDreamError,
+  formatDreamSummary,
+  handleProviderRequest,
+  runDreamCli,
+  workerEnvironment,
+} from '../../../scripts/dream.mts';
+
+const marker =
+  'postgresql://private:password@localhost/private E:/sensitive/path';
+const env = {
+  DATABASE_URL: marker,
+  DATABASE_URL_DIRECT: marker,
+  LLM_PROVIDERS: marker,
+  PRIVATE_API_KEY: marker,
+};
+const id = '00000000-0000-4000-8000-000000000001';
+
+test('worker has no provider configuration or credentials in its environment', () => {
+  expect(workerEnvironment(env)).toEqual({ PYTHONUTF8: '1' });
+});
+test('CLI refuses missing app configuration and arguments, hides exceptions', async () => {
+  const run = vi.fn().mockRejectedValue(new Error(marker));
+  expect((await runDreamCli([marker], env, run)).line).toBe(
+    'Usage: pnpm dream',
+  );
+  expect(
+    (await runDreamCli([], { DATABASE_URL_DIRECT: marker }, run)).code,
+  ).toBe(1);
+  expect(run).not.toHaveBeenCalled();
+  expect(await runDreamCli([], env, run)).toEqual({
+    line: formatDreamError(),
+    code: 1,
+  });
+  expect(formatDreamError()).not.toContain('password');
+});
+test.each([
+  ['succeeded', 0],
+  ['failed', 1],
+  ['stale', 2],
+] as const)('allowlisted summary for %s', (status, code) => {
+  const result = formatDreamSummary({
+    id,
+    status,
+    read: 1,
+    staged: 1,
+    published: 0,
+    error: marker,
+  });
+  expect(result).toEqual({
+    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0`,
+    code,
+  });
+  for (const field of ['id', 'status', 'read', 'staged', 'published']) {
+    expect(() =>
+      formatDreamSummary({
+        id,
+        status,
+        read: 1,
+        staged: 1,
+        published: 0,
+        [field]: marker,
+      }),
+    ).toThrow();
+  }
+});
+test.each([
+  ['label', { label: 'Outreach' }],
+  ['claim_check', { verdict: 'equivalent' }],
+] as const)('validates %s inside generate', async (operation, value) => {
+  const fake = (data: unknown): LlmProvider => ({
+    async generate<T>({ validate, messages }: GenerateRequest<T>) {
+      expect(messages[1].content).toBe('synthetic');
+      return { provider: 'fake', model: 'fake', value: validate(data) };
+    },
+  });
+  const request = { operation, prompt: 'synthetic' };
+  expect(await handleProviderRequest(request, () => fake(value))).toEqual({
+    value,
+  });
+  expect(
+    await handleProviderRequest(request, () => fake({ bad: marker })),
+  ).toEqual({ error: 'provider_failed' });
+});
+test('malformed request never initializes a provider', async () => {
+  const provider = vi.fn();
+  expect(await handleProviderRequest({ operation: marker }, provider)).toEqual({
+    error: 'provider_failed',
+  });
+  expect(provider).not.toHaveBeenCalled();
+});
+test('real CLI and Python worker redact configuration failures on both streams', () => {
+  const result = spawnSync(
+    process.execPath,
+    ['--experimental-transform-types', '--no-warnings', 'scripts/dream.mts'],
+    {
+      cwd: fileURLToPath(new URL('../../../', import.meta.url)),
+      encoding: 'utf8',
+      timeout: 12000,
+      env: {
+        ...workerEnvironment(process.env),
+        ...env,
+        DATABASE_URL: 'invalid-dsn-' + marker,
+      },
+    },
+  );
+  expect(result.status).toBe(1);
+  expect(result.stdout).toBe('');
+  expect(result.stderr.trim()).toBe(formatDreamError());
+}, 15000);
+
+test('real Python crash under child-process debugging exposes no paths', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
+  mkdirSync(join(root, '.cache'), { recursive: true });
+  const fixture = mkdtempSync(join(root, '.cache', 'dream-crash-'));
+  const receipt = join(fixture, 'exited');
+  const preload = [
+    "import cp from 'node:child_process';",
+    "import { writeFileSync } from 'node:fs';",
+    "import { syncBuiltinESMExports } from 'node:module';",
+    'const spawn = cp.spawn;',
+    'cp.spawn = (file, args, options) => {',
+    "  if (args[0] !== '-m' || args[1] !== 'dream') return spawn(file, args, options);",
+    "  const child = spawn(file, ['-c', 'import sys; exec(sys.stdin.readline())'], options);",
+    '  child.stdin.write("import os; print(sys.executable, file=sys.stderr, flush=True); os._exit(97)\\n");',
+    `  child.on('exit', (code) => { if (code === 97) writeFileSync(${JSON.stringify(receipt)}, 'crashed'); });`,
+    '  return child;',
+    '};',
+    'syncBuiltinESMExports();',
+  ].join('\n');
+
+  try {
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--experimental-transform-types',
+        '--no-warnings',
+        '--import=data:text/javascript;base64,' +
+          Buffer.from(preload).toString('base64'),
+        'scripts/dream.mts',
+      ],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 12000,
+        env: {
+          ...workerEnvironment(process.env),
+          DATABASE_URL: 'synthetic-dsn',
+          NODE_DEBUG: 'child_process',
+        },
+      },
+    );
+    expect(readFileSync(receipt, 'utf8')).toBe('crashed');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr.trim()).toBe(formatDreamError());
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+}, 15000);

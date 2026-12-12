@@ -16,6 +16,8 @@ import {
 
 import { verifyBrainScopedSearch } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
+import { verifyDreamRunner } from './dream-checks.mts';
+import { verifySearchParity } from './search-parity.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
@@ -47,7 +49,11 @@ function databaseClient(user: string, target = database) {
 async function runIsolatedStorageChecks(
   admin: Client,
   bootstrap: string,
-  target: 'engram_mcp_fixture' | 'engram_retirement_fixture',
+  target:
+    | 'engram_mcp_fixture'
+    | 'engram_retirement_fixture'
+    | 'engram_parity_fixture'
+    | 'engram_dream_fixture',
   verify: (pool: pg.Pool, owner: Client, url: string) => Promise<void>,
 ) {
   await admin.query(`CREATE DATABASE ${target} OWNER engram_migrator`);
@@ -61,7 +67,26 @@ async function runIsolatedStorageChecks(
     await bootstrapClient.connect();
     await bootstrapClient.query(bootstrap);
     await owner.connect();
-    await applyMigrations(owner);
+    if (target === 'engram_dream_fixture') {
+      const previous = await mkdtemp(
+        fileURLToPath(new URL('../../.cache/dream-upgrade-', import.meta.url)),
+      );
+      try {
+        await cp(migrationDirectory, previous, {
+          recursive: true,
+          filter: (source) => !source.endsWith('0008_dream_runs.sql'),
+        });
+        const applied = await applyMigrations(
+          owner,
+          pathToFileURL(previous + '/'),
+        );
+        assert.equal(applied.at(-1), '0007_source_retirements.sql');
+        await bootstrapClient.query(bootstrap);
+        assert.deepEqual(await applyMigrations(owner), ['0008_dream_runs.sql']);
+      } finally {
+        await rm(previous, { recursive: true, force: true });
+      }
+    } else await applyMigrations(owner);
     await verify(pool, owner, url.href);
   } finally {
     await Promise.all([pool.end(), owner.end(), bootstrapClient.end()]);
@@ -93,6 +118,7 @@ async function verifyMigrations(owner: Client) {
     '0005_retrieval_logs.sql',
     '0006_search_role.sql',
     '0007_source_retirements.sql',
+    '0008_dream_runs.sql',
   ];
   try {
     const result = await Promise.all([
@@ -136,11 +162,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0008_rollback_probe.sql', directory),
+      new URL('0009_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0009_fail.sql', directory),
+      new URL('0010_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -383,10 +409,50 @@ try {
   );
   await admin.query(bootstrap);
   await admin.query(bootstrap);
+  await admin.query('CREATE ROLE engram_unrelated NOLOGIN');
+  const unexpectedRecipients = [];
+  for (const role of ['engram_app', 'engram_search', 'engram_dream']) {
+    await admin.query(`GRANT ${role} TO engram_unrelated`);
+    try {
+      await admin.query(bootstrap);
+      unexpectedRecipients.push(role);
+    } catch (error) {
+      assert.deepEqual(
+        {
+          code: (error as { code?: string }).code,
+          message: (error as Error).message,
+        },
+        {
+          code: 'P0001',
+          message: 'Engram runtime roles have unexpected recipients',
+        },
+      );
+    } finally {
+      await admin.query(`REVOKE ${role} FROM engram_unrelated`);
+    }
+  }
+  assert.deepEqual(
+    unexpectedRecipients,
+    [],
+    'bootstrap accepted unexpected role recipients',
+  );
+  await admin.query(bootstrap);
   await admin.query(`ALTER ROLE engram_app PASSWORD '${password}'`);
   owner = databaseClient('engram_migrator');
   await owner.connect();
   await verifyMigrations(owner);
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_dream_fixture',
+    verifyDreamRunner,
+  );
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_parity_fixture',
+    verifySearchParity,
+  );
   app = databaseClient('engram_app');
   await app.connect();
   await verifyRuntime(app);
