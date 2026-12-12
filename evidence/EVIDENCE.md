@@ -520,3 +520,22 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - My judgement:
 - Real-library check: Atharva applied migrations `0009` through `0012` to Neon from this branch. The first real dream merged two pairs. Reading the merged notes beside their originals showed one pair described two different videos in the same words and the other discussed an unnamed curriculum. Consecutive runs published 214 and then 213 notes. After the entity-grounding rule, cached verdicts and repeat check, two consecutive real runs each published 215 notes.
 - Screenshot: [Superseded merge flag review](screenshots/2026-12-12_review_merge-flag-lost.png) · [Real-library search check](screenshots/2026-12-12_test_real-library-merges.png) · [Real dream runs before and after the fix](screenshots/2026-12-12_test_real-library-merges-after-fix.png)
+
+## 2026-12-13 — Whole-project review before Signature
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Whole-project review before Signature
+- Model / effort: gpt-6.3-astra / high
+- Why: Check cross-feature behavior, operating limits, submission evidence and the first judge experience before continuing Signature.
+- Codex features used: Repository inspection, GitHub connector, PowerShell, in-memory synthetic Python and TypeScript probes, Git and workspace editing.
+- What was asked: Review main through #24, use #25 only as context and record prioritized findings without changing implementation or tests.
+- What was produced: [Review and coverage](../docs/REVIEW-2026-12-12.md) with reproduced false merges, provider call counts, evaluation counterexamples and release follow-ups.
+- Commits / PR: [Review branch against main](https://github.com/Ath-12/engram/compare/4f8c2bb...codex/project-review) · Whole-project review (Astra 6.3 High)
+
+**Reviewed.** Main at `4f8c2bb`. Targeted source and documentation review of AGENTS, handover, architecture, decisions, backlog, data, problem, all three ADRs, READMEs, environment example, package and workspace configuration, CI, bootstrap and migrations 0001–0012, core, MCP, dream, scripts, eval, web entry point, evidence and screenshot inventory. Checked descriptions and inline thread listings for merged PRs #1–24 (zero inline threads returned), commit messages and trailers, and open #25 for context only. Ran local synthetic merge and scoring probes plus the ignore check.
+
+**Not reviewed yet or not exercised.** No exhaustive line-by-line audit, historical blob or screenshot pixel review, independent model-session verification, vulnerability testing, disposable Postgres replay, full test suites, hosted quota measurements, deployed visitor session or model cutover. No private corpus, live providers or Neon access. SQL and integration-test findings rely on committed source and assertions.
+
+- My judgement:
+- Screenshot:

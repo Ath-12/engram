@@ -1,4 +1,5 @@
 # Handover
+2026-12-13 · [Whole-project review through PR #24, findings and coverage](REVIEW-2026-12-12.md)
 
 ## Date
 
