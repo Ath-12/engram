@@ -556,5 +556,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Draft PR #25](https://github.com/Ath-12/engram/pull/25) · [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48981624930).
 - Review fixes (2026-12-13, gpt-6.2-sol / medium): The Acorn regression first received an incompatible verdict for new orders versus renewals. Policy 4 now checks each scope quote in its own note, compares normalized scope and caches rejection for mismatched, missing or ungrounded quotes. Matching-scope claims still flag after confirmation. The provider regression first let fallback send a fourth request after a three-attempt test guard. The real dream launcher now shares a 120-attempt budget across grounding, confirmation, retries and fallback, and uses at most two eligible configured providers. The disposable launcher test sent 120 attempts, cached 13 complete pairs and deferred 32. The next run checked those 32 without revisiting the 13. The summary reports attempts and deferrals.
 - Fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally with caches on E:. Migration `0014` was tested with disposable PostgreSQL.
-- My judgement:
+- My judgement: Codex's first plan proposed a throwaway dashboard search page and had no cap on provider calls. I cut the page and asked for a 40-pair budget. Review then found the detector trusted the provider's word that two claims had the same conditions, and that the budget still allowed hundreds of HTTP attempts. Both were fixed failing-first, with quotes now verified against the notes and a hard cap of 120 attempts. I applied migrations 0013 and 0014 to my real library and ran dream four times. The first run failed and I did not investigate why. The second published all 215 notes and the next two were stable. The contradiction list is empty, so the detector has not yet been tested on a real contradiction. Thresholds 0.75 and 0.90 are still provisional.
 - Screenshot: [Disjoint conditions review](screenshots/2026-12-12_review_contradiction-disjoint-conditions.png)
+
+## 2026-12-13 — T15 real-library contradictions test
+
+- Date: 2026-12-13 (evidence recorded)
+- Stage: Test
+- Title: Record the T15 real-library dream runs
+- Model / effort: gpt-6.2-sol / low for evidence recording. Atharva ran the checks.
+- Why: Record the observed behavior after applying migrations `0013` and `0014`.
+- Codex features used: Workspace editing and Git.
+- What was asked: Record Atharva's reported real-library results.
+- What was produced: Atharva applied migrations `0013` and `0014` to Neon from this branch and ran `pnpm dream` four times. Run 1 failed after 20 attempts. The cause was not investigated. Run 2 published 215 notes with 29 attempts and 0 deferred. Runs 3 and 4 were stable with 0 attempts. `pnpm contradictions:list` showed no open contradictions.
+- Commits / PR: [PR #25](https://github.com/Ath-12/engram/pull/25).
+- My judgement:
+- Screenshot: [Real-library contradictions test](screenshots/2026-12-12_test_real-library-contradictions.png)
