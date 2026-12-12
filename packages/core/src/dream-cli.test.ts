@@ -90,8 +90,10 @@ test.each([
       verdict: 'equivalent',
       left: 'Acorn',
       right: 'Acorn',
-      left_condition: 'new orders only',
-      right_condition: 'new orders only',
+      left_claim: 'Acorn permits returns for new orders only.',
+      right_claim: 'For new orders only, Acorn permits returns.',
+      left_qualifiers: ['new orders only'],
+      right_qualifiers: ['new orders only'],
     },
   ],
 ] as const)('validates %s inside generate', async (operation, value) => {
@@ -159,8 +161,10 @@ test('equivalent without evidence reaches the worker as an abstention candidate'
       verdict: 'equivalent',
       left: null,
       right: null,
-      left_condition: null,
-      right_condition: null,
+      left_claim: null,
+      right_claim: null,
+      left_qualifiers: null,
+      right_qualifiers: null,
     },
   });
 });
@@ -239,8 +243,10 @@ test('incompatible responses require entity fields and a bounded rationale', asy
     verdict: 'incompatible',
     left: 'Acorn',
     right: 'Acorn',
-    left_condition: 'none stated',
-    right_condition: 'none stated',
+    left_claim: 'Acorn permits returns.',
+    right_claim: 'Acorn forbids returns.',
+    left_qualifiers: [],
+    right_qualifiers: [],
     rationale: 'Opposite advice.',
   };
   const request = {
@@ -251,7 +257,7 @@ test('incompatible responses require entity fields and a bounded rationale', asy
     handleProviderRequest(request, () => ({
       async generate({ messages, temperature, validate }) {
         expect(temperature).toBe(0);
-        expect(messages[0].content).toContain('left_condition');
+        expect(messages[0].content).toContain('left_qualifiers');
         expect(messages[0].content).toContain('source labels');
         return { provider: 'fake', model: 'fake', value: validate(data) };
       },
@@ -260,6 +266,9 @@ test('incompatible responses require entity fields and a bounded rationale', asy
   for (const invalid of [
     { left: null },
     { right: 1 },
+    { left_claim: null },
+    { right_qualifiers: 'none stated' },
+    { right_qualifiers: [1] },
     { rationale: ' ' },
     { rationale: 'x'.repeat(401) },
   ]) {

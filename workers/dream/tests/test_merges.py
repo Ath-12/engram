@@ -123,18 +123,60 @@ def test_grounded_paraphrase_requires_the_same_evidence_on_confirmation(monkeypa
     left = replace(row(1), text="Acorn permits returns for new orders only.")
     right = replace(row(2), text="For new orders only, returns are permitted by Acorn.")
     valid = {"verdict": "equivalent", "left": "Acorn", "right": "Acorn",
-             "left_condition": "new orders only", "right_condition": "new orders only"}
+             "left_claim": left.text, "right_claim": right.text,
+             "left_qualifiers": ["new orders only"], "right_qualifiers": ["new orders only"]}
     fake = Mock(return_value={**valid, "right": "Cedar"})
     monkeypatch.setattr("dream.bridge.generate", fake)
     assert not confirm_equivalent(left, right)
     fake.side_effect = [valid, {"verdict": "unrelated"}]
     assert not confirm_equivalent(left, right)
-    fake.side_effect = [valid, {**valid, "left_condition": "none stated", "right_condition": "none stated"}]
+    fake.side_effect = [valid, {**valid, "left_qualifiers": [], "right_qualifiers": []}]
     assert not confirm_equivalent(left, right)
     fake.reset_mock(side_effect=True)
     fake.return_value = valid
     assert confirm_equivalent(left, replace(right, sources=left.sources))
     assert [call.args[0] for call in fake.call_args_list] == ["claim_check", "claim_check"]
+
+
+def test_multiple_qualifiers_are_required_and_compared_as_sets(monkeypatch):
+    left = replace(row(1), text="Acorn permits returns for new orders only and when payment clears.")
+    right = replace(row(2), text="When payment clears, Acorn permits returns for NEW ORDERS ONLY.")
+    valid = dict(verdict="equivalent", left="Acorn", right="Acorn",
+                 left_claim=left.text, right_claim=right.text,
+                 left_qualifiers=["new orders only", "when payment clears"],
+                 right_qualifiers=["When payment clears", "NEW ORDERS ONLY"])
+    fake = Mock(return_value=valid)
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    assert confirm_equivalent(left, right)
+    fake.return_value = {**valid, "left_qualifiers": ["new orders only"],
+                         "right_qualifiers": ["NEW ORDERS ONLY"]}
+    assert not confirm_equivalent(left, right)
+
+
+@pytest.mark.parametrize("quote", ["Elm uses Relay", "Relay sends shipping updates.",
+                                  "Relay sends shipping updates. Elm uses Relay."])
+def test_selected_or_fabricated_claim_cannot_promote_shared_name(monkeypatch, quote):
+    left = replace(row(1), text="Elm uses Relay to send shipping updates.")
+    right = replace(row(2), text="Birch uses Relay to send shipping updates.")
+    fake = Mock(return_value=dict(verdict="equivalent", left="Relay", right="Relay",
+                                  left_claim=quote, right_claim=right.text,
+                                  left_qualifiers=[], right_qualifiers=[]))
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    assert not confirm_equivalent(left, right)
+
+
+@pytest.mark.parametrize("claims", [
+    ("For Relay, Elm sends updates.", "For Relay, Birch sends updates."),
+    ("Elm is powered by Relay.", "Birch is powered by Relay."),
+])
+def test_shared_tool_is_not_the_subject_of_another_named_claim(monkeypatch, claims):
+    left = replace(row(1), text=claims[0])
+    right = replace(row(2), text=claims[1])
+    fake = Mock(return_value=dict(verdict="equivalent", left="Relay", right="Relay",
+                                  left_claim=left.text, right_claim=right.text,
+                                  left_qualifiers=[], right_qualifiers=[]))
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    assert not confirm_equivalent(left, right)
 
 
 def test_pair_key_tracks_order_text_and_source_metadata():

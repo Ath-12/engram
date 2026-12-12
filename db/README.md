@@ -117,7 +117,7 @@ eligible pairs under the existing per-run limits.
 
 ### Upgrade from 0014 to 0015
 
-Finish running workers, apply migrations through [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql), then use the updated worker and TypeScript bridge together. The existing bootstrap and credentials still apply. The migration marks in-flight runs stale and keeps the published snapshot, merge lineage, contradiction resolutions, and older verdicts. Claim policy 5 uses its own cache and rechecks eligible pairs within the per-run budget. A successful run restores independently eligible originals from a group it can no longer confirm.
+Finish running workers, apply migrations through [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql), then use the updated worker and TypeScript bridge together. The existing bootstrap and credentials still apply. The migration marks in-flight runs stale and keeps the published snapshot, merge lineage, contradiction resolutions, and older verdicts. Claim policy 6 uses its own cache and rechecks eligible pairs within the per-run budget. A successful run restores independently eligible originals from a group it can no longer confirm.
 
 ## Source history
 

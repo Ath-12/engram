@@ -1,37 +1,75 @@
 """Classify original pairs once for both duplicate and contradiction decisions."""
 from collections.abc import Iterable
+import re
 from uuid import UUID
 
 from . import bridge
-from .merges import claim_check_prompt, grounded_entity, pair_key
+from .merges import claim_check_prompt, grounded_subject, pair_key
 from .store import Input, PairKey, PairVerdict
 
 
-# Provisional until calibrated against real notes. The budget counts pairs,
-# including their grounding and confirmation calls, not individual HTTP attempts.
+# The worker budgets pairs. The bridge separately budgets HTTP attempts, which
+# include claim checks, confirmations, retries and fallback.
 CONTRADICTION_COSINE_THRESHOLD = 0.75
 NEW_PAIR_BUDGET = 40
 REJECTED = PairVerdict("unrelated")
 
+SCOPE_INTRO = (
+    r"only\s+for|for|if|unless|when|except|before|after|until|during|"
+    r"provided(?:\s+that)?|subject\s+to|limited\s+to"
+)
+SCOPE_PHRASE = re.compile(
+    rf"\b(?P<intro>{SCOPE_INTRO})\s+(?P<body>[^,.!?;]+?)"
+    rf"(?=\s+(?:(?:and|or)\s+)?(?:{SCOPE_INTRO})\s+|[,.!?;]|$)",
+    re.IGNORECASE,
+)
+SCOPE_SIGNAL = re.compile(
+    r"\b(?:only|solely|exclusively|never|always|may|might|typically|usually|"
+    r"at\s+(?:least|most)|(?:up|subject|limited)\s+to)\b",
+    re.IGNORECASE,
+)
 
-def normalized_condition(value: object, note: Input) -> str | None:
-    if not isinstance(value, str) or not value.strip():
-        return None
-    quote = value.casefold()
-    if quote == "none stated":
-        return ""
-    if quote not in note.text.casefold():
-        return None
-    return " ".join(quote.split()).strip(" .,;:!?") or None
+
+def normalize_qualifier(quote: str) -> str:
+    normalized = " ".join(quote.casefold().split()).strip(" .,;:!?")
+    return normalized.removeprefix("for ")
 
 
-def grounded_claim_evidence(reply: dict, left: Input, right: Input) -> tuple[str, str] | None:
-    condition = normalized_condition(reply.get("left_condition"), left)
-    if condition is None or condition != normalized_condition(reply.get("right_condition"), right):
+def grounded_qualifiers(value: object, note: Input, subject: str) -> frozenset[str] | None:
+    if not isinstance(value, list):
         return None
-    entity = grounded_entity(reply.get("left"), left)
-    if entity and entity == grounded_entity(reply.get("right"), right):
-        return entity, condition
+    quotes = set()
+    for quote in value:
+        if not isinstance(quote, str) or not quote.strip() or not re.search(
+                r"(?<!\w)" + re.escape(quote) + r"(?!\w)", note.text):
+            return None
+        normalized = normalize_qualifier(quote)
+        if not normalized or normalized == "none stated":
+            return None
+        quotes.add(normalized)
+
+    # Read explicit scope phrases independently of the provider. Every phrase
+    # must be covered in full. A scope signal we cannot place is ambiguous.
+    spans = []
+    for phrase in SCOPE_PHRASE.finditer(note.text):
+        if phrase["intro"].casefold() == "for" and normalize_qualifier(phrase["body"]) == subject:
+            continue
+        if normalize_qualifier(phrase[0]) not in quotes:
+            return None
+        spans.append(phrase.span())
+    if any(not any(start <= signal.start() and signal.end() <= end for start, end in spans)
+           for signal in SCOPE_SIGNAL.finditer(note.text)):
+        return None
+    return frozenset(quotes)
+
+
+def grounded_claim_evidence(reply: dict, left: Input, right: Input) -> tuple[str, frozenset[str]] | None:
+    entity = grounded_subject(reply.get("left"), reply.get("left_claim"), left)
+    if not entity or entity != grounded_subject(reply.get("right"), reply.get("right_claim"), right):
+        return None
+    qualifiers = grounded_qualifiers(reply.get("left_qualifiers"), left, entity)
+    if qualifiers is not None and qualifiers == grounded_qualifiers(reply.get("right_qualifiers"), right, entity):
+        return entity, qualifiers
     return None
 
 

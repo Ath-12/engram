@@ -20,6 +20,13 @@ export const DREAM_PROVIDER_LIMIT = 2;
 
 class DreamProviderBudgetExhausted extends Error {}
 
+function verbatimQuotes(value: unknown) {
+  return Array.isArray(value) &&
+    value.every((quote: unknown) => typeof quote === 'string')
+    ? (value as string[])
+    : null;
+}
+
 export function dreamProviderBudget(limit = DREAM_PROVIDER_ATTEMPT_LIMIT) {
   let attempts = 0;
   return {
@@ -60,20 +67,22 @@ function validateProviderResult(operation: string, value: unknown) {
       const evidence = {
         left: typeof fields.left === 'string' ? fields.left : null,
         right: typeof fields.right === 'string' ? fields.right : null,
-        left_condition:
-          typeof fields.left_condition === 'string'
-            ? fields.left_condition
-            : null,
-        right_condition:
-          typeof fields.right_condition === 'string'
-            ? fields.right_condition
-            : null,
+        left_claim:
+          typeof fields.left_claim === 'string' ? fields.left_claim : null,
+        right_claim:
+          typeof fields.right_claim === 'string' ? fields.right_claim : null,
+        left_qualifiers: verbatimQuotes(fields.left_qualifiers),
+        right_qualifiers: verbatimQuotes(fields.right_qualifiers),
       };
       if (value.verdict === 'equivalent')
         return { verdict: value.verdict, ...evidence };
       if (
         evidence.left !== null &&
         evidence.right !== null &&
+        evidence.left_claim !== null &&
+        evidence.right_claim !== null &&
+        evidence.left_qualifiers !== null &&
+        evidence.right_qualifiers !== null &&
         typeof fields.rationale === 'string' &&
         fields.rationale.trim() &&
         fields.rationale.length <= 400
@@ -124,8 +133,9 @@ export async function handleProviderRequest(
                 'Advice limited to first-time outreach is not equivalent to general outreach advice. ' +
                 'Use incompatible only for mutually exclusive claims about the same named entity in the same situation. ' +
                 'Different conditions, time periods, attribution, scope, qualifiers, or uncertainty mean unrelated. ' +
-                'For equivalent and incompatible, include left and right, each the exact case-sensitive words naming that entity from its own note, never a label. ' +
-                'For left_condition and right_condition quote the complete applicable conditions, scope and qualifiers verbatim from each respective claim. Use "none stated" if the claim states none. ' +
+                'For equivalent and incompatible, include left and right, each the exact case-sensitive name of the subject of its own claim, never a source label or a shared tool merely mentioned. ' +
+                'In left_claim and right_claim quote the full subject-bearing sentence of each note verbatim. Use unrelated when the subject is unclear. ' +
+                'Return left_qualifiers and right_qualifiers as arrays. Quote every complete condition, scope restriction, and qualification verbatim in the respective array. Preserve all restrictions in each phrase. Use an empty array only for a claim that states none. ' +
                 'For incompatible, also include a short rationale (1-400 characters) explaining the conflict.',
         },
         { role: 'user', content: prompt },

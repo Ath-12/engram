@@ -1,4 +1,4 @@
--- Policy 5 requires grounded subjects and scope for equivalent pairs.
+-- Policy 6 requires verified claim subjects and complete qualifier sets for equivalent pairs.
 SELECT singleton FROM engram.library_state WHERE singleton FOR UPDATE;
 UPDATE engram.dream_runs SET status='stale',completed_at=clock_timestamp()
 WHERE status='running';
@@ -6,7 +6,7 @@ WHERE status='running';
 CREATE OR REPLACE FUNCTION engram.stage_dream_pair_verdicts(target uuid, version integer, items jsonb, deferred integer)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-    IF version IS DISTINCT FROM 5 OR jsonb_typeof(items) IS DISTINCT FROM 'array' THEN
+    IF version IS DISTINCT FROM 6 OR jsonb_typeof(items) IS DISTINCT FROM 'array' THEN
         RAISE EXCEPTION 'Invalid claim policy or decisions';
     END IF;
     UPDATE engram.dream_runs SET pair_policy_version=version,pending_pair_verdicts=items,deferred_count=deferred
@@ -43,7 +43,7 @@ BEGIN
     IF d.status <> 'running' THEN
         RETURN d;
     END IF;
-    IF d.staged_at IS NULL OR d.pair_policy_version IS DISTINCT FROM 5 THEN
+    IF d.staged_at IS NULL OR d.pair_policy_version IS DISTINCT FROM 6 THEN
         RAISE EXCEPTION 'Missing dream snapshot or claim policy';
     END IF;
     IF library.revision <> d.input_revision

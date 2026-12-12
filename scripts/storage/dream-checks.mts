@@ -35,7 +35,7 @@ const functions = [
   "start_dream_run('fixture','fixture','mean')",
   'read_dream_input(NULL::uuid)',
   "stage_dream_memberships(NULL::uuid,'[]'::jsonb)",
-  "stage_dream_pair_verdicts(NULL::uuid,5,'[]'::jsonb,0)",
+  "stage_dream_pair_verdicts(NULL::uuid,6,'[]'::jsonb,0)",
   'publish_dream_run(NULL::uuid)',
   "fail_dream_run(NULL::uuid,'worker_error')",
   'expire_dream_runs()',
@@ -212,6 +212,11 @@ const variants: Record<string, string> = {
   'birch-returns': 'Birch permits returns.',
   'new-orders': 'Acorn permits returns for new orders only.',
   renewals: 'Acorn permits returns for renewals only.',
+  'india-only': 'Cedar permits returns for online orders placed in India only.',
+  'canada-only':
+    'Cedar permits returns for online orders placed in Canada only.',
+  'elm-relay': 'Elm uses Relay to send shipping updates.',
+  'birch-relay': 'Birch uses Relay to send shipping updates.',
 };
 
 async function seedMergeFixture(
@@ -364,13 +369,18 @@ async function handleFixtureRequest(
     case 'clearVerdicts':
       await owner.query('TRUNCATE engram.claim_pair_verdicts');
       return true;
-    case 'acceptUnderPolicy4': {
-      const [left, right, digest] = JSON.parse(id) as [string, string, string];
+    case 'acceptUnderPriorPolicy': {
+      const [policy, left, right, digest] = JSON.parse(id) as [
+        number,
+        string,
+        string,
+        string,
+      ];
       await owner.query(
         `INSERT INTO engram.claim_pair_verdicts
            (policy_version,left_note_id,right_note_id,input_digest,equivalent,verdict)
-         VALUES (4,$1,$2,decode($3,'hex'),true,'equivalent')`,
-        [left, right, digest],
+         VALUES ($1,$2,$3,decode($4,'hex'),true,'equivalent')`,
+        [policy, left, right, digest],
       );
       return true;
     }
@@ -520,23 +530,44 @@ function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
   };
   const claims = payload.claims.map((claim) => claim.text);
   assert.equal(claims.length, 2);
-  const condition = (claim: string) =>
-    claim.match(/first-time outreach|(?:new orders|renewals) only/)?.[0] ??
-    'none stated';
+  if (['omit-scope', 'partial-scope', 'shared-infrastructure'].includes(mode)) {
+    const [subject, qualifier] =
+      mode === 'omit-scope'
+        ? ['Acorn', 'none stated']
+        : mode === 'partial-scope'
+          ? ['Cedar', 'online orders']
+          : ['Relay', 'none stated'];
+    const qualifiers = qualifier === 'none stated' ? [] : [qualifier];
+    return {
+      verdict: 'equivalent',
+      left: subject,
+      right: subject,
+      left_claim: claims[0],
+      right_claim: claims[1],
+      left_qualifiers: qualifiers,
+      right_qualifiers: qualifiers,
+    };
+  }
+  const qualifiers = (claim: string) =>
+    claim.match(
+      /first-time outreach about Acorn|(?:new orders|renewals) only/g,
+    ) ?? [];
   const subject = (claim: string) =>
     claim.match(/\b(?:Acorn|Birch)\b/)?.[0] ?? 'none';
   const evidence = {
     left: subject(claims[0]),
     right: subject(claims[1]),
-    left_condition: condition(claims[0]),
-    right_condition: condition(claims[1]),
+    left_claim: claims[0],
+    right_claim: claims[1],
+    left_qualifiers: qualifiers(claims[0]),
+    right_qualifiers: qualifiers(claims[1]),
   };
   if (mode === 'always-equivalent') {
     return { verdict: 'equivalent', ...evidence };
   }
   if (claims.includes(variants.conflict) || mode === 'force-conflict') {
     const unnamed = mode === 'force-conflict';
-    assert.match(instructions, /right_condition/);
+    assert.match(instructions, /right_qualifiers/);
     return {
       verdict: 'incompatible',
       ...evidence,
@@ -736,7 +767,7 @@ async function verifyDreamAttemptBudget(
           `${left_note_id},${right_note_id},${verdict},${policy_version}`,
       ),
       completed
-        .map((i) => `${pairs[i].notes.join(',')},${pairs[i].verdict},5`)
+        .map((i) => `${pairs[i].notes.join(',')},${pairs[i].verdict},6`)
         .sort(),
     );
     const { rows: flags } = await owner.query<{ pair: string }>(

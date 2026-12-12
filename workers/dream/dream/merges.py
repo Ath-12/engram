@@ -15,7 +15,8 @@ GENERIC_ENTITIES = {
     "none", "unknown", "it", "they", "them", "this", "that", "we", "he", "she",
     *(f"{prefix}{noun}" for prefix in ("", "the ", "this ", "that ")
       for noun in ("video", "curriculum", "course", "product", "tool", "program",
-                   "app", "service", "company", "document", "model", "platform", "team")),
+                   "app", "service", "company", "document", "model", "platform", "team",
+                   "infrastructure", "server", "database", "api")),
 }
 
 
@@ -56,6 +57,30 @@ def grounded_entity(value: object, note: Input) -> str | None:
     if not re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", note.text):
         return None
     return normalized
+
+
+def grounded_subject(value: object, claim: object, note: Input) -> str | None:
+    entity = grounded_entity(value, note)
+    if not entity or not isinstance(claim, str) or claim != note.text.strip():
+        return None
+    # A note with several sentences can have several subjects. Abstain rather
+    # than infer a subject from one sentence selected by the provider.
+    if re.search(r"[.!?]\s+\S", claim):
+        return None
+    name = re.escape(value)
+    beginning = rf"(?:[Tt]he\s+)?{name}(?=\s)"
+    imperative = r"(?:name|use|keep|avoid|choose)\b"
+    topic = rf"(?:[Ff]or|[Ii]n (?:the|your) subject line for)\s+{name},\s*(?i:{imperative})"
+    restriction = r"(?:[Ff]or|[Ii]f|[Ww]hen|[Uu]nless)\b[^,]+,\s*"
+    passive = (rf"^{restriction}[a-z][^,;.!?]*\b(?:is|are|was|were)\s+"
+               rf"\w+ed\s+by\s+{name}[.!?]?$")
+    command = rf"^(?i:{imperative})[^,;.!?]*\bfor\s+{name}[.!?]?$"
+    if (re.match(rf"(?:{restriction})?{beginning}", claim)
+            or re.match(topic, claim)
+            or re.search(passive, claim)
+            or re.search(command, claim)):
+        return entity
+    return None
 
 
 def pair_key(left: Input, right: Input) -> PairKey:

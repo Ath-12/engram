@@ -315,7 +315,27 @@ def test_always_equivalent_cannot_merge_distinct_claims(db, same_source):
     assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 1}
 
 
-def test_policy_4_acceptance_cannot_authorize_a_merge(db):
+@pytest.mark.parametrize(("mode", "kinds"), [
+    ("omit-scope", ("new-orders", "renewals")),
+    ("partial-scope", ("india-only", "canada-only")),
+    ("shared-infrastructure", ("elm-relay", "birch-relay")),
+])
+def test_misleading_evidence_keeps_both_originals_searchable(db, mode, kinds):
+    notes = seed(*kinds)
+    fixture_client("mode", mode)
+    run = run_dream(db, 384)
+    assert (run.status, run.published_count) == ("succeeded", 2)
+    hits = {hit["id"]: hit for hit in fixture_client("search")["notes"]}
+    assert set(hits) == {note["noteId"] for note in notes}
+    for note in notes:
+        assert hits[note["noteId"]]["text"] == note["text"]
+        assert [ref["source_id"] for ref in hits[note["noteId"]]["source_references"]] == [note["sourceId"]]
+    assert fixture_client("history") == []
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 1}
+
+
+@pytest.mark.parametrize("policy", [4, 5])
+def test_older_acceptance_cannot_authorize_a_merge(db, policy):
     notes = seed("new-orders", "renewals")
     prior = db.start_run()
     rows = db.read_vectors(prior.id)
@@ -323,16 +343,16 @@ def test_policy_4_acceptance_cannot_authorize_a_merge(db):
     db.stage_memberships(prior.id, build_snapshot(rows, 384, {key: PairVerdict("equivalent")}).memberships)
     assert db.publish_run(prior.id).published_count == 1
     legacy = fixture_client("history")
-    fixture_client("acceptUnderPolicy4", json.dumps(list(map(str, key))))
-    assert db.read_pair_verdicts(rows, 4) == {key: PairVerdict("equivalent")}
+    fixture_client("acceptUnderPriorPolicy", json.dumps([policy, *map(str, key)]))
+    assert db.read_pair_verdicts(rows, policy) == {key: PairVerdict("equivalent")}
     assert db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION) == {}
 
-    fixture_client("mode", "always-equivalent")
+    fixture_client("mode", "omit-scope")
     assert run_dream(db, 384).published_count == 2
     assert fixture_client("calls") == 1
     assert ids(fixture_client("search")) == sorted(note["noteId"] for note in notes)
     assert db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION) == {key: PairVerdict("unrelated")}
-    assert db.read_pair_verdicts(rows, 4) == {key: PairVerdict("equivalent")}
+    assert db.read_pair_verdicts(rows, policy) == {key: PairVerdict("equivalent")}
     assert fixture_client("history") == legacy
 
 

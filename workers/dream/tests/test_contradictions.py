@@ -14,8 +14,9 @@ from dream.store import Input, PairVerdict
 
 LEFT = Input(UUID(int=1), UUID(int=20), [1, 0], "Acorn requires approval.", None, (("1", "A"),))
 RIGHT = Input(UUID(int=2), LEFT.brain_id, [0.8, 0.6], "Acorn forbids approval.", None, (("2", "B"),))
-CONFLICT = dict(verdict="incompatible", left_condition="none stated", right_condition="none stated",
-                left="Acorn", right="Acorn", rationale="Opposite approval requirements.")
+CONFLICT = dict(verdict="incompatible", left_qualifiers=[], right_qualifiers=[],
+                left="Acorn", right="Acorn", left_claim=LEFT.text, right_claim=RIGHT.text,
+                rationale="Opposite approval requirements.")
 
 
 def test_planted_contradiction(monkeypatch):
@@ -32,11 +33,11 @@ def test_planted_contradiction(monkeypatch):
             {"text": LEFT.text, "source_labels": ["A"]}, {"text": RIGHT.text, "source_labels": ["B"]}]
 
 
-@pytest.mark.parametrize("value", ["only for renewals", "invented", None, ""])
+@pytest.mark.parametrize("value", [["only for renewals"], ["invented"], None, []])
 def test_conditions_and_qualifiers(monkeypatch, value):
-    fake = Mock(return_value={**CONFLICT, "right_condition": value})
-    monkeypatch.setattr("dream.bridge.generate", fake)
     right = replace(RIGHT, text="Acorn forbids approval only for renewals.")
+    fake = Mock(return_value={**CONFLICT, "right_claim": right.text, "right_qualifiers": value})
+    monkeypatch.setattr("dream.bridge.generate", fake)
     assert classify_pair(LEFT, right).verdict == "unrelated"
 
 
@@ -48,13 +49,16 @@ def test_verbatim_entity_quotes(monkeypatch, quote):
 
 
 def test_unnamed_cross_source(monkeypatch):
-    fake = Mock(return_value={**CONFLICT, "left": "The video", "right": "The video"})
+    left = replace(LEFT, text="The video has captions.")
+    right = replace(RIGHT, text="The video has no captions.")
+    fake = Mock(return_value={**CONFLICT, "left": "The video", "right": "The video",
+                              "left_claim": left.text, "right_claim": right.text})
     monkeypatch.setattr("dream.bridge.generate", fake)
-    assert classify_pair(replace(LEFT, text="The video has captions."),
-                         replace(RIGHT, text="The video has no captions.")).verdict == "unrelated"
+    assert classify_pair(left, right).verdict == "unrelated"
 
 
 @pytest.mark.parametrize("second", [{"verdict": "unrelated"}, {"verdict": "equivalent"},
+                                    {**CONFLICT, "verdict": "equivalent"},
                                     {**CONFLICT, "right": "invented"}])
 def test_flipping_provider(monkeypatch, second):
     fake = Mock(side_effect=[CONFLICT, second])
@@ -105,8 +109,9 @@ def test_disjoint_acorn_scope_with_always_incompatible_provider(monkeypatch):
     left = replace(LEFT, text="Acorn requires approval for new orders only.")
     right = replace(RIGHT, text="Acorn forbids approval for renewals only.")
     fake = Mock(return_value={**CONFLICT, "same_situation": True, "matching_qualifiers": True,
-                              "left_condition": "new orders only",
-                              "right_condition": "renewals only"})
+                              "left_claim": left.text, "right_claim": right.text,
+                              "left_qualifiers": ["new orders only"],
+                              "right_qualifiers": ["renewals only"]})
     monkeypatch.setattr("dream.bridge.generate", fake)
     snap = build_snapshot([left, right], 2)
     assert snap.decisions == {pair_key(left, right): PairVerdict("unrelated")}
@@ -117,8 +122,9 @@ def test_disjoint_acorn_scope_with_always_incompatible_provider(monkeypatch):
 def test_matching_conditions_are_grounded_and_confirmed(monkeypatch):
     left = replace(LEFT, text="Acorn requires approval for new orders only.")
     right = replace(RIGHT, text="Acorn forbids approval for NEW ORDERS ONLY.")
-    fake = Mock(return_value={**CONFLICT, "left_condition": "NEW ORDERS ONLY",
-                              "right_condition": "new orders only"})
+    fake = Mock(return_value={**CONFLICT, "left_claim": left.text, "right_claim": right.text,
+                              "left_qualifiers": ["new orders only"],
+                              "right_qualifiers": ["NEW ORDERS ONLY"]})
     monkeypatch.setattr("dream.bridge.generate", fake)
     assert classify_pair(left, right).verdict == "incompatible"
     assert fake.call_count == 2
