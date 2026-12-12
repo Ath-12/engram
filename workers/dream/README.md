@@ -11,6 +11,7 @@ Node 22 launches CPython 3.13.6 in this directory's `.venv`. Use the pooled
 database and writes run history. Schedule the command locally if desired.
 No scheduler is installed by this project.
 
+Apply migrations through [`0015`](../../db/README.md#upgrade-from-0014-to-0015) before using this worker.
 Check `LLM_PROVIDERS` before running the worker on private notes. A claim check sends the text of two original
 notes and their source labels to the configured provider via TypeScript. Use a local-only provider
 configuration if the text must stay on this machine.
@@ -27,13 +28,13 @@ or retries. The bridge permits 120 outbound attempts per run across the first tw
 
 The summary's `deferred` count covers eligible pairs left unchecked or interrupted by the attempt limit. They
 cannot create flags or merges. No rejection is stored for them. Run
-`pnpm dream` again to continue. A successful run caches decisions by
+`pnpm dream` again to continue. A successful run publishes the completed decisions even if the attempt budget runs out. It caches those decisions by
 policy version, ordered note IDs and the digest of note text and source
-metadata. Policy 4 rechecks older decisions within that budget.
+metadata. Policy 6 rechecks older decisions within that budget.
 
 A contradiction requires two incompatible verdicts on the same named
 entity under matching conditions and qualifications. Each reply must
-quote the name exactly from each note and quote its complete conditions, scope and qualifiers. Each condition quote must occur in its own note. Both conditions must match after normalization or both must be reported as `none stated`. Both claims remain searchable.
+quote the exact subject and its full claim sentence, then list every applicable condition, scope restriction and qualifier verbatim. The two qualifier sets must match after normalization. Empty lists are valid only for claims without stated qualifiers. Both claims remain searchable.
 Use `search_memory` to inspect the inline opposing claim, citations and
 rationale. The existing proof includes that content.
 
@@ -53,7 +54,12 @@ The dashboard review controls are tracked separately in T21.
 The worker compares eligible original notes in the same brain using exact
 cosine similarity of stored vectors. The provisional cutoff of 0.90 in
 `dream/merges.py` has only been tested on synthetic data. Each merge candidate
-requires an equivalent verdict for scope, conditions and advice. A group can
+requires two equivalent verdicts with the same grounded subject and scope,
+including across notes from the same source. Each reply quotes the subject and its full claim
+sentence and lists every qualifying phrase. The worker checks the subject's role
+in the claim and checks explicit scope against the original notes. Ambiguous
+subjects or scope keep the originals separate.
+Grounded paraphrases are eligible for merging. A group can
 grow only when every new pair meets both checks. Unchanged cached decisions need no repeat checks. A provider failure after retries
 and fallback fails the run and preserves the previous publication.
 
@@ -110,9 +116,10 @@ waits for its reply before another request starts. For example:
 `unrelated`. TypeScript validates the reply inside the core provider's
 `generate` call so its retry and fallback policy applies. A bridge error
 returns `{"error":"provider_failed"}`. Claim prompts carry `same_sources` and two claims
-with text and source labels. Incompatible replies include `left`,
-`right`, `left_condition`, `right_condition` and a short `rationale`.
-Claim and grounding requests use temperature zero. The final child frame has type `summary`
+with text and source labels. Equivalent and incompatible replies include `left`,
+`right`, `left_claim`, `right_claim`, and the arrays `left_qualifiers` and
+`right_qualifiers`. Incompatible replies also include
+a short `rationale`. Claim requests use temperature zero. The final child frame has type `summary`
 with `id`, `status`, `read`, `staged`, `published` and `deferred`. The launcher validates
 those fields and suppresses raw exceptions and child stderr.
 

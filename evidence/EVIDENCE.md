@@ -601,4 +601,79 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Verification: On the old scorer, all four negative regression cases incorrectly earned full credit. On v2, all 16 eval unit tests passed, including exact, wrong-citation, and paraphrase controls. `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The synthetic miss was sixth in the shortlist and sixth after reranking. The fixture covered 2/3 queries with 50% cited phrase recall@5 and 1/1 empty check passing.
 - Commits / PR: Local test commit on `codex/eval-honesty`, based on `df4a019`.
 - My judgement: The whole-project review showed the eval gave full credit to a negated claim and mixed up percentages with dollars. All four cases earned credit before the fix and zero after. The rank-six miss is synthetic. The real G21 miss is still unexplained, and my real recall is unchanged until I rerun on real data.
+
+## 2026-12-13 — Grounded merge subjects and scope
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Require grounded evidence for duplicate merges
+- Model / effort: gpt-6.2-sol / high
+- Why: A provider that repeats an incorrect equivalent verdict could hide distinct advice behind one searchable merge.
+- Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, the stdio bridge, a loopback fake provider, and disposable PostgreSQL with pgvector.
+- What was asked: Address M1 and M2 from the December 12 review. Reuse T15 grounding, keep grounded paraphrases, prove the regression failing-first, and verify partial publication under the shared attempt limit. Use only synthetic fixtures and commit locally.
+- What was produced: Both equivalent replies must agree on grounded subjects and scope, including within one source. Migration `0015` advances the verdict cache to policy 5 and preserves the existing publication and lineage during upgrade. The decisions log records the risk of incomplete or selectively quoted evidence.
+- Regression evidence: The verdict-only unit test failed on the old worker. With an always-equivalent fake, both the same-source Acorn/Birch pair and the cross-source new-orders/renewals pair published one searchable result each. Both now keep two searchable originals with their citations. Grounded paraphrases still merge. A cached policy-4 acceptance was retained as history and the worker rechecked and rejected the pair under policy 5.
+- Shared attempt budget: A 28-pair mixed fixture hit exactly 120 outbound attempts during confirmation. The run published 20 completed decisions with both merges and contradiction flags. The interrupted pair and seven unchecked pairs had no stored decision. The next run used 16 attempts for those eight pairs alone and finished with 14 merges and 14 flags.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The worker passed 54 unit and 54 storage tests, including populated `0014` → `0015` upgrade, role grants, and search parity. Verification used disposable Postgres and fake providers.
+- Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019`.
+- My judgement:
 - Screenshot:
+
+## 2026-12-13 — P19 grounded merge review
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review PR #27 grounded merges and the shared dream budget
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that policy 5 protects separately scoped and separately attributed advice while preserving upgrade and retrieval behavior.
+- Codex features used: Source review, GitHub Actions inspection, PowerShell, Vitest, pytest, disposable PostgreSQL with pgvector, loopback fake providers, and in-memory mutation checks.
+- What was asked: Review `codex/merge-scope`, reproduce defects using synthetic data, assess the acceptance checks, and push one evidence-only Review commit.
+- What was produced: Changes requested at `a9ec612aefca5353e2b053e96132974d82bd4401`. Each false merge below published one searchable result with two citations and hid the two independently eligible originals. Each stored an `equivalent` policy-5 verdict.
+
+### Must fix
+
+1. Complete scope can be omitted or selectively quoted. The fake twice returned `none stated` for Acorn's new-orders-only versus renewals-only notes. It also twice quoted only `online orders` for Cedar's India-only versus Canada-only notes. Both pairs merged. A rerun with the fake switched to reject made zero provider calls and kept the Acorn merge via the cache. Require evidence that covers the actual qualifications before allowing automatic publication. [Scope validation](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L17-L33)
+2. A shared incidental name can stand in for the claim's subject. The fake quoted `Relay` twice for notes describing Elm's and Birch's respective use of Relay. Both passed the text-presence check and merged. Require evidence that identifies the subject of the advice, and keep the originals searchable when the subject is ambiguous. [Subject validation](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/merges.py#L50-L58)
+
+### Should fix
+
+- Exercise misleading evidence and disagreeing positive verdicts. The existing always-equivalent fake still supplies accurate subjects and scopes. All 54 worker unit tests passed after removing the check that the second verdict matches the first. A focused probe holding the evidence fixed and flipping the verdict from `equivalent` to `incompatible` rejected on the reviewed code and accepted with that check removed. [Fake provider](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/scripts/storage/dream-checks.mts#L523-L535) · [Confirmation check](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L45-L57)
+
+### Nit
+
+- The budget comment still refers to grounding calls. Claim replies now carry grounding evidence, and confirmation repeats the claim request. [Budget comment](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L10-L13)
+
+### Acceptance
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Merge safety | Fail | Three false merges reproduced. A genuinely equivalent scoped paraphrase still merged and kept both citations. |
+| Budget cap | Pass | Mixed fixture made exactly 120 attempts and committed 20 decisions. Eight pairs stayed undecided. The rerun made 16 attempts for those pairs. |
+| `0014` → `0015` | Pass | Populated upgrade preserved snapshot, merge, lineage, two policy-4 verdicts and a resolved flag. The in-flight run became stale. Reapply was a no-op. |
+| Search parity | Pass | The frozen search fixture matched, including rankings, citations, routing, counts and both baselines. |
+| Role grants | Pass | The exact-head suite checked the three runtime roles and denied forbidden writes, truncation and dream functions to search. |
+| Secrets in output | Pass | Success and provider-failure streams omitted synthetic DB credentials, API key, note, source label and absolute path with child-process and HTTP debugging enabled. |
+| Mutation coverage | Partial | Unit tests caught removing subject matching, scope matching and repeated evidence. Storage caught 121 attempts. The unit suite missed removing only the repeated-verdict guard. |
+
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 54 dream tests. Reproductions and storage checks used isolated disposable PostgreSQL fixtures and synthetic inputs. Docker data, dependencies and temporary files were on E:. Neon was untouched.
+- Review fixes (`gpt-6.2-sol / medium`): After merging the docs and eval updates from `origin/main`, all three new storage regressions failed on policy 5. Acorn's omitted scope, Cedar's partial scope and the Elm/Birch shared Relay quote each published one result where two originals were expected. Under policy 6, all three keep both original texts and citations searchable. The scoped paraphrase still merges.
+- Validation changes: The bridge requires verbatim claim sentences, named subjects and arrays of complete qualifiers. The worker verifies subject roles and explicit scope against each original note, compares normalized qualifier sets and abstains when it cannot ground the evidence. Migration `0015` switches the staging, publication and cache policy to 6. Synthetic policy-4 and policy-5 acceptances remain inspectable and cannot authorize a policy-6 merge. Migrations `0001`–`0014` are unchanged.
+- Mutation proof: Removing only the verdict-match guard caused the new identical-evidence, changed-verdict case to fail. All four confirmation cases passed after restoring it. The budget comment now distinguishes worker pair limits from bridge HTTP attempts.
+- Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 58 dream tests, the populated upgrade, exact search parity and the 120-attempt budget check. An earlier concurrent unit run failed in MCP. The isolated MCP tests and the full unit rerun passed. All database verification used disposable PostgreSQL with synthetic data and fake providers.
+- Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/a9ec612aefca5353e2b053e96132974d82bd4401) · [PR #27](https://github.com/Ath-12/engram/pull/27) · [Reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49022961357).
+- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
+
+## 2026-12-13 — P19 real-library grounded merges test
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Record the real-library grounded merges test
+- Model / effort: gpt-6.2-sol / low for evidence recording. Atharva ran the checks.
+- Why: Verify whether the two earlier false merges return in the real library under policy 6.
+- Codex features used: Screenshot inspection, workspace editing, Git, and GitHub PR and CI tools.
+- What was asked: Record Atharva's reported migration, dream runs, contradiction check and judgement.
+- What was produced: Atharva applied migration `0015` to Neon from `codex/merge-scope` and ran `pnpm dream` twice. Run 1 failed. The cause was not investigated. Flag for S9 because the first run after a migration has failed on the last two PRs. Run 2 read 215 notes, staged 215, published 215, deferred 0 and made 22 attempts. `pnpm contradictions:list` showed no open contradictions. The two earlier false merges did not return.
+- Commits / PR: [Policy 6 fix](https://github.com/Ath-12/engram/commit/7e0c40ec32f65cf60532f0a5c7c7b69975fa33b5) · [PR #27](https://github.com/Ath-12/engram/pull/27).
+- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)

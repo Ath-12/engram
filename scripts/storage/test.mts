@@ -75,7 +75,7 @@ async function runIsolatedStorageChecks(
       try {
         await cp(migrationDirectory, previous, {
           recursive: true,
-          filter: (source) => !/(?:000[89]|001[01234])_.*\.sql$/.test(source),
+          filter: (source) => !/(?:000[89]|001[012345])_.*\.sql$/.test(source),
         });
         const applied = await applyMigrations(
           owner,
@@ -157,10 +157,16 @@ async function runIsolatedStorageChecks(
             "SELECT id FROM engram.start_dream_run('old','old','mean')",
           )
         ).rows[0];
-        assert.deepEqual(await applyMigrations(owner), [
+        const groundedContradictions = [
           '0013_contradictions.sql',
           '0014_grounded_conditions.sql',
-        ]);
+        ];
+        for (const file of groundedContradictions)
+          await cp(new URL(file, migrationDirectory), previous + '/' + file);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          groundedContradictions,
+        );
         assert.equal(
           (
             await owner.query(
@@ -169,6 +175,66 @@ async function runIsolatedStorageChecks(
             )
           ).rows[0].status,
           'stale',
+        );
+
+        const {
+          rows: [policy4],
+        } = await owner.query(
+          'SELECT id FROM engram.start_dream_run($1,$2,$3)',
+          [embeddingModel.id, embeddingModel.revision, embeddingModel.pooling],
+        );
+        const { rows: policy4Inputs } = await owner.query(
+          'SELECT note_id,brain_id,merge_id FROM engram.read_dream_input($1)',
+          [policy4.id],
+        );
+        assert.equal(policy4Inputs.length, 2);
+        await owner.query('SELECT engram.stage_dream_memberships($1,$2)', [
+          policy4.id,
+          JSON.stringify(
+            policy4Inputs.map((input) => ({
+              ...input,
+              representative_id: policy4Inputs[0].note_id,
+            })),
+          ),
+        ]);
+        await owner.query(
+          "SELECT engram.stage_dream_pair_verdicts($1,4,'[]'::jsonb,0)",
+          [policy4.id],
+        );
+        await owner.query('SELECT engram.publish_dream_run($1)', [policy4.id]);
+        const { rows: priorPublication } = await owner.query(
+          'SELECT * FROM engram.current_dream_memberships',
+        );
+        assert.equal(priorPublication.length, 1);
+        assert.equal(priorPublication[0].run_id, policy4.id);
+        const {
+          rows: [oldWorker],
+        } = await owner.query(
+          "SELECT id FROM engram.start_dream_run('old','old','mean')",
+        );
+        assert.deepEqual(await applyMigrations(owner), [
+          '0015_grounded_merge_pairs.sql',
+        ]);
+        assert.deepEqual(
+          (await owner.query('SELECT * FROM engram.current_dream_memberships'))
+            .rows,
+          priorPublication,
+        );
+        assert.equal(
+          (
+            await owner.query(
+              'SELECT status FROM engram.dream_runs WHERE id=$1',
+              [oldWorker.id],
+            )
+          ).rows[0].status,
+          'stale',
+        );
+        await assert.rejects(
+          owner.query(
+            "SELECT engram.stage_dream_pair_verdicts($1,4,'[]'::jsonb,0)",
+            [oldWorker.id],
+          ),
+          /Invalid claim policy/,
         );
       } finally {
         await rm(previous, { recursive: true, force: true });
@@ -212,6 +278,7 @@ async function verifyMigrations(owner: Client) {
     '0012_claim_pair_verdicts.sql',
     '0013_contradictions.sql',
     '0014_grounded_conditions.sql',
+    '0015_grounded_merge_pairs.sql',
   ];
   try {
     const result = await Promise.all([
@@ -255,11 +322,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0015_rollback_probe.sql', directory),
+      new URL('0016_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0016_fail.sql', directory),
+      new URL('0017_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });

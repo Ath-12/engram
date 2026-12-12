@@ -8,7 +8,7 @@ Run `pnpm test:storage` from the repository root with a Linux Docker engine avai
 
 ## Current schema
 
-Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0014_grounded_conditions.sql`](migrations/0014_grounded_conditions.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
+Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
 
 For a fresh database, follow [bootstrap and migration setup](#applying-migrations-later). For an existing installation, follow any applicable bootstrap steps below. Finish running workers before applying migrations and read the [dream upgrade notes](#dream-runner).
 
@@ -114,6 +114,10 @@ Finish any running workers and run `pnpm db:migrate` to apply
 apply. Deploy the updated worker and TypeScript bridge together. The migration
 marks running legacy snapshots stale. The worker uses policy 4 to recheck
 eligible pairs under the existing per-run limits.
+
+### Upgrade from 0014 to 0015
+
+Finish running workers, apply migrations through [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql), then use the updated worker and TypeScript bridge together. The existing bootstrap and credentials still apply. The migration marks in-flight runs stale and keeps the published snapshot, merge lineage, contradiction resolutions, and older verdicts. Claim policy 6 uses its own cache and rechecks eligible pairs within the per-run budget. A successful run restores independently eligible originals from a group it can no longer confirm.
 
 ## Source history
 
