@@ -42,8 +42,8 @@ inside every transaction. Its grants are:
 
 An installation through `0008` already has the required roles. No bootstrap
 rerun or credential change is needed. Finish any running T13 worker, then
-apply `0009_duplicate_merges.sql` through the usual migration runner before
-deploying the updated search and worker. The return columns of
+apply migrations through `0010_merge_identity_and_lineage.sql` using the usual
+migration runner before deploying the updated search and worker. The return columns of
 `read_dream_input` and the staging payload change together.
 
 The worker invokes the owner-defined publication function under
@@ -64,6 +64,9 @@ COMMIT;
 
 Search reads `note_refs_with_state`, `eligible_note_vectors` and the new
 `active_merge_inputs` mapping for citations and existing contradiction flags.
+`0010` updates merge keys to include the embedding configuration while keeping
+historical result IDs. Search also follows contradiction flags on superseded
+results when their entire original group belongs to the current merge.
 The app login retains its ingest grants. The role switch limits operations
 within the worker transaction. Both roles use the same login, so this does
 not isolate processes that share that credential.

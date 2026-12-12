@@ -285,6 +285,35 @@ def test_qualifier_difference(db):
     assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
 
 
+def test_embedding_revision_change_publishes_new_merge(db):
+    seed("a", "b")
+    previous_revision = db.model["revision"] + "-previous"
+    fixture_client("reembed", previous_revision)
+    old_store = Store(db.url, {**db.model, "revision": previous_revision})
+    old_run = run_dream(old_store, 384)
+    assert old_run.status == "succeeded"
+    old_merge, = fixture_client("history")
+    assert old_merge["model_revision"] == previous_revision
+
+    fixture_client("reembed", db.model["revision"])
+    first = run_dream(db, 384)
+    search = fixture_client("search")
+    second = run_dream(db, 384)
+    assert (first.status, second.status) == ("succeeded", "succeeded")
+    assert first.published_count == second.published_count == 1
+    current, = [m for m in fixture_client("history") if m != old_merge]
+    assert old_merge in fixture_client("history")
+    assert current["model_revision"] == db.model["revision"]
+    original = next(n for n in fixture_client("originals")
+                    if n["id"] == current["representative_note_id"]
+                    and n["model_revision"] == db.model["revision"])
+    assert current["vector"] == original["vector"]
+    assert current["vector"] != old_merge["vector"]
+    assert current["run_id"] == str(first.id)
+    assert ids(search) == [current["result_note_id"]]
+    assert fixture_client("search") == search
+
+
 def test_extend_merge(db):
     a, b = seed("a", "b")
     first = run_dream(db, 384)
@@ -407,6 +436,42 @@ def test_correction_withdraws_merge(db):
     assert sorted(r["source_id"] for n in result["notes"] for r in n["source_references"]) == sorted(
         [kept["sourceId"], corrected["sourceId"]])
     assert read_publication(db)[1] == [(UUID(kept["noteId"]), UUID(kept["brainId"]))]
+
+
+def test_flag_on_superseded_result_follows_extension(db):
+    _, _, opposing = seed("a", "b", "opposite")
+    assert run_dream(db, 384).published_count == 2
+    legacy, = fixture_client("history")
+    fixture_client("flag", legacy["result_note_id"] + "," + opposing["noteId"])
+
+    def check_inline(result, merged_id):
+        assert ids(result) == sorted([merged_id, opposing["noteId"]])
+        projected = []
+        flag_ids = set()
+        for note in result["notes"]:
+            other, = [n for n in result["notes"] if n["id"] != note["id"]]
+            claim = {key: other[key] for key in ("text", "source_references")}
+            flag, = note["open_contradictions"]
+            assert flag["other_claim"] == {"id": other["id"], **claim}
+            assert flag["rationale"] == "Fixture"
+            flag_ids.add(flag["id"])
+            projected.append({
+                "text": note["text"],
+                "source_references": note["source_references"],
+                "open_contradictions": [{"other_claim": claim, "rationale": "Fixture"}],
+            })
+        compact = json.dumps(projected, ensure_ascii=False, separators=(",", ":"))
+        assert result["proof"]["tokens_returned"] == fixture_client("countTokens", compact)
+        assert len(flag_ids) == 1
+        return flag_ids.pop()
+
+    original_flag = check_inline(fixture_client("search"), legacy["result_note_id"])
+    seed("c")
+    assert run_dream(db, 384).published_count == 2
+    history = fixture_client("history")
+    history.remove(legacy)
+    extended, = history
+    assert check_inline(fixture_client("search"), extended["result_note_id"]) == original_flag
 
 
 def test_stale_merge_publication(db):

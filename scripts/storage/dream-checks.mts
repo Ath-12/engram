@@ -297,6 +297,8 @@ async function handleFixtureRequest(
       return (await readImportResult(pool, id)).noteCount;
     case 'search':
       return captureMergeSearch(pool, id === 'None' ? undefined : id);
+    case 'countTokens':
+      return countTokens(id);
     case 'history':
       return inspectMergeHistory(owner);
     case 'log':
@@ -358,6 +360,20 @@ async function handleFixtureRequest(
       await owner.query(
         'UPDATE engram.embeddings SET is_active=false WHERE note_id=$1',
         [id],
+      );
+      return true;
+    case 'reembed':
+      await owner.query(
+        `WITH previous AS (
+          UPDATE engram.embeddings e SET is_active=false
+          FROM engram.memory_notes n
+          WHERE e.note_id=n.id AND n.creation_method<>'merged' AND e.is_active
+          RETURNING e.*
+        )
+        INSERT INTO engram.embeddings(note_id,model_id,model_revision,pooling,embedding)
+        SELECT note_id,model_id,$1,pooling,$2 FROM previous
+        ON CONFLICT (note_id,model_id,model_revision,pooling) DO UPDATE SET is_active=true`,
+        [id, JSON.stringify(vector(0.96, -0.28))],
       );
       return true;
     case 'mixed':
@@ -456,7 +472,9 @@ export async function verifyDreamRunner(
   url: string,
 ) {
   await verifyDreamGrants(pool, owner);
-  // The upgrade fixture already contains a published T13 note.
+  // The upgrade fixture already contains a merge published under 0009.
+  const history = await inspectMergeHistory(owner);
+  assert.equal(history.length, 1);
   const result = await runDreamCli([], {
     ...workerEnvironment(process.env),
     DATABASE_URL: url,
@@ -464,8 +482,9 @@ export async function verifyDreamRunner(
   assert.equal(result.code, 0, result.line);
   assert.match(
     result.line,
-    /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1$/,
+    /^Dream succeeded \| run [a-f0-9-]+ \| read 2 \| staged 2 \| published 1$/,
   );
+  assert.deepEqual(await inspectMergeHistory(owner), history);
   await runDreamPytest(pool, owner, url);
   console.log('Dream grants, CLI and PostgreSQL checks passed.');
 }
