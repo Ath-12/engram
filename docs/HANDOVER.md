@@ -22,10 +22,10 @@
 - Once search works in T09, check the quality and granularity of the first real import. Review whether 44 notes from 4,082 tokens are too fine-grained and whether the notes retain qualifications and useful citations.
 - Distilled notes sometimes omit the named subject.
 - Distilled notes often omit their subject ('the video', 'the curriculum'); merges and search quality depend on it; fix in distillation (P26).
-- Check whether distillation dropped the G21 claim or retrieval ranked it below the returned results.
+- The recorded G21 miss remains unresolved. The [eval trace](EVAL-MISS.md) records its known aggregate context and follows a separate synthetic miss through retrieval.
 - The 0.30 cutoff let one of the three empty queries return notes in the first real eval. In the second run, two returned notes.
 - Dogfood search (Dec 11): the top five notes for 'why do we use two token baselines?' did not explain the answer and one unrelated transcript note ranked third, because all notes sit in Inbox; revisit ranking and cutoffs in P26 and clustering in P16-P17.
 
 ## Exact next task
 
-**P12 / T09 · Brain-scoped search.** Use the original P12 runbook prompt. Embed the query, choose an explicit brain or route by centroid, and rerank notes within it. Verify cold-email routing, explicit empty results, and each note's own similarity and route explanation. Report P4 recall@5 from this build onward. [Core backlog](BACKLOG.md#core--due-december-14-2026)
+**P12 / T09 · Brain-scoped search.** Use the original P12 runbook prompt. Embed the query, choose an explicit brain or route by centroid, and rerank notes within it. Verify cold-email routing, explicit empty results, and each note's own similarity and route explanation. Report P4 cited phrase recall@5 from this build onward. [Core backlog](BACKLOG.md#core--due-december-14-2026)

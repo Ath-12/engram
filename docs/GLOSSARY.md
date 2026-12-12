@@ -59,7 +59,7 @@ Terms used in the [problem statement](PROBLEM.md) and [user stories](USER_STORIE
 | pgvector | An add-on for Postgres that stores embeddings and helps search them by similarity. |
 | Postgres (PostgreSQL) | A database system that Engram uses to store and search its library. |
 | Provenance | The trace from a note back to the sources and passages that support it. |
-| Recall@5 | The share of all notes marked relevant to a task that appear among the first five results. |
+| Cited phrase recall@5 | The share of expected claims with a matching phrase and an accepted citation in the first five results, averaged across answerable queries. |
 | Retirement | A recorded action that removes a source's notes from retrieval while preserving the source record and notes in history. |
 | Retrieval | Finding and returning saved notes relevant to a request. |
 | Retrieval tool | An action a connected agent can call to request Engram notes. |

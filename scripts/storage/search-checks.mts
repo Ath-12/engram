@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { mock } from 'node:test';
 import pg, { type Client, type Pool } from 'pg';
-import { addManualNote } from '../../packages/core/src/ingest.ts';
+import { addManualNote, ingestSource } from '../../packages/core/src/ingest.ts';
+import { withTransaction } from '../../packages/core/src/ingest-store.ts';
+import { fetchCandidates } from '../../packages/core/src/search-store.ts';
+import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import {
   searchMemory,
   type SearchResult,
@@ -594,12 +600,133 @@ async function verifySyntheticEval(pool: Pool, source: string) {
     files: 1,
     total: 3,
     covered: 1,
-    recallAt5: 0.5,
+    citedPhraseRecallAt5: 0.5,
     emptyPassed: 1,
     emptyTotal: 1,
     all: 2 / 3,
-    coveredRecall: 1,
+    coveredCitedPhraseRecallAt5: 1,
   });
+}
+
+async function verifySyntheticMiss(pool: Pool, owner: Client) {
+  const brainName = 'Synthetic eval trace';
+  const brain = await addBrain(owner, brainName);
+  const fact = 'Acorn covers defects.';
+  const source = `# Warranty\n\n${fact}\n`;
+  const importRoot = await mkdtemp(
+    fileURLToPath(new URL('../../.cache/eval-trace-', import.meta.url)),
+  );
+  const sourceId = await (async () => {
+    try {
+      await writeFile(join(importRoot, 'warranty.md'), source);
+      const imported = await ingestSource(
+        { importRoot, relativePath: 'warranty.md', sourceKey: 'eval-trace-a' },
+        {
+          pool,
+          embed: async () => vector(0.6, -0.8),
+          createProvider: () => fixtureProvider(),
+        },
+      );
+      assert.equal(imported.noteCount, 1);
+      return imported.sourceId;
+    } finally {
+      await rm(importRoot, { recursive: true, force: true });
+    }
+  })();
+  const {
+    rows: [distilled],
+  } = await owner.query(
+    `SELECT n.id,n.text,n.creation_method FROM engram.note_provenance p
+     JOIN engram.memory_notes n ON n.id=p.note_id WHERE p.source_id=$1`,
+    [sourceId],
+  );
+  assert.equal(distilled.creation_method, 'distilled');
+  assert.equal(distilled.text, fact);
+  await owner.query(
+    'UPDATE engram.note_brain_memberships SET brain_id=$1 WHERE note_id=$2',
+    [brain, distilled.id],
+  );
+  const opposite = 'Acorn excludes defects.';
+  const distractors = [];
+  for (const text of [
+    opposite,
+    'Log inbound calls.',
+    'Rotate service keys.',
+    'Check queue latency.',
+    'Archive invoices.',
+  ]) {
+    distractors.push(await addFixtureNote(pool, owner, brain, text, 0, -1));
+  }
+  const [left, right] = [distilled.id, distractors[0].noteId].sort();
+  await owner.query(
+    `INSERT INTO engram.contradictions(left_note_id,right_note_id,rationale)
+     VALUES ($1,$2,'Synthetic opposing coverage terms')`,
+    [left, right],
+  );
+  const miss = 'warranty details';
+  const noAnswer = 'volcanic activity';
+  const run = (query: string, k = 5) =>
+    searchMemory(
+      { query, k, ...(query === noAnswer ? { brain_id: brain } : {}) },
+      { pool, embed: async () => vector(0, query === noAnswer ? 1 : -1) },
+    );
+  const top = await run(miss);
+  assert.equal(top.brain?.id, brain);
+  assert.equal(top.route.mode, 'automatic');
+  assert.ok(top.notes.every(({ id }) => id !== distilled.id));
+  const candidates = await withTransaction(pool, async (db) => {
+    await db.query('SET LOCAL ROLE engram_search');
+    return fetchCandidates(db, JSON.stringify(vector(0, -1)), brain, 5);
+  });
+  assert.equal(candidates.length, 6);
+  assert.equal(candidates.findIndex(({ id }) => id === distilled.id) + 1, 6);
+  const expanded = await run(miss, 6);
+  const hit = expanded.notes.find(({ id }) => id === distilled.id)!;
+  assert.equal(hit.rank, 6);
+  assert.deepEqual(
+    expanded.notes.slice(0, 5).map(({ id }) => id),
+    top.notes.map(({ id }) => id),
+  );
+  const [citation] = hit.source_references;
+  assert.equal(citation.source_id, sourceId);
+  const { start_byte, end_byte } = citation.locator;
+  assert.deepEqual([start_byte, end_byte], [12, 33]);
+  assert.equal(
+    Buffer.from(source).subarray(start_byte, end_byte).toString(),
+    hit.text,
+  );
+  assert.equal(
+    hit.open_contradictions[0].other_claim?.id,
+    distractors[0].noteId,
+  );
+  const metrics = await evaluateQueries(
+    [
+      { query: miss, expected: [{ fact, sources: ['trace-A'] }] },
+      { query: opposite, expected: [{ fact: opposite, sources: ['trace-B'] }] },
+      { query: noAnswer, expected: [] },
+    ],
+    new Map([
+      [sourceId, 'trace-A'],
+      ...distractors.map(
+        ({ sourceId: id }, i) =>
+          [id, `trace-${String.fromCharCode(66 + i)}`] as const,
+      ),
+    ]),
+    run,
+  );
+  assert.deepEqual(metrics, {
+    files: 6,
+    total: 3,
+    covered: 2,
+    all: 2 / 3,
+    citedPhraseRecallAt5: 0.5,
+    coveredCitedPhraseRecallAt5: 0.5,
+    emptyPassed: 1,
+    emptyTotal: 1,
+  });
+  console.log(
+    `Synthetic eval miss traced: source trace-A bytes ${start_byte}–${end_byte}, routed brain ${brainName}, shortlist 6/6, rank 6 outside top 5.`,
+  );
 }
 
 export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
@@ -780,6 +907,7 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   );
   assert.equal((await run('cold email', ops)).brain?.searchable_note_count, 0);
   await verifyTokenBaselines(pool, owner);
+  await verifySyntheticMiss(pool, owner);
   console.log(
     'Brain-scoped retrieval, contradiction visibility and synthetic evaluation passed.',
   );
