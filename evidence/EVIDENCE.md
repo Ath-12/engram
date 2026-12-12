@@ -589,3 +589,44 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-13 — P19 grounded merge review
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review PR #27 grounded merges and the shared dream budget
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that policy 5 protects separately scoped and separately attributed advice while preserving upgrade and retrieval behavior.
+- Codex features used: Source review, GitHub Actions inspection, PowerShell, Vitest, pytest, disposable PostgreSQL with pgvector, loopback fake providers, and in-memory mutation checks.
+- What was asked: Review `codex/merge-scope`, reproduce defects using synthetic data, assess the acceptance checks, and push one evidence-only Review commit.
+- What was produced: Changes requested at `a9ec612aefca5353e2b053e96132974d82bd4401`. Each false merge below published one searchable result with two citations and hid the two independently eligible originals. Each stored an `equivalent` policy-5 verdict.
+
+### Must fix
+
+1. Complete scope can be omitted or selectively quoted. The fake twice returned `none stated` for Acorn's new-orders-only versus renewals-only notes. It also twice quoted only `online orders` for Cedar's India-only versus Canada-only notes. Both pairs merged. A rerun with the fake switched to reject made zero provider calls and kept the Acorn merge via the cache. Require evidence that covers the actual qualifications before allowing automatic publication. [Scope validation](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L17-L33)
+2. A shared incidental name can stand in for the claim's subject. The fake quoted `Relay` twice for notes describing Elm's and Birch's respective use of Relay. Both passed the text-presence check and merged. Require evidence that identifies the subject of the advice, and keep the originals searchable when the subject is ambiguous. [Subject validation](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/merges.py#L50-L58)
+
+### Should fix
+
+- Exercise misleading evidence and disagreeing positive verdicts. The existing always-equivalent fake still supplies accurate subjects and scopes. All 54 worker unit tests passed after removing the check that the second verdict matches the first. A focused probe holding the evidence fixed and flipping the verdict from `equivalent` to `incompatible` rejected on the reviewed code and accepted with that check removed. [Fake provider](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/scripts/storage/dream-checks.mts#L523-L535) · [Confirmation check](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L45-L57)
+
+### Nit
+
+- The budget comment still refers to grounding calls. Claim replies now carry grounding evidence, and confirmation repeats the claim request. [Budget comment](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L10-L13)
+
+### Acceptance
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Merge safety | Fail | Three false merges reproduced. A genuinely equivalent scoped paraphrase still merged and kept both citations. |
+| Budget cap | Pass | Mixed fixture made exactly 120 attempts and committed 20 decisions. Eight pairs stayed undecided. The rerun made 16 attempts for those pairs. |
+| `0014` → `0015` | Pass | Populated upgrade preserved snapshot, merge, lineage, two policy-4 verdicts and a resolved flag. The in-flight run became stale. Reapply was a no-op. |
+| Search parity | Pass | The frozen search fixture matched, including rankings, citations, routing, counts and both baselines. |
+| Role grants | Pass | The exact-head suite checked the three runtime roles and denied forbidden writes, truncation and dream functions to search. |
+| Secrets in output | Pass | Success and provider-failure streams omitted synthetic DB credentials, API key, note, source label and absolute path with child-process and HTTP debugging enabled. |
+| Mutation coverage | Partial | Unit tests caught removing subject matching, scope matching and repeated evidence. Storage caught 121 attempts. The unit suite missed removing only the repeated-verdict guard. |
+
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 54 dream tests. Reproductions and storage checks used isolated disposable PostgreSQL fixtures and synthetic inputs. Docker data, dependencies and temporary files were on E:. Neon was untouched.
+- Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/a9ec612aefca5353e2b053e96132974d82bd4401) · [PR #27](https://github.com/Ath-12/engram/pull/27) · [Reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49022961357).
+- My judgement:
+- Screenshot:
