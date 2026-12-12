@@ -661,5 +661,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Mutation proof: Removing only the verdict-match guard caused the new identical-evidence, changed-verdict case to fail. All four confirmation cases passed after restoring it. The budget comment now distinguishes worker pair limits from bridge HTTP attempts.
 - Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 58 dream tests, the populated upgrade, exact search parity and the 120-attempt budget check. An earlier concurrent unit run failed in MCP. The isolated MCP tests and the full unit rerun passed. All database verification used disposable PostgreSQL with synthetic data and fake providers.
 - Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/a9ec612aefca5353e2b053e96132974d82bd4401) · [PR #27](https://github.com/Ath-12/engram/pull/27) · [Reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49022961357).
-- My judgement:
-- Screenshot:
+- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
+
+## 2026-12-13 — P19 real-library grounded merges test
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Record the real-library grounded merges test
+- Model / effort: gpt-6.2-sol / low for evidence recording. Atharva ran the checks.
+- Why: Verify whether the two earlier false merges return in the real library under policy 6.
+- Codex features used: Screenshot inspection, workspace editing, Git, and GitHub PR and CI tools.
+- What was asked: Record Atharva's reported migration, dream runs, contradiction check and judgement.
+- What was produced: Atharva applied migration `0015` to Neon from `codex/merge-scope` and ran `pnpm dream` twice. Run 1 failed. The cause was not investigated. Flag for S9 because the first run after a migration has failed on the last two PRs. Run 2 read 215 notes, staged 215, published 215, deferred 0 and made 22 attempts. `pnpm contradictions:list` showed no open contradictions. The two earlier false merges did not return.
+- Commits / PR: [Policy 6 fix](https://github.com/Ath-12/engram/commit/7e0c40ec32f65cf60532f0a5c7c7b69975fa33b5) · [PR #27](https://github.com/Ath-12/engram/pull/27).
+- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
