@@ -14,7 +14,7 @@ from dream.store import Input, PairVerdict
 
 LEFT = Input(UUID(int=1), UUID(int=20), [1, 0], "Acorn requires approval.", None, (("1", "A"),))
 RIGHT = Input(UUID(int=2), LEFT.brain_id, [0.8, 0.6], "Acorn forbids approval.", None, (("2", "B"),))
-CONFLICT = dict(verdict="incompatible", same_situation=True, matching_qualifiers=True,
+CONFLICT = dict(verdict="incompatible", left_condition="none stated", right_condition="none stated",
                 left="Acorn", right="Acorn", rationale="Opposite approval requirements.")
 
 
@@ -32,9 +32,9 @@ def test_planted_contradiction(monkeypatch):
             {"text": LEFT.text, "source_labels": ["A"]}, {"text": RIGHT.text, "source_labels": ["B"]}]
 
 
-@pytest.mark.parametrize("field", ["same_situation", "matching_qualifiers"])
-def test_conditions_and_qualifiers(monkeypatch, field):
-    fake = Mock(return_value={**CONFLICT, field: False})
+@pytest.mark.parametrize("value", ["only for renewals", "invented", None, ""])
+def test_conditions_and_qualifiers(monkeypatch, value):
+    fake = Mock(return_value={**CONFLICT, "right_condition": value})
     monkeypatch.setattr("dream.bridge.generate", fake)
     right = replace(RIGHT, text="Acorn forbids approval only for renewals.")
     assert classify_pair(LEFT, right).verdict == "unrelated"
@@ -100,3 +100,38 @@ def test_deferred_edge_blocks_transitive_merge(monkeypatch):
     snapshot = build_snapshot([LEFT, second, third], 2, cached)
     assert snapshot.deferred_count == 1 and not snapshot.decisions
     assert [m.representative_id for m in snapshot.memberships] == [LEFT.note_id, LEFT.note_id, third.note_id]
+
+def test_disjoint_acorn_scope_with_always_incompatible_provider(monkeypatch):
+    left = replace(LEFT, text="Acorn requires approval for new orders only.")
+    right = replace(RIGHT, text="Acorn forbids approval for renewals only.")
+    fake = Mock(return_value={**CONFLICT, "same_situation": True, "matching_qualifiers": True,
+                              "left_condition": "new orders only",
+                              "right_condition": "renewals only"})
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    snap = build_snapshot([left, right], 2)
+    assert snap.decisions == {pair_key(left, right): PairVerdict("unrelated")}
+    assert not build_snapshot([left, right], 2, snap.decisions).decisions
+    assert fake.call_count == 1
+
+
+def test_matching_conditions_are_grounded_and_confirmed(monkeypatch):
+    left = replace(LEFT, text="Acorn requires approval for new orders only.")
+    right = replace(RIGHT, text="Acorn forbids approval for NEW ORDERS ONLY.")
+    fake = Mock(return_value={**CONFLICT, "left_condition": "NEW ORDERS ONLY",
+                              "right_condition": "new orders only"})
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    assert classify_pair(left, right).verdict == "incompatible"
+    assert fake.call_count == 2
+
+
+def test_budget_interruption_during_confirmation_defers_pair(monkeypatch):
+    from dream.bridge import AttemptBudgetExhausted
+
+    fake = Mock(side_effect=[CONFLICT, AttemptBudgetExhausted()])
+    monkeypatch.setattr("dream.bridge.generate", fake)
+    partial = build_snapshot([LEFT, RIGHT], 2)
+    assert partial.deferred_count == 1 and partial.decisions == {}
+    fake.side_effect = [CONFLICT, CONFLICT]
+    resumed = build_snapshot([LEFT, RIGHT], 2, partial.decisions)
+    assert resumed.deferred_count == 0
+    assert resumed.decisions[pair_key(LEFT, RIGHT)].verdict == "incompatible"

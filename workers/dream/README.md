@@ -11,7 +11,7 @@ Node 22 launches CPython 3.13.6 in this directory's `.venv`. Use the pooled
 database and writes run history. Schedule the command locally if desired.
 No scheduler is installed by this project.
 
-Apply migration `0013` before using this worker. Check `LLM_PROVIDERS` before
+Apply migration `0014` before using this worker. Check `LLM_PROVIDERS` before
 running it on private notes. A claim check sends the text of two original
 notes and their source labels to the configured provider via TypeScript. Use a local-only provider
 configuration if the text must stay on this machine.
@@ -24,17 +24,17 @@ note IDs. The contradiction cutoff is provisional at 0.75. Both
 `CONTRADICTION_COSINE_THRESHOLD` and `NEW_PAIR_BUDGET` live in
 `dream/contradictions.py`. Up to 40 uncached pairs are checked per run.
 Each pair may need multiple provider requests for confirmation, grounding
-or retries. Cached pairs stay usable after the budget is spent.
+or retries. The bridge permits 120 outbound attempts per run across the first two eligible configured providers. The summary reports `attempts`. Cached pairs stay usable after the budget is spent.
 
-The summary's `deferred` count covers eligible pairs left unchecked. They
+The summary's `deferred` count covers eligible pairs left unchecked or interrupted by the attempt limit. They
 cannot create flags or merges. No rejection is stored for them. Run
 `pnpm dream` again to continue. A successful run caches decisions by
 policy version, ordered note IDs and the digest of note text and source
-metadata. Policy 3 rechecks older boolean decisions within that budget.
+metadata. Policy 4 rechecks older decisions within that budget.
 
 A contradiction requires two incompatible verdicts on the same named
 entity under matching conditions and qualifications. Each reply must
-quote the name exactly from each note. Both claims remain searchable.
+quote the name exactly from each note and quote its complete conditions, scope and qualifiers. Each condition quote must occur in its own note. Both conditions must match after normalization or both must be reported as `none stated`. Both claims remain searchable.
 Use `search_memory` to inspect the inline opposing claim, citations and
 rationale. The existing proof includes that content.
 
@@ -66,7 +66,7 @@ original with complete, active support becomes searchable again.
 
 The summary counts original notes read and staged, then the resulting
 searchable notes published. Two duplicates can therefore produce
-`read 2 | staged 2 | published 1 | deferred 0`.
+`read 2 | staged 2 | published 1 | deferred 0 | attempts 0`.
 Exit code 0 indicates success, 2 a stale snapshot and 1 a failure. A stale run
 can be retried as a new invocation. A failure before the database accepts a
 start record can only report a fixed diagnostic.
@@ -112,7 +112,7 @@ waits for its reply before another request starts. For example:
 `generate` call so its retry and fallback policy applies. A bridge error
 returns `{"error":"provider_failed"}`. Claim prompts carry `same_sources` and two claims
 with text and source labels. Incompatible replies include `left`,
-`right`, `same_situation`, `matching_qualifiers` and a short `rationale`.
+`right`, `left_condition`, `right_condition` and a short `rationale`.
 Claim and grounding requests use temperature zero. The final child frame has type `summary`
 with `id`, `status`, `read`, `staged`, `published` and `deferred`. The launcher validates
 those fields and suppresses raw exceptions and child stderr.

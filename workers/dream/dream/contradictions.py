@@ -14,13 +14,26 @@ NEW_PAIR_BUDGET = 40
 REJECTED = PairVerdict("unrelated")
 
 
-def validate_incompatibility(reply: dict, left: Input, right: Input) -> str | None:
-    if (reply.get("verdict") != "incompatible" or reply.get("same_situation") is not True
-            or reply.get("matching_qualifiers") is not True):
+def normalized_condition(value: object, note: Input) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    quote = value.casefold()
+    if quote == "none stated":
+        return ""
+    if quote not in note.text.casefold():
+        return None
+    return " ".join(quote.split()).strip(" .,;:!?") or None
+
+
+def validate_incompatibility(reply: dict, left: Input, right: Input) -> tuple[str, str] | None:
+    if reply.get("verdict") != "incompatible":
+        return None
+    condition = normalized_condition(reply.get("left_condition"), left)
+    if condition is None or condition != normalized_condition(reply.get("right_condition"), right):
         return None
     entity = grounded_entity(reply.get("left"), left, verbatim=True)
     if entity and entity == grounded_entity(reply.get("right"), right, verbatim=True):
-        return entity
+        return entity, condition
     return None
 
 
@@ -58,15 +71,21 @@ def classify_candidates(
     decisions: dict[PairKey, PairVerdict] = {}
     equivalent = set()
     deferred = 0
+    attempt_budget_exhausted = False
     for a, b in pairs:
         left, right = notes[a], notes[b]
         key = pair_key(left, right)
         verdict = cached.get(key)
         if verdict is None:
-            if len(decisions) >= NEW_PAIR_BUDGET:
+            if attempt_budget_exhausted or len(decisions) >= NEW_PAIR_BUDGET:
                 deferred += 1
                 continue
-            verdict = decisions[key] = classify_pair(left, right)
+            try:
+                verdict = decisions[key] = classify_pair(left, right)
+            except bridge.AttemptBudgetExhausted:
+                attempt_budget_exhausted = True
+                deferred += 1
+                continue
         if verdict.verdict == "equivalent":
             equivalent.add((a, b))
     return equivalent, decisions, deferred

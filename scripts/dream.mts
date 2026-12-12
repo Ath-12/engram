@@ -15,6 +15,24 @@ import {
 } from '../packages/core/src/provider.ts';
 import { sourceIdPattern } from '../packages/core/src/source-lifecycle.ts';
 
+export const DREAM_PROVIDER_ATTEMPT_LIMIT = 120;
+export const DREAM_PROVIDER_LIMIT = 2;
+
+class DreamProviderBudgetExhausted extends Error {}
+
+export function dreamProviderBudget(limit = DREAM_PROVIDER_ATTEMPT_LIMIT) {
+  let attempts = 0;
+  return {
+    get attempts() {
+      return attempts;
+    },
+    beforeAttempt() {
+      if (attempts >= limit) throw new DreamProviderBudgetExhausted();
+      attempts++;
+    },
+  };
+}
+
 export function workerEnvironment(env: NodeJS.ProcessEnv) {
   const result: NodeJS.ProcessEnv = { PYTHONUTF8: '1' };
   for (const key of ['SystemRoot', 'TEMP', 'TMP', 'TMPDIR'])
@@ -49,8 +67,6 @@ function validateProviderResult(operation: string, value: unknown) {
       if (
         typeof fields.left === 'string' &&
         typeof fields.right === 'string' &&
-        typeof fields.same_situation === 'boolean' &&
-        typeof fields.matching_qualifiers === 'boolean' &&
         typeof fields.rationale === 'string' &&
         fields.rationale.trim() &&
         fields.rationale.length <= 400
@@ -59,8 +75,14 @@ function validateProviderResult(operation: string, value: unknown) {
           verdict: value.verdict,
           left: fields.left,
           right: fields.right,
-          same_situation: fields.same_situation,
-          matching_qualifiers: fields.matching_qualifiers,
+          left_condition:
+            typeof fields.left_condition === 'string'
+              ? fields.left_condition
+              : null,
+          right_condition:
+            typeof fields.right_condition === 'string'
+              ? fields.right_condition
+              : null,
           rationale: fields.rationale.trim(),
         };
     }
@@ -111,36 +133,39 @@ export async function handleProviderRequest(
                   'Use incompatible only for mutually exclusive claims about the same named entity in the same situation. ' +
                   'Different conditions, time periods, attribution, scope, qualifiers, or uncertainty mean unrelated. ' +
                   'For incompatible include left and right, each the exact case-sensitive words naming that entity from its own note, never a label. ' +
-                  'Also include booleans same_situation and matching_qualifiers and a short rationale (1-400 characters) explaining the conflict.',
+                  'For left_condition and right_condition quote the complete applicable conditions, scope and qualifiers verbatim from each respective claim. Use "none stated" if the claim states none. Include a short rationale (1-400 characters) explaining the conflict.',
         },
         { role: 'user', content: prompt },
       ],
       validate: (value) => validateProviderResult(operation, value),
     });
     return { value: result.value };
-  } catch {
-    return { error: 'provider_failed' };
+  } catch (error) {
+    return {
+      error:
+        error instanceof DreamProviderBudgetExhausted
+          ? 'attempt_budget_exhausted'
+          : 'provider_failed',
+    };
   }
 }
 
 export function formatDreamSummary(message: unknown) {
   if (!message || typeof message !== 'object') throw new Error();
-  const { id, status, read, staged, published, deferred } = message as Record<
-    string,
-    unknown
-  >;
+  const { id, status, read, staged, published, deferred, attempts } =
+    message as Record<string, unknown>;
   if (
     typeof id !== 'string' ||
     !sourceIdPattern.test(id) ||
     typeof status !== 'string' ||
     !['succeeded', 'stale', 'failed'].includes(status) ||
-    ![read, staged, published, deferred].every(
+    ![read, staged, published, deferred, attempts].every(
       (n) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0,
     )
   )
     throw new Error();
   return {
-    line: `Dream ${status} | run ${id} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred}`,
+    line: `Dream ${status} | run ${id} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred} | attempts ${attempts}`,
     code: status === 'succeeded' ? 0 : status === 'stale' ? 2 : 1,
   };
 }
@@ -170,6 +195,7 @@ async function runPython(env: NodeJS.ProcessEnv) {
     child.once('close', resolve);
   });
   child.stdin.on('error', () => child.kill());
+  const budget = dreamProviderBudget();
   let provider: LlmProvider | undefined;
   let result;
   try {
@@ -183,11 +209,16 @@ async function runPython(env: NodeJS.ProcessEnv) {
       if (frame.type === 'generate') {
         const response = await handleProviderRequest(
           frame,
-          () => (provider ??= createLlmProvider(env, { onAttempt: () => {} })),
+          () =>
+            (provider ??= createLlmProvider(env, {
+              onAttempt: () => {},
+              beforeAttempt: budget.beforeAttempt,
+              maxProviders: DREAM_PROVIDER_LIMIT,
+            })),
         );
         child.stdin.write(JSON.stringify(response) + '\n');
       } else if (frame.type === 'summary') {
-        result = formatDreamSummary(frame);
+        result = formatDreamSummary({ ...frame, attempts: budget.attempts });
       } else throw new Error();
     }
     if ((await finished) !== 0 || !result) throw new Error();
