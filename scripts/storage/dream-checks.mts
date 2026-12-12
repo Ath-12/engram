@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Client, Pool } from 'pg';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
-import { addManualNote } from '../../packages/core/src/ingest.ts';
+import {
+  addManualNote,
+  correctSource,
+  ingestSource,
+  searchMemory,
+  getBrain,
+  listBrains,
+} from '../../packages/core/src/index.ts';
+import { readImportResult } from '../../packages/core/src/ingest-store.ts';
+import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
+import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
 import {
   handleProviderRequest,
@@ -38,7 +50,7 @@ async function verifyDreamFunctionDefinitions(owner: Client) {
     assert.doesNotMatch(row.prosrc, /\bEXECUTE\b/i);
     assert.doesNotMatch(
       row.prosrc,
-      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors)\b/i,
+      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships)\b/i,
     );
     assert.deepEqual(
       [row.allowed, row.inherited, row.searchable],
@@ -84,6 +96,12 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
     }
     for (const role of ['engram_dream', 'engram_search', 'engram_app']) {
       await db.query(`SET LOCAL ROLE ${role}`);
+      for (const table of ['merges', 'merge_inputs', 'dream_staged_inputs']) {
+        await denied('INSERT INTO engram.' + table + ' DEFAULT VALUES');
+        if (role !== 'engram_dream' || table === 'dream_staged_inputs')
+          await denied('SELECT * FROM engram.' + table);
+        else await db.query('SELECT * FROM engram.' + table);
+      }
       for (const { table_name, relation, columns } of tables) {
         await denied(`TRUNCATE ${relation}`);
         await denied(`DELETE FROM ${relation} WHERE false`);
@@ -134,7 +152,7 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
   }
 }
 
-async function seedDreamFixture(pool: Pool) {
+export async function seedDreamFixture(pool: Pool) {
   const note = await addManualNote(
     {
       requestId: randomUUID(),
@@ -147,6 +165,109 @@ async function seedDreamFixture(pool: Pool) {
     },
   );
   return note;
+}
+
+const vector = (x: number, y: number) => [x, y, ...Array<number>(382).fill(0)];
+const advice = 'Name the specific problem in the subject line.';
+const variants: Record<string, string> = {
+  a: advice,
+  b: 'In the subject line, name the specific problem.',
+  c: 'Name the specific problem in your subject line.',
+  qualified:
+    'For first-time outreach, name the specific problem in the subject line.',
+  other: 'Other brain note.',
+  opposite: 'Avoid naming the problem.',
+};
+
+async function seedMergeFixture(pool: Pool, owner: Client, kind: string) {
+  const text = variants[kind];
+  const note = await addManualNote(
+    {
+      requestId: randomUUID(),
+      text,
+      sourceLabel: kind,
+      locator: 'locator-' + kind,
+    },
+    {
+      pool,
+      embed: async () =>
+        kind === 'b'
+          ? vector(0.96, 0.28)
+          : kind === 'opposite'
+            ? vector(0.6, 0.8)
+            : vector(1, 0),
+    },
+  );
+  if (kind === 'other') {
+    const brain = await owner.query(
+      "INSERT INTO engram.brains(name) VALUES('Other') ON CONFLICT(name) DO UPDATE SET name=EXCLUDED.name RETURNING id",
+    );
+    note.brainId = brain.rows[0].id;
+    await owner.query(
+      'UPDATE engram.note_brain_memberships SET brain_id=$1 WHERE note_id=$2',
+      [note.brainId, note.noteId],
+    );
+  }
+  return {
+    ...note,
+    text,
+    tokens: countTokens(text),
+    locator: 'locator-' + kind,
+  };
+}
+
+async function importFixture(pool: Pool, previousSourceId?: string) {
+  const importRoot = await mkdtemp(
+    fileURLToPath(new URL('../../.cache/merge-', import.meta.url)),
+  );
+  try {
+    const input = {
+      importRoot,
+      relativePath: 'note.md',
+      sourceKey: 'merge-fixture',
+    };
+    await writeFile(
+      join(importRoot, input.relativePath),
+      previousSourceId ? 'New advice.' : advice,
+    );
+    const runtime = {
+      pool,
+      embed: async () => vector(1, 0),
+      createProvider: () => fixtureProvider(),
+    };
+    return previousSourceId
+      ? await correctSource(
+          { ...input, previousSourceId, reason: 'Synthetic correction' },
+          runtime,
+        )
+      : await ingestSource(input, runtime);
+  } finally {
+    await rm(importRoot, { recursive: true, force: true });
+  }
+}
+
+async function captureMergeSearch(pool: Pool, brain_id?: string) {
+  const { search_id, ...result } = await searchMemory(
+    { query: 'subject line', brain_id, k: 20 },
+    { pool, embed: async () => vector(1, 0) },
+  );
+  assert.ok(search_id);
+  const brains = await listBrains({}, { pool });
+  const details = result.brain
+    ? await getBrain({ brain_id: result.brain.id }, { pool })
+    : null;
+  return { ...result, brains: brains.brains, details };
+}
+
+async function inspectMergeHistory(owner: Client) {
+  return (
+    await owner.query(`SELECT m.id,m.run_id,m.result_note_id,m.representative_note_id,
+    n.text, e.embedding::text AS vector, e.model_id,e.model_revision,e.pooling,
+    ARRAY(SELECT input_note_id FROM engram.merge_inputs i WHERE i.merge_id=m.id ORDER BY 1) AS inputs,
+    ARRAY(SELECT source_id FROM engram.note_provenance WHERE note_id=m.result_note_id ORDER BY 1) AS sources
+    FROM engram.merges m JOIN engram.memory_notes n ON n.id=m.result_note_id
+    JOIN engram.embeddings e ON e.note_id=n.id AND e.is_active ORDER BY m.id`)
+  ).rows;
 }
 
 type Request = { action: string; id: string };
@@ -166,6 +287,50 @@ async function handleFixtureRequest(
       return true;
     case 'add':
       return seedDreamFixture(pool);
+    case 'seed':
+      return seedMergeFixture(pool, owner, id);
+    case 'import':
+      return importFixture(pool);
+    case 'correct':
+      return importFixture(pool, id);
+    case 'importCount':
+      return (await readImportResult(pool, id)).noteCount;
+    case 'search':
+      return captureMergeSearch(pool, id === 'None' ? undefined : id);
+    case 'history':
+      return inspectMergeHistory(owner);
+    case 'log':
+      return (
+        await owner.query(
+          `SELECT l.id,l.tokens_returned,l.whole_library_tokens::int,
+        l.searched_brain_tokens::int,i.rank,i.note_id
+        FROM engram.retrieval_logs l JOIN engram.retrieval_log_items i ON i.retrieval_id=l.id
+        WHERE i.note_id=$1 ORDER BY l.id`,
+          [id],
+        )
+      ).rows;
+    case 'originals':
+      return (
+        await owner.query(`SELECT n.*,e.embedding::text AS vector,e.model_id,e.model_revision,e.pooling,
+        p.source_id,p.chunk_id,p.span_start_byte,p.span_end_byte,b.brain_id
+        FROM engram.memory_notes n JOIN engram.embeddings e ON e.note_id=n.id
+        JOIN engram.note_provenance p USING(note_id) JOIN engram.note_brain_memberships b USING(note_id)
+        WHERE n.creation_method<>'merged' ORDER BY n.id,p.chunk_id`)
+      ).rows;
+    case 'flag':
+      await owner.query(
+        "INSERT INTO engram.contradictions(left_note_id,right_note_id,rationale) VALUES ($1,$2,'Fixture')",
+        id.split(',').sort(),
+      );
+      return true;
+    case 'share': {
+      const [a, b] = id.split(',');
+      await owner.query(
+        'INSERT INTO engram.note_provenance SELECT $1,source_id,chunk_id,span_start_byte,span_end_byte FROM engram.note_provenance WHERE note_id=$2',
+        [a, b],
+      );
+      return true;
+    }
     case 'retire':
       return retireSource(
         { sourceId: id, reason: 'Fixture retirement' },
@@ -207,6 +372,19 @@ async function handleFixtureRequest(
   }
 }
 
+function fakeClaimVerdict(prompt: string, mode: string) {
+  if (mode === 'timeout')
+    throw new DOMException('Synthetic timeout', 'TimeoutError');
+  if (mode === 'invalid') return { verdict: 'maybe' };
+  if (mode === 'reject') return { verdict: 'unrelated' };
+  if (prompt === 'synthetic') return { verdict: 'equivalent' };
+  const claims = JSON.parse(prompt) as string[];
+  assert.equal(claims.length, 2);
+  return {
+    verdict: claims.includes(variants.qualified) ? 'unrelated' : 'equivalent',
+  };
+}
+
 async function runDreamPytest(pool: Pool, owner: Client, url: string) {
   const cwd = new URL('../../workers/dream/', import.meta.url);
   const python = fileURLToPath(
@@ -231,18 +409,21 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
   const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
   const reply = (data: unknown) =>
     child.stdin.write(JSON.stringify(data) + '\n');
+  let mode = 'normal';
+  let calls = 0;
   try {
     reply({ url, model: embeddingModel });
     for await (const line of lines) {
       if (line.startsWith('{"type": "generate"')) {
         const request = JSON.parse(line);
+        if (request.operation === 'claim_check') calls++;
         reply(
           await handleProviderRequest(request, () => ({
             async generate({ validate }) {
               const value =
                 request.operation === 'label'
                   ? { label: 'Outreach' }
-                  : { verdict: 'equivalent' };
+                  : fakeClaimVerdict(request.prompt, mode);
               return {
                 provider: 'fixture',
                 model: 'fixture',
@@ -252,9 +433,14 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
           })),
         );
       } else if (line.startsWith('@@fixture ')) {
-        reply(
-          await handleFixtureRequest(JSON.parse(line.slice(10)), pool, owner),
-        );
+        const request: Request = JSON.parse(line.slice(10));
+        if (request.action === 'reset' || request.action === 'mode') {
+          mode = request.action === 'reset' ? 'normal' : request.id;
+          calls = 0;
+        }
+        if (request.action === 'mode' || request.action === 'calls')
+          reply(calls);
+        else reply(await handleFixtureRequest(request, pool, owner));
       } else if (line) console.log(line.replaceAll(url, '[fixture]'));
     }
     assert.equal(await finished, 0, 'Dream storage pytest failed');
@@ -270,7 +456,7 @@ export async function verifyDreamRunner(
   url: string,
 ) {
   await verifyDreamGrants(pool, owner);
-  await seedDreamFixture(pool);
+  // The upgrade fixture already contains a published T13 note.
   const result = await runDreamCli([], {
     ...workerEnvironment(process.env),
     DATABASE_URL: url,

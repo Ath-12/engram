@@ -477,3 +477,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Draft PR #23](https://github.com/Ath-12/engram/pull/23), reviewed at [a1b6de8](https://github.com/Ath-12/engram/commit/a1b6de837c089e3b878cb0745d21bc7e27e24b09) against `ba9a584`. [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48897053477).
 - My judgement:
 - Screenshot: [Windows dream path leak](screenshots/2026-12-12_review_dream-path-leak.png) · [Real-library dream runs](screenshots/2026-12-12_test_real-library-dream.png)
+
+## 2026-12-12 — T14 duplicate merges and lineage
+
+- Date: 2026-12-12
+- Stage: Build
+- Title: Publish duplicate merges with reversible lineage
+- Model / effort: gpt-6.3-astra / high
+- Why: Retrieve repeated advice once while keeping each source inspectable and restoring independently supported originals when a source retires.
+- Codex features used: Plan Mode, GitHub comparison, source inspection, PowerShell, Git, Vitest, pytest and disposable PostgreSQL 17 with pgvector.
+- What was asked: Extend T13 with stored-vector candidates, provider-confirmed equivalence, preserved originals and immediate retirement handling. Prove repeat runs, qualifiers, provider failures, search, both token baselines and snapshot behavior using synthetic fixtures.
+- What was produced: Migration `0009` publishes same-brain groups through the restricted dream role. Every new pair needs matching scope, conditions and advice. The result copies the lowest-UUID original's wording and stored vector and unions distinct citations. A sorted-input fingerprint reuses an existing result. Retirement and correction immediately withdraw affected results while T13's all-citations rule continues to govern each original. Search resolves manual locators and existing flags through active lineage. Import counts exclude derived notes.
+- Calibration: The 0.90 cosine similarity threshold is provisional and untested on real notes. The worker defines it once as `MERGE_COSINE_THRESHOLD`.
+- Regression evidence: Before implementation, the fixture published both duplicates, skipped the qualifier check and reported success in the timeout and invalid-verdict cases. The updated tests verify that either provider failure preserves the previous publication and all previously searchable originals with their citations. Further failing tests exposed lost manual locators, missing flags, inflated import counts and reuse of an inactive result. The final suite covers those cases, later group extensions, competing runs, rollback, expiry, unchanged retrieval logs and retirement of either contributor.
+- Verification: Local `pnpm lint`, `pnpm test` and `pnpm test:storage` passed, including 22 worker unit tests and 31 dream storage tests. Fresh migrations, the populated `0008` upgrade without another bootstrap, role checks and frozen search parity passed. Synthetic recall@5 was 0.5 with 1/1 empty cases passing. No private P4 evaluation, real provider calls or Neon operations. The venv, caches and Docker disk were on E:.
+- Commits / PR: Local commit `feat(dream): publish duplicate merges with reversible lineage` on `codex/engram-merges`, based on [1ed9989](https://github.com/Ath-12/engram/commit/1ed99891237c412ccd3fe7e7f6da3ef49251510f). No push or PR.
+- My judgement:
+- Screenshot:

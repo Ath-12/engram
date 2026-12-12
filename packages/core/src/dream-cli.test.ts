@@ -77,6 +77,10 @@ test.each([
   const fake = (data: unknown): LlmProvider => ({
     async generate<T>({ validate, messages }: GenerateRequest<T>) {
       expect(messages[1].content).toBe('synthetic');
+      if (operation === 'claim_check') {
+        expect(messages[0].content).toMatch(/scope, conditions and advice/);
+        expect(messages[0].content).toContain('first-time outreach');
+      }
       return { provider: 'fake', model: 'fake', value: validate(data) };
     },
   });
@@ -88,6 +92,25 @@ test.each([
     await handleProviderRequest(request, () => fake({ bad: marker })),
   ).toEqual({ error: 'provider_failed' });
 });
+test.each(['invalid', 'timeout'])(
+  'claim check fails safely on %s',
+  async (mode) => {
+    const request = { operation: 'claim_check', prompt: 'synthetic' };
+    expect(
+      await handleProviderRequest(request, () => ({
+        async generate({ validate }) {
+          if (mode === 'timeout')
+            throw new DOMException(marker, 'TimeoutError');
+          return {
+            provider: 'fake',
+            model: 'fake',
+            value: validate({ verdict: marker }),
+          };
+        },
+      })),
+    ).toEqual({ error: 'provider_failed' });
+  },
+);
 test('malformed request never initializes a provider', async () => {
   const provider = vi.fn();
   expect(await handleProviderRequest({ operation: marker }, provider)).toEqual({

@@ -139,17 +139,30 @@ export async function loadResultEvidence(
   brainId: string,
 ) {
   const { rows } = await db.query<Evidence>(
-    `WITH ${eligible}, flags AS (
+    `WITH ${eligible}, lineage AS (
+    SELECT input_note_id,result_note_id FROM engram.active_merge_inputs
+  ), visible_flags AS (
+    SELECT f.id,f.rationale,
+      coalesce(l.result_note_id,f.left_note_id) AS left_note_id,
+      coalesce(r.result_note_id,f.right_note_id) AS right_note_id
+    FROM engram.contradictions f
+    LEFT JOIN lineage l ON l.input_note_id=f.left_note_id
+    LEFT JOIN lineage r ON r.input_note_id=f.right_note_id
+    WHERE f.status='open'
+  ), flags AS (
     SELECT f.id,hit.note_id,f.rationale,other.note_id AS other_id FROM unnest($4::uuid[]) hit(note_id)
-    JOIN engram.contradictions f ON f.status='open' AND hit.note_id IN (f.left_note_id,f.right_note_id)
-    LEFT JOIN eligible other ON other.brain_id=$5 AND other.note_id=
+    JOIN visible_flags f ON hit.note_id IN (f.left_note_id,f.right_note_id)
+    LEFT JOIN eligible other ON other.brain_id=$5 AND other.note_id<>hit.note_id AND other.note_id=
       CASE WHEN hit.note_id=f.left_note_id THEN f.right_note_id ELSE f.left_note_id END
   ), refs AS (
     SELECT r.note_id,jsonb_agg(jsonb_build_object('source_id',r.source_id,'source_label',r.display_label,
       'chunk_id',r.chunk_id,'locator',jsonb_strip_nulls(jsonb_build_object('ordinal',r.ordinal,
       'start_byte',r.span_start_byte,'end_byte',r.span_end_byte,'heading',r.heading,'start_ms',r.start_ms,
       'end_ms',r.end_ms,'manual_locator',mr.locator))) ORDER BY r.source_id,r.ordinal,r.span_start_byte,r.span_end_byte) AS citations
-    FROM active_refs r LEFT JOIN engram.manual_requests mr ON mr.note_id=r.note_id AND mr.chunk_id=r.chunk_id
+    FROM active_refs r LEFT JOIN engram.manual_requests mr ON mr.source_id=r.source_id AND mr.chunk_id=r.chunk_id
+      AND (mr.note_id=r.note_id OR EXISTS (
+        SELECT FROM lineage l WHERE l.result_note_id=r.note_id AND l.input_note_id=mr.note_id
+      ))
     WHERE r.note_id=ANY($4) OR r.note_id IN (SELECT other_id FROM flags) GROUP BY r.note_id
   )
   SELECT r.note_id AS id,r.citations AS source_references,coalesce((

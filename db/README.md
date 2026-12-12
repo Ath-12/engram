@@ -38,7 +38,32 @@ inside every transaction. Its grants are:
   static SQL, a fixed search path and owner permissions. Only the dream role
   receives runtime execution privileges.
 
-Search gains select on `note_refs_with_state` and `eligible_note_vectors`.
+### Upgrade from 0008 to 0009
+
+An installation through `0008` already has the required roles. No bootstrap
+rerun or credential change is needed. Finish any running T13 worker, then
+apply `0009_duplicate_merges.sql` through the usual migration runner before
+deploying the updated search and worker. The return columns of
+`read_dream_input` and the staging payload change together.
+
+The worker invokes the owner-defined publication function under
+`engram_dream`. Only the function writes derived notes, copied vectors,
+provenance, live memberships, lineage and the published snapshot. The
+worker receives read access to `merges` and `merge_inputs` and retains its
+function grants. Inspect the original IDs for every historical result with
+the pooled app login using this read-only transaction.
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL ROLE engram_dream;
+SELECT m.run_id, m.result_note_id, m.representative_note_id, i.input_note_id
+FROM engram.merges m JOIN engram.merge_inputs i ON i.merge_id = m.id
+ORDER BY m.run_id, m.result_note_id, i.input_note_id;
+COMMIT;
+```
+
+Search reads `note_refs_with_state`, `eligible_note_vectors` and the new
+`active_merge_inputs` mapping for citations and existing contradiction flags.
 The app login retains its ingest grants. The role switch limits operations
 within the worker transaction. Both roles use the same login, so this does
 not isolate processes that share that credential.

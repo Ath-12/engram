@@ -1,5 +1,6 @@
 """The parent owns the isolated fixture. Python only gets the app connection."""
 import json
+from dataclasses import replace
 import sys
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -138,6 +139,7 @@ def test_retirement_during_run(db):
     retired = fixture_client("add")
     survivor = fixture_client("add")
     prior = run_dream(db, 384)
+    assert prior.published_count == 1
     pending = stage(db)
     fixture_client("retire", retired["sourceId"])
     expected = (prior.id, [(UUID(survivor["noteId"]), UUID(survivor["brainId"]))])
@@ -226,3 +228,241 @@ def test_worker_role_is_restricted(db):
         )
         with pytest.raises(psycopg.errors.InsufficientPrivilege), conn.transaction():
             conn.execute("UPDATE engram.library_state SET revision=revision+1")
+
+
+def seed(*kinds):
+    return [fixture_client("seed", kind) for kind in kinds]
+
+
+def ids(result):
+    return sorted(n["id"] for n in result["notes"])
+
+
+@pytest.mark.parametrize("mode", ["timeout", "invalid"])
+def test_provider_failure_preserves_previous_publication(db, mode):
+    a, b = seed("a", "b")
+    fixture_client("mode", "reject")
+    assert run_dream(db, 384).published_count == 2
+    published = read_publication(db)
+    before = fixture_client("search")
+    assert ids(before) == sorted([a["noteId"], b["noteId"]])
+    fixture_client("mode", mode)
+    failed = run_dream(db, 384)
+    assert failed.status == "failed" and failed.published_count == 0
+    assert fixture_client("calls") == 1
+    assert read_publication(db) == published
+    assert fixture_client("search") == before
+    assert fixture_client("history") == []
+
+
+def test_merge_twice(db):
+    a, b = seed("a", "b")
+    originals = fixture_client("originals")
+    first = run_dream(db, 384)
+    assert (first.input_count, first.staged_count, first.published_count) == (2, 2, 1)
+    history = fixture_client("history")
+    result = fixture_client("search")
+    second = run_dream(db, 384)
+    assert second.id != first.id and second.status == "succeeded"
+    assert second.published_count == 1 and fixture_client("calls") == 1
+    assert fixture_client("originals") == originals
+    assert fixture_client("history") == history
+    assert fixture_client("search") == result
+    merge, = history
+    assert merge["run_id"] == str(first.id)
+    assert merge["inputs"] == sorted([a["noteId"], b["noteId"]])
+    assert merge["representative_note_id"] == originals[0]["id"]
+    for field in ("text", "vector", "model_id", "model_revision", "pooling"):
+        assert merge[field] == originals[0][field]
+    assert merge["sources"] == sorted([a["sourceId"], b["sourceId"]])
+    assert read_publication(db) == (second.id, [(UUID(merge["result_note_id"]), UUID(a["brainId"]))])
+
+
+def test_qualifier_difference(db):
+    a, b = seed("a", "qualified")
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("calls") == 1
+    assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
+
+
+def test_extend_merge(db):
+    a, b = seed("a", "b")
+    first = run_dream(db, 384)
+    old, = fixture_client("history")
+    c, = seed("c")
+    assert ids(fixture_client("search")) == sorted([old["result_note_id"], c["noteId"]])
+    assert len(read_publication(db)[1]) == 1
+    assert run_dream(db, 384).published_count == 1
+    assert fixture_client("calls") == 3
+    history = fixture_client("history")
+    history.remove(old)
+    extended, = history
+    assert extended["inputs"] == sorted(n["noteId"] for n in (a, b, c))
+    assert ids(fixture_client("search")) == [extended["result_note_id"]]
+    with db.transaction() as conn:
+        assert conn.execute("SELECT note_id FROM engram.dream_memberships WHERE run_id=%s",
+                            (first.id,)).fetchall() == [(UUID(old["result_note_id"]),)]
+    fixture_client("retire", c["sourceId"])
+    assert ids(fixture_client("search")) == old["inputs"]
+    assert run_dream(db, 384).published_count == 1
+    assert ids(fixture_client("search")) == [old["result_note_id"]]
+    assert len(fixture_client("history")) == 2
+
+
+def assert_proof(result, library, brain):
+    assert result["proof"]["whole_library_baseline"]["tokens"] == library
+    assert result["proof"]["searched_brain_baseline"]["tokens"] == brain
+
+
+@pytest.mark.parametrize("retire_representative", [True, False])
+def test_retire_merge_input(db, retire_representative):
+    a, b, other = seed("a", "b", "other")
+    retired, kept = sorted([a, b], key=lambda n: n["noteId"], reverse=not retire_representative)
+    before = fixture_client("search", a["brainId"])
+    total = a["tokens"] + b["tokens"]
+    assert_proof(before, total + other["tokens"], total)
+    run = run_dream(db, 384)
+    assert run.published_count == 2 and fixture_client("calls") == 1
+    merged = fixture_client("search", a["brainId"])
+    assert_proof(merged, total + other["tokens"], total)
+    note, = merged["notes"]
+    assert note["id"] not in ids(before) and note["rank"] == 1
+    assert note["source_references"] == sorted(
+        [n["source_references"][0] for n in before["notes"]], key=lambda r: r["source_id"])
+    assert merged["details"]["notes"][0]["source_references"] == note["source_references"]
+    assert [n["searchable_note_count"] for n in merged["brains"]] == [1, 1]
+    assert merged["proof"]["tokens_returned"] != before["proof"]["tokens_returned"]
+    logs = fixture_client("log", note["id"])
+    entry, = logs
+    assert entry["tokens_returned"] == merged["proof"]["tokens_returned"]
+    assert entry["rank"] == 1 and entry["note_id"] == note["id"]
+    assert entry["whole_library_tokens"] == total + other["tokens"]
+    assert entry["searched_brain_tokens"] == total
+    # Check the current snapshot and the original citations before another run.
+    fixture_client("retire", retired["sourceId"])
+    restored = fixture_client("search", a["brainId"])
+    assert ids(restored) == [kept["noteId"]]
+    citation, = restored["notes"][0]["source_references"]
+    assert citation["source_id"] == kept["sourceId"]
+    assert citation["locator"]["manual_locator"] == kept["locator"]
+    assert_proof(restored, kept["tokens"] + other["tokens"], kept["tokens"])
+    expected = sorted((UUID(n["noteId"]), UUID(n["brainId"])) for n in (kept, other))
+    assert read_publication(db) == (run.id, expected)
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("search", a["brainId"]) == restored
+    assert fixture_client("log", note["id"]) == logs
+    assert len(fixture_client("history")) == 1
+
+
+def test_merge_lineage_and_mixed_support(db):
+    a, b = seed("a", "b")
+    fixture_client("share", a["noteId"] + "," + b["noteId"])
+    assert run_dream(db, 384).published_count == 1
+    assert len(fixture_client("search")["notes"][0]["source_references"]) == 2
+    fixture_client("retire", b["sourceId"])
+    assert fixture_client("search")["notes"] == []
+    assert read_publication(db)[1] == []
+
+
+def test_manual_locator_only_follows_its_own_lineage(db):
+    a, b, outside = seed("a", "b", "opposite")
+    fixture_client("share", a["noteId"] + "," + outside["noteId"])
+    assert run_dream(db, 384).published_count == 2
+    merge, = fixture_client("history")
+    note = next(n for n in fixture_client("search")["notes"] if n["id"] == merge["result_note_id"])
+    locators = {r["source_id"]: r["locator"].get("manual_locator") for r in note["source_references"]}
+    assert locators == {a["sourceId"]: a["locator"], b["sourceId"]: b["locator"], outside["sourceId"]: None}
+
+
+def test_merged_search_and_snapshot(db):
+    a, b, opposing = seed("a", "b", "opposite")
+    fixture_client("flag", b["noteId"] + "," + opposing["noteId"])
+    pending = stage(db)
+    before = fixture_client("search")
+    assert len(before["notes"]) == 3
+    with db.transaction() as conn:
+        conn.execute("SELECT engram.publish_dream_run(%s)", (pending,))
+        assert fixture_client("search") == before
+    after = fixture_client("search")
+    merge, = fixture_client("history")
+    merged_id = merge["result_note_id"]
+    assert ids(after) == sorted([merged_id, opposing["noteId"]])
+    assert ids(after) == [str(n) for n, _ in read_publication(db)[1]]
+    assert after["route"]["centroid_similarity"] != before["route"]["centroid_similarity"]
+    for note in after["notes"]:
+        flag, = note["open_contradictions"]
+        assert flag["other_claim"]["id"] == next(i for i in ids(after) if i != note["id"])
+    assert after["proof"]["whole_library_baseline"]["tokens"] == sum(
+        n["tokens"] for n in (a, b, opposing))
+
+
+def test_correction_withdraws_merge(db):
+    source = fixture_client("import")
+    kept, = seed("b")
+    assert run_dream(db, 384).published_count == 1
+    assert fixture_client("importCount", source["sourceId"]) == source["noteCount"] == 1
+    corrected = fixture_client("correct", source["sourceId"])
+    result = fixture_client("search")
+    assert kept["noteId"] in ids(result) and len(result["notes"]) == 2
+    assert sorted(r["source_id"] for n in result["notes"] for r in n["source_references"]) == sorted(
+        [kept["sourceId"], corrected["sourceId"]])
+    assert read_publication(db)[1] == [(UUID(kept["noteId"]), UUID(kept["brainId"]))]
+
+
+def test_stale_merge_publication(db):
+    first = run_dream(db, 384)
+    a, b = seed("a", "b")
+    pending = stage(db)
+    fixture_client("retire", a["sourceId"])
+    assert db.publish_run(pending).status == "stale"
+    assert read_publication(db) == (first.id, [])
+    assert fixture_client("history") == []
+    assert ids(fixture_client("search")) == [b["noteId"]]
+
+
+def test_merge_rollback(db):
+    first = run_dream(db, 384)
+    seed("a", "b")
+    before = fixture_client("search")
+    pending = stage(db)
+    with pytest.raises(psycopg.errors.DivisionByZero), db.transaction() as conn:
+        assert conn.execute("SELECT published_count FROM engram.publish_dream_run(%s)",
+                            (pending,)).fetchone() == (1,)
+        conn.execute("SELECT 1/0")
+    assert read_publication(db) == (first.id, [])
+    assert fixture_client("history") == []
+    assert fixture_client("search") == before
+
+
+def test_competing_and_expired_merge_runs(db):
+    seed("a", "b")
+    expired, older, newer = stage(db), stage(db), stage(db)
+    fixture_client("expire", expired)
+    assert db.publish_run(expired).status == "failed"
+    assert fixture_client("history") == []
+    assert db.publish_run(newer).published_count == 1
+    assert db.publish_run(older).status == "stale"
+    merge, = fixture_client("history")
+    assert merge["run_id"] == str(newer)
+    assert ids(fixture_client("search")) == [merge["result_note_id"]]
+
+
+def test_inactive_result_cannot_mask_originals_or_publish_again(db):
+    a, b = seed("a", "b")
+    prior = run_dream(db, 384)
+    merge, = fixture_client("history")
+    fixture_client("inactive", merge["result_note_id"])
+    assert ids(fixture_client("search")) == sorted([a["noteId"], b["noteId"]])
+    assert run_dream(db, 384).status == "failed"
+    assert read_publication(db)[0] == prior.id
+
+
+def test_invalid_merge_plan(db):
+    seed("a", "other")
+    run = db.start_run()
+    left, right = build_snapshot(db.read_vectors(run.id), 384)
+    with pytest.raises(psycopg.Error):
+        db.stage_memberships(run.id, [left, left])
+    with pytest.raises(psycopg.Error):
+        db.stage_memberships(run.id, [left, replace(right, representative_id=left.note_id)])
+    assert read_publication(db) == (None, [])
