@@ -4,12 +4,19 @@ import sys
 from typing import TextIO
 
 
+class AttemptBudgetExhausted(Exception):
+    pass
+
+
 def generate(operation: str, prompt: str, reader: TextIO = sys.stdin,
              writer: TextIO = sys.stdout) -> dict:
     request = {"type": "generate", "operation": operation, "prompt": prompt}
     print(json.dumps(request), file=writer, flush=True)
     try:
-        value = json.loads(reader.readline())["value"]
+        reply = json.loads(reader.readline())
+        if isinstance(reply, dict) and reply.get("error") == "attempt_budget_exhausted":
+            raise AttemptBudgetExhausted()
+        value = reply["value"]
         if isinstance(value, dict):
             return value
     except (ValueError, KeyError, TypeError):

@@ -51,13 +51,23 @@ test.each([
     read: 1,
     staged: 1,
     published: 0,
+    deferred: 5,
+    attempts: 42,
     error: marker,
   });
   expect(result).toEqual({
-    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0`,
+    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0 | deferred 5 | attempts 42`,
     code,
   });
-  for (const field of ['id', 'status', 'read', 'staged', 'published']) {
+  for (const field of [
+    'id',
+    'status',
+    'read',
+    'staged',
+    'published',
+    'deferred',
+    'attempts',
+  ]) {
     expect(() =>
       formatDreamSummary({
         id,
@@ -65,6 +75,8 @@ test.each([
         read: 1,
         staged: 1,
         published: 0,
+        deferred: 5,
+        attempts: 42,
         [field]: marker,
       }),
     ).toThrow();
@@ -188,3 +200,38 @@ test('real Python crash under child-process debugging exposes no paths', () => {
     rmSync(fixture, { recursive: true, force: true });
   }
 }, 15000);
+
+test('incompatible responses require entity fields and a bounded rationale', async () => {
+  const valid = {
+    verdict: 'incompatible',
+    left: 'Acorn',
+    right: 'Acorn',
+    left_condition: 'none stated',
+    right_condition: 'none stated',
+    rationale: 'Opposite advice.',
+  };
+  const request = {
+    operation: 'claim_check',
+    prompt: 'quoted synthetic claims',
+  };
+  const check = (data: unknown) =>
+    handleProviderRequest(request, () => ({
+      async generate({ messages, temperature, validate }) {
+        expect(temperature).toBe(0);
+        expect(messages[0].content).toContain('left_condition');
+        expect(messages[0].content).toContain('source labels');
+        return { provider: 'fake', model: 'fake', value: validate(data) };
+      },
+    }));
+  expect(await check(valid)).toEqual({ value: valid });
+  for (const invalid of [
+    { left: null },
+    { right: 1 },
+    { rationale: ' ' },
+    { rationale: 'x'.repeat(401) },
+  ]) {
+    expect(await check({ ...valid, ...invalid })).toEqual({
+      error: 'provider_failed',
+    });
+  }
+});

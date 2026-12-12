@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 def test_build_snapshot_preserves_memberships():
     row = Input(uuid4(), uuid4(), [0.0, 1.0], "One", None)
-    assert build_snapshot([row], 2) == [Membership(row.note_id, row.brain_id, None, row.note_id)]
+    assert build_snapshot([row], 2).memberships == [Membership(row.note_id, row.brain_id, None, row.note_id)]
 
 
 @pytest.mark.parametrize("values", [[0], [0, 0], [0, float("nan")], [float("inf"), 0]])
@@ -18,7 +18,7 @@ def test_rejects_invalid_vectors(values):
 
 
 def test_empty_snapshot():
-    assert build_snapshot([], 384) == []
+    assert build_snapshot([], 384).memberships == []
 
 
 def test_interruption_records_failure():

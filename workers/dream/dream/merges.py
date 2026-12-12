@@ -1,5 +1,4 @@
 """Group only mutually confirmed originals, never derived notes."""
-from functools import cache
 from hashlib import sha256
 from itertools import combinations, product
 import json
@@ -7,7 +6,6 @@ import math
 import re
 from uuid import UUID
 
-from . import bridge
 from .store import Input, PairKey
 
 
@@ -21,16 +19,16 @@ GENERIC_ENTITIES = {
 }
 
 
-def candidate_pairs(rows: list[Input]) -> list[tuple[UUID, UUID]]:
+def scored_candidates(rows: list[Input], threshold: float) -> list[tuple[float, UUID, UUID]]:
     norms = {r.note_id: math.hypot(*r.vector) for r in rows}
     scored = []
     for a, b in combinations(sorted(rows, key=lambda r: r.note_id), 2):
         if a.brain_id != b.brain_id:
             continue
         score = math.sumprod(a.vector, b.vector) / (norms[a.note_id] * norms[b.note_id])
-        if score >= MERGE_COSINE_THRESHOLD:
-            scored.append((-score, a.note_id, b.note_id))
-    return [(a, b) for _, a, b in sorted(scored)]
+        if score >= threshold:
+            scored.append((score, a.note_id, b.note_id))
+    return sorted(scored, key=lambda pair: (-pair[0], pair[1], pair[2]))
 
 
 def same_sources(left: Input, right: Input) -> bool:
@@ -49,36 +47,16 @@ def claim_check_prompt(left: Input, right: Input) -> str:
     })
 
 
-def claim_is_equivalent(prompt: str) -> bool:
-    reply = bridge.generate("claim_check", prompt)
-    verdict = reply.get("verdict")
-    if verdict not in ("equivalent", "incompatible", "unrelated"):
-        raise RuntimeError("Invalid claim verdict")
-    return verdict == "equivalent"
-
-
-def grounded_entity(value: object, note: Input) -> str | None:
+def grounded_entity(value: object, note: Input, *, verbatim: bool = False) -> str | None:
     if not isinstance(value, str):
         return None
-    quote = value.strip()
+    quote = value if verbatim else value.strip()
     normalized = " ".join(quote.casefold().split()).strip(" .,!?:;'\"")
     if not normalized or normalized in GENERIC_ENTITIES:
         return None
-    if not re.search(r"(?<!\w)" + re.escape(quote) + r"(?!\w)", note.text, re.IGNORECASE):
+    if not re.search(r"(?<!\w)" + re.escape(quote) + r"(?!\w)", note.text, 0 if verbatim else re.IGNORECASE):
         return None
     return normalized
-
-
-def confirm_equivalent(left: Input, right: Input) -> bool:
-    prompt = claim_check_prompt(left, right)
-    if not claim_is_equivalent(prompt):
-        return False
-    if not same_sources(left, right):
-        grounded = bridge.generate("entity_grounding", prompt)
-        left_entity = grounded_entity(grounded.get("left"), left)
-        if left_entity is None or left_entity != grounded_entity(grounded.get("right"), right):
-            return False
-    return claim_is_equivalent(prompt)
 
 
 def pair_key(left: Input, right: Input) -> PairKey:
@@ -88,32 +66,15 @@ def pair_key(left: Input, right: Input) -> PairKey:
     return ordered[0].note_id, ordered[1].note_id, digest
 
 
-def build_merge_groups(rows: list[Input], cached: dict[PairKey, bool] | None = None,
-                       decided: dict[PairKey, bool] | None = None) -> dict[UUID, UUID]:
-    """Rebuild groups from the same ordered candidates and versioned pair verdicts."""
-    cached = {} if cached is None else cached
-    decided = {} if decided is None else decided
+def build_merge_groups(rows: list[Input], pairs: list[tuple[UUID, UUID]]) -> dict[UUID, UUID]:
+    """A deferred or unconfirmed edge cannot join two groups."""
     groups = {row.note_id: {row.note_id} for row in rows}
-    notes = {row.note_id: row for row in rows}
-
-    pairs = candidate_pairs(rows)
-    candidates = set(pairs)
-
-    @cache
-    def matches(a: UUID, b: UUID) -> bool:
-        if (a, b) not in candidates:
-            return False
-        key = pair_key(notes[a], notes[b])
-        if key in cached:
-            return cached[key]
-        decided[key] = confirm_equivalent(notes[a], notes[b])
-        return decided[key]
-
+    confirmed = set(pairs)
     for a, b in pairs:
         left, right = groups[a], groups[b]
         if left is right:
             continue
-        if all(matches(min(x, y), max(x, y))
+        if all((min(x, y), max(x, y)) in confirmed
                for x, y in product(sorted(left), sorted(right))):
             left.update(right)
             for note in right:

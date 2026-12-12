@@ -7,10 +7,24 @@ from uuid import UUID
 import pytest
 
 from dream.merges import (
-    MERGE_COSINE_THRESHOLD, build_merge_groups, candidate_pairs, claim_check_prompt,
-    confirm_equivalent, grounded_entity, pair_key,
+    MERGE_COSINE_THRESHOLD, scored_candidates, claim_check_prompt,
+    grounded_entity, pair_key,
 )
-from dream.store import Input
+from dream.contradictions import classify_pair
+from dream.runner import build_snapshot
+from dream.store import Input, PairVerdict
+
+
+def candidate_pairs(rows):
+    return [(a, b) for _, a, b in scored_candidates(rows, MERGE_COSINE_THRESHOLD)]
+
+
+def representatives(rows, cached=None):
+    return {m.note_id: m.representative_id for m in build_snapshot(rows, 2, cached).memberships}
+
+
+def confirm_equivalent(a, b):
+    return classify_pair(a, b).verdict == "equivalent"
 
 
 def row(n, cosine=1, brain=10, group=None):
@@ -59,32 +73,32 @@ def test_requires_complete_equivalence(monkeypatch):
 
     def check(a, b):
         calls.append((a.text, b.text))
-        return (a.text, b.text) != ("1", "3")
+        return PairVerdict("unrelated" if (a.text, b.text) == ("1", "3") else "equivalent")
 
-    monkeypatch.setattr("dream.merges.confirm_equivalent", check)
+    monkeypatch.setattr("dream.contradictions.classify_pair", check)
     a, b, c = row(1), row(2), row(3)
-    assert build_merge_groups([c, b, a]) == {
+    assert representatives([c, b, a]) == {
         a.note_id: a.note_id, b.note_id: a.note_id, c.note_id: c.note_id,
     }
     assert calls.count(("1", "3")) == 1
 
 
 def test_deterministic_groups(monkeypatch):
-    monkeypatch.setattr("dream.merges.confirm_equivalent", Mock(return_value=True))
+    monkeypatch.setattr("dream.contradictions.classify_pair", Mock(return_value=PairVerdict("equivalent")))
     rows = [row(3), row(2), row(1)]
-    assert build_merge_groups(rows) == build_merge_groups(rows[::-1]) == {
+    assert representatives(rows) == representatives(rows[::-1]) == {
         r.note_id: UUID(int=1) for r in rows
     }
 
 
 def test_cached_group_skips_provider_and_extends(monkeypatch):
-    fake = Mock(return_value=True)
-    monkeypatch.setattr("dream.merges.confirm_equivalent", fake)
+    fake = Mock(return_value=PairVerdict("equivalent"))
+    monkeypatch.setattr("dream.contradictions.classify_pair", fake)
     group = [row(2, group=9), row(3, group=9)]
-    cached = {pair_key(*group): True}
-    assert set(build_merge_groups(group, cached).values()) == {UUID(int=2)}
+    cached = {pair_key(*group): PairVerdict("equivalent")}
+    assert set(representatives(group, cached).values()) == {UUID(int=2)}
     fake.assert_not_called()
-    assert set(build_merge_groups([*group, row(1)], cached).values()) == {UUID(int=1)}
+    assert set(representatives([*group, row(1)], cached).values()) == {UUID(int=1)}
     assert {tuple(note.text for note in call.args) for call in fake.call_args_list} == {
         ("1", "2"), ("1", "3")
     }

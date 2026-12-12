@@ -288,6 +288,54 @@ async function verifyLifecycleVisibility(
   );
 }
 
+export async function verifyContradictionVisibility(
+  url: string,
+  brain_id: string,
+  pool: Pool,
+) {
+  const directory = await mkdtemp(
+    fileURLToPath(new URL('.cache/mcp-contradictions-', repo)),
+  );
+  try {
+    const { client } = await connectClient(url, directory);
+    try {
+      const result = schemas.search_memory.output.parse(
+        await call(client, 'search_memory', {
+          query: 'subject line',
+          brain_id,
+        }),
+      );
+      assert.equal(result.notes.length, 2);
+      const flags = result.notes.map((note, index) => {
+        const other = result.notes[1 - index];
+        assert.equal(note.open_contradictions.length, 1);
+        const flag = note.open_contradictions[0];
+        assert.ok('other_claim' in flag);
+        assert.deepEqual(flag.other_claim, {
+          id: other.id,
+          text: other.text,
+          source_references: other.source_references,
+        });
+        return flag;
+      });
+      assert.equal(flags[0].id, flags[1].id);
+      // The output schema reorders citation keys. The proof covers the original
+      // core projection, independently counted in the Python storage test.
+      const direct = await searchMemory(
+        { query: 'subject line', brain_id },
+        { pool, embed: fixtureEmbed },
+      );
+      assert.deepEqual(result.notes, direct.notes);
+      assert.deepEqual(result.proof, direct.proof);
+      return flags[0].id;
+    } finally {
+      await client.close();
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
   const directory = await mkdtemp(fileURLToPath(new URL('.cache/mcp-', repo)));
   const root = join(directory, 'import');

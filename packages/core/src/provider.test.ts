@@ -926,3 +926,58 @@ test.each(['', '0', '-1', '1.5', '1e3', '16777217'])(
     expect(https.request).not.toHaveBeenCalled();
   },
 );
+
+test('a shared attempt guard stops retries and fallback before sending another request', async () => {
+  const unavailable = await startFakeProvider((res) => {
+    res.writeHead(503).end();
+  });
+  const fallback = await startFakeProvider();
+  let attempts = 0;
+  const exhausted = new Error('fixture budget exhausted');
+  const provider = createLlmProvider(
+    {
+      LLM_PROVIDERS: 'first,second',
+      FIRST_BASE_URL: unavailable.origin,
+      FIRST_MODEL: 'test',
+      SECOND_BASE_URL: fallback.origin,
+      SECOND_MODEL: 'test',
+    },
+    {
+      beforeAttempt: () => {
+        if (attempts === 3) throw exhausted;
+        attempts++;
+      },
+    },
+  );
+  await expect(provider.generate(request)).rejects.toBe(exhausted);
+  expect(unavailable.requests).toHaveLength(3);
+  expect(fallback.requests).toHaveLength(0);
+});
+
+test('the configured provider cap prevents a third fallback', async () => {
+  const first = await startFakeProvider((res) => {
+    res.writeHead(410).end();
+  });
+  const second = await startFakeProvider((res) => {
+    res.writeHead(410).end();
+  });
+  const third = await startFakeProvider();
+  const provider = createLlmProvider(
+    {
+      LLM_PROVIDERS: 'first,second,third',
+      FIRST_BASE_URL: first.origin,
+      FIRST_MODEL: 'test',
+      SECOND_BASE_URL: second.origin,
+      SECOND_MODEL: 'test',
+      THIRD_BASE_URL: third.origin,
+      THIRD_MODEL: 'test',
+    },
+    { maxProviders: 2 },
+  );
+  await expect(provider.generate(request)).rejects.toBeInstanceOf(
+    LlmProviderError,
+  );
+  expect(first.requests).toHaveLength(1);
+  expect(second.requests).toHaveLength(1);
+  expect(third.requests).toHaveLength(0);
+});

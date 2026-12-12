@@ -85,6 +85,23 @@ codes and recovery. Verify locally with `pnpm test:storage`. Setting
 `ENGRAM_EXPLAIN_SEARCH=1` also reports synthetic routing and candidate
 query plans and warm timings.
 
+### Upgrade from 0012 to 0013
+
+An installation through `0012` already has the runtime roles. No bootstrap
+rerun is needed. Finish running workers, apply `0013_contradictions.sql`
+via the migration runner, then use the updated worker and core together.
+The migration marks pending legacy runs stale. Policy 3 rechecks eligible
+pairs in batches because a policy 2 rejection did not distinguish disagreement
+from unrelated claims.
+
+Only `engram_dream` can execute the staging and publication functions at
+runtime. The latter inserts ordered original pairs into `contradictions`
+and preserves any existing detection or resolution. The app and search
+roles can read `visible_contradictions`. Only `engram_app` can execute
+`resolve_contradiction(uuid,text)` at runtime. It updates an open flag
+once with its reason and timestamp. No runtime role has direct write
+access to the flag table.
+
 ## Source history
 
 An installation already through migration `0006` can apply `0007` using the existing migration owner. The existing bootstrap provisions both runtime roles. Migration `0007` grants `engram_app` select and insert on the retirement record, with inserts limited to the source ID and reason. It grants `engram_search` read access to the source ID for eligibility checks.

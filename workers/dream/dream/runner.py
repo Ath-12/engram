@@ -1,7 +1,9 @@
+from dataclasses import dataclass
 import math
 
-from .merges import build_merge_groups
-from .store import CLAIM_POLICY_VERSION, Input, Membership, PairKey, Run, Store
+from .contradictions import CONTRADICTION_COSINE_THRESHOLD, classify_candidates
+from .merges import MERGE_COSINE_THRESHOLD, build_merge_groups, scored_candidates
+from .store import CLAIM_POLICY_VERSION, Input, Membership, PairKey, PairVerdict, Run, Store
 
 
 def validate_vector(vector: list[float], dimensions: int):
@@ -9,14 +11,26 @@ def validate_vector(vector: list[float], dimensions: int):
         raise ValueError("Invalid stored vector")
 
 
+@dataclass(frozen=True)
+class Snapshot:
+    memberships: list[Membership]
+    decisions: dict[PairKey, PairVerdict]
+    deferred_count: int
+
+
 def build_snapshot(rows: list[Input], dimensions: int,
-                   cached: dict[PairKey, bool] | None = None,
-                   decided: dict[PairKey, bool] | None = None) -> list[Membership]:
+                   cached: dict[PairKey, PairVerdict] | None = None) -> Snapshot:
     for row in rows:
         validate_vector(row.vector, dimensions)
-    representatives = build_merge_groups(rows, cached, decided)
-    return [Membership(r.note_id, r.brain_id, r.merge_id, representatives[r.note_id])
-            for r in rows]
+    candidates = scored_candidates(rows, CONTRADICTION_COSINE_THRESHOLD)
+    equivalent, decisions, deferred = classify_candidates(
+        ((a, b) for _, a, b in candidates), {r.note_id: r for r in rows}, cached or {})
+    merge_pairs = [(a, b) for score, a, b in candidates
+                   if score >= MERGE_COSINE_THRESHOLD and (a, b) in equivalent]
+    representatives = build_merge_groups(rows, merge_pairs)
+    memberships = [Membership(r.note_id, r.brain_id, r.merge_id, representatives[r.note_id])
+                   for r in rows]
+    return Snapshot(memberships, decisions, deferred)
 
 
 def run_dream(store: Store, dimensions: int) -> Run:
@@ -25,9 +39,8 @@ def run_dream(store: Store, dimensions: int) -> Run:
     try:
         inputs = store.read_vectors(run.id)
         cached = store.read_pair_verdicts(inputs, CLAIM_POLICY_VERSION)
-        decided = {}
-        snapshot = build_snapshot(inputs, dimensions, cached, decided)
-        store.stage_memberships(run.id, snapshot, decided)
+        snapshot = build_snapshot(inputs, dimensions, cached)
+        store.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count)
         return store.publish_run(run.id)
     except KeyboardInterrupt:
         return store.fail_run(run.id, "interrupted")

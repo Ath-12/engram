@@ -11,7 +11,7 @@ import pytest
 from dream.bridge import generate
 from dream.runner import build_snapshot, run_dream
 from dream.merges import pair_key
-from dream.store import CLAIM_POLICY_VERSION, Store
+from dream.store import CLAIM_POLICY_VERSION, Store, PairVerdict
 
 
 def fixture_client(action, target=None):
@@ -55,9 +55,8 @@ def read_run(db, run_id):
 def stage(db):
     run = db.start_run()
     rows = db.read_vectors(run.id)
-    decided = {}
-    snapshot = build_snapshot(rows, 384, db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION), decided)
-    db.stage_memberships(run.id, snapshot, decided)
+    snapshot = build_snapshot(rows, 384, db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION))
+    db.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count)
     return run.id
 
 
@@ -78,7 +77,7 @@ def test_reads_stored_vectors(db):
     assert rows[0].vector == [0.6, 0.8] + [0] * 382
     assert str(rows[0].note_id) == note["noteId"]
     assert str(rows[0].brain_id) == note["brainId"]
-    db.stage_memberships(run_id, build_snapshot(rows, 384))
+    db.stage_memberships(run_id, build_snapshot(rows, 384).memberships)
     db.publish_run(run_id)
     assert read_publication(db) == (run_id, [(rows[0].note_id, rows[0].brain_id)])
     assert db.read_vectors(db.start_run().id) == rows
@@ -350,7 +349,7 @@ def test_rejected_legacy_merge_restores_searchable_originals(db, subject):
     a, b = seed(subject + "-a", subject + "-b")
     run = db.start_run()
     rows = db.read_vectors(run.id)
-    db.stage_memberships(run.id, build_snapshot(rows, 384, {pair_key(*rows): True}))
+    db.stage_memberships(run.id, build_snapshot(rows, 384, {pair_key(*rows): PairVerdict("equivalent")}).memberships)
     assert db.publish_run(run.id).published_count == 1
     merged, = fixture_client("history")
     assert ids(fixture_client("search")) == [merged["result_note_id"]]
@@ -617,9 +616,179 @@ def test_inactive_result_cannot_mask_originals_or_publish_again(db):
 def test_invalid_merge_plan(db):
     seed("a", "other")
     run = db.start_run()
-    left, right = build_snapshot(db.read_vectors(run.id), 384)
+    left, right = build_snapshot(db.read_vectors(run.id), 384).memberships
     with pytest.raises(psycopg.Error):
         db.stage_memberships(run.id, [left, left])
     with pytest.raises(psycopg.Error):
         db.stage_memberships(run.id, [left, replace(right, representative_id=left.note_id)])
     assert read_publication(db) == (None, [])
+
+
+def test_budget_defers_without_deciding_and_resumes(db):
+    # Ten equal vectors give 45 pairs. Identical scores break ties by UUID.
+    notes = sorted(n["noteId"] for n in seed(*(["a"] * 10)))
+    fixture_client("mode", "reject")
+    first = run_dream(db, 384)
+    assert first.status == "succeeded" and first.published_count == 10
+    assert fixture_client("calls") == 40
+    assert first.deferred_count == 5
+    assert ids(fixture_client("search")) == notes
+    assert not any(n["open_contradictions"] for n in fixture_client("search")["notes"])
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 40}
+    with db.transaction() as conn:
+        checked = conn.execute(
+            "SELECT left_note_id,right_note_id FROM engram.claim_pair_verdicts ORDER BY 1,2"
+        ).fetchall()
+    assert [(str(a), str(b)) for a, b in checked] == [(a, b) for a in notes for b in notes if a < b][:40]
+    second = run_dream(db, 384)
+    assert second.status == "succeeded" and second.deferred_count == 0
+    assert fixture_client("calls") == 45
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 45}
+    assert run_dream(db, 384).published_count == 10
+    assert fixture_client("calls") == 45
+
+
+def test_planted_contradiction(db):
+    a, b = seed("a", "conflict")
+    before = fixture_client("originals")
+    first = run_dream(db, 384)
+    assert first.status == "succeeded" and first.published_count == 2
+    assert fixture_client("originals") == before
+    result = fixture_client("search")
+    assert ids(result) == sorted([a["noteId"], b["noteId"]])
+    flag = assert_inline_conflict(result)
+    assert fixture_client("calls") == 2
+    for note in (a, b):
+        entry, = fixture_client("log", note["noteId"])
+        assert entry["tokens_returned"] == result["proof"]["tokens_returned"]
+    assert fixture_client("mcp", a["brainId"]) == flag
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("calls") == 2
+    assert fixture_client("search") == result
+    record, = fixture_client("flags")
+    assert record["id"] == flag and record["detection_run_id"] == str(first.id)
+    assert fixture_client("list") == [flag]
+    # Even a fresh positive staged before the human action must not reopen it.
+    fixture_client("renameSource", a["sourceId"])
+    pending = stage(db)
+    assert fixture_client("calls") == 4
+    fixture_client("resolve", flag)
+    assert db.publish_run(pending).status == "succeeded"
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("list") == []
+    after = fixture_client("search")
+    assert all(not n["open_contradictions"] for n in after["notes"])
+    assert after["proof"]["tokens_returned"] < result["proof"]["tokens_returned"]
+    resolved, = fixture_client("flags")
+    assert resolved["id"] == flag and resolved["status"] == "resolved"
+    assert resolved["resolution"] == "Reviewed fixture" and resolved["resolved_at"]
+
+
+def assert_inline_conflict(result):
+    projected, flags = [], set()
+    for note in result["notes"]:
+        other, = [n for n in result["notes"] if n["id"] != note["id"]]
+        flag, = note["open_contradictions"]
+        flags.add(flag["id"])
+        claim = {key: other[key] for key in ("text", "source_references")}
+        assert flag["other_claim"] == {"id": other["id"], **claim}
+        assert flag["rationale"] == "Opposite advice for Acorn."
+        projected.append({"text": note["text"], "source_references": note["source_references"],
+                          "open_contradictions": [{"other_claim": claim, "rationale": flag["rationale"]}]})
+    assert len(flags) == 1
+    compact = json.dumps(projected, ensure_ascii=False, separators=(",", ":"))
+    assert result["proof"]["tokens_returned"] == fixture_client("countTokens", compact)
+    assert result["details"]["notes"] == sorted(
+        [{key: n[key] for key in ("id", "text", "source_references", "open_contradictions")}
+         for n in result["notes"]], key=lambda n: n["id"])
+    return flags.pop()
+
+
+@pytest.mark.parametrize(("kinds", "mode"), [
+    (("a", "conflict"), "flip-conflict"),
+    (("qualified", "conflict"), "normal"),
+    (("video-a", "video-b"), "force-conflict"),
+])
+def test_rejected_conflict_stays_rejected(db, kinds, mode):
+    seed(*kinds)
+    fixture_client("mode", mode)
+    assert run_dream(db, 384).published_count == 2
+    before = fixture_client("search")
+    calls = fixture_client("calls")
+    assert calls == (2 if mode == "flip-conflict" else 1)
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("calls") == calls
+    assert fixture_client("flags") == []
+    assert fixture_client("search") == before
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 1}
+
+
+def test_flag_survives_merge_extension_retirement_and_restore(db):
+    _, opposing = seed("a", "conflict")
+    assert run_dream(db, 384).published_count == 2
+    flag = assert_inline_conflict(fixture_client("search"))
+    seed("b")
+    assert run_dream(db, 384).published_count == 2
+    assert assert_inline_conflict(fixture_client("search")) == flag
+    seed("c")
+    assert run_dream(db, 384).published_count == 2
+    assert assert_inline_conflict(fixture_client("search")) == flag
+    assert fixture_client("list") == [flag]
+    fixture_client("retire", opposing["sourceId"])
+    assert fixture_client("list") == []
+    assert all(not n["open_contradictions"] for n in fixture_client("search")["notes"])
+    assert run_dream(db, 384).published_count == 1
+    fixture_client("restore", opposing["sourceId"])
+    assert assert_inline_conflict(fixture_client("search")) == flag
+    fixture_client("resolve", flag)
+    assert run_dream(db, 384).published_count == 2
+    assert fixture_client("list") == []
+    assert all(not n["open_contradictions"] for n in fixture_client("search")["notes"])
+
+
+def test_flag_restores_on_independently_supported_original(db):
+    a, b, opposing = seed("a", "b", "conflict")
+    assert run_dream(db, 384).published_count == 2
+    assert_inline_conflict(fixture_client("search"))
+    fixture_client("retire", b["sourceId"])
+    after = fixture_client("search")
+    assert ids(after) == sorted([a["noteId"], opposing["noteId"]])
+    assert_inline_conflict(after)
+
+
+def test_contradiction_publication_is_atomic(db):
+    a, _ = seed("a", "conflict")
+    pending = stage(db)
+    assert fixture_client("flags") == []
+    with pytest.raises(psycopg.errors.DivisionByZero), db.transaction() as conn:
+        assert conn.execute("SELECT status FROM engram.publish_dream_run(%s)", (pending,)).fetchone() == ("succeeded",)
+        assert fixture_client("flags") == []
+        conn.execute("SELECT 1/0")
+    assert fixture_client("flags") == []
+    fixture_client("expire", pending)
+    assert db.publish_run(pending).status == "failed"
+    stale = stage(db)
+    fixture_client("retire", a["sourceId"])
+    assert db.publish_run(stale).status == "stale"
+    assert fixture_client("flags") == []
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
+
+
+def test_deferred_candidates_can_later_produce_both_actions(db):
+    # 45 pairs at 1.0 precede all ten conflicting pairs at 0.8.
+    seed(*(["a"] * 10), "conflict")
+    fixture_client("mode", "reject")
+    first = run_dream(db, 384)
+    assert (first.status, first.published_count, first.deferred_count) == ("succeeded", 11, 15)
+    assert fixture_client("history") == fixture_client("flags") == []
+    fixture_client("mode", "normal")
+    second = run_dream(db, 384)
+    assert (second.status, second.deferred_count) == ("succeeded", 0)
+    assert fixture_client("calls") == 30  # 15 fresh pairs, two positive verdicts each
+    assert fixture_client("history")
+    assert len(fixture_client("flags")) == 10
+    assert fixture_client("verdictCounts")["accepted"] == 5
+    before = fixture_client("search")
+    assert run_dream(db, 384).published_count == second.published_count
+    assert fixture_client("calls") == 30
+    assert fixture_client("search") == before

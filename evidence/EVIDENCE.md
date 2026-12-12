@@ -520,3 +520,55 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - My judgement:
 - Real-library check: Atharva applied migrations `0009` through `0012` to Neon from this branch. The first real dream merged two pairs. Reading the merged notes beside their originals showed one pair described two different videos in the same words and the other discussed an unnamed curriculum. Consecutive runs published 214 and then 213 notes. After the entity-grounding rule, cached verdicts and repeat check, two consecutive real runs each published 215 notes.
 - Screenshot: [Superseded merge flag review](screenshots/2026-12-12_review_merge-flag-lost.png) · [Real-library search check](screenshots/2026-12-12_test_real-library-merges.png) · [Real dream runs before and after the fix](screenshots/2026-12-12_test_real-library-merges-after-fix.png)
+
+## 2026-12-12 — T15 contradictions
+
+- Date: 2026-12-12
+- Stage: Build
+- Title: Detect contradictory claims and preserve human resolutions
+- Model / effort: Planned and implemented on gpt-6.3-astra / high. The push and PR step was started on gpt-6.2-astra by a model-picker mistake, hit the session limit, and finished on gpt-6.2 at low effort.
+- Why: Keep incompatible advice inspectable with both sets of citations and let a human settle a disagreement once. Bound the number of new pairs sent for provider checks each night.
+- Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, MCP stdio and disposable PostgreSQL 17 with pgvector.
+- What was asked: Extend the merged dream runner using stored vectors, conservative provider checks, a 40-pair budget, inline MCP evidence and token accounting. Preserve flags through merges and support changes. Add safe local listing and resolution commands. Leave dashboard presentation for T19 and T21.
+- What was produced: Policy 3 checks eligible same-brain pairs in descending cosine order with ordered note IDs breaking ties. An incompatible result needs two agreeing checks with matching conditions, qualifications and entity names quoted verbatim from each note. The provisional contradiction cutoff is 0.75. The merge cutoff remains 0.90. Migration `0013` publishes flags and cached decisions with the snapshot, preserves resolutions and records the deferred count. The app can resolve an open flag through a restricted function. No bootstrap rerun is required from `0012`. The commands are `pnpm contradictions:list` and `pnpm contradictions:resolve`.
+- Regression evidence: The original worker checked all 45 pairs and returned no flag for the planted conflict. The updated worker checked 40, deferred five and checked only those five on the next run. A 55-pair fixture deferred 15 without creating any flags or merges, then produced both on the next run. Tests also covered an unnamed cross-source subject, different qualifications, flipping verdicts, rollback, expiry, stale publication, resolution during a fresh check, merge extension, retirement and restored support. A real stdio fixture compared both directions of `search_memory` with core. An independent compact JSON count matched the proof and retrieval log. The frozen search JSON stayed unchanged, with a separate assertion for the retired opponent's hidden flag.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed on Windows, including 48 worker unit tests and 51 dream storage tests. The migration upgrade from `0012` passed without rerunning bootstrap. Used fake providers, synthetic data and disposable local Postgres with the venv, caches and Docker disk on E:. No Neon changes, real provider requests or private corpus evaluation.
+- Commits / PR: [Implementation](https://github.com/Ath-12/engram/commit/d4ea7673cc9f397c1138f515f01a4665b658a0ae) · [P18 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-contradictions)
+- My judgement: Codex's plan proposed a throwaway dashboard search page and had no cap on provider calls. I took the dashboard page out of scope, because MCP search already covers the acceptance check, and I required a per-run budget of new claim checks, because one real dream on my 215 notes could have used up Groq's daily token limit. The 0.75 contradiction threshold is a provisional guess, and I have not yet run the new step on my real library.
+- Screenshot:
+
+## 2026-12-12 — T15 contradictions review
+
+- Date: 2026-12-12
+- Stage: Review
+- Title: Review P18 contradiction detection, publication and retrieval
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify whether the worker can safely publish a disagreement, bound provider traffic and preserve human resolutions.
+- Codex features used: Source inspection, PowerShell, Git, GitHub Actions, local fake providers, MCP stdio, disposable PostgreSQL and isolated mutation tests.
+- What was asked: Review PR #25 at `121edc6` against `4f8c2bb`, reproduce findings, verify acceptance and test strength, and publish evidence only.
+- What was produced: Changes requested. An always-incompatible fake returned exact Acorn quotes and asserted matching conditions and scope twice. The worker accepted a contradiction between approval for new orders only and a prohibition for renewals only. Grounding validates the entity string, while both statements about applicability are trusted provider booleans. The bridge kept instruction-like synthetic note content in the user JSON message, but fake-provider tests do not establish resistance to model-level prompt injection.
+- Budget: Forty cross-source equivalent pairs produced 120 bridge requests locally, including grounding and repeat calls. A loopback fake exercised three attempts on each of two providers for one bridge request. The derived maximum is 360 times the configured provider count, or 720 attempts with two providers. There is no absolute configured-chain or per-dream attempt cap. Deferrals remained undecided, were checked on the next run and produced no side effects before being checked. A seeded policy-2 row was ignored by policy 3, and the new verdict was reused on the next run.
+- Retrieval and lifecycle: Both originals remained searchable with unchanged rank and scores. The storage suite checked inline opposing evidence, independent compact-JSON token counts, retrieval-log agreement, cross-brain ID-only responses, merge extension, retirement and restored support, and resolution through reruns and republication. The frozen fixture bytes were unchanged. Windows pnpm CLI probes under child-process debugging produced expected success, unknown-ID, replay and usage statuses, with no synthetic credentials, path, note text, rationale or reason in either stream.
+- Roles and migration: Disposable fixtures exercised a populated upgrade to 0013 without bootstrap and real role checks for restricted functions and table writes, including TRUNCATE, DELETE and UPDATE. An additional catalog and SQL probe verified the resolution function's fixed search path, revoked PUBLIC execute, and blank-reason and unknown-ID behavior.
+- Mutation checks: All seven targeted regressions caught the injected errors. Grounding, repeat, deferral caching and inline token omission were caught by unit assertions. Hiding a flagged note, reopening a resolution and skipping retirement hiding were caught by disposable-storage assertions. Mutations ran only in ignored E: copies.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally, including 51 dream storage tests. Initial concurrent runs hit Windows subprocess timeouts and passed when rerun sequentially. Docker VHDs, temporary files, caches and Python venv were on E:. Used synthetic data and loopback fixtures. No private corpus, real provider or Neon access.
+- Trailers: `d4ea767` matches gpt-6.3-astra / high. `121edc6` records the gpt-6.2-astra / low session that wrote the evidence commit. The Build entry records the separate session that finished publication. Existing commits and trailers were preserved.
+- Commits / PR: [Draft PR #25](https://github.com/Ath-12/engram/pull/25) · [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48981624930).
+- Review fixes (2026-12-13, gpt-6.2-sol / medium): The Acorn regression first received an incompatible verdict for new orders versus renewals. Policy 4 now checks each scope quote in its own note, compares normalized scope and caches rejection for mismatched, missing or ungrounded quotes. Matching-scope claims still flag after confirmation. The provider regression first let fallback send a fourth request after a three-attempt test guard. The real dream launcher now shares a 120-attempt budget across grounding, confirmation, retries and fallback, and uses at most two eligible configured providers. The disposable launcher test sent 120 attempts, cached 13 complete pairs and deferred 32. The next run checked those 32 without revisiting the 13. The summary reports attempts and deferrals.
+- Fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally with caches on E:. Migration `0014` was tested with disposable PostgreSQL.
+- My judgement: Codex's first plan proposed a throwaway dashboard search page and had no cap on provider calls. I cut the page and asked for a 40-pair budget. Review then found the detector trusted the provider's word that two claims had the same conditions, and that the budget still allowed hundreds of HTTP attempts. Both were fixed failing-first, with quotes now verified against the notes and a hard cap of 120 attempts. I applied migrations 0013 and 0014 to my real library and ran dream four times. The first run failed and I did not investigate why. The second published all 215 notes and the next two were stable. The contradiction list is empty, so the detector has not yet been tested on a real contradiction. Thresholds 0.75 and 0.90 are still provisional.
+- Screenshot: [Disjoint conditions review](screenshots/2026-12-12_review_contradiction-disjoint-conditions.png)
+
+## 2026-12-13 — T15 real-library contradictions test
+
+- Date: 2026-12-13 (evidence recorded)
+- Stage: Test
+- Title: Record the T15 real-library dream runs
+- Model / effort: gpt-6.2-sol / low for evidence recording. Atharva ran the checks.
+- Why: Record the observed behavior after applying migrations `0013` and `0014`.
+- Codex features used: Workspace editing and Git.
+- What was asked: Record Atharva's reported real-library results.
+- What was produced: Atharva applied migrations `0013` and `0014` to Neon from this branch and ran `pnpm dream` four times. Run 1 failed after 20 attempts. The cause was not investigated. Run 2 published 215 notes with 29 attempts and 0 deferred. Runs 3 and 4 were stable with 0 attempts. `pnpm contradictions:list` showed no open contradictions.
+- Commits / PR: [PR #25](https://github.com/Ath-12/engram/pull/25).
+- My judgement:
+- Screenshot: [Real-library contradictions test](screenshots/2026-12-12_test_real-library-contradictions.png)

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+import { text } from 'node:stream/consumers';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -9,6 +11,9 @@ import type { Client, Pool } from 'pg';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import {
   addManualNote,
+  resolveContradiction,
+  listOpenContradictions,
+  ContradictionError,
   correctSource,
   ingestSource,
   searchMemory,
@@ -16,11 +21,13 @@ import {
   listBrains,
 } from '../../packages/core/src/index.ts';
 import { readImportResult } from '../../packages/core/src/ingest-store.ts';
+import { verifyContradictionVisibility } from '../../packages/mcp/test/stdio-checks.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
 import {
   handleProviderRequest,
+  DREAM_PROVIDER_ATTEMPT_LIMIT,
   runDreamCli,
   workerEnvironment,
 } from '../dream.mts';
@@ -29,7 +36,7 @@ const functions = [
   "start_dream_run('fixture','fixture','mean')",
   'read_dream_input(NULL::uuid)',
   "stage_dream_memberships(NULL::uuid,'[]'::jsonb)",
-  "stage_dream_pair_verdicts(NULL::uuid,2,'[]'::jsonb)",
+  "stage_dream_pair_verdicts(NULL::uuid,4,'[]'::jsonb,0)",
   'publish_dream_run(NULL::uuid)',
   "fail_dream_run(NULL::uuid,'worker_error')",
   'expire_dream_runs()',
@@ -51,7 +58,7 @@ async function verifyDreamFunctionDefinitions(owner: Client) {
     assert.doesNotMatch(row.prosrc, /\bEXECUTE\b/i);
     assert.doesNotMatch(
       row.prosrc,
-      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts)\b/i,
+      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts|contradictions)\b/i,
     );
     assert.deepEqual(
       [row.allowed, row.inherited, row.searchable],
@@ -102,6 +109,19 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
         if (role !== 'engram_dream' || table === 'dream_staged_inputs')
           await denied('SELECT * FROM engram.' + table);
         else await db.query('SELECT * FROM engram.' + table);
+      }
+      await denied('INSERT INTO engram.contradictions DEFAULT VALUES');
+      if (role !== 'engram_app')
+        await denied("SELECT * FROM engram.resolve_contradiction(NULL,'test')");
+      else {
+        assert.equal(
+          (
+            await db.query(
+              "SELECT * FROM engram.resolve_contradiction(NULL,'test')",
+            )
+          ).rowCount,
+          0,
+        );
       }
       await denied('INSERT INTO engram.claim_pair_verdicts DEFAULT VALUES');
       if (role === 'engram_dream')
@@ -182,6 +202,7 @@ const variants: Record<string, string> = {
     'For first-time outreach about Acorn, name the specific problem in the subject line.',
   other: 'Other brain note.',
   opposite: 'Avoid naming the problem.',
+  conflict: 'For Acorn, avoid naming the specific problem in the subject line.',
   'video-a': 'The video uses automatic captions.',
   'video-b': 'The video uses automatic captions.',
   'curriculum-a': 'The curriculum covers more than ten AI tools.',
@@ -202,11 +223,13 @@ async function seedMergeFixture(pool: Pool, owner: Client, kind: string) {
     {
       pool,
       embed: async () =>
-        kind === 'b'
-          ? vector(0.96, 0.28)
-          : kind === 'opposite'
-            ? vector(0.6, 0.8)
-            : vector(1, 0),
+        kind === 'conflict'
+          ? vector(0.8, 0.6)
+          : kind === 'b'
+            ? vector(0.96, 0.28)
+            : kind === 'opposite'
+              ? vector(0.6, 0.8)
+              : vector(1, 0),
     },
   );
   if (kind === 'other') {
@@ -346,6 +369,40 @@ async function handleFixtureRequest(
         JOIN engram.note_provenance p USING(note_id) JOIN engram.note_brain_memberships b USING(note_id)
         WHERE n.creation_method<>'merged' ORDER BY n.id,p.chunk_id`)
       ).rows;
+    case 'list': {
+      const rows = await listOpenContradictions({ pool });
+      for (const row of rows) {
+        assert.ok(row.leftSources > 0 && row.rightSources > 0);
+        assert.ok(row.leftId < row.rightId);
+      }
+      return rows.map((row) => row.id);
+    }
+    case 'flags':
+      return (
+        await owner.query('SELECT * FROM engram.contradictions ORDER BY id')
+      ).rows;
+    case 'resolve': {
+      const input = { flagId: id, reason: 'Reviewed fixture' };
+      await assert.rejects(
+        resolveContradiction({ ...input, reason: '  ' }, { pool }),
+        ContradictionError,
+      );
+      assert.equal((await resolveContradiction(input, { pool })).id, id);
+      await assert.rejects(
+        resolveContradiction({ ...input, reason: 'Overwrite' }, { pool }),
+        ContradictionError,
+      );
+      return true;
+    }
+    case 'restore':
+      await owner.query(
+        'DELETE FROM engram.source_retirements WHERE source_id=$1',
+        [id],
+      );
+      await owner.query(
+        'UPDATE engram.library_state SET revision=revision+1 WHERE singleton',
+      );
+      return true;
     case 'flag':
       await owner.query(
         "INSERT INTO engram.contradictions(left_note_id,right_note_id,rationale) VALUES ($1,$2,'Fixture')",
@@ -427,6 +484,24 @@ function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
     ? payload
     : payload.claims.map((claim: { text: string }) => claim.text);
   assert.equal(claims.length, 2);
+  if (claims.includes(variants.conflict) || mode === 'force-conflict') {
+    const unnamed = mode === 'force-conflict';
+    assert.match(instructions, /right_condition/);
+    return {
+      verdict: 'incompatible',
+      left: unnamed ? 'The video' : 'Acorn',
+      right: unnamed ? 'The video' : 'Acorn',
+      left_condition:
+        claims[0] === variants.qualified
+          ? 'first-time outreach'
+          : 'none stated',
+      right_condition:
+        claims[1] === variants.qualified
+          ? 'first-time outreach'
+          : 'none stated',
+      rationale: 'Opposite advice for Acorn.',
+    };
+  }
   if (
     mode !== 'legacy' &&
     instructions.includes('unresolved references') &&
@@ -496,13 +571,15 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
                   ? { label: 'Outreach' }
                   : request.operation === 'entity_grounding'
                     ? fakeGrounding(request.prompt)
-                    : mode === 'flipping'
-                      ? { verdict: calls === 1 ? 'unrelated' : 'equivalent' }
-                      : fakeClaimVerdict(
-                          request.prompt,
-                          messages[0].content,
-                          mode,
-                        );
+                    : mode === 'flip-conflict' && calls > 1
+                      ? { verdict: 'unrelated' }
+                      : mode === 'flipping'
+                        ? { verdict: calls === 1 ? 'unrelated' : 'equivalent' }
+                        : fakeClaimVerdict(
+                            request.prompt,
+                            messages[0].content,
+                            mode,
+                          );
               return {
                 provider: 'fixture',
                 model: 'fixture',
@@ -519,6 +596,8 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
         }
         if (request.action === 'mode' || request.action === 'calls')
           reply(calls);
+        else if (request.action === 'mcp')
+          reply(await verifyContradictionVisibility(url, request.id, pool));
         else reply(await handleFixtureRequest(request, pool, owner));
       } else if (line) console.log(line.replaceAll(url, '[fixture]'));
     }
@@ -526,6 +605,85 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
   } finally {
     child.stdin.end();
     if (child.exitCode === null) child.kill();
+  }
+}
+
+async function verifyDreamAttemptBudget(
+  pool: Pool,
+  owner: Client,
+  url: string,
+) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  for (let i = 0; i < 10; i++) await seedMergeFixture(pool, owner, 'a');
+
+  let attempts = 0;
+  let retry = true;
+  const server = createServer(async (req, res) => {
+    attempts++;
+    const message = JSON.parse(await text(req)).messages[0].content;
+    if (retry && attempts % 3 !== 0) {
+      res.writeHead(503, { 'Retry-After': '0' }).end();
+      return;
+    }
+    const value = message.includes('Return JSON with keys left and right')
+      ? { left: 'Acorn', right: 'Acorn' }
+      : { verdict: retry ? 'equivalent' : 'unrelated' };
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const first = await runDreamCli([], env);
+    assert.equal(first.code, 0, first.line);
+    const completed = Math.floor(DREAM_PROVIDER_ATTEMPT_LIMIT / 9);
+    const deferred = 45 - completed;
+    assert.equal(attempts, DREAM_PROVIDER_ATTEMPT_LIMIT);
+    assert.ok(
+      first.line.endsWith(
+        `deferred ${deferred} | attempts ${DREAM_PROVIDER_ATTEMPT_LIMIT}`,
+      ),
+      first.line,
+    );
+    assert.deepEqual(
+      await handleFixtureRequest(
+        { action: 'verdictCounts', id: '' },
+        pool,
+        owner,
+      ),
+      { accepted: completed, rejected: 0 },
+    );
+
+    retry = false;
+    attempts = 0;
+    const second = await runDreamCli([], env);
+    assert.equal(second.code, 0, second.line);
+    assert.equal(attempts, deferred);
+    assert.ok(
+      second.line.endsWith(`deferred 0 | attempts ${deferred}`),
+      second.line,
+    );
+    assert.deepEqual(
+      await handleFixtureRequest(
+        { action: 'verdictCounts', id: '' },
+        pool,
+        owner,
+      ),
+      { accepted: completed, rejected: deferred },
+    );
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }
 
@@ -545,7 +703,10 @@ export async function verifyDreamRunner(
   assert.equal(result.code, 0, result.line);
   assert.match(
     result.line,
-    /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1$/,
+    /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1 \| deferred 0 \| attempts 0$/,
   );
-  console.log('Dream grants, CLI and PostgreSQL checks passed.');
+  await verifyDreamAttemptBudget(pool, owner, url);
+  console.log(
+    'Dream grants, CLI, attempt budget and PostgreSQL checks passed.',
+  );
 }
