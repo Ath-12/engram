@@ -339,7 +339,9 @@ export async function readImportResult(
     `
     SELECT id AS "sourceId", CASE WHEN ingest_state='published' THEN 'complete' ELSE 'processing' END AS status,
     original_token_count AS "originalTokens", (SELECT count(*)::int FROM engram.chunks WHERE source_id=s.id AND processing_state='complete') AS "completedChunks",
-    (SELECT count(DISTINCT note_id)::int FROM engram.note_provenance WHERE source_id=s.id) AS "noteCount"
+    (SELECT count(DISTINCT p.note_id)::int FROM engram.note_provenance p
+      JOIN engram.memory_notes n ON n.id=p.note_id
+      WHERE p.source_id=s.id AND n.creation_method<>'merged') AS "noteCount"
     FROM engram.sources s WHERE id=$1`,
     [sourceId],
   );

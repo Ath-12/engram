@@ -8,6 +8,10 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 
+PairKey = tuple[UUID, UUID, str]
+CLAIM_POLICY_VERSION = 2
+
+
 @dataclass(frozen=True)
 class Run:
     id: UUID
@@ -22,6 +26,18 @@ class Input:
     note_id: UUID
     brain_id: UUID
     vector: list[float]
+    text: str
+    merge_id: UUID | None
+    sources: tuple[tuple[str, str], ...] = ()
+    entity_checked: bool = True
+
+
+@dataclass(frozen=True)
+class Membership:
+    note_id: UUID
+    brain_id: UUID
+    merge_id: UUID | None
+    representative_id: UUID
 
 
 class Store:
@@ -50,12 +66,27 @@ class Store:
     def read_vectors(self, run_id: UUID) -> list[Input]:
         with self.transaction() as db:
             rows = db.execute("SELECT * FROM engram.read_dream_input(%s)", (run_id,))
-            return [Input(note, brain, json.loads(vector)) for note, brain, vector in rows]
+            return [
+                Input(note, brain, json.loads(vector), text, merge_id,
+                      tuple((source["id"], source["label"]) for source in sources),
+                      entity_checked)
+                for note, brain, vector, text, merge_id, sources, entity_checked in rows
+            ]
 
-    def stage_memberships(self, run_id: UUID, pairs: list[tuple[UUID, UUID]]):
-        items = [{"note_id": str(n), "brain_id": str(b)} for n, b in pairs]
+    def stage_memberships(self, run_id: UUID, entries: list[Membership],
+                          verdicts: dict[PairKey, bool] | None = None):
+        items = [{
+            "note_id": str(m.note_id), "brain_id": str(m.brain_id),
+            "merge_id": str(m.merge_id) if m.merge_id else None,
+            "representative_id": str(m.representative_id),
+        } for m in entries]
+        decisions = [{"left_note_id": str(left), "right_note_id": str(right),
+                      "input_digest": digest, "equivalent": equivalent}
+                     for (left, right, digest), equivalent in (verdicts or {}).items()]
         with self.transaction() as db:
             db.execute("SELECT engram.stage_dream_memberships(%s,%s)", (run_id, Jsonb(items)))
+            db.execute("SELECT engram.stage_dream_pair_verdicts(%s,%s,%s)",
+                       (run_id, CLAIM_POLICY_VERSION, Jsonb(decisions)))
 
     def publish_run(self, run_id: UUID) -> Run:
         with self.transaction() as db:
@@ -63,6 +94,17 @@ class Store:
                 """SELECT id,status,input_count,staged_count,published_count
                    FROM engram.publish_dream_run(%s)""", (run_id,),
             ).fetchone())
+
+    def read_pair_verdicts(self, inputs: list[Input], policy_version: int) -> dict[PairKey, bool]:
+        ids = [row.note_id for row in inputs]
+        with self.transaction() as db:
+            rows = db.execute(
+                """SELECT left_note_id,right_note_id,encode(input_digest,'hex'),equivalent
+                   FROM engram.claim_pair_verdicts WHERE policy_version=%s
+                   AND left_note_id=ANY(%s::uuid[]) AND right_note_id=ANY(%s::uuid[])""",
+                (policy_version, ids, ids),
+            )
+            return {(left, right, digest): equivalent for left, right, digest, equivalent in rows}
 
     def fail_run(self, run_id: UUID, reason: str) -> Run:
         with self.transaction() as db:

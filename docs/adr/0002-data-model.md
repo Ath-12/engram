@@ -49,6 +49,27 @@ and current pointer together. Filter the current view by live eligibility
 while retaining historical snapshots. Later stages extend this transaction
 to cover their results. [Run lifecycle](../../workers/dream/README.md)
 
+### T14 duplicate publication · 2026-12-12
+
+Compare stored original vectors within one brain. Require provider confirmation
+for every new pair, including every pair across two groups being combined.
+Use the lowest original UUID as representative. The SHA-256 fingerprint of
+comma-separated, sorted original UUIDs identifies a reusable result. An
+extension creates a new flat group and preserves the previous result.
+
+Stage the complete original input set in `dream_staged_inputs`. Check its
+IDs, assignments and prior groups under the T13 publication lock. In the same
+transaction, copy the representative text and vector, union provenance,
+insert a live result membership in the shared brain and publish the canonical
+`dream_memberships` rows. Keep original live assignments and all lineage.
+
+Only results in the current publication with fully supported inputs suppress
+originals in `eligible_note_vectors`. A retirement or correction withdraws the
+result at commit. The current snapshot expands a withdrawn result to its
+independently eligible originals. The all-citations rule still excludes an
+original with mixed support. New imports are searchable immediately without
+appearing in an earlier snapshot.
+
 ## Indexes
 
 Use B-tree indexes for source versions and ingest status, chunk source/ordinal, provenance in both directions, current membership by brain and note, merge fingerprints and inputs, open contradiction lookups on both note IDs, and retrieval logs by brain and time. Index the required foreign-key lookup paths and use the unique retirement key for eligibility checks.

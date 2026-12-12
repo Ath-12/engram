@@ -16,7 +16,8 @@ import {
 
 import { verifyBrainScopedSearch } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
-import { verifyDreamRunner } from './dream-checks.mts';
+import { seedDreamFixture, verifyDreamRunner } from './dream-checks.mts';
+import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import { verifySearchParity } from './search-parity.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
@@ -74,7 +75,7 @@ async function runIsolatedStorageChecks(
       try {
         await cp(migrationDirectory, previous, {
           recursive: true,
-          filter: (source) => !source.endsWith('0008_dream_runs.sql'),
+          filter: (source) => !/(?:000[89]|001[012])_.*\.sql$/.test(source),
         });
         const applied = await applyMigrations(
           owner,
@@ -82,7 +83,69 @@ async function runIsolatedStorageChecks(
         );
         assert.equal(applied.at(-1), '0007_source_retirements.sql');
         await bootstrapClient.query(bootstrap);
-        assert.deepEqual(await applyMigrations(owner), ['0008_dream_runs.sql']);
+        const t13 = '0008_dream_runs.sql';
+        await cp(new URL(t13, migrationDirectory), previous + '/' + t13);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [t13],
+        );
+        const note = await seedDreamFixture(pool);
+        const {
+          rows: [run],
+        } = await owner.query(
+          'SELECT id FROM engram.start_dream_run($1,$2,$3)',
+          [embeddingModel.id, embeddingModel.revision, embeddingModel.pooling],
+        );
+        const { rows: inputs } = await owner.query(
+          'SELECT note_id,brain_id FROM engram.read_dream_input($1)',
+          [run.id],
+        );
+        assert.deepEqual(inputs, [
+          { note_id: note.noteId, brain_id: note.brainId },
+        ]);
+        await owner.query('SELECT engram.stage_dream_memberships($1,$2)', [
+          run.id,
+          JSON.stringify(inputs),
+        ]);
+        await owner.query('SELECT engram.publish_dream_run($1)', [run.id]);
+        const t14 = '0009_duplicate_merges.sql';
+        await cp(new URL(t14, migrationDirectory), previous + '/' + t14);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [t14],
+        );
+        assert.deepEqual(
+          (await owner.query('SELECT * FROM engram.current_dream_memberships'))
+            .rows,
+          [{ run_id: run.id, ...inputs[0] }],
+        );
+        await seedDreamFixture(pool);
+        const {
+          rows: [legacy],
+        } = await owner.query(
+          'SELECT id FROM engram.start_dream_run($1,$2,$3)',
+          [embeddingModel.id, embeddingModel.revision, embeddingModel.pooling],
+        );
+        const { rows: legacyInputs } = await owner.query(
+          'SELECT note_id,brain_id,merge_id FROM engram.read_dream_input($1)',
+          [legacy.id],
+        );
+        assert.equal(legacyInputs.length, 2);
+        await owner.query('SELECT engram.stage_dream_memberships($1,$2)', [
+          legacy.id,
+          JSON.stringify(
+            legacyInputs.map((input) => ({
+              ...input,
+              representative_id: legacyInputs[0].note_id,
+            })),
+          ),
+        ]);
+        await owner.query('SELECT engram.publish_dream_run($1)', [legacy.id]);
+        assert.deepEqual(await applyMigrations(owner), [
+          '0010_merge_identity_and_lineage.sql',
+          '0011_entity_aware_merges.sql',
+          '0012_claim_pair_verdicts.sql',
+        ]);
       } finally {
         await rm(previous, { recursive: true, force: true });
       }
@@ -119,6 +182,10 @@ async function verifyMigrations(owner: Client) {
     '0006_search_role.sql',
     '0007_source_retirements.sql',
     '0008_dream_runs.sql',
+    '0009_duplicate_merges.sql',
+    '0010_merge_identity_and_lineage.sql',
+    '0011_entity_aware_merges.sql',
+    '0012_claim_pair_verdicts.sql',
   ];
   try {
     const result = await Promise.all([
@@ -162,11 +229,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0009_rollback_probe.sql', directory),
+      new URL('0013_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0010_fail.sql', directory),
+      new URL('0014_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });

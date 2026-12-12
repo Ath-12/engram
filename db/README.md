@@ -38,7 +38,44 @@ inside every transaction. Its grants are:
   static SQL, a fixed search path and owner permissions. Only the dream role
   receives runtime execution privileges.
 
-Search gains select on `note_refs_with_state` and `eligible_note_vectors`.
+### Upgrade from 0008 to 0009
+
+An installation through `0008` already has the required roles. No bootstrap
+rerun or credential change is needed. Finish any running T13 worker, then
+apply migrations through `0012_claim_pair_verdicts.sql` using the usual
+migration runner before deploying the updated search and worker. The return columns of
+`read_dream_input` and the staging payload change together.
+
+The worker invokes the owner-defined publication function under
+`engram_dream`. Only the function writes derived notes, copied vectors,
+provenance, live memberships, lineage and the published snapshot. The
+worker receives read access to `merges` and `merge_inputs` and retains its
+function grants. Inspect the original IDs for every historical result with
+the pooled app login using this read-only transaction.
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL ROLE engram_dream;
+SELECT m.run_id, m.result_note_id, m.representative_note_id, i.input_note_id
+FROM engram.merges m JOIN engram.merge_inputs i ON i.merge_id = m.id
+ORDER BY m.run_id, m.result_note_id, i.input_note_id;
+COMMIT;
+```
+
+Search reads `note_refs_with_state`, `eligible_note_vectors` and the new
+`active_merge_inputs` mapping for citations and existing contradiction flags.
+`0010` updates merge keys to include the embedding configuration while keeping
+historical result IDs. Search also follows contradiction flags on superseded
+results when their entire original group belongs to the current merge.
+`0011` adds source labels to the dream input and marks existing merges for an
+entity check. The next successful dream restores eligible originals from any
+group it no longer proposes. Historical results and their lineage are retained.
+`0012` caches pair decisions by note IDs, a digest of note text and source
+metadata, and claim-policy version. The next updated dream rechecks eligible
+legacy pairs. An equivalent cross-source pair needs matching names quoted
+from both notes and a second equivalent verdict. The dream role can read
+cached decisions. Its owner-defined publication function writes them together
+with the snapshot.
 The app login retains its ingest grants. The role switch limits operations
 within the worker transaction. Both roles use the same login, so this does
 not isolate processes that share that credential.
