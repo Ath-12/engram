@@ -692,3 +692,30 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-13 — Review revision-safe corrections and neutral claim labels
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review S4 and S8 on PR #30
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify the correction publication boundary and inspect the actual claim-check requests in both label modes.
+- Codex features used: Source and GitHub inspection, in-memory test probes, disposable PostgreSQL, and a loopback fake provider.
+- What was asked: Review without code edits, reproduce the defects with synthetic data, verify the acceptance cases, and publish only review evidence.
+- What was produced: Reviewed `5a554ad`. Substituting the parent publication code into the same fixture retired the predecessor and left search with zero notes. The rejection assertion then failed as expected. The PR head preserved the predecessor and passed the recovery and replay checks.
+
+| Acceptance check | Result |
+| --- | --- |
+| Stale active vector with an inactive current vector | Pass. The correction was rejected, the replacement stayed staged, and the predecessor stayed searchable. Both token baselines and the library revision stayed the same. The core diagnostic and CLI formatter omitted fixture vector values. |
+| Restore current vector and replay | Pass. The correction published the staged source, switched search to the replacement, and advanced the library revision once. A further replay performed no inference. |
+| Neutral labels, IDs, and confirmation | Pass. The loopback fake provider captured the initial and confirmation HTTP requests in each mode. Both neutral requests carried aliases in place of the synthetic filename and manual label. Source IDs were absent and claim text was preserved. Worker tests verified alias reuse for a shared source. |
+| Cache separation and default | Pass. PostgreSQL held two distinct digests for the same pair. Replays in neutral mode and explicit off mode made zero provider attempts. With the setting absent, the filename and manual label were sent in both requests. |
+| Privacy disclosure | Pass. The disclosure matches the label and claim-text fields captured at the provider. Source text is sent in chunks during distillation. |
+
+- Must fix: None.
+- Should fix: `scripts/source-correct.mts:102` replaces the actionable core embedding-mismatch diagnostic with a generic instruction to retry the same arguments. The formatter reproduced that message from the real fixture rejection. Until the staged vector is repaired or the matching embedding configuration is restored, those arguments reach the same guard. Surface a fixed mismatch-specific diagnostic that gives the recovery prerequisite and remains free of vector values.
+- Nit: None.
+- Verification: The augmented storage suite and 48 focused worker tests passed. PostgreSQL was disposable, with its Docker disk on E:. Test inputs were synthetic and requests went to fake providers. [Build-head CI](https://github.com/Ath-12/engram/actions/runs/49032253110) passed.
+- Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
+- My judgement:
+- Screenshot:
