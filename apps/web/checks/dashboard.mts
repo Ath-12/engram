@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
 import {
   mkdir,
   mkdtemp,
@@ -203,7 +204,25 @@ export async function verifyDashboard(
         });
       const put = await fetch(`${base}/api/search`, { method: 'PUT' });
       assert.equal(put.status, 405);
-      for (let request = 0; request < 28; request++)
+      const stalled = httpRequest(`${base}/api/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(10_000),
+      });
+      try {
+        const responseEvent = once(stalled, 'response');
+        stalled.write('{"query":"');
+        const [response] = await responseEvent;
+        assert.equal(response.statusCode, 408);
+        let errorBody = '';
+        for await (const chunk of response) errorBody += chunk.toString();
+        assert.deepEqual(JSON.parse(errorBody), {
+          message: 'The search request took too long to read.',
+        });
+      } finally {
+        stalled.destroy();
+      }
+      for (let request = 0; request < 27; request++)
         assert.equal((await submit('')).status, 400);
       const throttled = await submit(query);
       assert.equal(throttled.status, 429);

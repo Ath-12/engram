@@ -860,7 +860,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Implement the approved dashboard search and brain counts, an isolated read-only demo, and a map route backed by T17 coordinates. Keep ingest on the CLI and MCP. Capture synthetic desktop and mobile screenshots.
 - What was produced: The dashboard displays routed and ranked results, citations, disagreements, and token proof. `/map` reads the published point count through core. Lint, unit tests, storage checks, and the offline production build passed. Chromium matched the dashboard search payload to MCP on disposable Postgres, verified that demo search added no history, and captured both screenshots. Synthetic cited phrase recall@5 was 50% on a fixture with one intentional miss. The private P4 evaluation remains unrun.
 - Commits / PR: `feat(web): add memory search and token proof dashboard` on `codex/engram-web`.
-- My judgement:
+- My judgement: The first version Codex built was a conventional search dashboard with the token proof, not the 3D brain map I had in mind. I decided to keep it as the secondary page and make the 3D map the landing page in the next task. Review found no must-fix issue and one slow-request weakness on the search endpoint, which is fixed. I have only seen the demo on synthetic data in screenshots; I have not yet run it against my real library.
 - Screenshot:
 
 ## 2026-12-14 — P21 web server boundary review
@@ -875,6 +875,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: The offline build and storage checks passed. Browser and MCP search payloads matched on the synthetic fixture. Client assets, HTML, HTTP errors, and application output passed the credential and path canary checks. Method checks returned 405 for GET, HEAD, PUT, PATCH, and DELETE. The 501-character input returned 400, the oversized body returned 413, and the demo returned 429 with `Retry-After` after 30 admissions in the test window. Demo search left history unchanged. The MCP call wrote normal history. Private web still calls the default logged core path by inspection, with live private embedding outside this synthetic review. The map selects only run, note and brain IDs and XYZ and renders a point count.
 - Must fix: None.
 - Should fix: Add a request-body read deadline in `apps/web/app/_server/search-request.ts:52`. A single partial chunked POST to the loopback production app stayed pending for 15 seconds and received its response after the body was completed. The size cap controls bytes while the handler has no read deadline of its own.
+- Fix follow-up: The stalled-stream regression received 400 after closing the test stream before the fix. With the fix it receives the fixed 408 error at five seconds and verifies cancellation. The production server also returned 408 on an unfinished chunked POST. The 4 KiB cap still returns 413 for oversized input.
 - Nit: None.
 - Commits / PR: Reviewed `ab7d2b7` on [draft PR #34](https://github.com/Ath-12/engram/pull/34).
 - My judgement:

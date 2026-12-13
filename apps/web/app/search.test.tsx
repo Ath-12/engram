@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { SearchPanel } from './search-panel';
 import { SearchResults } from './search-results';
 import { createSearchLimiter, readSearchQuery } from './_server/search-request';
@@ -155,6 +155,39 @@ test('limits queries and the actual streamed body', async () => {
   await expect(readSearchQuery(request(' '))).rejects.toMatchObject({
     status: 400,
   });
+});
+
+test('rejects a stalled chunked body after five seconds and cancels the stream', async () => {
+  vi.useFakeTimers();
+  let stream!: ReadableStreamDefaultController<Uint8Array>;
+  const cancel = vi.fn();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      stream = controller;
+      controller.enqueue(new TextEncoder().encode('{"query":"'));
+    },
+    cancel,
+  });
+  try {
+    const request = new Request('http://127.0.0.1/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      duplex: 'half',
+    } as RequestInit & { duplex: 'half' });
+    const outcome = readSearchQuery(request).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(cancel).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    if (!cancel.mock.calls.length) stream.close();
+    await expect(outcome).resolves.toMatchObject({
+      status: 408,
+      message: 'The search request took too long to read.',
+    });
+    expect(cancel).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('admits thirty demo requests per minute across callers', () => {
