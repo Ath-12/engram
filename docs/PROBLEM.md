@@ -23,6 +23,8 @@ A larger context window lets an AI model read more in a session. Rereading still
 
 Engram stores no query text. The configured Postgres database keeps retrieval history with the selected brain, a query-free routing explanation, token counts, and each returned note's ID, rank and scores. Engram uses the task embedding for search without saving it in retrieval history.
 
+During a dream cycle, claim checks send the two notes' text and their source labels to the configured LLM provider, which is Groq in the default hosted setup. Source labels include imported file names and labels supplied for manual notes. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` before running `pnpm dream` to send labels such as `Source 1` instead. Claim text still goes to the provider and can itself contain identifying details.
+
 **Local-only configuration, tested later.** The same Engram application can be configured to use local Postgres with pgvector, Ollama with cloud features disabled for distillation, and the same local embedding model. This is a configuration to verify after the minimum viable product (MVP). In either configuration, notes returned through MCP reach the requesting agent. A hosted agent or its model provider may send or store that text outside the machine, so keeping a whole workflow local also requires a local agent and model. [Ollama local configuration](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
 
 ## Where existing tools overlap

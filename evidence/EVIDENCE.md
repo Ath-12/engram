@@ -677,3 +677,46 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Policy 6 fix](https://github.com/Ath-12/engram/commit/7e0c40ec32f65cf60532f0a5c7c7b69975fa33b5) · [PR #27](https://github.com/Ath-12/engram/pull/27).
 - My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
 - Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
+
+## 2026-12-13 — Revision-safe corrections and neutral claim labels
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Address review findings S4 and S8
+- Model / effort: gpt-6.2-sol / medium
+- Why: A resumed correction could retire its predecessor before the replacement was searchable, and hosted claim checks could disclose identifying source labels.
+- Codex features used: Plan approval, workspace editing, PowerShell, Git, and disposable PostgreSQL with fake provider requests.
+- What was asked: Prove the S4 regression failing first, protect correction publication without a migration, disclose hosted label sharing, and add an off-by-default neutral-label option with tests.
+- What was produced: Before the fix, `pnpm test:storage` failed with `Missing expected rejection` when a resumed correction had an active vector from an old revision. After the fix, it rejected publication without exposing vector values, preserved predecessor search and both token baselines, and published once after the fixture restored the matching vector. A loopback fake provider received the imported filename and manual label with default settings, then received pair-local aliases with neutral labels enabled. The worker tests covered shared aliases, confirmation payloads, and verdict cache separation. Updated the privacy disclosure and `.env.example`.
+- Verification: `pnpm test`, `pnpm lint`, and `pnpm test:storage` passed. The unit check needed permission to create its Windows junction fixture. Storage used synthetic data, fake providers, and disposable PostgreSQL on E:.
+- Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels`.
+- My judgement: The whole-project review found that a resumed correction could retire its predecessor while the replacement was invisible to search, and that hosted claim checks send source labels and file names. I approved a guard inside the publication transaction and an opt-in neutral-label setting, off by default. Review found no must-fix issue and one unclear CLI message, which is fixed. I did not run this against my real library: it needs a mismatched embedding that my data does not have, so it is covered by synthetic tests only.
+- Screenshot:
+
+## 2026-12-13 — Review revision-safe corrections and neutral claim labels
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review S4 and S8 on PR #30
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify the correction publication boundary and inspect the actual claim-check requests in both label modes.
+- Codex features used: Source and GitHub inspection, in-memory test probes, disposable PostgreSQL, and a loopback fake provider.
+- What was asked: Review without code edits, reproduce the defects with synthetic data, verify the acceptance cases, and publish only review evidence.
+- What was produced: Reviewed `5a554ad`. Substituting the parent publication code into the same fixture retired the predecessor and left search with zero notes. The rejection assertion then failed as expected. The PR head preserved the predecessor and passed the recovery and replay checks.
+
+| Acceptance check | Result |
+| --- | --- |
+| Stale active vector with an inactive current vector | Pass. The correction was rejected, the replacement stayed staged, and the predecessor stayed searchable. Both token baselines and the library revision stayed the same. The core diagnostic and CLI formatter omitted fixture vector values. |
+| Restore current vector and replay | Pass. The correction published the staged source, switched search to the replacement, and advanced the library revision once. A further replay performed no inference. |
+| Neutral labels, IDs, and confirmation | Pass. The loopback fake provider captured the initial and confirmation HTTP requests in each mode. Both neutral requests carried aliases in place of the synthetic filename and manual label. Source IDs were absent and claim text was preserved. Worker tests verified alias reuse for a shared source. |
+| Cache separation and default | Pass. PostgreSQL held two distinct digests for the same pair. Replays in neutral mode and explicit off mode made zero provider attempts. With the setting absent, the filename and manual label were sent in both requests. |
+| Privacy disclosure | Pass. The disclosure matches the label and claim-text fields captured at the provider. Source text is sent in chunks during distillation. |
+
+- Must fix: None.
+- Should fix: `scripts/source-correct.mts:102` replaces the actionable core embedding-mismatch diagnostic with a generic instruction to retry the same arguments. The formatter reproduced that message from the real fixture rejection. Until the staged vector is repaired or the matching embedding configuration is restored, those arguments reach the same guard. Surface a fixed mismatch-specific diagnostic that gives the recovery prerequisite and remains free of vector values.
+- Follow-up: The real Postgres rejection first failed the exact CLI-output assertion on the generic retry message. The formatter now names the matching active embedding prerequisite and keeps only the safe staged-source summary. The assertion excludes raw vectors, paths, and extra IDs by matching the full message.
+- Nit: None.
+- Verification: The augmented storage suite and 48 focused worker tests passed. PostgreSQL was disposable, with its Docker disk on E:. Test inputs were synthetic and requests went to fake providers. [Build-head CI](https://github.com/Ath-12/engram/actions/runs/49032253110) passed.
+- Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
+- My judgement:
+- Screenshot:

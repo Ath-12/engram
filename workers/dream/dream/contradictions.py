@@ -80,8 +80,8 @@ def confirm_claim(prompt: str) -> dict:
     return reply
 
 
-def classify_pair(left: Input, right: Input) -> PairVerdict:
-    prompt = claim_check_prompt(left, right)
+def classify_pair(left: Input, right: Input, *, neutral_source_labels: bool = False) -> PairVerdict:
+    prompt = claim_check_prompt(left, right, neutral_source_labels=neutral_source_labels)
     reply = confirm_claim(prompt)
     verdict = reply["verdict"]
     if verdict == "unrelated":
@@ -101,6 +101,8 @@ def classify_candidates(
     pairs: Iterable[tuple[UUID, UUID]],
     notes: dict[UUID, Input],
     cached: dict[PairKey, PairVerdict],
+    *,
+    neutral_source_labels: bool = False,
 ) -> tuple[set[tuple[UUID, UUID]], dict[PairKey, PairVerdict], int]:
     decisions: dict[PairKey, PairVerdict] = {}
     equivalent = set()
@@ -108,14 +110,15 @@ def classify_candidates(
     attempt_budget_exhausted = False
     for a, b in pairs:
         left, right = notes[a], notes[b]
-        key = pair_key(left, right)
+        key = pair_key(left, right, neutral_source_labels=neutral_source_labels)
         verdict = cached.get(key)
         if verdict is None:
             if attempt_budget_exhausted or len(decisions) >= NEW_PAIR_BUDGET:
                 deferred += 1
                 continue
             try:
-                verdict = decisions[key] = classify_pair(left, right)
+                verdict = decisions[key] = classify_pair(
+                    left, right, neutral_source_labels=neutral_source_labels)
             except bridge.AttemptBudgetExhausted:
                 attempt_budget_exhausted = True
                 deferred += 1

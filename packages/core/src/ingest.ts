@@ -24,6 +24,7 @@ import {
 import {
   claimNextChunk,
   checkpointChunk,
+  CorrectionEmbeddingMismatchError,
   EmptyCorrectionError,
   findManualRequest,
   openSourceVersion,
@@ -343,6 +344,8 @@ async function runSourceImport(
       throw error;
     if (error instanceof EmptyCorrectionError)
       throw new IngestError(id, false, error.message, { cause: error });
+    if (error instanceof CorrectionEmbeddingMismatchError)
+      throw new IngestError(id, true, error.message, { cause: error });
     const providerError = error instanceof LlmProviderError;
     throw new IngestError(
       id,
