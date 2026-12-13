@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { formatImportCounts } from './ingest.mts';
 import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
 import {
+  CorrectionEmbeddingMismatchError,
   createIngestPool,
   EmptyCorrectionError,
 } from '../packages/core/src/ingest-store.ts';
@@ -99,6 +100,8 @@ export function formatCorrectError(error: unknown): string {
     const staged = sourceIdPattern.test(error.sourceId)
       ? `Staged source ${error.sourceId}. `
       : '';
+    if (error.cause instanceof CorrectionEmbeddingMismatchError)
+      return `${staged}The replacement needs an active embedding matching the search configuration before a retry can succeed.`;
     if (error.retryable)
       return `${staged}Correction interrupted before publication. Retry with the same arguments.`;
     if (error.cause instanceof EmptyCorrectionError)

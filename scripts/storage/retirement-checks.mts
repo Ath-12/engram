@@ -20,6 +20,7 @@ import {
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { LlmProviderError } from '../../packages/core/src/provider.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
+import { formatCorrectError } from '../source-correct.mts';
 
 const vector = (x: number, y: number) => [x, y, ...Array<number>(382).fill(0)];
 
@@ -432,6 +433,10 @@ async function verifyCorrectionEmbeddingRevision(
       assert.equal(error.sourceId, stagedId);
       assert.match(error.message, /embedding configuration/i);
       assert.doesNotMatch(error.message, /0\.6|0\.8/);
+      assert.equal(
+        formatCorrectError(error),
+        `Staged source ${stagedId}. The replacement needs an active embedding matching the search configuration before a retry can succeed.`,
+      );
       return true;
     },
     'A resumed correction with an old active vector must reject publication',

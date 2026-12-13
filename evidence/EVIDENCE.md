@@ -690,7 +690,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: Before the fix, `pnpm test:storage` failed with `Missing expected rejection` when a resumed correction had an active vector from an old revision. After the fix, it rejected publication without exposing vector values, preserved predecessor search and both token baselines, and published once after the fixture restored the matching vector. A loopback fake provider received the imported filename and manual label with default settings, then received pair-local aliases with neutral labels enabled. The worker tests covered shared aliases, confirmation payloads, and verdict cache separation. Updated the privacy disclosure and `.env.example`.
 - Verification: `pnpm test`, `pnpm lint`, and `pnpm test:storage` passed. The unit check needed permission to create its Windows junction fixture. Storage used synthetic data, fake providers, and disposable PostgreSQL on E:.
 - Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels`.
-- My judgement:
+- My judgement: The whole-project review found that a resumed correction could retire its predecessor while the replacement was invisible to search, and that hosted claim checks send source labels and file names. I approved a guard inside the publication transaction and an opt-in neutral-label setting, off by default. Review found no must-fix issue and one unclear CLI message, which is fixed. I did not run this against my real library: it needs a mismatched embedding that my data does not have, so it is covered by synthetic tests only.
 - Screenshot:
 
 ## 2026-12-13 — Review revision-safe corrections and neutral claim labels
@@ -714,6 +714,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 
 - Must fix: None.
 - Should fix: `scripts/source-correct.mts:102` replaces the actionable core embedding-mismatch diagnostic with a generic instruction to retry the same arguments. The formatter reproduced that message from the real fixture rejection. Until the staged vector is repaired or the matching embedding configuration is restored, those arguments reach the same guard. Surface a fixed mismatch-specific diagnostic that gives the recovery prerequisite and remains free of vector values.
+- Follow-up: The real Postgres rejection first failed the exact CLI-output assertion on the generic retry message. The formatter now names the matching active embedding prerequisite and keeps only the safe staged-source summary. The assertion excludes raw vectors, paths, and extra IDs by matching the full message.
 - Nit: None.
 - Verification: The augmented storage suite and 48 focused worker tests passed. PostgreSQL was disposable, with its Docker disk on E:. Test inputs were synthetic and requests went to fake providers. [Build-head CI](https://github.com/Ath-12/engram/actions/runs/49032253110) passed.
 - Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
