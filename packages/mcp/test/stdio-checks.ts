@@ -91,6 +91,21 @@ async function call(
   return response.structuredContent;
 }
 
+export async function searchFixtureMcp(
+  url: string,
+  importRoot: string,
+  query: string,
+) {
+  const { client } = await connectClient(url, importRoot);
+  try {
+    return schemas.search_memory.output.parse(
+      await call(client, 'search_memory', { query }),
+    );
+  } finally {
+    await client.close();
+  }
+}
+
 async function assertToolError(
   client: Client,
   name: keyof typeof schemas,

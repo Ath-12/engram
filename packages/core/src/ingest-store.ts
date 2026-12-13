@@ -17,7 +17,9 @@ export interface CorrectionIntent {
 export class EmptyCorrectionError extends Error {}
 export class CorrectionEmbeddingMismatchError extends Error {}
 
-export function createIngestPool(env = process.env) {
+export function createIngestPool(
+  env: Record<string, string | undefined> = process.env,
+) {
   if (!env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required.');
   return new pg.Pool({ connectionString: env.DATABASE_URL });
 }

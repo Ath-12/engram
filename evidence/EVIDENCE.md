@@ -848,3 +848,17 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Reviewed fix](https://github.com/Ath-12/engram/commit/c1290497504d9cae832c498e7e8d6ed0a2dbbaf4) · [PR #33](https://github.com/Ath-12/engram/pull/33).
 - My judgement:
 - Screenshot: [Real-library coordinate count](screenshots/2026-12-13_test_real-library-coordinates.png)
+
+## 2026-12-14 — T19 dashboard search and token proof
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Show ranked memory search, citations, and token proof in the dashboard
+- Model / effort: gpt-6.2-sol / high
+- Why: Give a judge a short path from a sample task to cited notes, inline disagreements, and both token comparisons.
+- Codex features used: Plan Mode, workspace editing, the GitHub connector, offline production build, disposable pgvector, Playwright Chromium, and MCP stdio.
+- What was asked: Implement the approved dashboard search and brain counts, an isolated read-only demo, and a map route backed by T17 coordinates. Keep ingest on the CLI and MCP. Capture synthetic desktop and mobile screenshots.
+- What was produced: The dashboard displays routed and ranked results, citations, disagreements, and token proof. `/map` reads the published point count through core. Lint, unit tests, storage checks, and the offline production build passed. Chromium matched the dashboard search payload to MCP on disposable Postgres, verified that demo search added no history, and captured both screenshots. Synthetic cited phrase recall@5 was 50% on a fixture with one intentional miss. The private P4 evaluation remains unrun.
+- Commits / PR: `feat(web): add memory search and token proof dashboard` on `codex/engram-web`.
+- My judgement:
+- Screenshot:

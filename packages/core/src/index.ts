@@ -9,7 +9,12 @@ export type {
 } from './contradictions.ts';
 export const projectName = 'Engram';
 export { searchMemory } from './search.ts';
-export type { SearchInput, SearchRuntime, SearchResult } from './search.ts';
+export type {
+  SearchInput,
+  SearchRuntime,
+  SearchResult,
+  ReadOnlySearchResult,
+} from './search.ts';
 export {
   ingestSource,
   correctSource,
@@ -29,7 +34,12 @@ export {
   createIngestPool,
   ManualRequestConflictError,
 } from './ingest-store.ts';
-export { listBrains, getBrain, BrainInputError } from './brains.ts';
+export {
+  listBrains,
+  getBrain,
+  listNoteCoordinates,
+  BrainInputError,
+} from './brains.ts';
 export { UnknownBrainError } from './search-store.ts';
 export {
   addMemory,
