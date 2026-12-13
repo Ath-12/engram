@@ -3,15 +3,18 @@ import json
 import math
 from dataclasses import replace
 import sys
+from unittest.mock import Mock
 from urllib.parse import urlsplit
 from uuid import UUID
 
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
 
 from dream.bridge import generate
 from dream.runner import build_snapshot, run_dream
 from dream.clustering import plan_brains
+from dream.layout import LayoutSettings, plan_layout
 from dream.merges import pair_key
 from dream.store import CLAIM_POLICY_VERSION, Store, PairVerdict
 
@@ -48,6 +51,118 @@ def read_publication(db):
         return pointer, notes
 
 
+def read_layout(db):
+    with db.transaction() as conn:
+        conn.execute("SET LOCAL ROLE engram_search")
+        return conn.execute("TABLE engram.current_note_layout ORDER BY note_id").fetchall()
+
+
+def test_upgrade_rechecks_legacy_merge_and_reuses_accepted_result(store):
+    legacy, = fixture_client("history")
+    assert read_layout(store) == []
+    first = run_dream(store, 384)
+    assert first.published_count == 1
+    assert fixture_client("calls") == 2
+    assert fixture_client("history") == [legacy]
+    point, = read_layout(store)
+    assert point[:2] == (first.id, UUID(legacy["result_note_id"]))
+    assert run_dream(store, 384).published_count == 1
+    assert fixture_client("calls") == 2
+
+
+def test_coordinates_merge_rerun_and_restore(db, monkeypatch):
+    a, b, other = seed("a", "b", "other")
+    first = run_dream(db, 384)
+    assert first.status == "succeeded" and first.published_count == 2
+    published = read_layout(db)
+    assert len(published) == 2
+    assert [(row[1], row[2]) for row in published] == read_publication(db)[1]
+    assert all(row[0] == first.id and all(map(math.isfinite, row[3:])) for row in published)
+    merge, = fixture_client("history")
+    result = UUID(merge["result_note_id"])
+    assert {row[1] for row in published} == {result, UUID(other["noteId"])}
+
+    provider = Mock(side_effect=AssertionError("unchanged rerun called provider"))
+    monkeypatch.setattr("dream.bridge.generate", provider)
+    second = run_dream(db, 384)
+    assert second.status == "succeeded"
+    provider.assert_not_called()
+    assert read_layout(db) == [(second.id, *row[1:]) for row in published]
+
+    fixture_client("retire", a["sourceId"])
+    visible = read_layout(db)
+    assert [(row[1], row[2]) for row in visible] == read_publication(db)[1]
+    inherited = next(row for row in visible if row[1] == UUID(b["noteId"]))
+    assert inherited[3:] == next(row[3:] for row in published if row[1] == result)
+
+
+def test_coordinates_retirement_hides_published_point(db):
+    note = fixture_client("add")
+    run = run_dream(db, 384)
+    assert read_layout(db) == [(run.id, UUID(note["noteId"]), UUID(note["brainId"]), 0, 0, 0)]
+    fixture_client("retire", note["sourceId"])
+    assert read_layout(db) == []
+    assert read_publication(db)[0] == run.id
+
+
+def test_coordinates_older_run_cannot_replace_winner(db):
+    fixture_client("add")
+    assert run_dream(db, 384).status == "succeeded"
+    older, newer = stage(db), stage(db)
+    assert db.publish_run(newer).status == "succeeded"
+    winning = read_layout(db)
+    assert winning[0][0] == newer
+    assert db.publish_run(older).status == "stale"
+    assert read_layout(db) == winning
+    assert fixture_client("layout-history-count", older) == 0
+
+
+def test_coordinates_commit_with_snapshot_and_roll_back(db):
+    fixture_client("add")
+    assert run_dream(db, 384).status == "succeeded"
+    prior = read_layout(db)
+    assert len(prior) == 1
+    fixture_client("seed", "other")
+    pending = stage(db)
+    assert read_layout(db) == prior
+    with pytest.raises(psycopg.errors.DivisionByZero), db.transaction() as conn:
+        assert conn.execute("SELECT status FROM engram.publish_dream_run(%s)",
+                            (pending,)).fetchone() == ("succeeded",)
+        assert read_layout(db) == prior
+        conn.execute("SELECT 1/0")
+    assert read_layout(db) == prior
+    assert fixture_client("layout-history-count", pending) == 0
+    assert db.publish_run(pending).status == "succeeded"
+    after = read_layout(db)
+    assert len(after) == 2 and all(row[0] == pending for row in after)
+
+
+@pytest.mark.parametrize("invalid", ["missing", "duplicate", "orphan", "nan", "infinite"])
+def test_coordinates_reject_invalid_staging(db, invalid):
+    note = fixture_client("add")
+    run = db.start_run()
+    db.read_vectors(run.id)
+    rep, brain = note["noteId"], note["brainId"]
+    membership = {"note_id": rep, "brain_id": brain, "merge_id": None, "representative_id": rep}
+    point = {"representative_id": rep, "digest": "a" * 64, "x": 0, "y": 0, "z": 0}
+    points = {
+        "missing": [],
+        "duplicate": [point, point],
+        "orphan": [dict(point, representative_id=str(UUID(int=999)))],
+        "nan": [dict(point, x="NaN")],
+        "infinite": [dict(point, x="Infinity")],
+    }[invalid]
+    with pytest.raises(psycopg.errors.RaiseException, match="invalid dream layout"), db.transaction() as conn:
+        conn.execute("SELECT engram.stage_dream_memberships(%s,%s)", (run.id, Jsonb([membership])))
+        conn.execute("SELECT engram.stage_dream_pair_verdicts(%s,%s,'[]'::jsonb,0)",
+                     (run.id, CLAIM_POLICY_VERSION))
+        conn.execute("SELECT engram.stage_dream_brains(%s,%s,%s)",
+                     (run.id, Jsonb({rep: brain}),
+                      Jsonb({"names": [], "layout_version": LayoutSettings.VERSION, "points": points})))
+    assert read_layout(db) == []
+    assert read_run(db, run.id)["staged_at"] is None
+
+
 def read_run(db, run_id):
     with db.transaction() as conn:
         conn.row_factory = psycopg.rows.dict_row
@@ -58,20 +173,21 @@ def stage(db):
     run = db.start_run()
     rows = db.read_vectors(run.id)
     snapshot = build_snapshot(rows, 384, db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION))
-    targets, labels = plan_brains(rows, {m.note_id: m.representative_id for m in snapshot.memberships},
+    reps = {m.note_id: m.representative_id for m in snapshot.memberships}
+    targets, labels = plan_brains(rows, reps,
                                   *db.read_brains(), db.model, False)
     db.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count,
-                         targets=targets, labels=tuple(labels))
+                         targets=targets, labels=tuple(labels),
+                         layout_version=LayoutSettings.VERSION,
+                         layout=plan_layout(rows, reps, db.read_previous_layout(run.id, LayoutSettings.VERSION)))
     return run.id
 
 
-def test_upgrade_rechecks_legacy_merge_and_reuses_accepted_result(store):
-    legacy, = fixture_client("history")
-    assert run_dream(store, 384).published_count == 1
-    assert fixture_client("calls") == 2
-    assert fixture_client("history") == [legacy]
-    assert run_dream(store, 384).published_count == 1
-    assert fixture_client("calls") == 2
+def stage_legacy_snapshot(db, run_id, rows, verdicts=None):
+    entries = build_snapshot(rows, 384, verdicts).memberships
+    reps = {entry.note_id: entry.representative_id for entry in entries}
+    db.stage_memberships(run_id, entries, layout_version=LayoutSettings.VERSION,
+                         layout=plan_layout(rows, reps, {}))
 
 
 def test_reads_stored_vectors(db):
@@ -82,7 +198,7 @@ def test_reads_stored_vectors(db):
     assert rows[0].vector == [0.6, 0.8] + [0] * 382
     assert str(rows[0].note_id) == note["noteId"]
     assert str(rows[0].brain_id) == note["brainId"]
-    db.stage_memberships(run_id, build_snapshot(rows, 384).memberships)
+    stage_legacy_snapshot(db, run_id, rows)
     db.publish_run(run_id)
     assert read_publication(db) == (run_id, [(rows[0].note_id, rows[0].brain_id)])
     assert db.read_vectors(db.start_run().id) == rows
@@ -218,6 +334,7 @@ def test_empty_library_publication(db):
     assert run.status == "succeeded"
     assert run.input_count == run.staged_count == run.published_count == 0
     assert read_publication(db) == (run.id, [])
+    assert read_layout(db) == []
 
 
 def test_abandoned_run_recovery(db):
@@ -345,7 +462,7 @@ def test_older_acceptance_cannot_authorize_a_merge(db, policy):
     prior = db.start_run()
     rows = db.read_vectors(prior.id)
     key = pair_key(*rows)
-    db.stage_memberships(prior.id, build_snapshot(rows, 384, {key: PairVerdict("equivalent")}).memberships)
+    stage_legacy_snapshot(db, prior.id, rows, {key: PairVerdict("equivalent")})
     assert db.publish_run(prior.id).published_count == 1
     legacy = fixture_client("history")
     fixture_client("acceptUnderPriorPolicy", json.dumps([policy, *map(str, key)]))
@@ -412,7 +529,7 @@ def test_rejected_legacy_merge_restores_searchable_originals(db, subject):
     a, b = seed(subject + "-a", subject + "-b")
     run = db.start_run()
     rows = db.read_vectors(run.id)
-    db.stage_memberships(run.id, build_snapshot(rows, 384, {pair_key(*rows): PairVerdict("equivalent")}).memberships)
+    stage_legacy_snapshot(db, run.id, rows, {pair_key(*rows): PairVerdict("equivalent")})
     assert db.publish_run(run.id).published_count == 1
     merged, = fixture_client("history")
     assert ids(fixture_client("search")) == [merged["result_note_id"]]
@@ -656,6 +773,8 @@ def test_competing_and_expired_merge_runs(db):
     expired, older, newer = stage(db), stage(db), stage(db)
     fixture_client("expire", expired)
     assert db.publish_run(expired).status == "failed"
+    assert read_layout(db) == []
+    assert fixture_client("layout-history-count", expired) == 0
     assert fixture_client("history") == []
     assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
     assert db.publish_run(newer).published_count == 1
@@ -681,9 +800,10 @@ def test_invalid_merge_plan(db):
     run = db.start_run()
     left, right = build_snapshot(db.read_vectors(run.id), 384).memberships
     with pytest.raises(psycopg.Error):
-        db.stage_memberships(run.id, [left, left])
+        db.stage_memberships(run.id, [left, left], layout_version=LayoutSettings.VERSION, layout={})
     with pytest.raises(psycopg.Error):
-        db.stage_memberships(run.id, [left, replace(right, representative_id=left.note_id)])
+        db.stage_memberships(run.id, [left, replace(right, representative_id=left.note_id)],
+                             layout_version=LayoutSettings.VERSION, layout={})
     assert read_publication(db) == (None, [])
 
 
@@ -884,7 +1004,7 @@ def test_published_brain_id_survives_three_way_split_and_recombination(db):
     assert combined[3] == control
 
 
-def test_named_brains_mcp_merge_retirement_and_cache(db):
+def test_named_brains_mcp_merge_retirement_and_cache(db, monkeypatch):
     a, b = seed("a", "b")
     assert run_dream(db, 384).published_count == 1
     original_merge, = fixture_client("history")
@@ -893,6 +1013,10 @@ def test_named_brains_mcp_merge_retirement_and_cache(db):
     flag, = fixture_client("flags")
     first = run_dream(db, 384)
     assert first.status == "succeeded" and first.published_count == 11
+    coordinates = read_layout(db)
+    assert len(coordinates) == first.published_count
+    assert [(row[1], row[2]) for row in coordinates] == read_publication(db)[1]
+    assert all(row[0] == first.id and all(map(math.isfinite, row[3:])) for row in coordinates)
     routed = fixture_client("search")
     assert routed["brain"]["name"] == "Outreach"
     brain = routed["brain"]["id"]
@@ -918,7 +1042,16 @@ def test_named_brains_mcp_merge_retirement_and_cache(db):
     assert centroids[other][1] == pytest.approx(math.cos(0.03))
     before = read_publication(db)[1]
     calls = fixture_client("calls")
-    assert run_dream(db, 384).status == "succeeded"
+    with monkeypatch.context() as patch:
+        provider = Mock(side_effect=AssertionError("unchanged rerun called provider"))
+        fit = Mock(side_effect=AssertionError("unchanged rerun recomputed UMAP"))
+        patch.setattr("dream.bridge.generate", provider)
+        patch.setattr("dream.layout.fit_umap", fit)
+        rerun = run_dream(db, 384)
+        assert rerun.status == "succeeded"
+        provider.assert_not_called()
+        fit.assert_not_called()
+    assert read_layout(db) == [(rerun.id, *row[1:]) for row in coordinates]
     assert read_publication(db)[1] == before
     assert fixture_client("calls") == calls
     assert fixture_client("search") == routed

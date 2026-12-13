@@ -3,6 +3,7 @@ import math
 
 from .clustering import plan_brains
 from .contradictions import CONTRADICTION_COSINE_THRESHOLD, classify_candidates
+from .layout import LayoutSettings, plan_layout
 from .merges import MERGE_COSINE_THRESHOLD, build_merge_groups, scored_candidates
 from .store import CLAIM_POLICY_VERSION, Input, Membership, PairKey, PairVerdict, Run, Store
 
@@ -44,11 +45,14 @@ def run_dream(store: Store, dimensions: int, *, neutral_source_labels: bool = Fa
         cached = store.read_pair_verdicts(inputs, CLAIM_POLICY_VERSION)
         snapshot = build_snapshot(inputs, dimensions, cached, neutral_source_labels=neutral_source_labels)
         catalog, labels = store.read_brains()
+        representatives = {m.note_id: m.representative_id for m in snapshot.memberships}
         targets, proposed = plan_brains(
-            inputs, {m.note_id: m.representative_id for m in snapshot.memberships},
-            catalog, labels, store.model, neutral_source_labels)
+            inputs, representatives, catalog, labels, store.model, neutral_source_labels)
+        previous = store.read_previous_layout(run.id, LayoutSettings.VERSION)
+        layout = plan_layout(inputs, representatives, previous)
         store.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count,
-                                targets=targets, labels=tuple(proposed))
+                                targets=targets, labels=tuple(proposed),
+                                layout_version=LayoutSettings.VERSION, layout=layout)
         return store.publish_run(run.id)
     except KeyboardInterrupt:
         return store.fail_run(run.id, "interrupted")

@@ -787,3 +787,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
 - My judgement:
 - Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
+
+## 2026-12-13 — T17 deterministic 3D coordinates
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Publish stable 3D note coordinates with the dream snapshot
+- Model / effort: gpt-6.2-sol / high
+- Why: The dashboard needs one stable map point per searchable canonical note in a published dream run.
+- Codex features used: Plan Mode, source inspection, PowerShell, an isolated Windows Python venv, failing-first pytest, disposable Postgres with pgvector, synthetic provider fixtures, and in-memory SQL mutations.
+- What was asked: Pin and verify CPU-only UMAP, align subsequent layouts, handle tiny and degenerate libraries, and publish through migration `0018` with a restricted read path and immediate retirement filtering.
+- What was produced: The worker lays out stored canonical vectors and reuses exact coordinates on unchanged inputs. The map exposes snapshot IDs and finite XYZ values through `engram.current_note_layout`. Merged notes use one point and restored originals inherit their merge's point until the next successful run.
+- Failing-first evidence: Seven layout tests failed on the missing layout module and four storage cases failed on the missing coordinate view. The Windows Python 3.13.6 preflight installed `umap-learn==0.5.12` in a disposable E: venv. Package inspection found zero Torch or GPU packages, and two fresh processes returned identical finite XYZ values.
+- Mutation checks: Removing the previous-publication guard let an older run replace the winning snapshot. Removing live eligibility from the coordinate view left a retired point visible. Each isolated mutation failed its targeted storage assertion. Both assertions passed with the original SQL.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The 70 dream storage cases covered a populated upgrade from `0017`, read-only grants, complete finite layout coverage, merge and retirement behavior, rollback and expiry, and an unchanged named-brain rerun with identical coordinates and zero provider calls. Tests used synthetic data, disposable Postgres and fake providers.
+- Commits / PR: Local Build commit on `codex/engram-coordinates`.
+- My judgement:
+- Screenshot:

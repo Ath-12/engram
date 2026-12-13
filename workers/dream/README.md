@@ -11,7 +11,7 @@ Node 22 launches CPython 3.13.6 in this directory's `.venv`. Use the pooled
 database and writes run history. Schedule the command locally if desired.
 No scheduler is installed by this project.
 
-Apply migrations through [`0017`](../../db/README.md#current-schema) before using this worker.
+Apply migrations through [`0018`](../../db/README.md#current-schema) before using this worker.
 Check `LLM_PROVIDERS` before running the worker on private notes. A claim check sends the text of two original
 notes and their source labels to the configured provider via TypeScript. By default, labels include imported file names and manual note labels. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` to send neutral labels such as `Source 1` and `Source 2` within each pair. Claim text still goes to the provider. Use a local-only provider configuration if the text must stay on this machine.
 
@@ -50,6 +50,28 @@ budget covers pair checks first, then labels, including retries and fallback.
 If it runs out, a temporary `Brain <short-id>` name has no cache key and the
 worker retries it next run. The CLI's `deferred` count covers pairs only.
 A fully processed unchanged rerun makes zero provider attempts.
+
+## Map coordinates
+
+The worker lays out one stored vector per canonical note, including notes in
+Inbox and independently assigned brains. It runs UMAP in UUID order with a
+fixed seed and one numerical thread. With fewer than five distinct vectors or
+a non-finite UMAP result, it places the notes on a deterministic circle. An
+unanchored singleton starts at the origin. An empty library has no points.
+
+The worker reuses exact positions when the canonical IDs and vectors match the
+previous publication. When inputs change, it rotates and translates the new
+layout to match the surviving points, using translation alone for sparse
+anchors. When a run only adds canonical vectors, the existing points stay
+fixed. The calculation uses the stored vectors locally and makes zero provider
+requests.
+
+The coordinates commit with the rest of the dream snapshot. Dashboard code can
+read `engram.current_note_layout` in a transaction using `engram_search`. The
+view returns the run, note, and brain IDs and XYZ coordinates. Retired notes
+and withdrawn merge results disappear immediately. A restored original
+inherits its merge's last point until the next publication. Fresh imports
+appear after their first dream publication.
 
 ## Pair budget and contradictions
 

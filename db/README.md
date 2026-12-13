@@ -8,7 +8,7 @@ Run `pnpm test:storage` from the repository root with a Linux Docker engine avai
 
 ## Current schema
 
-Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0017_brain_naming_privacy.sql`](migrations/0017_brain_naming_privacy.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
+Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0018_note_layout.sql`](migrations/0018_note_layout.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
 
 For a fresh database, follow [bootstrap and migration setup](#applying-migrations-later). For an existing installation, follow any applicable bootstrap steps below. Finish running workers before applying migrations and read the [dream upgrade notes](#dream-runner).
 
