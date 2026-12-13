@@ -804,3 +804,30 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local Build commit on `codex/engram-coordinates`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-14 — T17 deterministic 3D coordinates review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review stable map coordinates and atomic dream publication
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify map stability, lifecycle visibility, and retrieval parity before the draft is ready to merge.
+- Codex features used: Source review, GitHub draft and head verification, PowerShell, disposable PostgreSQL with pgvector, synthetic inputs, and a fake provider bridge.
+- What was asked: Review exact reruns, append alignment, degenerate inputs, merge and retirement behavior, map access, migration, atomicity, and retrieval parity. Push the review evidence only.
+- Must fix: Adding an equivalent note with a lower UUID and an independent note moved two unrelated existing points by 1.5598 layout units each. The equivalent note became the merge representative. `workers/dream/dream/layout.py:91` keeps surviving anchor XYZ only if all previous representatives survive. Preserve the pin for surviving notes whose vectors are unchanged and cover this append case in the storage suite.
+- Should fix: Qualify the zero-provider acceptance condition for a library with deferred work. Ten unchanged identical vectors kept all ten XYZ triples exactly equal, but the second run made five fake claim checks (40 on the first run, 45 cumulative). This is the existing deferred-work behavior in `build_snapshot`; a fully processed unchanged rerun made zero calls.
+- Nit: None.
+
+| Acceptance check | Result |
+| --- | --- |
+| Rerun and edge inputs | Exact XYZ equality and zero provider calls after work was complete. Empty, singleton, and ten identical vectors published successfully. |
+| Append and alignment | The real UMAP unit test kept all existing points fixed when the canonical set only grew. The database probe failed when the append changed a merge representative and two unchanged points moved. |
+| Merge and retirement | One point per merged result. Retirement hid a point immediately, and a surviving original inherited the withdrawn merge's XYZ on the same publication. |
+| View and upgrade | `engram_search` received precisely `run_id`, `note_id`, `brain_id`, `x`, `y`, `z` and only `SELECT` on the view. The populated `0017` → `0018` upgrade preserved publication, lineage, and verdicts, marked the in-flight run stale, and reapplied as a no-op. |
+| Atomic publication | Rollback, expiry, and parallel publication preserved a complete visible snapshot. The expiry trigger delayed publication after inserting coordinates. The competing run became stale and left zero layout rows. |
+| Search and token baselines | Frozen routing, ranks, citations, and accounting matched. Whole-library and searched-brain totals were 12,000/6,000 before retirement and 8,000/2,000 after it. |
+
+- Verification limits: `pnpm lint`, eight focused layout unit tests, and all 70 stock dream storage tests passed, as did the CLI, grant, and provider-budget storage checks. The stock storage command hit a Postgres connection timeout afterward. Frozen parity passed in a separate disposable run with a longer test-only connection timeout. The workspace unit rerun reported Windows subprocess failures in existing source and contradiction CLI tests. All database inputs were synthetic and every provider was a test fake. Neon was untouched.
+- Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/632e41185170b30e02ab671d4281544535a734b1) · [Draft PR #33](https://github.com/Ath-12/engram/pull/33).
+- My judgement:
+- Screenshot:
