@@ -720,3 +720,22 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
 - My judgement:
 - Screenshot:
+
+## 2026-12-13 — T16 named brains
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Publish stable named brains in the dream cycle
+- Model / effort: gpt-6.3-astra / high
+- Why: Organize the library into searchable topics while preserving note evidence, retrieval accounting and the last successful publication.
+- Codex features used: Plan Mode, local source inspection, GitHub comparison, PowerShell, patch editing, failing-first tests, disposable PostgreSQL with pgvector, fake providers, MCP stdio and mutation checks.
+- What was asked: Cluster stored vectors, preserve brain IDs, cache labels by evidence digest and share the 120-attempt budget. Verify retirement, merges, contradictions, routing, both baselines, atomicity and least-privilege upgrades. Commit locally and stop before pushing.
+- What was produced: HDBSCAN in the existing E: worker venv, original-ID overlap matching, TypeScript label validation, cached names, temporary names for deferred labels, and [migration 0016](../db/migrations/0016_named_brains.sql). The snapshot includes final canonical centroids. Live routing still reflects eligibility changes immediately. No bootstrap rerun was needed for the populated 0015 upgrade.
+- Failing first: Four clustering tests failed on the missing module, label validation initially failed seven checks, and the disposable post-dream routing assertion returned Inbox instead of Outreach. Two further provider tests exposed acceptance of a Unix path and an embedded null. All passed with the implementation.
+- Stable-ID mutation: Removing overlap matching in an isolated copy changed the grown group's ID from `00000000-0000-0000-0000-000000000002` to `4abf4fba-5a8b-5a45-a21f-63fa87ca9f51`. The original matching test passed after restoration.
+- Publication mutation: Removing the previous-publication comparison from an isolated migration copy let an older run succeed instead of becoming stale. After isolating generated brain names between fixtures, exactly two competing-run tests failed and 58 passed. With the guard restored, all 60 storage pytest cases passed.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed. The Windows junction fixture needed a run outside the sandbox. Two synthetic topics and a 215-vector synthetic library exercised clustering. The mixed budget fixture used 120, then 3, then 0 attempts. MCP stdio verified names, counts, metadata privacy, intact citation labels and explicit search. Frozen routing and token parity passed across publication and retirement with library/brain totals of 12,000/6,000 and 8,000/2,000. The frozen fixture was unchanged.
+- Limits: Synthetic data, fake providers and disposable Postgres only. No Neon apply, private corpus access, real provider calls or new private P4 recall score. Clustering thresholds remain provisional.
+- Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR.
+- My judgement:
+- Screenshot:

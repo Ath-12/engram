@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { runDreamCli, workerEnvironment } from '../dream.mts';
 import { readFile } from 'node:fs/promises';
 import type { Client, Pool, PoolClient } from 'pg';
 import { searchMemory } from '../../packages/core/src/search.ts';
@@ -127,9 +129,41 @@ async function inspectSearchPlans(pool: Pool) {
   }
 }
 
-export async function verifySearchParity(pool: Pool, owner: Client) {
+export async function verifySearchParity(
+  pool: Pool,
+  owner: Client,
+  url: string,
+) {
   await seedParityFixture(owner);
   const before = await captureSearchResults(pool);
+  // Preserve the hand-assigned tie and empty brain while exercising real publication.
+  const fake = createServer((req, res) => {
+    req.resume();
+    res.end(
+      JSON.stringify({
+        choices: [
+          { message: { content: JSON.stringify({ verdict: 'unrelated' }) } },
+        ],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => fake.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = fake.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const run = await runDreamCli([], env);
+    assert.equal(run.code, 0, run.line);
+    assert.deepEqual(await captureSearchResults(pool), before);
+  } finally {
+    await new Promise<void>((resolve) => fake.close(() => resolve()));
+  }
   if (process.env.ENGRAM_EXPLAIN_SEARCH === '1') await inspectSearchPlans(pool);
   await retireSource(
     { sourceId: id(12), reason: 'Synthetic retirement' },

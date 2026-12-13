@@ -21,7 +21,10 @@ import {
   listBrains,
 } from '../../packages/core/src/index.ts';
 import { readImportResult } from '../../packages/core/src/ingest-store.ts';
-import { verifyContradictionVisibility } from '../../packages/mcp/test/stdio-checks.ts';
+import {
+  verifyContradictionVisibility,
+  verifyNamedBrains,
+} from '../../packages/mcp/test/stdio-checks.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
@@ -36,6 +39,7 @@ const functions = [
   'read_dream_input(NULL::uuid)',
   "stage_dream_memberships(NULL::uuid,'[]'::jsonb)",
   "stage_dream_pair_verdicts(NULL::uuid,6,'[]'::jsonb,0)",
+  "stage_dream_brains(NULL::uuid,'{}'::jsonb,'[]'::jsonb)",
   'publish_dream_run(NULL::uuid)',
   "fail_dream_run(NULL::uuid,'worker_error')",
   'expire_dream_runs()',
@@ -160,6 +164,8 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
       'note_brain_memberships',
       'dream_runs',
       'dream_memberships',
+      'dream_brains',
+      'brains',
     ]) {
       await denied('INSERT INTO engram.' + table + ' DEFAULT VALUES');
     }
@@ -333,12 +339,38 @@ async function handleFixtureRequest(
       await owner.query(
         'TRUNCATE engram.sources, engram.memory_notes, engram.library_state, engram.dream_runs CASCADE',
       );
+      await owner.query('DELETE FROM engram.brains WHERE automatic');
       await owner.query(
         'INSERT INTO engram.library_state(singleton) VALUES(true)',
       );
       return true;
     case 'add':
       return seedDreamFixture(pool);
+    case 'topics': {
+      const notes = [];
+      for (const topic of ['Outreach', 'Gardening']) {
+        for (let i = 1; i <= (id === 'budget' ? 7 : 5); i++) {
+          const text = topic + ' lesson ' + i + '.';
+          const angle = i / 100;
+          const x = Math.cos(angle),
+            y = Math.sin(angle);
+          const note = await addManualNote(
+            {
+              text,
+              sourceLabel: 'private-topic-' + topic + i + (i % 2 ? '.md' : ''),
+              requestId: randomUUID(),
+            },
+            {
+              pool,
+              embed: async () =>
+                topic === 'Outreach' ? vector(x, y) : vector(y, x),
+            },
+          );
+          notes.push({ ...note, topic, tokens: countTokens(text) });
+        }
+      }
+      return notes;
+    }
     case 'seed':
       return seedMergeFixture(pool, owner, id);
     case 'shared-subjects': {
@@ -627,7 +659,11 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
               if (request.operation !== 'label') assert.equal(temperature, 0);
               const value =
                 request.operation === 'label'
-                  ? { label: 'Outreach' }
+                  ? {
+                      label: request.prompt.includes('Gardening')
+                        ? 'Gardening'
+                        : 'Outreach',
+                    }
                   : (mode === 'flip-conflict' && calls > 1) ||
                       (mode === 'flipping' && calls === 1)
                     ? { verdict: 'unrelated' }
@@ -652,7 +688,10 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
         }
         if (request.action === 'mode' || request.action === 'calls')
           reply(calls);
-        else if (request.action === 'mcp')
+        else if (request.action === 'named-mcp') {
+          await verifyNamedBrains(url);
+          reply(true);
+        } else if (request.action === 'mcp')
           reply(await verifyContradictionVisibility(url, request.id, pool));
         else reply(await handleFixtureRequest(request, pool, owner));
       } else if (line) console.log(line.replaceAll(url, '[fixture]'));
@@ -823,6 +862,78 @@ async function verifyDreamAttemptBudget(
   }
 }
 
+async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await handleFixtureRequest({ action: 'topics', id: 'budget' }, pool, owner);
+  let attempts = 0;
+  let labels = 0;
+  const prompts: string[] = [];
+  // Two groups of seven yield 42 pairs. Allow 39 three-attempt checks,
+  // one two-attempt check, then exactly one label before the shared cap.
+  const server = createServer(async (req, res) => {
+    const [, user] = JSON.parse(await text(req)).messages;
+    const prompt = JSON.parse(user.content);
+    prompts.push(user.content);
+    attempts++;
+    if ((attempts <= 117 && attempts % 3 !== 0) || attempts === 118) {
+      res.writeHead(503, { 'Retry-After': '0' }).end();
+      return;
+    }
+    if (prompt.excerpts) labels++;
+    const value = prompt.excerpts
+      ? { label: user.content.includes('Gardening') ? 'Plants' : 'Mail' }
+      : { verdict: 'unrelated' };
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS: '1',
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const first = await runDreamCli([], env);
+    assert.match(first.line, /published 14 \| deferred 2 \| attempts 120$/);
+    assert.deepEqual([attempts, labels], [120, 1]);
+    const current = async () =>
+      (
+        await owner.query(`SELECT brain_id,name,label_key FROM engram.dream_brains
+      WHERE run_id=(SELECT published_dream_run_id FROM engram.library_state) ORDER BY brain_id`)
+      ).rows;
+    const initial = await current();
+    assert.equal(initial.length, 2);
+    assert.equal(
+      initial.filter((b) => b.name.startsWith('Brain ') && b.label_key === null)
+        .length,
+      1,
+    );
+    const resumed = await runDreamCli([], env);
+    assert.match(resumed.line, /deferred 0 \| attempts 3$/);
+    const complete = await current();
+    assert.deepEqual(
+      complete.map((b) => b.brain_id),
+      initial.map((b) => b.brain_id),
+    );
+    assert.deepEqual(complete.map((b) => b.name).sort(), ['Mail', 'Plants']);
+    const cached = await runDreamCli([], env);
+    assert.match(cached.line, /deferred 0 \| attempts 0$/);
+    assert.deepEqual(await current(), complete);
+    assert.deepEqual([attempts, labels], [123, 2]);
+    assert.doesNotMatch(prompts.join(''), /private-topic|\.md/);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
 async function verifyDreamSourceLabels(pool: Pool, owner: Client, url: string) {
   await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
   await importFixture(pool);
@@ -899,6 +1010,7 @@ export async function verifyDreamRunner(
   );
   await verifyDreamSourceLabels(pool, owner, url);
   await verifyDreamAttemptBudget(pool, owner, url);
+  await verifyMixedBudget(pool, owner, url);
   console.log(
     'Dream grants, CLI, attempt budget and PostgreSQL checks passed.',
   );

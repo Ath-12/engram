@@ -48,6 +48,13 @@ class Membership:
     representative_id: UUID
 
 
+@dataclass(frozen=True)
+class BrainLabel:
+    brain_id: UUID
+    name: str
+    key: str | None
+
+
 class Store:
     def __init__(self, url: str, model: dict):
         self.url = url
@@ -81,8 +88,23 @@ class Store:
                 for note, brain, vector, text, merge_id, sources, entity_checked in rows
             ]
 
+    def read_brains(self):
+        with self.transaction() as db:
+            catalog = {brain: (name, automatic) for brain, name, automatic in db.execute(
+                "SELECT id,name,automatic FROM engram.brains")}
+            labels = dict(db.execute("""
+                SELECT DISTINCT ON (label_key) label_key,name FROM engram.dream_brains b
+                JOIN engram.dream_runs d ON d.id=b.run_id WHERE label_key IS NOT NULL
+                ORDER BY label_key,d.published_at DESC"""))
+            return catalog, labels
+
     def stage_memberships(self, run_id: UUID, entries: list[Membership],
-                          verdicts: dict[PairKey, PairVerdict] | None = None, deferred_count: int = 0):
+                          verdicts: dict[PairKey, PairVerdict] | None = None, deferred_count: int = 0,
+                          *, targets: dict[UUID, UUID] | None = None, labels: tuple[BrainLabel, ...] = ()):
+        if targets is None:
+            targets = {m.representative_id: m.brain_id for m in entries}
+        proposed = {str(rep): str(brain) for rep, brain in targets.items()}
+        names = [{"id": str(b.brain_id), "name": b.name, "label_key": b.key} for b in labels]
         items = [{
             "note_id": str(m.note_id), "brain_id": str(m.brain_id),
             "merge_id": str(m.merge_id) if m.merge_id else None,
@@ -95,6 +117,8 @@ class Store:
             db.execute("SELECT engram.stage_dream_memberships(%s,%s)", (run_id, Jsonb(items)))
             db.execute("SELECT engram.stage_dream_pair_verdicts(%s,%s,%s,%s)",
                        (run_id, CLAIM_POLICY_VERSION, Jsonb(decisions), deferred_count))
+            db.execute("SELECT engram.stage_dream_brains(%s,%s,%s)",
+                       (run_id, Jsonb(proposed), Jsonb(names)))
 
     def publish_run(self, run_id: UUID) -> Run:
         with self.transaction() as db:
