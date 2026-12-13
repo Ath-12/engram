@@ -771,5 +771,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Privacy regression: Both naming modes retried echoed synthetic source labels, CSV filenames, source UUIDs, and paths. Poisoned cache entries caused fresh naming requests. The captured HTTP requests omitted those identifiers, and MCP `list_brains` and `get_brain` returned safe names. A worker test also proved that name disambiguation avoids adding an identifier in a suffix.
 - Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed, as did all 69 focused Python unit tests. The Windows workspace rerun used one Vitest worker. A temporary local launcher option extended the storage worker watchdog after it timed out under host load. All 61 worker storage cases and the remaining storage and stdio checks finished. Tracked timeouts were unchanged. All database and provider verification used synthetic fixtures, disposable Postgres, and fake providers.
 - Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/db414dc76568c3237a1cc2916d8ceba92535adbb) · [Draft PR #31](https://github.com/Ath-12/engram/pull/31) · [Passing reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49081868552).
-- My judgement:
+- My judgement: Review found that source labels, file names or ids inside a note excerpt could become brain names, and that three-way splits lost brain ids. Both were fixed failing-first. I applied 0016 and 0017 to my real library and ran dream. The six brains I read in the Neon console have sensible topic names and none shows a file name or id. 156 of my 215 notes still sit in Inbox because the clustering settings are provisional, so I do not yet know whether they are too strict. Unchanged reruns make zero provider calls.
 - Screenshot:
+
+## 2026-12-13 — T16 real-library named brains test
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Record the real-library named brains test
+- Model / effort: gpt-6.2-sol / high for evidence recording. Atharva ran the real-library checks.
+- Why: Verify named brain publication, visible labels, and provider reuse on the real library.
+- Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
+- What was asked: Record Atharva's reported Neon migration and dream run, verify the supplied screenshot, and update PR #31.
+- What was produced: Atharva applied migrations `0016` and `0017` to Neon from `codex/engram-named-brains`. He reported that `pnpm dream` succeeded with 215 notes read, 215 staged, 215 published, and zero provider attempts. The Neon SQL editor screenshot shows six brains: Inbox with 156 notes and five topic-style names with 20, 18, 15, 7, and 5 notes. The visible brain names show no file names or IDs.
+- Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
+- My judgement:
+- Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
