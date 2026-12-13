@@ -55,7 +55,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Add two token baselines, report recall@5 against the P4 golden evaluation set on every build, add source retirement and result explanation stories, verify or remove the AutoDream claim, and update the glossary in a new commit.
 - What was produced: The revised documentation has 12 stories, 39 acceptance criteria, and 76 glossary definitions. The token example compares the same retrieval against both baselines. Removed the AutoDream claim and kept the linked Claude Managed Agents example. Checked story structure, glossary definitions, and both token calculations. No test/lint configured yet.
 - Commits / PR: `docs: refine Engram retrieval requirements` on `codex/engram-understand`.
-- My judgement:
+- My judgement: No separate human check recorded; the requirements were later tested by the golden evaluation set and the search review.
 - Screenshot:
 
 ## 2026-12-05 — Inventory sample data and measure the whole-library baseline
@@ -139,7 +139,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Refresh the handover after P6, record missing decisions, correct five evidence entries from Atharva's values, and verify T04 corpus totals and CI coverage before publication.
 - What was produced: An updated [handover](../docs/HANDOVER.md), [decision log](../docs/DECISIONS.md), and corrected evidence. The separate T04 check reproduced the frozen 303,623-token baseline. The dense emoji spot check ran locally outside Vitest.
 - Commits / PR: Handover commit on [codex/handover-p6](https://github.com/Ath-12/engram/commits/codex/handover-p6).
-- My judgement:
+- My judgement: Documentation-only refresh. No separate human check recorded.
 - Screenshot:
 
 ## 2026-12-08 — Add corpus ingest and chunking
@@ -181,7 +181,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Add `pnpm llm:smoke`, load `.env.local` with per-run overrides, refuse CI, and report only provider, model, status, timing, and validation. Assert the observer's exact five fields. Check normal Groq, Ollama alone, and a one-run invalid Groq key with Ollama configured as fallback.
 - What was produced: [Local smoke command](../scripts/llm-smoke.mts) and an exact-field observer test. Groq returned HTTP 200 with validation passing in 760 ms. Ollama returned HTTP 200 with validation passing in 2,225 ms on the recheck after the local daemon was ready. The invalid key returned `auth` from Groq in 248 ms with exit code 1 and no fallback. The Ollama daemon used the existing E: cache with cloud disabled. The CI guard refused execution. `pnpm lint` and `pnpm test` passed with 74 Vitest tests and one pytest test.
 - Commits / PR: Amended `feat(core): add LLM provider switch` on `codex/engram-provider`.
-- My judgement:
+- My judgement: No separate human check recorded; the provider switch was reviewed in the next entry.
 - Screenshot:
 
 ## 2026-12-09 — Review the LLM provider switch
@@ -189,7 +189,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-09
 - Stage: Review
 - Title: Review the LLM provider switch (P8 / T05)
-- Model / effort: GPT-6 / effort unavailable
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Check that provider fallback preserves retry limits and the local-only profile before distillation depends on the adapter.
 - Codex features used: Git and GitHub Actions inspection, synthetic IPv4 and IPv6 loopback checks, and in-memory Vitest mutations.
 - What was asked: Review PR #12 against main. Verify every T05 acceptance check, retry behavior, concurrency, loopback routing, diagnostics, configuration, CI, and Windows paths. Leave the implementation untouched.
@@ -219,13 +219,13 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-09
 - Stage: Build
 - Title: Apply and verify Engram storage migrations
-- Model / effort: GPT-6 / not reported
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Apply the committed storage schema to the configured database using the documented bootstrap and owner migration path.
 - Codex features used: PowerShell prerequisite checks, the pnpm migration runner, and read-only PostgreSQL checks.
 - What was asked: Bootstrap as required, apply migrations using the direct URL from .env.local, and verify the schema and filename/hash ledger without exposing credentials or caching on C:.
 - What was produced: After Atharva configured the app credential, ran pnpm db:migrate against the direct owner connection. Applied 0001_storage.sql and 0002_app_grants.sql. Verified the engram schema and both SHA-256 ledger rows. A read-only check on the pooled app connection confirmed engram_app could log in and lacked schema CREATE and database CREATE and TEMP privileges.
 - Commits / PR:
-- My judgement:
+- My judgement: I created the Neon project and applied db/bootstrap.sql as the owner myself; the migrations were then applied through pnpm db:migrate.
 - Screenshot:
 
 ## 2026-12-09 — Local TypeScript embeddings (T07)
@@ -281,7 +281,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Try PowerShell 7 first, fall back to Windows PowerShell 5.1, and give a clear error if neither can verify the file.
 - What was produced: Tested shell preference, fallback, and safe failure. A real import succeeded with Windows PowerShell 5.1 as the only available verifier. The real CLI reported the verification failure with both shells absent. Local lint, 154 Vitest tests, one pytest test, and the storage suite passed.
 - Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16)
-- My judgement:
+- My judgement: No separate human check recorded; the fallback was exercised by the P11 review and the storage tests.
 - Screenshot:
 
 ## 2026-12-11 — First real ingest
@@ -289,7 +289,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-11
 - Stage: Build
 - Title: First real ingest
-- Model / effort: GPT-6 for evidence logging. The ingest was run manually.
+- Model / effort: GPT-6.2 Sol (evidence logging only; the ingest was run manually) / effort not recorded
 - Why: Verify that the merged ingest pipeline can complete on a real transcript with the configured providers.
 - Codex features used: Workspace evidence logging and screenshot linking. Atharva ran the ingest CLI.
 - What was asked: Record the first real ingest and its provider outcomes.
@@ -317,7 +317,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-11
 - Stage: Review
 - Title: Review P12 brain-scoped search
-- Model / effort: GPT-6 / effort not exposed in this session.
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Verify retrieval scope, ranking, database permissions, and private eval reporting before merge.
 - Codex features used: Source and diff inspection, GitHub Actions verification, disposable PostgreSQL, local embedding checks, and in-memory regression probes.
 - What was asked: Review PR #18 against main, verify each T09 acceptance check, and report findings by severity with file and line references.
@@ -345,7 +345,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-11
 - Stage: Review
 - Title: Review P13 token proof meter
-- Model / effort: GPT-6 / effort not exposed in this session.
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Verify the token accounting, query privacy, and database behavior before merge.
 - Codex features used: Git and source inspection, GitHub Actions verification, disposable PostgreSQL, and in-memory regression probes.
 - What was asked: Review PR #19 against main. Verify the T10 acceptance checks, snapshot and rollback behavior, grants, query privacy, project rules, and CI.
@@ -616,7 +616,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Shared attempt budget: A 28-pair mixed fixture hit exactly 120 outbound attempts during confirmation. The run published 20 completed decisions with both merges and contradiction flags. The interrupted pair and seven unchecked pairs had no stored decision. The next run used 16 attempts for those eight pairs alone and finished with 14 merges and 14 flags.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The worker passed 54 unit and 54 storage tests, including populated `0014` → `0015` upgrade, role grants, and search parity. Verification used disposable Postgres and fake providers.
 - Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019`.
-- My judgement:
+- My judgement: The judgement for this change is in the P19 grounded merge review entry, because the review changed the design.
 - Screenshot:
 
 ## 2026-12-13 — P19 grounded merge review
@@ -718,7 +718,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Nit: None.
 - Verification: The augmented storage suite and 48 focused worker tests passed. PostgreSQL was disposable, with its Docker disk on E:. Test inputs were synthetic and requests went to fake providers. [Build-head CI](https://github.com/Ath-12/engram/actions/runs/49032253110) passed.
 - Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
-- My judgement:
+- My judgement: Review found no must-fix issue and one unclear CLI message, which was fixed. I did not run this against my real library.
 - Screenshot:
 
 ## 2026-12-13 — T16 named brains
