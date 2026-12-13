@@ -88,6 +88,5 @@ def plan_layout(rows: list[Input], representatives: dict[UUID, UUID],
     positions = align(positions, anchors)
     result = {row.note_id: LayoutPoint(digests[row.note_id], xyz)
               for row, xyz in zip(ordered, positions, strict=True)}
-    if len(shared) == len(previous):
-        result.update(shared)
+    result.update(shared)
     return result

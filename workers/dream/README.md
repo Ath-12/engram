@@ -62,9 +62,11 @@ unanchored singleton starts at the origin. An empty library has no points.
 The worker reuses exact positions when the canonical IDs and vectors match the
 previous publication. When inputs change, it rotates and translates the new
 layout to match the surviving points, using translation alone for sparse
-anchors. When a run only adds canonical vectors, the existing points stay
-fixed. The calculation uses the stored vectors locally and makes zero provider
-requests.
+anchors. Every surviving point with an unchanged stored vector keeps its exact
+coordinates, even when a merge changes the representative of another point.
+The layout calculation makes zero provider calls. A fully processed unchanged
+dream rerun also makes zero provider calls. If an earlier run deferred claim
+checks, a rerun may retry them even when the coordinates stay the same.
 
 The coordinates commit with the rest of the dream snapshot. Dashboard code can
 read `engram.current_note_layout` in a transaction using `engram_search`. The

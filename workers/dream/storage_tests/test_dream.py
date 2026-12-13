@@ -105,6 +105,34 @@ def test_coordinates_retirement_hides_published_point(db):
     assert read_publication(db)[0] == run.id
 
 
+def test_coordinates_keep_surviving_points_when_append_changes_representative(db):
+    duplicate, original = sorted(seed("a", "b"), key=lambda note: note["noteId"])
+    duplicate_id = UUID(duplicate["noteId"])
+    original_id = UUID(original["noteId"])
+    # Reserve the lower UUID without making that vector eligible for the first run.
+    fixture_client("inactive", duplicate_id)
+    stable_ids = {
+        UUID(note["noteId"]) for note in (fixture_client("add"), *seed("other"))
+    }
+    first = run_dream(db, 384)
+    assert first.status == "succeeded"
+    before = {row[1]: row[3:] for row in read_layout(db)}
+    assert before.keys() == stable_ids | {original_id}
+
+    with db.transaction() as conn:
+        conn.execute("RESET ROLE")
+        assert conn.execute("UPDATE engram.embeddings SET is_active=true WHERE note_id=%s",
+                            (duplicate_id,)).rowcount == 1
+    independent, = seed("qualified")
+    second = run_dream(db, 384)
+    assert second.status == "succeeded"
+    merge, = fixture_client("history")
+    assert merge["representative_note_id"] == str(duplicate_id)
+    after = {row[1]: row[3:] for row in read_layout(db)}
+    assert after.keys() == stable_ids | {UUID(merge["result_note_id"]), UUID(independent["noteId"])}
+    assert {note: after[note] for note in stable_ids} == {note: before[note] for note in stable_ids}
+
+
 def test_coordinates_older_run_cannot_replace_winner(db):
     fixture_client("add")
     assert run_dream(db, 384).status == "succeeded"
@@ -823,11 +851,18 @@ def test_budget_defers_without_deciding_and_resumes(db):
             "SELECT left_note_id,right_note_id FROM engram.claim_pair_verdicts ORDER BY 1,2"
         ).fetchall()
     assert [(str(a), str(b)) for a, b in checked] == [(a, b) for a in notes for b in notes if a < b][:40]
+    positions = read_layout(db)
+    assert len(positions) == len(notes)
     second = run_dream(db, 384)
     assert second.status == "succeeded" and second.deferred_count == 0
+    # Deferred claim checks can make provider calls without changing the layout.
+    assert read_layout(db) == [(second.id, *row[1:]) for row in positions]
     assert fixture_client("calls") == 45
     assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 45}
-    assert run_dream(db, 384).published_count == 10
+    third = run_dream(db, 384)
+    assert third.status == "succeeded" and third.published_count == len(notes)
+    assert read_layout(db) == [(third.id, *row[1:]) for row in positions]
+    # The fully processed unchanged rerun has no remaining provider work.
     assert fixture_client("calls") == 45
 
 
