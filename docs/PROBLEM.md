@@ -25,6 +25,8 @@ Engram stores no query text. The configured Postgres database keeps retrieval hi
 
 During a dream cycle, claim checks send the two notes' text and their source labels to the configured LLM provider, which is Groq in the default hosted setup. Source labels include imported file names and labels supplied for manual notes. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` before running `pnpm dream` to send labels such as `Source 1` instead. Claim text still goes to the provider and can itself contain identifying details.
 
+Brain naming sends up to five note excerpts of up to 400 characters each per prompt to the same configured provider. Both modes redact known source labels, filenames, source UUIDs, and import-relative paths before sending excerpts. The worker checks provider responses and cached names for the same identifiers. Excerpts can still contain other identifying text. Brain names are visible to connected clients. Note citations in search and brain inspection retain the original source labels.
+
 **Local-only configuration, tested later.** The same Engram application can be configured to use local Postgres with pgvector, Ollama with cloud features disabled for distillation, and the same local embedding model. This is a configuration to verify after the minimum viable product (MVP). In either configuration, notes returned through MCP reach the requesting agent. A hosted agent or its model provider may send or store that text outside the machine, so keeping a whole workflow local also requires a local agent and model. [Ollama local configuration](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
 
 ## Where existing tools overlap

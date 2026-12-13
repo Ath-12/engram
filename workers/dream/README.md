@@ -11,9 +11,45 @@ Node 22 launches CPython 3.13.6 in this directory's `.venv`. Use the pooled
 database and writes run history. Schedule the command locally if desired.
 No scheduler is installed by this project.
 
-Apply migrations through [`0015`](../../db/README.md#upgrade-from-0014-to-0015) before using this worker.
+Apply migrations through [`0017`](../../db/README.md#current-schema) before using this worker.
 Check `LLM_PROVIDERS` before running the worker on private notes. A claim check sends the text of two original
 notes and their source labels to the configured provider via TypeScript. By default, labels include imported file names and manual note labels. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` to send neutral labels such as `Source 1` and `Source 2` within each pair. Claim text still goes to the provider. Use a local-only provider configuration if the text must stay on this machine.
+
+## Named brains
+
+The worker checks original pairs within their current brain, then clusters one
+stored vector per canonical note. A merged note uses the representative's vector.
+Its originals move with it so that retirement can restore surviving evidence in
+the same brain. Pairs brought together by clustering can be checked next run.
+Independently assigned brains keep their members.
+
+[Clustering](dream/clustering.py) uses scikit-learn HDBSCAN on UUID-sorted,
+normalized vectors with exact Euclidean distances. The provisional settings
+are five notes per cluster and three samples for density estimation. Fewer
+than ten canonical notes, no distinct groups, or noise leave the affected
+notes searchable in `Inbox`. No target number of clusters is imposed.
+
+Each cluster competes for one previous automatic brain ID. Jaccard overlap
+divides the number of shared original IDs by the size of their union. Matches
+start at a provisional 50%, highest first. A second pass matches remaining
+overlaps by the share of each previous brain's originals that went to the new
+cluster. Both passes break ties by previous brain UUID and sorted original IDs.
+This allows a child of a split or a combination of previous brains to retain
+one previous ID even if no overlap reaches 50%. Remaining unmatched groups get a deterministic UUID. Empty brains
+remain available to explicit search and are skipped by automatic routing.
+
+The TypeScript provider receives up to five excerpts nearest the center,
+each capped at 400 characters after redacting known source labels, source UUIDs,
+filenames, and import-relative paths in both privacy modes. The worker also
+redacts recognizable file paths in note text, including for older imports.
+Known identifiers are checked again in provider responses and cached names.
+Text can still contain other identifying details. Successful names
+are cached by brain, prompt version, excerpts, embedding configuration and
+privacy mode. Duplicate names receive numeric suffixes. The shared 120-attempt
+budget covers pair checks first, then labels, including retries and fallback.
+If it runs out, a temporary `Brain <short-id>` name has no cache key and the
+worker retries it next run. The CLI's `deferred` count covers pairs only.
+A fully processed unchanged rerun makes zero provider attempts.
 
 ## Pair budget and contradictions
 
@@ -80,12 +116,16 @@ start record can only report a fixed diagnostic.
 Each transaction switches to `engram_dream` locally. Start commits the run's
 input revision and previous publication ID. The worker reads the pinned model's
 active vectors and original texts, validates the vectors, then stages
-original IDs, brains, previous groups and proposed representatives in
-`dream_staged_inputs`. No transaction stays open during provider calls.
+original IDs, observed brains, previous groups, proposed representatives and
+destination brains in `dream_staged_inputs`. No transaction stays open during provider calls.
 
 Publication locks the singleton library state row. It checks the revision,
-previous publication and exact live membership set. The pointer and successful
-run metadata commit together. A failed or stale run leaves the pointer alone.
+previous publication and exact live membership set. Names, assignments,
+merge lineage, flags, caches, the pointer and run metadata commit together.
+`dream_brains` stores the published name and normalized mean of the final
+canonical vectors per nonempty brain. A zero mean has no usable centroid.
+Live search computes means over eligible vectors, so retirement and new
+imports take effect immediately. A failed or stale run leaves the pointer alone.
 The current view immediately filters newly retired support, even when the
 published snapshot predates retirement. Read `engram.current_dream_memberships`
 for visible results. Raw `dream_memberships` rows retain the successful
@@ -118,7 +158,7 @@ returns `{"error":"provider_failed"}`. Claim prompts carry `same_sources` and tw
 with text and source labels. Equivalent and incompatible replies include `left`,
 `right`, `left_claim`, `right_claim`, and the arrays `left_qualifiers` and
 `right_qualifiers`. Incompatible replies also include
-a short `rationale`. Claim requests use temperature zero. The final child frame has type `summary`
+a short `rationale`. Both operations use temperature zero. The final child frame has type `summary`
 with `id`, `status`, `read`, `staged`, `published` and `deferred`. The launcher validates
 those fields and suppresses raw exceptions and child stderr.
 

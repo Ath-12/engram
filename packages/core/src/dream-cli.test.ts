@@ -100,8 +100,8 @@ test.each([
   const fake = (data: unknown): LlmProvider => ({
     async generate<T>({ validate, messages, temperature }: GenerateRequest<T>) {
       expect(messages[1].content).toBe('synthetic');
+      expect(temperature).toBe(0);
       if (operation === 'claim_check') {
-        expect(temperature).toBe(0);
         expect(messages[0].content).toMatch(/scope, conditions and advice/);
         expect(messages[0].content).toContain('first-time outreach');
       }
@@ -114,6 +114,31 @@ test.each([
   });
   expect(
     await handleProviderRequest(request, () => fake({ bad: marker })),
+  ).toEqual({ error: 'provider_failed' });
+});
+test.each([
+  'Inbox',
+  'inbox',
+  'two\nlines',
+  'x'.repeat(81),
+  'secret.md',
+  '/private/archive',
+  'Draft\u0000name',
+  'C:\\private\\file.txt',
+])('rejects unsafe brain name %s inside provider validation', async (label) => {
+  expect(
+    await handleProviderRequest(
+      { operation: 'label', prompt: 'synthetic' },
+      () => ({
+        async generate({ validate }) {
+          return {
+            provider: 'fake',
+            model: 'fake',
+            value: validate({ label }),
+          };
+        },
+      }),
+    ),
   ).toEqual({ error: 'provider_failed' });
 });
 test.each(['invalid', 'timeout'])(

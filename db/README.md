@@ -8,7 +8,7 @@ Run `pnpm test:storage` from the repository root with a Linux Docker engine avai
 
 ## Current schema
 
-Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
+Run `pnpm db:migrate` as the migration owner before starting MCP, running the eval, or running the dream worker. The runner checks the owner-only `engram.schema_migrations` ledger and applies all pending files in order. This checkout ends at [`0017_brain_naming_privacy.sql`](migrations/0017_brain_naming_privacy.sql). Check that the command reports a successful apply or `No pending migrations.` before starting a runtime command.
 
 For a fresh database, follow [bootstrap and migration setup](#applying-migrations-later). For an existing installation, follow any applicable bootstrap steps below. Finish running workers before applying migrations and read the [dream upgrade notes](#dream-runner).
 
@@ -118,6 +118,12 @@ eligible pairs under the existing per-run limits.
 ### Upgrade from 0014 to 0015
 
 Finish running workers, apply migrations through [`0015_grounded_merge_pairs.sql`](migrations/0015_grounded_merge_pairs.sql), then use the updated worker and TypeScript bridge together. The existing bootstrap and credentials still apply. The migration marks in-flight runs stale and keeps the published snapshot, merge lineage, contradiction resolutions, and older verdicts. Claim policy 6 uses its own cache and rechecks eligible pairs within the per-run budget. A successful run restores independently eligible originals from a group it can no longer confirm.
+
+### Upgrade from 0015 to 0016
+
+Finish running workers. Install the updated [worker dependencies](../AGENTS.md#commands-update-this-section-as-the-project-grows) in the existing worker venv and apply [0016](migrations/0016_named_brains.sql) with the migration runner. Deploy the worker and TypeScript bridge together. The existing roles and credentials suffice. There is no bootstrap step.
+
+The migration marks running snapshots stale and preserves the published snapshot, lineage, prior decisions and resolutions. Existing named brains remain independently assigned. Only Inbox and automatically created brains participate in clustering. The first updated run builds the new centroid and label history. Historical rows in `dream_brains` describe publication time. Search continues to use live eligibility, including retirement and new imports.
 
 ## Source history
 

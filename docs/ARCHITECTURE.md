@@ -4,7 +4,7 @@ Engram ingests a source once and turns it into short, source-linked notes. A wri
 
 ## Components and data flow
 
-The diagram shows the target architecture, including planned dashboard routes, brain labels, and 3D coordinates.
+The diagram shows the target architecture, including planned dashboard routes and 3D coordinates.
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,9 @@ Set `MODEL_CACHE_DIR` to an absolute directory on `E:` on Windows, such as `E:\P
 
 A failed or stale run leaves the prior successful publication available. Retiring a source withdraws affected merges and restores any independently supported originals with surviving citations.
 
-T16 and T17 target HDBSCAN on eligible canonical notes, TypeScript provider labels, and UMAP for three-dimensional coordinates. The design keeps noise points in `Inbox`, uses deterministic coordinates for tiny libraries, and matches clusters to previous brains by membership overlap to retain stable IDs where possible. A successful run will publish memberships, centroids, and coordinates together. T20 and T21 target map rotation and zoom, citation inspection, merge history, contradiction review, and retirement in the dashboard. [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
+The worker checks pairs in their current brain, then runs HDBSCAN on stored canonical vectors. Each merged group contributes once. Noise stays in `Inbox`. Original-note overlap matches clusters to stable IDs, and the TypeScript bridge names clusters using selected excerpts. The worker publishes names, assignments, normalized centroids and label cache entries in the same transaction as the merge and flag results. Search recomputes live means to reflect ingestion and retirement immediately. [Clustering and labels](../workers/dream/README.md#named-brains)
+
+T17 targets UMAP for three-dimensional coordinates and deterministic coordinates for tiny libraries. T20 and T21 target map rotation and zoom, citation inspection, merge history, contradiction review, and retirement in the dashboard. [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
 
 ## Retrieval and token proof
 

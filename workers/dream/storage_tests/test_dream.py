@@ -1,5 +1,6 @@
 """The parent owns the isolated fixture. Python only gets the app connection."""
 import json
+import math
 from dataclasses import replace
 import sys
 from urllib.parse import urlsplit
@@ -10,6 +11,7 @@ import pytest
 
 from dream.bridge import generate
 from dream.runner import build_snapshot, run_dream
+from dream.clustering import plan_brains
 from dream.merges import pair_key
 from dream.store import CLAIM_POLICY_VERSION, Store, PairVerdict
 
@@ -56,7 +58,10 @@ def stage(db):
     run = db.start_run()
     rows = db.read_vectors(run.id)
     snapshot = build_snapshot(rows, 384, db.read_pair_verdicts(rows, CLAIM_POLICY_VERSION))
-    db.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count)
+    targets, labels = plan_brains(rows, {m.note_id: m.representative_id for m in snapshot.memberships},
+                                  *db.read_brains(), db.model, False)
+    db.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count,
+                         targets=targets, labels=tuple(labels))
     return run.id
 
 
@@ -830,6 +835,108 @@ def test_contradiction_publication_is_atomic(db):
     assert db.publish_run(stale).status == "stale"
     assert fixture_client("flags") == []
     assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
+
+
+def test_named_publication_rolls_back_and_older_run_cannot_win(db):
+    fixture_client("topics")
+    prior = read_publication(db), db.read_brains(), fixture_client("search")
+    pending = stage(db)
+    assert (read_publication(db), db.read_brains(), fixture_client("search")) == prior
+    with pytest.raises(psycopg.errors.DivisionByZero), db.transaction() as conn:
+        assert conn.execute("SELECT status FROM engram.publish_dream_run(%s)",
+                            (pending,)).fetchone() == ("succeeded",)
+        assert conn.execute("SELECT count(*) FROM engram.dream_brains WHERE run_id=%s",
+                            (pending,)).fetchone() == (2,)
+        assert db.read_brains() == prior[1]
+        conn.execute("SELECT 1/0")
+    assert (read_publication(db), db.read_brains(), fixture_client("search")) == prior
+    assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
+    assert db.publish_run(pending).status == "succeeded"
+    older, newer = stage(db), stage(db)
+    assert db.publish_run(newer).status == "succeeded"
+    winning = read_publication(db), db.read_brains()
+    assert db.publish_run(older).status == "stale"
+    assert (read_publication(db), db.read_brains()) == winning
+    with db.transaction() as conn:
+        assert not conn.execute("SELECT FROM engram.dream_brains WHERE run_id=%s", (older,)).fetchall()
+
+
+def test_published_brain_id_survives_three_way_split_and_recombination(db):
+    groups = fixture_client("identity-topics")
+    fixture_client("mode", "reject")
+
+    def assigned_ids():
+        run = run_dream(db, 384)
+        assert run.status == "succeeded" and run.published_count == 24
+        assignments = dict(read_publication(db)[1])
+        destinations = [{assignments[UUID(note)] for note in group} for group in groups]
+        assert all(len(destination) == 1 for destination in destinations)
+        return [next(iter(destination)) for destination in destinations]
+
+    parent, second, third, control = assigned_ids()
+    assert parent == second == third != control
+    fixture_client("identity-vectors", json.dumps({"groups": groups, "split": True}))
+    split = assigned_ids()
+    assert len(set(split)) == 4 and parent in split[:3] and split[3] == control
+    fixture_client("identity-vectors", json.dumps({"groups": groups, "split": False}))
+    combined = assigned_ids()
+    assert combined[0] == combined[1] == combined[2] and combined[0] in split[:3]
+    assert combined[3] == control
+
+
+def test_named_brains_mcp_merge_retirement_and_cache(db):
+    a, b = seed("a", "b")
+    assert run_dream(db, 384).published_count == 1
+    original_merge, = fixture_client("history")
+    notes = fixture_client("topics")
+    fixture_client("flag", a["noteId"] + "," + notes[-1]["noteId"])
+    flag, = fixture_client("flags")
+    first = run_dream(db, 384)
+    assert first.status == "succeeded" and first.published_count == 11
+    routed = fixture_client("search")
+    assert routed["brain"]["name"] == "Outreach"
+    brain = routed["brain"]["id"]
+    other = next(item["id"] for item in routed["brains"] if item["name"] == "Gardening")
+    assert fixture_client("named-mcp")
+    total = a["tokens"] + b["tokens"] + sum(n["tokens"] for n in notes)
+    garden = [n for n in notes if n["topic"] == "Gardening"]
+    assert_proof(routed, total, total - sum(n["tokens"] for n in garden))
+    merged, = fixture_client("history")
+    assert merged == original_merge
+    assert merged["result_note_id"] in ids(routed)
+    visible = next(n for n in routed["notes"] if n["id"] == merged["result_note_id"])
+    assert visible["open_contradictions"] == [{"id": flag["id"]}]
+    with db.transaction() as conn:
+        stats = conn.execute("""
+            SELECT brain_id, centroid::text FROM engram.dream_brains WHERE run_id=%s
+        """, (first.id,)).fetchall()
+    centroids = {str(i): json.loads(v) for i, v in stats}
+    assert set(centroids) == {brain, other}
+    for bid in centroids:
+        assert math.hypot(*centroids[bid]) == pytest.approx(1)
+    assert centroids[brain][0] == pytest.approx(routed["route"]["centroid_similarity"])
+    assert centroids[other][1] == pytest.approx(math.cos(0.03))
+    before = read_publication(db)[1]
+    calls = fixture_client("calls")
+    assert run_dream(db, 384).status == "succeeded"
+    assert read_publication(db)[1] == before
+    assert fixture_client("calls") == calls
+    assert fixture_client("search") == routed
+    fixture_client("resolve", flag["id"])
+    assert run_dream(db, 384).status == "succeeded"
+    assert fixture_client("list") == []
+    assert not any(n["open_contradictions"] for n in fixture_client("search", brain)["notes"])
+    fixture_client("retire", a["sourceId"])
+    assert b["noteId"] in ids(fixture_client("search", brain))
+    for n in garden:
+        fixture_client("retire", n["sourceId"])
+    empty = fixture_client("search", other)
+    assert empty["brain"]["searchable_note_count"] == 0
+    assert empty["notes"] == []
+    assert_proof(empty, total - a["tokens"] - sum(n["tokens"] for n in garden), 0)
+    assert fixture_client("search")["brain"]["id"] == brain
+    assert run_dream(db, 384).status == "succeeded"
+    assert fixture_client("search", other)["brain"]["name"] == "Gardening"
 
 
 def test_deferred_candidates_can_later_produce_both_actions(db):

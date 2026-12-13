@@ -720,3 +720,70 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
 - My judgement:
 - Screenshot:
+
+## 2026-12-13 — T16 named brains
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Publish stable named brains in the dream cycle
+- Model / effort: gpt-6.3-astra / high
+- Why: Organize the library into searchable topics while preserving note evidence, retrieval accounting and the last successful publication.
+- Codex features used: Plan Mode, local source inspection, GitHub comparison, PowerShell, patch editing, failing-first tests, disposable PostgreSQL with pgvector, fake providers, MCP stdio and mutation checks.
+- What was asked: Cluster stored vectors, preserve brain IDs, cache labels by evidence digest and share the 120-attempt budget. Verify retirement, merges, contradictions, routing, both baselines, atomicity and least-privilege upgrades. Commit locally and stop before pushing.
+- What was produced: HDBSCAN in the existing E: worker venv, original-ID overlap matching, TypeScript label validation, cached names, temporary names for deferred labels, and [migration 0016](../db/migrations/0016_named_brains.sql). The snapshot includes final canonical centroids. Live routing still reflects eligibility changes immediately. No bootstrap rerun was needed for the populated 0015 upgrade.
+- Failing first: Four clustering tests failed on the missing module, label validation initially failed seven checks, and the disposable post-dream routing assertion returned Inbox instead of Outreach. Two further provider tests exposed acceptance of a Unix path and an embedded null. All passed with the implementation.
+- Stable-ID mutation: Removing overlap matching in an isolated copy changed the grown group's ID from `00000000-0000-0000-0000-000000000002` to `4abf4fba-5a8b-5a45-a21f-63fa87ca9f51`. The original matching test passed after restoration.
+- Publication mutation: Removing the previous-publication comparison from an isolated migration copy let an older run succeed instead of becoming stale. After isolating generated brain names between fixtures, exactly two competing-run tests failed and 58 passed. With the guard restored, all 60 storage pytest cases passed.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed. The Windows junction fixture needed a run outside the sandbox. Two synthetic topics and a 215-vector synthetic library exercised clustering. The mixed budget fixture used 120, then 3, then 0 attempts. MCP stdio verified names, counts, metadata privacy, intact citation labels and explicit search. Frozen routing and token parity passed across publication and retirement with library/brain totals of 12,000/6,000 and 8,000/2,000. The frozen fixture was unchanged.
+- Limits: Synthetic data, fake providers and disposable Postgres only. No Neon apply, private corpus access, real provider calls or new private P4 recall score. Clustering thresholds remain provisional.
+- Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR.
+- My judgement:
+- Screenshot:
+
+## 2026-12-13 — T16 named brains review
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review stable brain IDs, label privacy and publication
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that the new clustering and naming preserve searchable memory, stable brain links and source privacy.
+- Codex features used: Source and GitHub inspection, independent fixture probes, temporary PostgreSQL with pgvector, loopback fake providers, and MCP stdio.
+- What was asked: Review draft PR #31 against the named-brain acceptance cases, reproduce defects with synthetic data, and publish review evidence only.
+- What was produced: Reviewed `db414dc76568c3237a1cc2916d8ceba92535adbb`. Hold for label privacy. The three-way identity case also needs attention before promising continuity for arbitrary splits or combinations.
+
+- **Must fix — Identifier disclosure in brain names.** The worker sends selected note excerpts verbatim. I seeded two plain source labels, one shaped like a CSV filename, a Markdown filename in the note text, and a source UUID from the synthetic database. The label requests contained those strings with neutral labels both on and off. A fake provider echoed the plain source label, CSV filename and UUID as names. All three persisted and were returned as `brain.name` by MCP `list_brains` and `get_brain`. The bridge rejects common text-file extensions but accepts these outputs. Redact known source identifiers from naming inputs and validate generated names against them before publication or cache reuse. Keep legitimate source references in citations. [Excerpt selection](https://github.com/Ath-12/engram/blob/db414dc76568c3237a1cc2916d8ceba92535adbb/workers/dream/dream/clustering.py#L69-L74) · [Bridge validation](https://github.com/Ath-12/engram/blob/db414dc76568c3237a1cc2916d8ceba92535adbb/scripts/dream.mts#L50-L61).
+- **Should fix — Three-way changes lose every immediately preceding ID.** I published one 18-note brain and an independent six-note control in disposable Postgres. Moving two six-note subgroups onto separate synthetic vector axes produced three brains, none with the original ID. Restoring the original vectors combined them and revived the historical ID, leaving all three immediately preceding IDs empty. The control stayed stable through both changes, and a 12/6 two-way split and recombination preserved the dominant ID. At 6/18 overlap, every candidate is below the documented 0.50 Jaccard cutoff, which divides shared membership by the union. Define and test a deterministic survivor rule for multi-way changes if continuity is expected in those cases. [Matching rule](https://github.com/Ath-12/engram/blob/db414dc76568c3237a1cc2916d8ceba92535adbb/workers/dream/dream/clustering.py#L41-L65).
+- **Nit:** None.
+
+| Acceptance check | Result |
+| --- | --- |
+| IDs, small library and noise | Reversing input preserved IDs and label keys. One addition preserved both named IDs. All seven notes in a small library stayed in Inbox, and the noise note stayed there after two topics formed. Two-way continuity passed. Three-way continuity failed. |
+| Privacy and MCP metadata | Normal MCP names, IDs, counts, and scoped note pages agreed. The adversarial echo case exposed three identifiers in names. Citations retained source labels as expected. |
+| Cache and shared attempt budget | A fully processed unchanged run made zero requests. Two fake providers recorded 94 primary and 26 fallback HTTP requests, including retries and naming. One label completed at the cap and the other resumed. The run sequence was 120, 3, then 0 attempts. |
+| Centroids and lifecycle | Independent normalized means from stored vectors agreed across three destinations within `1.9e-8` per component. Last-note retirement removed automatic routing to the empty brain and left it available by ID with zero notes and zero scoped baseline. Merge withdrawal restored supported originals, and correction retired the predecessor and made the replacement searchable. |
+| Publication failures | A second label failure and a forced failure after centroid insertion each preserved the published pointer, brain names, assignments, labels and centroids. Retrying after removing the database fault published both labels. The suite also verified competing-run rejection. |
+| Upgrade and role grants | Populated `0015` → `0016` applied without rerunning bootstrap, preserved the prior publication, lineage and verdicts, marked the in-flight run stale, and replayed as a no-op. The dream role could stage via its function. Direct writes and search-role execution were denied. |
+| Search and token baselines | Frozen rankings, citations, routing and tokens matched before and after publication. Retirement passed the frozen lifecycle comparison with the existing contradiction visibility exception. Whole-library and searched-brain totals were 12,000/6,000 before retirement and 8,000/2,000 afterward. |
+
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed on the reviewed code. Storage included 60 worker checks and used disposable Postgres on E:. All fixtures were synthetic and all provider calls went to fakes. Neon was untouched.
+- Fix follow-up: The original code failed the new three-way ID assertion and made two naming requests where the privacy regression expected four, accepting one unsafe echo per cluster. Naming now redacts known identifiers before taking the 400-character excerpts. The local bridge rejects unsafe responses through the existing provider retry path, and the worker treats unsafe cached names as misses. Migration `0017` keeps verified import-relative paths in an insert-only table for the app. The dream input function reads the paths for redaction. Older imports still use their stored filenames and recognizable paths in note text. Claim-check settings and citation labels retain their existing behavior.
+- Identity follow-up: The first pass still matches Jaccard overlaps of at least 0.50. The second pass awards remaining overlaps one-to-one by the share of each previous brain's members, with ties settled by previous UUID and sorted original-note membership. Regressions cover reversed inputs, a 12/6 split and recombination, and a published 18-note brain splitting into three groups of six and recombining alongside an unchanged control brain.
+- Privacy regression: Both naming modes retried echoed synthetic source labels, CSV filenames, source UUIDs, and paths. Poisoned cache entries caused fresh naming requests. The captured HTTP requests omitted those identifiers, and MCP `list_brains` and `get_brain` returned safe names. A worker test also proved that name disambiguation avoids adding an identifier in a suffix.
+- Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed, as did all 69 focused Python unit tests. The Windows workspace rerun used one Vitest worker. A temporary local launcher option extended the storage worker watchdog after it timed out under host load. All 61 worker storage cases and the remaining storage and stdio checks finished. Tracked timeouts were unchanged. All database and provider verification used synthetic fixtures, disposable Postgres, and fake providers.
+- Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/db414dc76568c3237a1cc2916d8ceba92535adbb) · [Draft PR #31](https://github.com/Ath-12/engram/pull/31) · [Passing reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49081868552).
+- My judgement: Review found that source labels, file names or ids inside a note excerpt could become brain names, and that three-way splits lost brain ids. Both were fixed failing-first. I applied 0016 and 0017 to my real library and ran dream. The six brains I read in the Neon console have sensible topic names and none shows a file name or id. 156 of my 215 notes still sit in Inbox because the clustering settings are provisional, so I do not yet know whether they are too strict. Unchanged reruns make zero provider calls.
+- Screenshot:
+
+## 2026-12-13 — T16 real-library named brains test
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Record the real-library named brains test
+- Model / effort: gpt-6.2-sol / high for evidence recording. Atharva ran the real-library checks.
+- Why: Verify named brain publication, visible labels, and provider reuse on the real library.
+- Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
+- What was asked: Record Atharva's reported Neon migration and dream run, verify the supplied screenshot, and update PR #31.
+- What was produced: Atharva applied migrations `0016` and `0017` to Neon from `codex/engram-named-brains`. He reported that `pnpm dream` succeeded with 215 notes read, 215 staged, 215 published, and zero provider attempts. The Neon SQL editor screenshot shows six brains: Inbox with 156 notes and five topic-style names with 20, 18, 15, 7, and 5 notes. The visible brain names show no file names or IDs.
+- Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
+- My judgement:
+- Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
