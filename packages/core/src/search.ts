@@ -57,9 +57,30 @@ export function rerankCandidates(
     .slice(0, k);
 }
 
-export async function searchMemory(
+export function searchMemory(
+  input: SearchInput,
+  runtime: SearchRuntime & { readOnly: true },
+): Promise<ReadOnlySearchResult>;
+export function searchMemory(
+  input: SearchInput,
+  runtime: SearchRuntime & { readOnly?: false },
+): Promise<SearchResult>;
+export function searchMemory(
+  input: SearchInput,
+  runtime: SearchRuntime & { readOnly?: boolean },
+) {
+  return runSearch(input, runtime);
+}
+
+async function runSearch(
   { query, brain_id, k = 5 }: SearchInput,
-  { pool, embed = defaultEmbed }: SearchRuntime,
+  {
+    pool,
+    embed = defaultEmbed,
+    readOnly = false,
+  }: SearchRuntime & {
+    readOnly?: boolean;
+  },
 ) {
   if (typeof query !== 'string' || !query.trim())
     throw new Error('A nonempty query is required.');
@@ -73,7 +94,9 @@ export async function searchMemory(
   const vector = JSON.stringify(await embed(query));
   return withTransaction(pool, async (db) => {
     await db.query(
-      'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE',
+      readOnly
+        ? 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'
+        : 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE',
     );
     await db.query('SET LOCAL ROLE engram_search');
     const selected = await selectSearchBrain(db, vector, brain_id);
@@ -107,7 +130,9 @@ export async function searchMemory(
       brain?.id ?? null,
     );
     const proof = buildTokenProof(notes, wholeLibrary, searchedBrain);
-    const search_id = await insertRetrievalLog(db, brain, route, proof, notes);
+    const search_id = readOnly
+      ? null
+      : await insertRetrievalLog(db, brain, route, proof, notes);
     const emptyReason = !brain
       ? reason
       : !brain.searchable_note_count
@@ -150,4 +175,9 @@ async function loadRankedNotes(
     route_reason: reason,
   }));
 }
-export type SearchResult = Awaited<ReturnType<typeof searchMemory>>;
+type SearchRun = Awaited<ReturnType<typeof runSearch>>;
+type SearchResponse = Omit<SearchRun, 'search_id'>;
+export type SearchResult = SearchResponse & {
+  search_id: NonNullable<SearchRun['search_id']>;
+};
+export type ReadOnlySearchResult = SearchResponse & { search_id: null };

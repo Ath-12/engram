@@ -4,7 +4,11 @@ import { runDreamCli, workerEnvironment } from '../dream.mts';
 import { readFile } from 'node:fs/promises';
 import type { Client, Pool, PoolClient } from 'pg';
 import { searchMemory } from '../../packages/core/src/search.ts';
-import { getBrain, listBrains } from '../../packages/core/src/brains.ts';
+import {
+  getBrain,
+  listBrains,
+  listNoteCoordinates,
+} from '../../packages/core/src/brains.ts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import {
   fetchCandidates,
@@ -164,12 +168,37 @@ export async function verifySearchParity(
   } finally {
     await new Promise<void>((resolve) => fake.close(() => resolve()));
   }
+  const points = await listNoteCoordinates({ pool });
+  assert.ok(points.some(({ note_id }) => note_id === id(32)));
+  for (const point of points) {
+    assert.deepEqual(Object.keys(point).sort(), [
+      'brain_id',
+      'note_id',
+      'run_id',
+      'x',
+      'y',
+      'z',
+    ]);
+    assert.ok([point.x, point.y, point.z].every(Number.isFinite));
+  }
+  if (process.env.ENGRAM_WEB_E2E === '1') {
+    const { verifyDashboard } =
+      await import('../../apps/web/checks/dashboard.mts');
+    await verifyDashboard(owner, url, query, vector(1, 0), points.length);
+  }
   if (process.env.ENGRAM_EXPLAIN_SEARCH === '1') await inspectSearchPlans(pool);
   await retireSource(
     { sourceId: id(12), reason: 'Synthetic retirement' },
     { pool },
   );
   const after = await captureSearchResults(pool);
+  const remainingPoints = await listNoteCoordinates({ pool });
+  assert.ok(remainingPoints.length < points.length);
+  assert.ok(
+    remainingPoints.every(
+      ({ note_id }) => note_id !== id(32) && note_id !== id(33),
+    ),
+  );
   const expected = new URL(
     './fixtures/search-before-dream.json',
     import.meta.url,

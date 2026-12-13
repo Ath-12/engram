@@ -44,6 +44,21 @@ function withBrainRead<T>(pool: Pool, work: (db: PoolClient) => Promise<T>) {
   });
 }
 
+export function listNoteCoordinates({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, async (db) => {
+    const { rows } = await db.query<{
+      run_id: string;
+      note_id: string;
+      brain_id: string;
+      x: number;
+      y: number;
+      z: number;
+    }>(`SELECT run_id, note_id, brain_id, x, y, z
+        FROM engram.current_note_layout ORDER BY brain_id, note_id`);
+    return rows;
+  });
+}
+
 export function listBrains(input: PageInput, { pool }: { pool: Pool }) {
   const scope = 'list';
   const { after, limit } = readPageOptions(scope, input);
