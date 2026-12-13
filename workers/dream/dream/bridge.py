@@ -9,8 +9,10 @@ class AttemptBudgetExhausted(Exception):
 
 
 def generate(operation: str, prompt: str, reader: TextIO = sys.stdin,
-             writer: TextIO = sys.stdout) -> dict:
+             writer: TextIO = sys.stdout, *, blocked_identifiers: tuple[str, ...] = ()) -> dict:
     request = {"type": "generate", "operation": operation, "prompt": prompt}
+    if blocked_identifiers:
+        request["blocked_identifiers"] = blocked_identifiers
     print(json.dumps(request), file=writer, flush=True)
     try:
         reply = json.loads(reader.readline())

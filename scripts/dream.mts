@@ -47,7 +47,24 @@ export function workerEnvironment(env: NodeJS.ProcessEnv) {
   return result;
 }
 
-function validateProviderResult(operation: string, value: unknown) {
+function namingIdentifierPattern(identifiers: string[]) {
+  const singleWordCharacter = /^[\p{L}\p{N}_]$/u;
+  const alternatives = identifiers
+    .filter((id) => id.length > 0 && id.length <= 80)
+    .map((id) => {
+      const literal = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return singleWordCharacter.test(id)
+        ? '(?<![\\p{L}\\p{N}_])' + literal + '(?![\\p{L}\\p{N}_])'
+        : literal;
+    });
+  return alternatives.length ? new RegExp(alternatives.join('|'), 'iu') : null;
+}
+
+function validateProviderResult(
+  operation: string,
+  value: unknown,
+  blocked: RegExp | null,
+) {
   if (value && typeof value === 'object') {
     if (
       operation === 'label' &&
@@ -55,6 +72,7 @@ function validateProviderResult(operation: string, value: unknown) {
       typeof value.label === 'string' &&
       value.label.trim() &&
       value.label.trim().length <= 80 &&
+      !blocked?.test(value.label.trim()) &&
       !/^inbox$|[\\\p{Cc}\p{Zl}\p{Zp}]|(?:^|\s)\/\S|\b\S+\.(?:md|txt|markdown)\b/iu.test(
         value.label.trim(),
       )
@@ -120,6 +138,12 @@ export async function handleProviderRequest(
       !prompt.trim()
     )
       throw new Error();
+    const identifiers =
+      operation === 'label' && 'blocked_identifiers' in request
+        ? verbatimQuotes(request.blocked_identifiers)
+        : [];
+    if (identifiers === null) throw new Error();
+    const blocked = namingIdentifierPattern(identifiers);
     const result = await provider().generate({
       temperature: 0,
       messages: [
@@ -144,7 +168,7 @@ export async function handleProviderRequest(
         },
         { role: 'user', content: prompt },
       ],
-      validate: (value) => validateProviderResult(operation, value),
+      validate: (value) => validateProviderResult(operation, value, blocked),
     });
     return { value: result.value };
   } catch (error) {

@@ -251,8 +251,14 @@ async function runIsolatedStorageChecks(
         const lineage = (await owner.query('TABLE engram.merges')).rows;
         const verdicts = (await owner.query('TABLE engram.claim_pair_verdicts'))
           .rows;
+        const named = '0016_named_brains.sql';
+        await cp(new URL(named, migrationDirectory), previous + '/' + named);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [named],
+        );
         assert.deepEqual(await applyMigrations(owner), [
-          '0016_named_brains.sql',
+          '0017_brain_naming_privacy.sql',
         ]);
         assert.deepEqual(await applyMigrations(owner), []);
         assert.equal(
@@ -320,6 +326,7 @@ async function verifyMigrations(owner: Client) {
     '0014_grounded_conditions.sql',
     '0015_grounded_merge_pairs.sql',
     '0016_named_brains.sql',
+    '0017_brain_naming_privacy.sql',
   ];
   try {
     const result = await Promise.all([

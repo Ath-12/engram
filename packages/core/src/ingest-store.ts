@@ -49,6 +49,7 @@ export async function openSourceVersion(
   db: PoolClient,
   source: PreparedSource,
   label: string,
+  importRelativePaths: string[],
   correction?: CorrectionIntent,
 ) {
   const args = [source.sourceKey, Buffer.from(source.contentSha256, 'hex')];
@@ -111,6 +112,10 @@ export async function openSourceVersion(
   }
   if (correction) await requireActivePredecessor(db, correction);
   const id = created.rows[0].id;
+  await db.query(
+    'INSERT INTO engram.source_import_paths(source_id,paths) VALUES ($1,$2)',
+    [id, importRelativePaths],
+  );
   for (const chunk of source.chunks) {
     const { startByte, endByte, heading, timestamp } = chunk.locator;
     await db.query(

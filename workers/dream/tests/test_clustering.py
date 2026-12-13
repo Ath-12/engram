@@ -48,7 +48,24 @@ def test_identity_survives_growth_split_and_combination():
     split = match_brains([right, left], {uid(2): left | right})
     assert split[left] == uid(2) and split[right] != uid(2)
     assert match_brains([right], {uid(3): left})[right] == match_brains([right], {})[right]
-    assert match_brains([right], {uid(3): left | right | {uid(77)}})[right] != uid(3)
+    assert match_brains([right], {uid(3): left | right | {uid(77)}})[right] == uid(3)
+
+
+def test_three_way_split_and_recombination_preserve_one_id():
+    from dream.clustering import match_brains
+    children = [frozenset(map(uid, range(start, start + 6))) for start in (10, 16, 22)]
+    combined = frozenset().union(*children)
+    split = match_brains(children, {uid(2): combined})
+    assert split[children[0]] == uid(2)
+    assert len(set(split.values())) == 3
+    assert match_brains(children[::-1], {uid(2): combined}) == split
+    prior = {brain: members for members, brain in split.items()}
+    assert match_brains([combined], prior) == {combined: uid(2)}
+    assert match_brains([combined], dict(reversed(list(prior.items())))) == {combined: uid(2)}
+    larger = children[0] | children[1]
+    two = match_brains([children[2], larger], {uid(2): combined})
+    assert two[larger] == uid(2)
+    assert match_brains([combined], {brain: members for members, brain in two.items()}) == {combined: uid(2)}
 
 
 def test_label_cache_privacy_and_budget(monkeypatch):
@@ -57,10 +74,11 @@ def test_label_cache_privacy_and_budget(monkeypatch):
     representatives = {r.note_id: r.note_id for r in rows}
     calls = []
 
-    def fake(operation, prompt):
+    def fake(operation, prompt, *, blocked_identifiers):
         assert operation == "label"
         assert len(json.loads(prompt)["excerpts"]) == 5
         assert "private.md" not in prompt and "secret-id" not in prompt
+        assert set(blocked_identifiers) == {"private.md", "secret-id"}
         calls.append(prompt)
         if len(calls) == 2:
             raise bridge.AttemptBudgetExhausted()
@@ -86,10 +104,15 @@ def test_label_cache_privacy_and_budget(monkeypatch):
 
 def test_provider_failure_propagates(monkeypatch):
     from dream.clustering import plan_brains
-    def fail(*args):
+    def fail(*args, **kwargs):
         raise RuntimeError("provider failed")
     monkeypatch.setattr(bridge, "generate", fail)
     rows = topics()
     with pytest.raises(RuntimeError, match="provider failed"):
         plan_brains(rows, {r.note_id: r.note_id for r in rows},
                     {uid(1): ("Inbox", False)}, {}, {}, True)
+
+
+def test_name_disambiguation_avoids_identifiers_in_the_suffix():
+    from dream.clustering import identifier_pattern, unique_name
+    assert unique_name("Topic", uid(2), {"topic": uid(1)}, identifier_pattern(("(",))) == "Topic 2"

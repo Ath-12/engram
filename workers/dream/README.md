@@ -11,7 +11,7 @@ Node 22 launches CPython 3.13.6 in this directory's `.venv`. Use the pooled
 database and writes run history. Schedule the command locally if desired.
 No scheduler is installed by this project.
 
-Apply migrations through [`0016`](../../db/README.md#upgrade-from-0015-to-0016) before using this worker.
+Apply migrations through [`0017`](../../db/README.md#current-schema) before using this worker.
 Check `LLM_PROVIDERS` before running the worker on private notes. A claim check sends the text of two original
 notes and their source labels to the configured provider via TypeScript. By default, labels include imported file names and manual note labels. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` to send neutral labels such as `Source 1` and `Source 2` within each pair. Claim text still goes to the provider. Use a local-only provider configuration if the text must stay on this machine.
 
@@ -31,13 +31,19 @@ notes searchable in `Inbox`. No target number of clusters is imposed.
 
 Each cluster competes for one previous automatic brain ID. Jaccard overlap
 divides the number of shared original IDs by the size of their union. Matches
-start at a provisional 50%, highest first, with ties settled by brain ID and
-sorted original IDs. Unmatched groups get a deterministic UUID. Empty brains
+start at a provisional 50%, highest first. A second pass matches remaining
+overlaps by the share of each previous brain's originals that went to the new
+cluster. Both passes break ties by previous brain UUID and sorted original IDs.
+This allows a child of a split or a combination of previous brains to retain
+one previous ID even if no overlap reaches 50%. Remaining unmatched groups get a deterministic UUID. Empty brains
 remain available to explicit search and are skipped by automatic routing.
 
 The TypeScript provider receives up to five excerpts nearest the center,
-each capped at 400 characters. Both privacy modes omit source metadata from
-label prompts. Text can still contain identifying details. Successful names
+each capped at 400 characters after redacting known source labels, source UUIDs,
+filenames, and import-relative paths in both privacy modes. The worker also
+redacts recognizable file paths in note text, including for older imports.
+Known identifiers are checked again in provider responses and cached names.
+Text can still contain other identifying details. Successful names
 are cached by brain, prompt version, excerpts, embedding configuration and
 privacy mode. Duplicate names receive numeric suffixes. The shared 120-attempt
 budget covers pair checks first, then labels, including retries and fallback.

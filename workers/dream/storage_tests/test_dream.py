@@ -861,6 +861,29 @@ def test_named_publication_rolls_back_and_older_run_cannot_win(db):
         assert not conn.execute("SELECT FROM engram.dream_brains WHERE run_id=%s", (older,)).fetchall()
 
 
+def test_published_brain_id_survives_three_way_split_and_recombination(db):
+    groups = fixture_client("identity-topics")
+    fixture_client("mode", "reject")
+
+    def assigned_ids():
+        run = run_dream(db, 384)
+        assert run.status == "succeeded" and run.published_count == 24
+        assignments = dict(read_publication(db)[1])
+        destinations = [{assignments[UUID(note)] for note in group} for group in groups]
+        assert all(len(destination) == 1 for destination in destinations)
+        return [next(iter(destination)) for destination in destinations]
+
+    parent, second, third, control = assigned_ids()
+    assert parent == second == third != control
+    fixture_client("identity-vectors", json.dumps({"groups": groups, "split": True}))
+    split = assigned_ids()
+    assert len(set(split)) == 4 and parent in split[:3] and split[3] == control
+    fixture_client("identity-vectors", json.dumps({"groups": groups, "split": False}))
+    combined = assigned_ids()
+    assert combined[0] == combined[1] == combined[2] and combined[0] in split[:3]
+    assert combined[3] == control
+
+
 def test_named_brains_mcp_merge_retirement_and_cache(db):
     a, b = seed("a", "b")
     assert run_dream(db, 384).published_count == 1

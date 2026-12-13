@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import math
+import re
 from uuid import UUID, uuid5
 
 from . import bridge
@@ -15,6 +16,7 @@ BRAIN_MATCH_JACCARD_THRESHOLD = 0.50
 BRAIN_NAMESPACE = UUID("944ebc4a-c203-4b4a-853a-b9f045907cd1")
 LABEL_POLICY = 1
 Members = frozenset[UUID]
+FILE_PATH = re.compile(r"(?<![\w/\\])(?:[\w.-]+[/\\])+[\w.-]+\.[\w-]+")
 
 
 def cluster(rows: list[Input]) -> list[Members]:
@@ -42,13 +44,19 @@ def match_brains(groups: list[Members], previous: dict[UUID, Members]) -> dict[M
     """One-to-one overlap matching on original IDs, independent of HDBSCAN numbering."""
     edges = []
     for group in groups:
+        members = tuple(sorted(group))
         for brain, prior in previous.items():
-            overlap = len(group & prior) / len(group | prior)
+            shared = len(group & prior)
+            if not shared:
+                continue
+            overlap = shared / len(group | prior)
             if overlap >= BRAIN_MATCH_JACCARD_THRESHOLD:
-                edges.append((-overlap, brain, tuple(sorted(group))))
+                edges.append((0, -overlap, brain, members))
+            else:
+                edges.append((1, -shared / len(prior), brain, members))
     matches = {}
     used = set()
-    for _, brain, members in sorted(edges):
+    for _, _, brain, members in sorted(edges):
         group = frozenset(members)
         if brain not in used and group not in matches:
             matches[group] = brain
@@ -66,23 +74,46 @@ def match_brains(groups: list[Members], previous: dict[UUID, Members]) -> dict[M
     return matches
 
 
-def label_prompt(rows: list[Input]) -> str:
+def naming_identifiers(rows: list[Input]) -> tuple[str, ...]:
+    identifiers = {value.strip() for row in rows for source in row.sources for value in source}
+    paths = {path for row in rows for path in row.import_paths}
+    paths.update(path for row in rows for path in FILE_PATH.findall(row.text))
+    for path in paths:
+        unix = path.replace("\\", "/")
+        identifiers.update((unix, unix.replace("/", "\\"), unix.rsplit("/", 1)[-1]))
+    identifiers.discard("")
+    return tuple(sorted(identifiers, key=lambda value: (-len(value), value)))
+
+
+def identifier_pattern(identifiers: tuple[str, ...]) -> re.Pattern:
+    alternatives = []
+    for value in identifiers:
+        literal = re.escape(value)
+        # A one-character label identifies a token, not letters within a topic.
+        alternatives.append(r"(?<!\w)" + literal + r"(?!\w)" if re.fullmatch(r"\w", value) else literal)
+    return re.compile("|".join(alternatives) or r"(?!)", re.IGNORECASE)
+
+
+def label_prompt(rows: list[Input], blocked: re.Pattern) -> str:
     center = [math.fsum(column) for column in zip(*(row.vector for row in rows), strict=True)]
     def distance(row):
         return -math.sumprod(center, row.vector) / math.hypot(*row.vector), row.note_id
     closest = sorted(rows, key=distance)[:5]
-    return json.dumps({"excerpts": [r.text[:400] for r in closest]}, ensure_ascii=False)
+    return json.dumps({"excerpts": [blocked.sub(" ", r.text)[:400] for r in closest]}, ensure_ascii=False)
 
 
-def unique_name(name: str, brain: UUID, reserved: dict[str, UUID]) -> str:
-    candidate = name
-    index = 1
-    while reserved.get(candidate.casefold(), brain) != brain:
-        index += 1
-        suffix = f" ({index})"
+def unique_name(name: str, brain: UUID, reserved: dict[str, UUID], blocked: re.Pattern) -> str:
+    for index in range(1, len(reserved) + 100):
+        suffix = "" if index == 1 else f" ({index})"
         candidate = name[:80 - len(suffix)].rstrip() + suffix
-    reserved[candidate.casefold()] = brain
-    return candidate
+        if index > 1 and blocked.search(candidate):
+            suffix = f" {index}"
+            candidate = name[:80 - len(suffix)].rstrip() + suffix
+        key = candidate.casefold()
+        if reserved.get(key, brain) == brain and not blocked.search(candidate):
+            reserved[key] = brain
+            return candidate
+    raise ValueError("No safe unique brain name")
 
 
 def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
@@ -109,23 +140,32 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
     groups = {frozenset(n for rep in group for n in originals[rep]): group
               for group in cluster(list(canonical.values()))}
     matches = match_brains(list(groups), previous)
+    identifiers = naming_identifiers(rows) if matches else ()
+    blocked = identifier_pattern(identifiers)
     reserved = {name.casefold(): brain for brain, (name, _) in catalog.items()}
     labels = []
     exhausted = False
     for members, brain in sorted(matches.items(), key=lambda item: item[1]):
         group = groups[members]
         targets.update(dict.fromkeys(group, brain))
-        prompt = label_prompt([canonical[rep] for rep in sorted(group)])
+        prompt = label_prompt([canonical[rep] for rep in sorted(group)], blocked)
         payload = [LABEL_POLICY, str(brain), model, neutral, prompt]
         key = sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         name = cache.get(key)
+        if name and blocked.search(name):
+            name = None
         if not name and not exhausted:
             try:
-                name = bridge.generate("label", prompt)["label"]
+                name = bridge.generate("label", prompt, blocked_identifiers=identifiers)["label"]
+                if blocked.search(name):
+                    raise ValueError("Provider returned a source identifier as a brain name")
             except bridge.AttemptBudgetExhausted:
                 exhausted = True
         if not name:
-            name = f"Brain {brain.hex[:8]}"
+            temporary_names = (f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
+            name = next((candidate for candidate in temporary_names if not blocked.search(candidate)), None)
+            if name is None:
+                raise ValueError("No safe temporary brain name")
             key = None
-        labels.append(BrainLabel(brain, unique_name(name, brain, reserved), key))
+        labels.append(BrainLabel(brain, unique_name(name, brain, reserved, blocked), key))
     return targets, labels

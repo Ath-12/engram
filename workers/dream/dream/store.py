@@ -38,6 +38,7 @@ class Input:
     merge_id: UUID | None
     sources: tuple[tuple[str, str], ...] = ()
     entity_checked: bool = True
+    import_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -84,7 +85,8 @@ class Store:
             return [
                 Input(note, brain, json.loads(vector), text, merge_id,
                       tuple((source["id"], source["label"]) for source in sources),
-                      entity_checked)
+                      entity_checked,
+                      tuple(path for source in sources for path in source.get("paths", ())))
                 for note, brain, vector, text, merge_id, sources, entity_checked in rows
             ]
 
