@@ -862,3 +862,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `feat(web): add memory search and token proof dashboard` on `codex/engram-web`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-14 — P21 web server boundary review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the P21 web server boundary at `ab7d2b7`
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the private and demo retrieval boundaries before the web PR advances.
+- Codex features used: Source review, loopback production probes, offline build, disposable pgvector, Playwright Chromium, and real MCP stdio with fixture embeddings.
+- What was asked: Review server boundaries and publish an evidence-only commit on the draft PR. Use synthetic inputs, disposable Postgres, and fake providers for reproduction.
+- What was produced: The offline build and storage checks passed. Browser and MCP search payloads matched on the synthetic fixture. Client assets, HTML, HTTP errors, and application output passed the credential and path canary checks. Method checks returned 405 for GET, HEAD, PUT, PATCH, and DELETE. The 501-character input returned 400, the oversized body returned 413, and the demo returned 429 with `Retry-After` after 30 admissions in the test window. Demo search left history unchanged. The MCP call wrote normal history. Private web still calls the default logged core path by inspection, with live private embedding outside this synthetic review. The map selects only run, note and brain IDs and XYZ and renders a point count.
+- Must fix: None.
+- Should fix: Add a request-body read deadline in `apps/web/app/_server/search-request.ts:52`. A single partial chunked POST to the loopback production app stayed pending for 15 seconds and received its response after the body was completed. The size cap controls bytes while the handler has no read deadline of its own.
+- Nit: None.
+- Commits / PR: Reviewed `ab7d2b7` on [draft PR #34](https://github.com/Ath-12/engram/pull/34).
+- My judgement:
+- Screenshot:
