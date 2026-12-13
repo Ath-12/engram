@@ -832,5 +832,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Provider follow-up: The map docs specify that the layout itself makes zero provider calls and that a fully processed unchanged dream run makes zero calls. The deferred-work fixture now checks exact XYZ equality while the second run finishes five deferred claim checks and again on the fully processed third run, which makes zero calls. This assertion already passed before the pinning fix.
 - Follow-up local verification: Lint, all 77 dream unit tests, and both focused regressions passed. The full workspace unit run hit Windows subprocess timeouts in existing source-correction and MCP tests. The full storage run hit the Windows worker watchdog without reporting an assertion failure. Both storage runs used disposable pgvector databases and fixture providers.
 - Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/632e41185170b30e02ab671d4281544535a734b1) · [Draft PR #33](https://github.com/Ath-12/engram/pull/33).
-- My judgement:
+- My judgement: Review found that when a duplicate became the new merge representative, two unrelated points on the map jumped. Existing points must not move unless their notes change, so that was fixed failing-first. I applied 0018 to my real library, ran dream twice, and read the point count in the Neon console: 215 points for 215 notes. I have not looked at the map yet because the web app does not exist, so I cannot say yet whether the layout looks sensible.
 - Screenshot:
+
+## 2026-12-14 — T17 real-library coordinates test
+
+- Date: 2026-12-14
+- Stage: Test
+- Title: Record the real-library coordinate count
+- Model / effort: gpt-6.2-sol / medium for evidence recording. Atharva ran the real-library checks.
+- Why: Verify that the published layout includes a point for every searchable note in the real library.
+- Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
+- What was asked: Record Atharva's Neon migration and dream runs, verify the supplied screenshot, and update PR #33.
+- What was produced: Atharva reported applying migration `0018` to Neon from `codex/engram-coordinates` and running `pnpm dream` successfully twice. The Neon SQL editor screenshot shows `engram.current_note_layout` returned 215 points for his 215 searchable notes.
+- Commits / PR: [Reviewed fix](https://github.com/Ath-12/engram/commit/c1290497504d9cae832c498e7e8d6ed0a2dbbaf4) · [PR #33](https://github.com/Ath-12/engram/pull/33).
+- My judgement:
+- Screenshot: [Real-library coordinate count](screenshots/2026-12-13_test_real-library-coordinates.png)
