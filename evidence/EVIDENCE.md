@@ -787,3 +787,64 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
 - My judgement:
 - Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
+
+## 2026-12-13 — T17 deterministic 3D coordinates
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Publish stable 3D note coordinates with the dream snapshot
+- Model / effort: gpt-6.2-sol / high
+- Why: The dashboard needs one stable map point per searchable canonical note in a published dream run.
+- Codex features used: Plan Mode, source inspection, PowerShell, an isolated Windows Python venv, failing-first pytest, disposable Postgres with pgvector, synthetic provider fixtures, and in-memory SQL mutations.
+- What was asked: Pin and verify CPU-only UMAP, align subsequent layouts, handle tiny and degenerate libraries, and publish through migration `0018` with a restricted read path and immediate retirement filtering.
+- What was produced: The worker lays out stored canonical vectors and reuses exact coordinates on unchanged inputs. The map exposes snapshot IDs and finite XYZ values through `engram.current_note_layout`. Merged notes use one point and restored originals inherit their merge's point until the next successful run.
+- Failing-first evidence: Seven layout tests failed on the missing layout module and four storage cases failed on the missing coordinate view. The Windows Python 3.13.6 preflight installed `umap-learn==0.5.12` in a disposable E: venv. Package inspection found zero Torch or GPU packages, and two fresh processes returned identical finite XYZ values.
+- Mutation checks: Removing the previous-publication guard let an older run replace the winning snapshot. Removing live eligibility from the coordinate view left a retired point visible. Each isolated mutation failed its targeted storage assertion. Both assertions passed with the original SQL.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The 70 dream storage cases covered a populated upgrade from `0017`, read-only grants, complete finite layout coverage, merge and retirement behavior, rollback and expiry, and an unchanged named-brain rerun with identical coordinates and zero provider calls. Tests used synthetic data, disposable Postgres and fake providers.
+- Commits / PR: Local Build commit on `codex/engram-coordinates`.
+- My judgement:
+- Screenshot:
+
+## 2026-12-14 — T17 deterministic 3D coordinates review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review stable map coordinates and atomic dream publication
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify map stability, lifecycle visibility, and retrieval parity before the draft is ready to merge.
+- Codex features used: Source review, GitHub draft and head verification, PowerShell, disposable PostgreSQL with pgvector, synthetic inputs, and a fake provider bridge.
+- What was asked: Review exact reruns, append alignment, degenerate inputs, merge and retirement behavior, map access, migration, atomicity, and retrieval parity. Push the review evidence only.
+- Must fix: Adding an equivalent note with a lower UUID and an independent note moved two unrelated existing points by 1.5598 layout units each. The equivalent note became the merge representative. `workers/dream/dream/layout.py:91` keeps surviving anchor XYZ only if all previous representatives survive. Preserve the pin for surviving notes whose vectors are unchanged and cover this append case in the storage suite.
+- Should fix: Qualify the zero-provider acceptance condition for a library with deferred work. Ten unchanged identical vectors kept all ten XYZ triples exactly equal, but the second run made five fake claim checks (40 on the first run, 45 cumulative). This is the existing deferred-work behavior in `build_snapshot`; a fully processed unchanged rerun made zero calls.
+- Nit: None.
+
+| Acceptance check | Result |
+| --- | --- |
+| Rerun and edge inputs | Exact XYZ equality and zero provider calls after work was complete. Empty, singleton, and ten identical vectors published successfully. |
+| Append and alignment | The real UMAP unit test kept all existing points fixed when the canonical set only grew. The database probe failed when the append changed a merge representative and two unchanged points moved. |
+| Merge and retirement | One point per merged result. Retirement hid a point immediately, and a surviving original inherited the withdrawn merge's XYZ on the same publication. |
+| View and upgrade | `engram_search` received precisely `run_id`, `note_id`, `brain_id`, `x`, `y`, `z` and only `SELECT` on the view. The populated `0017` → `0018` upgrade preserved publication, lineage, and verdicts, marked the in-flight run stale, and reapplied as a no-op. |
+| Atomic publication | Rollback, expiry, and parallel publication preserved a complete visible snapshot. The expiry trigger delayed publication after inserting coordinates. The competing run became stale and left zero layout rows. |
+| Search and token baselines | Frozen routing, ranks, citations, and accounting matched. Whole-library and searched-brain totals were 12,000/6,000 before retirement and 8,000/2,000 after it. |
+
+- Verification limits: `pnpm lint`, eight focused layout unit tests, and all 70 stock dream storage tests passed, as did the CLI, grant, and provider-budget storage checks. The stock storage command hit a Postgres connection timeout afterward. Frozen parity passed in a separate disposable run with a longer test-only connection timeout. The workspace unit rerun reported Windows subprocess failures in existing source and contradiction CLI tests. All database inputs were synthetic and every provider was a test fake. Neon was untouched.
+- Fix follow-up: The new storage regression made a lower-UUID duplicate eligible and added one independent note. It verified that the duplicate became the merge representative, then failed on both unrelated notes' exact XYZ values before the fix. The worker now restores the previous XYZ for every surviving note with an unchanged vector after aligning new and changed points.
+- Provider follow-up: The map docs specify that the layout itself makes zero provider calls and that a fully processed unchanged dream run makes zero calls. The deferred-work fixture now checks exact XYZ equality while the second run finishes five deferred claim checks and again on the fully processed third run, which makes zero calls. This assertion already passed before the pinning fix.
+- Follow-up local verification: Lint, all 77 dream unit tests, and both focused regressions passed. The full workspace unit run hit Windows subprocess timeouts in existing source-correction and MCP tests. The full storage run hit the Windows worker watchdog without reporting an assertion failure. Both storage runs used disposable pgvector databases and fixture providers.
+- Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/632e41185170b30e02ab671d4281544535a734b1) · [Draft PR #33](https://github.com/Ath-12/engram/pull/33).
+- My judgement: Review found that when a duplicate became the new merge representative, two unrelated points on the map jumped. Existing points must not move unless their notes change, so that was fixed failing-first. I applied 0018 to my real library, ran dream twice, and read the point count in the Neon console: 215 points for 215 notes. I have not looked at the map yet because the web app does not exist, so I cannot say yet whether the layout looks sensible.
+- Screenshot:
+
+## 2026-12-14 — T17 real-library coordinates test
+
+- Date: 2026-12-14
+- Stage: Test
+- Title: Record the real-library coordinate count
+- Model / effort: gpt-6.2-sol / medium for evidence recording. Atharva ran the real-library checks.
+- Why: Verify that the published layout includes a point for every searchable note in the real library.
+- Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
+- What was asked: Record Atharva's Neon migration and dream runs, verify the supplied screenshot, and update PR #33.
+- What was produced: Atharva reported applying migration `0018` to Neon from `codex/engram-coordinates` and running `pnpm dream` successfully twice. The Neon SQL editor screenshot shows `engram.current_note_layout` returned 215 points for his 215 searchable notes.
+- Commits / PR: [Reviewed fix](https://github.com/Ath-12/engram/commit/c1290497504d9cae832c498e7e8d6ed0a2dbbaf4) · [PR #33](https://github.com/Ath-12/engram/pull/33).
+- My judgement:
+- Screenshot: [Real-library coordinate count](screenshots/2026-12-13_test_real-library-coordinates.png)

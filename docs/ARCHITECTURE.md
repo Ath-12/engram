@@ -54,7 +54,7 @@ A failed or stale run leaves the prior successful publication available. Retirin
 
 The worker checks pairs in their current brain, then runs HDBSCAN on stored canonical vectors. Each merged group contributes once. Noise stays in `Inbox`. Original-note overlap matches clusters to stable IDs, and the TypeScript bridge names clusters using selected excerpts. The worker publishes names, assignments, normalized centroids and label cache entries in the same transaction as the merge and flag results. Search recomputes live means to reflect ingestion and retirement immediately. [Clustering and labels](../workers/dream/README.md#named-brains)
 
-T17 targets UMAP for three-dimensional coordinates and deterministic coordinates for tiny libraries. T20 and T21 target map rotation and zoom, citation inspection, merge history, contradiction review, and retirement in the dashboard. [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
+The worker publishes three-dimensional UMAP coordinates with the dream snapshot. Tiny and degenerate libraries use a deterministic layout. The dashboard can read the published map through a restricted view that reflects retirement immediately. T20 and T21 target map rotation and zoom, citation inspection, merge history, contradiction review, and retirement in the dashboard. [Map coordinates](../workers/dream/README.md#map-coordinates) · [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
 
 ## Retrieval and token proof
 

@@ -38,6 +38,7 @@ import {
 const functions = [
   "start_dream_run('fixture','fixture','mean')",
   'read_dream_input(NULL::uuid)',
+  'read_previous_dream_layout(NULL::uuid,1)',
   "stage_dream_memberships(NULL::uuid,'[]'::jsonb)",
   "stage_dream_pair_verdicts(NULL::uuid,6,'[]'::jsonb,0)",
   "stage_dream_brains(NULL::uuid,'{}'::jsonb,'[]'::jsonb)",
@@ -62,7 +63,7 @@ async function verifyDreamFunctionDefinitions(owner: Client) {
     assert.doesNotMatch(row.prosrc, /\bEXECUTE\b/i);
     assert.doesNotMatch(
       row.prosrc,
-      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts|contradictions)\b/i,
+      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts|contradictions|note_layout)\b/i,
     );
     assert.deepEqual(
       [row.allowed, row.inherited, row.searchable],
@@ -116,6 +117,15 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
       }
       await denied('INSERT INTO engram.contradictions DEFAULT VALUES');
       await denied('SELECT paths FROM engram.source_import_paths');
+      await denied('SELECT * FROM engram.note_layout');
+      await denied('INSERT INTO engram.note_layout DEFAULT VALUES');
+      if (role === 'engram_search')
+        await db.query('TABLE engram.current_note_layout');
+      else await denied('TABLE engram.current_note_layout');
+      const { rows: grants } = await db.query(
+        "SELECT has_table_privilege(current_user,'engram.current_note_layout','INSERT,UPDATE,DELETE') AS writable",
+      );
+      assert.equal(grants[0].writable, false);
       if (role !== 'engram_app')
         await denied("SELECT * FROM engram.resolve_contradiction(NULL,'test')");
       else {
@@ -457,6 +467,13 @@ async function handleFixtureRequest(
       return countTokens(id);
     case 'history':
       return inspectMergeHistory(owner);
+    case 'layout-history-count':
+      return (
+        await owner.query(
+          'SELECT count(*)::int AS count FROM engram.note_layout WHERE run_id=$1',
+          [id],
+        )
+      ).rows[0].count;
     case 'clearVerdicts':
       await owner.query('TRUNCATE engram.claim_pair_verdicts');
       return true;

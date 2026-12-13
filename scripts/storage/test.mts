@@ -257,10 +257,37 @@ async function runIsolatedStorageChecks(
           await applyMigrations(owner, pathToFileURL(previous + '/')),
           [named],
         );
+        const privacy = '0017_brain_naming_privacy.sql';
+        await cp(
+          new URL(privacy, migrationDirectory),
+          previous + '/' + privacy,
+        );
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [privacy],
+        );
+        const beforeLayout = (
+          await owner.query(
+            "SELECT id FROM engram.start_dream_run('old','old','mean')",
+          )
+        ).rows[0];
         assert.deepEqual(await applyMigrations(owner), [
-          '0017_brain_naming_privacy.sql',
+          '0018_note_layout.sql',
         ]);
         assert.deepEqual(await applyMigrations(owner), []);
+        assert.equal(
+          (
+            await owner.query(
+              'SELECT status FROM engram.dream_runs WHERE id=$1',
+              [beforeLayout.id],
+            )
+          ).rows[0].status,
+          'stale',
+        );
+        assert.deepEqual(
+          (await owner.query('TABLE engram.note_layout')).rows,
+          [],
+        );
         assert.equal(
           (
             await owner.query(
@@ -327,6 +354,7 @@ async function verifyMigrations(owner: Client) {
     '0015_grounded_merge_pairs.sql',
     '0016_named_brains.sql',
     '0017_brain_naming_privacy.sql',
+    '0018_note_layout.sql',
   ];
   try {
     const result = await Promise.all([
@@ -370,11 +398,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0017_rollback_probe.sql', directory),
+      new URL('0019_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0018_fail.sql', directory),
+      new URL('0020_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
