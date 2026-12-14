@@ -880,3 +880,54 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Reviewed `ab7d2b7` on [draft PR #34](https://github.com/Ath-12/engram/pull/34).
 - My judgement:
 - Screenshot:
+
+## 2026-12-14 — T20 interactive 3D brain map
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Add the interactive brain map to the Engram dashboard
+- Model / effort: gpt-6.2-sol / high
+- Why: Make it possible to explore published brains spatially and open the evidence behind an individual memory.
+- Codex features used: Plan Mode, workspace editing, Git, the GitHub connector, disposable pgvector, the offline production build, and Playwright Chromium.
+- What was asked: Make the 3D galaxy the landing page, keep search and token proof as a secondary page, and use published note positions. Load note details on selection through core with the same request safeguards as search. Include keyboard and screen-reader navigation, reduced motion, mobile touch, and synthetic desktop and mobile evidence. I described my concept to ChatGPT, and it generated the prototype HTML file that I used as a visual reference.
+- What was produced: The Three.js galaxy, an accessible list, on-demand note evidence, and map search with both token baselines. The repo UI skill records the prototype palette, glow, typography, and motion. Regression tests cover the 4 KiB request limit, five-second body deadline, demo throttling, and fixed public errors. The browser verified highlighting, pinch zoom, note inspection, keyboard focus restoration, path redaction, WebGL fallback, and a changed brain assignment after synthetic dream publication. The split renderer was 134,589 bytes gzip. At 215 synthetic notes, the 95th-percentile frame interval in headless Chromium was 16.7 ms on desktop and 16.8 ms in mobile emulation. [Desktop galaxy](screenshots/2026-12-14_build_t20-desktop-galaxy.png) · [Mobile note inspection](screenshots/2026-12-14_build_t20-mobile-note.png)
+- Verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. The synthetic Chromium run used disposable Postgres.
+- Design pass: The full-bleed galaxy adds floating glass panels, collision-aware labels, and navigation from brains through source satellites to notes. Notes keep one primary placement, and the inspector links to other active sources. Protected close-up excerpts and node labels redact paths as `(local file)`. Chromium verified desktop and touch navigation, secondary-source jumps, reduced motion, and source visibility after publication. [Desktop overview](screenshots/2026-12-14_build_t20-design-desktop-galaxy.png) · [Focused brain](screenshots/2026-12-14_build_t20-design-focused-brain.png) · [Mobile note](screenshots/2026-12-14_build_t20-design-mobile-note.png)
+- Design-pass performance: At 215 synthetic notes, desktop Chromium p95 frame interval fell from 133.4 ms to 33.4 ms as quality moved from tier 3 to tier 0. Mobile emulation measured 33.4 ms initially and 33.3 ms after settling at tier 2. All effects remained enabled. Desktop missed the 22 ms adaptation target and was slower than the first T20 baseline of 16.7 ms p95. Renderer and effects transferred 137,961 bytes gzip against the 200 KiB budget.
+- Design-pass verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` all passed. Storage and browser checks used synthetic data and disposable pgvector.
+- Commits / PR: `771d2ac` and `feat(web): deepen the interactive galaxy` on `codex/engram-map`.
+- My judgement:
+- Screenshot:
+
+## 2026-12-14 — T20 brain map review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the interactive brain map at `321308f`
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the map's disclosure boundaries, note lifecycle, accessibility, and renderer budget before merge.
+- Codex features used: Source review, synthetic HTTP probes, disposable pgvector, Chromium, and the offline production build.
+- What was asked: Review the draft map PR, reproduce defects with synthetic data, classify findings, and push only review evidence.
+- What was produced: Lint, tests, disposable Postgres storage checks, Chromium dashboard and map checks, and the production build with TCP blocked passed. The initial map and map search responses omitted note text. The excerpt endpoint accepted up to 32 unique IDs, applied redaction before the 60-character cap on recognized paths, rechecked the live primary source, shared its 30-request allowance with note details, and returned fixed 400, 429 and 503 responses with `no-store`. Note inspection rechecked visibility. Fresh map responses had deterministic primary placement and excluded withdrawn sources. The dream fixture verified merged placement. Demo search wrote zero retrieval history rows. Chromium fetched seven scripts on `/search` and zero renderer chunks. The map renderer measured 137,961 bytes gzip against a 204,800-byte limit. Reduced motion and the WebGL-disabled list fallback passed. Verification used synthetic fixtures and local infrastructure.
+- Must fix: `apps/web/app/_server/redact-local-paths.ts:8` misses an absolute Windows path next to an inline field label in synthetic note text. Both the close-up excerpt and the single-note response returned the path. Require a regression case on both endpoints.
+- Should fix: `apps/web/app/brain-map.tsx:25` leaves the lazy renderer import unhandled. Aborting only its JavaScript request in Chromium produced a chunk-load error and removed the list controls. Keep the list usable when the renderer download fails.
+- Should fix: `apps/web/app/brain-map.tsx:475` keeps rendering the original map snapshot after the server reports a note is unavailable. In Chromium, a list that was open before a source retirement still showed the withdrawn source after inspection returned 404. A reload removed it. Refresh the map when inspection shows that its snapshot is stale.
+- Fix follow-up (gpt-6.2-sol / medium): All three regressions failed first on `a518482`. Both note endpoints exposed unspaced inline paths, aborting only the renderer chunk removed the list, and a real 404 left the withdrawn source visible. After the fixes, both endpoints passed all ten quoted and bare Windows drive, POSIX, UNC, and file URL cases. The excerpt retained the expected text after redacting before its 60-character cap. Chromium verified that the renderer failure leaves search, list navigation, and note inspection usable. It also verified that a 404 removes the withdrawn source and a surviving note still opens in the same document. `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. Database checks used synthetic data and disposable loopback Postgres.
+- Nit: None.
+- Commits / PR: Reviewed [`321308f`](https://github.com/Ath-12/engram/commit/321308f4160999126d2fd3e170d49b8e050f0c54) on [draft PR #35](https://github.com/Ath-12/engram/pull/35). Verdict is hold for path redaction.
+- My judgement: I wanted a 3D galaxy of brains. The first version Codex built was a plain dashboard, so I gave it a prototype I had ChatGPT generate as a visual reference, and Codex rebuilt the landing page as the map with brains, source files and notes. Review found an absolute file path that could leak into a note excerpt, a list view that disappeared if the renderer failed to load, and a stale source that stayed after a note was withdrawn. All three were fixed failing-first. I then ran the map against my real library on my own machine: it opens real notes with their transcript and passage, and it looks the way I imagined. A Close button wrapped onto two lines and was fixed. The 3D labels and links are still plain and could be polished later.
+- Screenshot:
+
+## 2026-12-14 — T20 real-library map test
+
+- Date: 2026-12-14
+- Stage: Test
+- Title: Inspect real notes in the private map
+- Model / effort: gpt-6.2-sol / low for evidence recording and browser coverage. Atharva ran the real-library test.
+- Why: Verify that the map opens real notes with their supporting evidence.
+- Codex features used: Evidence editing and Playwright Chromium.
+- What was asked: Record Atharva's private-mode test and verify the Close button at desktop and mobile widths.
+- What was produced: Atharva reported running the map locally in private mode against his real library of 6 brains and 215 notes. Clicking a source and then a note opened the real note text, its transcript source, and its passage location. The only console warning or error he reported was the pg `sslmode` warning. The inspector now gives Close a minimum width and keeps its label on one line. The Chromium check covers both desktop and mobile widths using synthetic data.
+- Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
+- My judgement:
+- Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png)

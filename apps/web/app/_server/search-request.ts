@@ -28,26 +28,64 @@ export function createSearchLimiter(now = Date.now) {
   };
 }
 
-export async function readSearchQuery(request: Request) {
+export const chargeDemoNote = createSearchLimiter();
+
+export function isMapUuid(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length === 36 &&
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
+export function rejectCrossOrigin(
+  request: Request,
+  action: 'search' | 'note request' | 'note label request',
+) {
+  const host = request.headers.get('host');
+  const origin = request.headers.get('origin');
+  if (origin && origin !== `http://${host}` && origin !== `https://${host}`) {
+    throw new SearchRequestError(
+      403,
+      `Submit the ${action} from the Engram dashboard.`,
+    );
+  }
+}
+
+export function dashboardResponse(body: unknown, status = 200, retryAfter = 0) {
+  return Response.json(body, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+      ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}),
+    },
+  });
+}
+
+export async function readDashboardJson(
+  request: Request,
+  action: 'search' | 'note' | 'note label',
+  emptyMessage: string,
+): Promise<unknown> {
   if (
     request.headers.get('content-type')?.split(';')[0].trim() !==
     'application/json'
   ) {
-    throw new SearchRequestError(415, 'Send a JSON search request.');
+    throw new SearchRequestError(415, `Send a JSON ${action} request.`);
   }
   const tooLarge = new SearchRequestError(
     413,
-    'The search request is too large.',
+    `The ${action} request is too large.`,
   );
   if (Number(request.headers.get('content-length')) > maxBodyBytes)
     throw tooLarge;
-  if (!request.body) throw new SearchRequestError(400, 'Enter a search query.');
+  if (!request.body) throw new SearchRequestError(400, emptyMessage);
 
   const reader = request.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const timedOutError = new SearchRequestError(
     408,
-    'The search request took too long to read.',
+    `The ${action} request took too long to read.`,
   );
   let timedOut = false;
   const deadline = setTimeout(() => {
@@ -56,7 +94,6 @@ export async function readSearchQuery(request: Request) {
   }, bodyReadDeadlineMs);
   let body = '';
   let bytes = 0;
-  let payload: unknown;
   try {
     while (true) {
       const chunk = await reader.read();
@@ -69,15 +106,26 @@ export async function readSearchQuery(request: Request) {
       }
       body += decoder.decode(chunk.value, { stream: true });
     }
-    payload = JSON.parse(body + decoder.decode());
+    return JSON.parse(body + decoder.decode()) as unknown;
   } catch (error) {
     if (timedOut) throw timedOutError;
     if (error === tooLarge) throw error;
-    throw new SearchRequestError(400, 'The search request could not be read.');
+    throw new SearchRequestError(
+      400,
+      `The ${action} request could not be read.`,
+    );
   } finally {
     clearTimeout(deadline);
     reader.releaseLock();
   }
+}
+
+export async function readSearchQuery(request: Request) {
+  const payload = await readDashboardJson(
+    request,
+    'search',
+    'Enter a search query.',
+  );
   const query = (payload as { query?: unknown } | null)?.query;
   if (typeof query !== 'string' || !query.trim()) {
     throw new SearchRequestError(400, 'Enter a search query.');

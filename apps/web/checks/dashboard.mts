@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import type { Client } from 'pg';
 import { searchFixtureMcp } from '../../../packages/mcp/test/stdio-checks.ts';
+import { verifyMap } from './map.mts';
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
 const cache = fileURLToPath(new URL('../../../.cache/', import.meta.url));
@@ -131,7 +132,7 @@ export async function verifyDashboard(
         const page = await browser.newPage({
           viewport: { width: 1360, height: 960 },
         });
-        await page.goto(base);
+        await page.goto(base + '/search');
         await expect(
           page.getByRole('heading', { name: 'Search your memory' }),
         ).toBeVisible();
@@ -186,12 +187,13 @@ export async function verifyDashboard(
         );
         await page.getByRole('link', { name: 'Brain map' }).click();
         await expect(
-          page.getByText(`${points} points available for the map.`),
+          page.getByText(points + ' published notes', { exact: true }),
         ).toBeVisible();
         assert.ok(
           !(await page.content()).includes('Cold email subject.'),
           'Map exposed note text.',
         );
+        await verifyMap(browser, owner, base, query, url);
       } finally {
         await browser.close();
       }
@@ -222,7 +224,7 @@ export async function verifyDashboard(
       } finally {
         stalled.destroy();
       }
-      for (let request = 0; request < 27; request++)
+      for (let request = 0; request < 26; request++)
         assert.equal((await submit('')).status, 400);
       const throttled = await submit(query);
       assert.equal(throttled.status, 429);

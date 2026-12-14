@@ -3,11 +3,19 @@ import { readFile } from 'node:fs/promises';
 import {
   createIngestPool,
   listBrains,
-  listNoteCoordinates,
+  getMapNote,
+  loadBrainMap,
+  loadMapLabelTexts,
   searchMemory,
 } from '@engram/core';
 import { maxQueryLength, type DashboardResult } from '../search-model';
 import { SearchRequestError } from './search-request';
+import {
+  mapTitleExcerpt,
+  redactLocalPaths,
+  redactNote,
+  safeMapSourceLabel,
+} from './redact-local-paths';
 
 type Preset = { query: string; vector: number[] };
 const loopbackHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
@@ -99,7 +107,10 @@ export async function loadDashboard(host: string | null) {
   const { mode, pool, presets } = library(host);
   const [brains, samples] = await Promise.all([loadBrains(pool), presets()]);
   return {
-    brains,
+    brains: brains.map((brain) => ({
+      ...brain,
+      name: redactLocalPaths(brain.name),
+    })),
     demo: mode === 'demo',
     samples: samples.map(({ query }) => query),
   };
@@ -140,15 +151,53 @@ export async function searchDashboard(
       )
     : await searchMemory({ query }, { pool });
   return {
-    brain,
+    brain: brain && { ...brain, name: redactLocalPaths(brain.name) },
     route,
-    notes,
+    notes: notes.map((note) => ({
+      ...redactNote(note),
+      brain_name: redactLocalPaths(note.brain_name),
+    })),
     proof,
-    ...(empty_reason ? { empty_reason } : {}),
+    ...(empty_reason ? { empty_reason: redactLocalPaths(empty_reason) } : {}),
   };
 }
 
-export async function countMapPoints(host: string | null) {
+export async function loadMapDashboard(host: string | null) {
+  const { pool, mode, presets } = library(host);
+  const [points, samples] = await Promise.all([
+    loadBrainMap({ pool }),
+    presets(),
+  ]);
+  return {
+    points: points.map((point) => ({
+      ...point,
+      brain_name: redactLocalPaths(point.brain_name),
+      sources: point.sources.map(({ id, label }) => ({
+        id,
+        label: safeMapSourceLabel(label),
+      })),
+    })),
+    demo: mode === 'demo',
+    samples: samples.map(({ query }) => query),
+  };
+}
+
+export async function inspectMapNote(noteId: string, host: string | null) {
   const { pool } = library(host);
-  return (await listNoteCoordinates({ pool })).length;
+  const note = await getMapNote(noteId, { pool });
+  return note && redactNote(note);
+}
+
+export async function mapSourceLabels(
+  brainId: string,
+  sourceId: string,
+  noteIds: string[],
+  host: string | null,
+) {
+  const { pool } = library(host);
+  const texts = await loadMapLabelTexts(brainId, sourceId, noteIds, { pool });
+  return texts.map(({ id, text }) => ({
+    noteId: id,
+    label: mapTitleExcerpt(text),
+  }));
 }

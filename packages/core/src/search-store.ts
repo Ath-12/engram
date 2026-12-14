@@ -136,7 +136,7 @@ export type Evidence = {
 export async function loadResultEvidence(
   db: PoolClient,
   ids: string[],
-  brainId: string,
+  brainId: string | null,
 ) {
   const { rows } = await db.query<Evidence>(
     `WITH ${eligible}, lineage AS (
@@ -147,7 +147,7 @@ export async function loadResultEvidence(
   ), flags AS (
     SELECT f.id,hit.note_id,f.rationale,other.note_id AS other_id FROM unnest($4::uuid[]) hit(note_id)
     JOIN visible_flags f ON hit.note_id IN (f.left_note_id,f.right_note_id)
-    LEFT JOIN eligible other ON other.brain_id=$5 AND other.note_id<>hit.note_id AND other.note_id=
+    LEFT JOIN eligible other ON ($5::uuid IS NULL OR other.brain_id=$5) AND other.note_id<>hit.note_id AND other.note_id=
       CASE WHEN hit.note_id=f.left_note_id THEN f.right_note_id ELSE f.left_note_id END
   ), refs AS (
     SELECT r.note_id,jsonb_agg(jsonb_build_object('source_id',r.source_id,'source_label',r.display_label,

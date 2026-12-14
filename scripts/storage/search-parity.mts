@@ -8,6 +8,8 @@ import {
   getBrain,
   listBrains,
   listNoteCoordinates,
+  loadBrainMap,
+  loadMapLabelTexts,
 } from '../../packages/core/src/brains.ts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import {
@@ -15,6 +17,7 @@ import {
   selectSearchBrain,
 } from '../../packages/core/src/search-store.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
+import { publishMapFixture } from './map-fixture.mts';
 
 const id = (n: number) =>
   '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
@@ -181,11 +184,6 @@ export async function verifySearchParity(
     ]);
     assert.ok([point.x, point.y, point.z].every(Number.isFinite));
   }
-  if (process.env.ENGRAM_WEB_E2E === '1') {
-    const { verifyDashboard } =
-      await import('../../apps/web/checks/dashboard.mts');
-    await verifyDashboard(owner, url, query, vector(1, 0), points.length);
-  }
   if (process.env.ENGRAM_EXPLAIN_SEARCH === '1') await inspectSearchPlans(pool);
   await retireSource(
     { sourceId: id(12), reason: 'Synthetic retirement' },
@@ -198,6 +196,16 @@ export async function verifySearchParity(
     remainingPoints.every(
       ({ note_id }) => note_id !== id(32) && note_id !== id(33),
     ),
+  );
+  const remainingMap = await loadBrainMap({ pool });
+  assert.ok(
+    remainingMap.every((point) =>
+      point.sources.every(({ id: sourceId }) => sourceId !== id(12)),
+    ),
+  );
+  assert.deepEqual(
+    await loadMapLabelTexts(id(2), id(12), [id(32)], { pool }),
+    [],
   );
   const expected = new URL(
     './fixtures/search-before-dream.json',
@@ -223,4 +231,13 @@ export async function verifySearchParity(
     'All other frozen search fields must match',
   );
   console.log('Search parity passed.');
+}
+
+export async function verifyWebFixture(pool: Pool, owner: Client, url: string) {
+  await seedParityFixture(owner);
+  await publishMapFixture(owner);
+  const points = await listNoteCoordinates({ pool });
+  const { verifyDashboard } =
+    await import('../../apps/web/checks/dashboard.mts');
+  await verifyDashboard(owner, url, query, vector(1, 0), points.length);
 }

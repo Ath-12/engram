@@ -4,7 +4,7 @@ import './globals.css';
 
 export const metadata = {
   title: 'Engram',
-  description: 'Search source-linked memory.',
+  description: 'Explore and search source-linked memory.',
 };
 
 export default function RootLayout({
@@ -22,8 +22,8 @@ export default function RootLayout({
               Engram
             </Link>
             <nav aria-label="Main navigation">
-              <Link href="/">Search</Link>
-              <Link href="/map">Brain map</Link>
+              <Link href="/">Brain map</Link>
+              <Link href="/search">Search</Link>
             </nav>
           </div>
         </header>
