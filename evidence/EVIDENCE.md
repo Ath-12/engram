@@ -898,3 +898,21 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: `771d2ac` and `feat(web): deepen the interactive galaxy` on `codex/engram-map`.
 - My judgement:
 - Screenshot:
+
+## 2026-12-14 — T20 brain map review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the interactive brain map at `321308f`
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the map's disclosure boundaries, note lifecycle, accessibility, and renderer budget before merge.
+- Codex features used: Source review, synthetic HTTP probes, disposable pgvector, Chromium, and the offline production build.
+- What was asked: Review the draft map PR, reproduce defects with synthetic data, classify findings, and push only review evidence.
+- What was produced: Lint, tests, disposable Postgres storage checks, Chromium dashboard and map checks, and the production build with TCP blocked passed. The initial map and map search responses omitted note text. The excerpt endpoint accepted up to 32 unique IDs, applied redaction before the 60-character cap on recognized paths, rechecked the live primary source, shared its 30-request allowance with note details, and returned fixed 400, 429 and 503 responses with `no-store`. Note inspection rechecked visibility. Fresh map responses had deterministic primary placement and excluded withdrawn sources. The dream fixture verified merged placement. Demo search wrote zero retrieval history rows. Chromium fetched seven scripts on `/search` and zero renderer chunks. The map renderer measured 137,961 bytes gzip against a 204,800-byte limit. Reduced motion and the WebGL-disabled list fallback passed. Verification used synthetic fixtures and local infrastructure.
+- Must fix: `apps/web/app/_server/redact-local-paths.ts:8` misses an absolute Windows path next to an inline field label in synthetic note text. Both the close-up excerpt and the single-note response returned the path. Require a regression case on both endpoints.
+- Should fix: `apps/web/app/brain-map.tsx:25` leaves the lazy renderer import unhandled. Aborting only its JavaScript request in Chromium produced a chunk-load error and removed the list controls. Keep the list usable when the renderer download fails.
+- Should fix: `apps/web/app/brain-map.tsx:475` keeps rendering the original map snapshot after the server reports a note is unavailable. In Chromium, a list that was open before a source retirement still showed the withdrawn source after inspection returned 404. A reload removed it. Refresh the map when inspection shows that its snapshot is stale.
+- Nit: None.
+- Commits / PR: Reviewed [`321308f`](https://github.com/Ath-12/engram/commit/321308f4160999126d2fd3e170d49b8e050f0c54) on [draft PR #35](https://github.com/Ath-12/engram/pull/35). Verdict is hold for path redaction.
+- My judgement:
+- Screenshot:
