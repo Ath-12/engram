@@ -6,7 +6,7 @@ const quotedPath = new RegExp(
   'gi',
 );
 const barePath = new RegExp(
-  String.raw`(^|[\s(\[={])${pathStart}[^\s<>"'\x60,;|)\]}]+`,
+  String.raw`(^|[\s(\[={:])${pathStart}[^\s<>"'\x60,;|)\]}]+`,
   'gi',
 );
 

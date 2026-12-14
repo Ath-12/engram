@@ -2,12 +2,14 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
   type FormEvent,
 } from 'react';
 import {
@@ -22,14 +24,29 @@ import { maxQueryLength } from './search-model';
 import { NoteEvidence, TokenProof } from './search-results';
 import './map.css';
 
-const GalaxyScene = dynamic(() => import('./galaxy-scene'), {
-  ssr: false,
-  loading: () => (
-    <p className="map-loading" role="status">
-      Loading 3D map…
-    </p>
-  ),
-});
+type GalaxyProps = ComponentProps<typeof import('./galaxy-scene').default>;
+
+function UnavailableGalaxy({
+  onUnavailable,
+}: Pick<GalaxyProps, 'onUnavailable'>) {
+  useEffect(() => onUnavailable(true), [onUnavailable]);
+  return null;
+}
+
+const GalaxyScene = dynamic<GalaxyProps>(
+  () =>
+    import('./galaxy-scene').catch(() => ({
+      default: UnavailableGalaxy,
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <p className="map-loading" role="status">
+        Loading 3D map…
+      </p>
+    ),
+  },
+);
 const motionQuery = '(prefers-reduced-motion: reduce)';
 
 function subscribeMotion(notify: () => void) {
@@ -317,6 +334,7 @@ function NoteDialog({
   onClose: () => void;
   onJump: (id: string) => void;
 }) {
+  const { refresh } = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [note, setNote] = useState<MapNote | null>(null);
   const [error, setError] = useState('');
@@ -340,14 +358,17 @@ function NoteDialog({
         const data = await response.json();
         if (controller.signal.aborted) return;
         if (response.ok) setNote(data);
-        else setError(data.message ?? 'The note is temporarily unavailable.');
+        else {
+          setError(data.message ?? 'The note is temporarily unavailable.');
+          if (response.status === 404) refresh();
+        }
       } catch {
         if (!controller.signal.aborted)
           setError('The note is temporarily unavailable. Try again.');
       }
     })();
     return () => controller.abort();
-  }, [id]);
+  }, [id, refresh]);
 
   const alternatives = note
     ? files.filter(
@@ -473,8 +494,8 @@ export function BrainMap({
   demo: boolean;
 }) {
   const brains = useMemo(() => groupPoints(points), [points]);
-  const [focused, setFocused] = useState<string | null>(null);
-  const [source, setSource] = useState<string | null>(null);
+  const [focusedId, setFocused] = useState<string | null>(null);
+  const [sourceId, setSource] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [list, setList] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -494,9 +515,11 @@ export function BrainMap({
   const matchCount = points.filter(({ note_id }) =>
     matches.has(note_id),
   ).length;
+  const brain = brains.find(({ id }) => id === focusedId);
+  const file = brain?.sources.find(({ id }) => id === sourceId);
+  const focused = brain?.id ?? null;
+  const source = file?.id ?? null;
   const titles = useSourceTitles(near, focused, source);
-  const brain = brains.find(({ id }) => id === focused);
-  const file = brain?.sources.find(({ id }) => id === source);
   const selectedPoint = brain?.points.find(
     ({ note_id }) => note_id === selected,
   );

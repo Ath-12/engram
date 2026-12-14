@@ -3,13 +3,14 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { retireSource } from '@engram/core';
 import {
   expect,
   type Browser,
   type Page,
   type Response,
 } from '@playwright/test';
-import type { Client } from 'pg';
+import pg, { type Client } from 'pg';
 
 import {
   alternateSource,
@@ -120,11 +121,156 @@ async function labelRequest(
   return response.json();
 }
 
+async function verifyInlinePathRedaction(
+  page: Page,
+  owner: Client,
+  base: string,
+) {
+  const paths = [
+    ['C:\\synthetic', '\\'],
+    ['D:/synthetic', '/'],
+    ['/home/synthetic', '/'],
+    ['\\\\synthetic\\share', '\\'],
+    ['file:///synthetic', '/'],
+  ];
+  const cases = paths.flatMap(([path, separator], index) =>
+    [false, true].map((quoted, variant) => {
+      const noteId = fixtureId(1002 + 18 * (1 + index * 2 + variant));
+      const prefix =
+        'Synthetic interview reference. ' +
+        (quoted && index % 2 ? 'Reference: ' : 'Source:');
+      const file = [
+        path,
+        ...(quoted ? ['fixture folder'] : []),
+        pathCanary + '.md',
+      ].join(separator);
+      return {
+        noteId,
+        text: prefix + (quoted ? '"' + file + '"' : file) + ' end',
+        expected: prefix + '(local file) end',
+      };
+    }),
+  );
+  for (const { noteId, text, expected } of cases) {
+    assert.ok(text.length > 60 && expected.length <= 60);
+    await owner.query('UPDATE engram.memory_notes SET text=$1 WHERE id=$2', [
+      text,
+      noteId,
+    ]);
+  }
+  const response = await page.request.post(base + '/api/map/source-labels', {
+    data: {
+      brainId: fixtureId(5),
+      sourceId: scaleSource,
+      noteIds: cases.map(({ noteId }) => noteId),
+    },
+  });
+  assert.equal(response.status(), 200);
+  const { labels } = await response.json();
+  const excerpts = new Map<string, string>(
+    labels.map(({ noteId, label }: { noteId: string; label: string }) => [
+      noteId,
+      label,
+    ]),
+  );
+  const failures: string[] = [];
+  for (const { noteId, text, expected } of cases) {
+    const detail = await page.request.post(base + '/api/map/note', {
+      data: { noteId },
+    });
+    assert.equal(detail.status(), 200);
+    if (excerpts.get(noteId) !== expected)
+      failures.push('Excerpt failed to redact before truncation: ' + text);
+    if ((await detail.json()).text !== expected)
+      failures.push('Note detail failed to redact: ' + text);
+  }
+  assert.deepEqual(failures, []);
+}
+
+async function verifyRendererFailure(
+  page: Page,
+  base: string,
+  rendererUrl: string,
+) {
+  let intercepted = 0;
+  await page.route(
+    (url) => url.href === rendererUrl,
+    (route) => {
+      assert.equal(route.request().resourceType(), 'script');
+      intercepted++;
+      return route.abort();
+    },
+  );
+  await page.goto(base);
+  await expect.poll(() => intercepted).toBeGreaterThan(0);
+  const listing = page.getByRole('region', { name: 'Brains and notes' });
+  await expect(listing).toContainText('3D is unavailable on this device.');
+  await expect(
+    page.getByRole('searchbox', { name: 'Search memory' }),
+  ).toBeVisible();
+  await listing
+    .getByRole('button', { name: /Product Research.*notes/ })
+    .click();
+  await listing
+    .getByRole('button', { name: /Interview notebook.*notes/ })
+    .click();
+  await listing.getByRole('button', { name: 'Note 1', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('from the workshop.');
+}
+
+async function verifyWithdrawnSource(
+  page: Page,
+  base: string,
+  databaseUrl: string,
+) {
+  await page.goto(base);
+  await page.getByRole('button', { name: 'List view' }).click();
+  const listing = page.getByRole('region', { name: 'Brains and notes' });
+  await listing
+    .getByRole('button', { name: /Product Research.*notes/ })
+    .click();
+  const source = listing.getByRole('button', {
+    name: /Interview notebook.*notes/,
+  });
+  await source.click();
+  const pool = new pg.Pool({ connectionString: databaseUrl });
+  try {
+    await retireSource(
+      { sourceId: fixtureId(2007), reason: 'Synthetic withdrawn source' },
+      { pool },
+    );
+  } finally {
+    await pool.end();
+  }
+  const documentTimeOrigin = await page.evaluate(() => performance.timeOrigin);
+  const inspected = page.waitForResponse((response) =>
+    response.url().endsWith('/api/map/note'),
+  );
+  await listing.getByRole('button', { name: 'Note 1', exact: true }).click();
+  assert.equal((await inspected).status(), 404);
+  await expect(page.getByRole('dialog')).toContainText(
+    'This note is unavailable.',
+  );
+  await page.getByRole('button', { name: 'Close note' }).click();
+  await expect(source).toHaveCount(0);
+  const surviving = listing.getByRole('button', {
+    name: /Research outline.*notes/,
+  });
+  await surviving.click();
+  await listing.getByRole('button', { name: 'Note 1', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('from the workshop.');
+  assert.equal(
+    await page.evaluate(() => performance.timeOrigin),
+    documentTimeOrigin,
+  );
+}
+
 export async function verifyMap(
   browser: Browser,
   owner: Client,
   base: string,
   query: string,
+  databaseUrl: string,
 ) {
   await mkdir(evidence, { recursive: true });
   await seedMapScale(owner);
@@ -133,6 +279,7 @@ export async function verifyMap(
     viewport: { width: 1440, height: 960 },
     reducedMotion: 'reduce',
   });
+  let rendererUrl: string;
   try {
     const searchScripts = captureScripts(desktop);
     await desktop.goto(base + '/search');
@@ -167,6 +314,7 @@ export async function verifyMap(
       rendererFiles.length > 0,
       'No lazy WebGL renderer chunk was transferred.',
     );
+    rendererUrl = rendererFiles[0][0];
     const rendererBytes = rendererFiles.reduce(
       (sum, [, bytes]) => sum + bytes,
       0,
@@ -450,4 +598,34 @@ export async function verifyMap(
   } finally {
     await fallback.close();
   }
+
+  const failures: unknown[] = [];
+  for (const [name, check] of [
+    [
+      'inline path redaction',
+      (page: Page) => verifyInlinePathRedaction(page, owner, base),
+    ],
+    [
+      'renderer download fallback',
+      (page: Page) => verifyRendererFailure(page, base, rendererUrl),
+    ],
+    [
+      'withdrawn source refresh',
+      (page: Page) => verifyWithdrawnSource(page, base, databaseUrl),
+    ],
+  ] as const) {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    try {
+      await check(page);
+      console.log('Map regression passed: ' + name);
+    } catch (error) {
+      failures.push(
+        new Error('Map regression failed: ' + name, { cause: error }),
+      );
+    } finally {
+      await page.close();
+    }
+  }
+  if (failures.length)
+    throw new AggregateError(failures, 'Map regressions failed.');
 }

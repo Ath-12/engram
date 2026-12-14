@@ -193,7 +193,7 @@ export async function verifyDashboard(
           !(await page.content()).includes('Cold email subject.'),
           'Map exposed note text.',
         );
-        await verifyMap(browser, owner, base, query);
+        await verifyMap(browser, owner, base, query, url);
       } finally {
         await browser.close();
       }
