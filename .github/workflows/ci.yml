@@ -33,4 +33,11 @@ jobs:
           workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm --filter @engram/web build:offline
+      - run: pnpm --filter @engram/web exec playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
       - run: pnpm test:storage
+        env:
+          ENGRAM_WEB_E2E: '1'
+          PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright

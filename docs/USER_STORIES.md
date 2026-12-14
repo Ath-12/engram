@@ -17,7 +17,7 @@ As an agent operator, I want to retrieve notes with a task request, so that my a
 - Given a brain with cold-email subject-line and follow-up notes, a request for subject-line guidance returns the subject-line note before the follow-up note if both are returned.
 - Given a saved note based on advice limited to first-time outreach, the result preserves that qualification and includes the source reference even when the file is unavailable to the agent.
 - Given an empty brain, retrieval returns an empty result with a clear explanation.
-- Once P4 supplies the golden evaluation set, every build reports recall@5 against it.
+- Once P4 supplies the golden evaluation set, every build reports cited phrase recall@5 against it.
 
 ## 3. Route a task to a brain
 

@@ -136,27 +136,18 @@ export type Evidence = {
 export async function loadResultEvidence(
   db: PoolClient,
   ids: string[],
-  brainId: string,
+  brainId: string | null,
 ) {
   const { rows } = await db.query<Evidence>(
     `WITH ${eligible}, lineage AS (
     SELECT input_note_id,result_note_id FROM engram.active_merge_inputs
-  ), flag_lineage AS (
-    SELECT input_note_id,result_note_id FROM lineage
-    UNION ALL
-    SELECT previous_note_id,result_note_id FROM engram.superseded_merge_results
   ), visible_flags AS (
-    SELECT f.id,f.rationale,
-      coalesce(l.result_note_id,f.left_note_id) AS left_note_id,
-      coalesce(r.result_note_id,f.right_note_id) AS right_note_id
-    FROM engram.contradictions f
-    LEFT JOIN flag_lineage l ON l.input_note_id=f.left_note_id
-    LEFT JOIN flag_lineage r ON r.input_note_id=f.right_note_id
-    WHERE f.status='open'
+    SELECT id,rationale,left_note_id,right_note_id FROM engram.visible_contradictions
+    WHERE model_id=$1 AND model_revision=$2 AND pooling=$3
   ), flags AS (
     SELECT f.id,hit.note_id,f.rationale,other.note_id AS other_id FROM unnest($4::uuid[]) hit(note_id)
     JOIN visible_flags f ON hit.note_id IN (f.left_note_id,f.right_note_id)
-    LEFT JOIN eligible other ON other.brain_id=$5 AND other.note_id<>hit.note_id AND other.note_id=
+    LEFT JOIN eligible other ON ($5::uuid IS NULL OR other.brain_id=$5) AND other.note_id<>hit.note_id AND other.note_id=
       CASE WHEN hit.note_id=f.left_note_id THEN f.right_note_id ELSE f.left_note_id END
   ), refs AS (
     SELECT r.note_id,jsonb_agg(jsonb_build_object('source_id',r.source_id,'source_label',r.display_label,

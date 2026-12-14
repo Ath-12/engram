@@ -1,0 +1,203 @@
+import 'server-only';
+import { readFile } from 'node:fs/promises';
+import {
+  createIngestPool,
+  listBrains,
+  getMapNote,
+  loadBrainMap,
+  loadMapLabelTexts,
+  searchMemory,
+} from '@engram/core';
+import { maxQueryLength, type DashboardResult } from '../search-model';
+import { SearchRequestError } from './search-request';
+import {
+  mapTitleExcerpt,
+  redactLocalPaths,
+  redactNote,
+  safeMapSourceLabel,
+} from './redact-local-paths';
+
+type Preset = { query: string; vector: number[] };
+const loopbackHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
+let runtime: ReturnType<typeof configureLibrary> | undefined;
+
+function configureLibrary() {
+  const mode = process.env.ENGRAM_WEB_MODE ?? 'demo';
+  if (mode !== 'private' && mode !== 'demo')
+    throw new Error('Invalid web mode.');
+  const connectionString =
+    mode === 'private'
+      ? process.env.DATABASE_URL
+      : process.env.ENGRAM_DEMO_DATABASE_URL;
+  const url = new URL(connectionString ?? '');
+  if (
+    !['postgres:', 'postgresql:'].includes(url.protocol) ||
+    url.username !== 'engram_app'
+  ) {
+    throw new Error('A pooled runtime connection is required.');
+  }
+  const presetFile = process.env.ENGRAM_DEMO_PRESETS_FILE;
+  if (mode === 'demo' && !presetFile)
+    throw new Error('Demo presets are required.');
+
+  const pool = createIngestPool({ DATABASE_URL: connectionString });
+  pool.on('error', () =>
+    console.error('Engram web database connection failed.'),
+  );
+  let presets: Preset[] | undefined;
+  return {
+    mode,
+    pool,
+    async presets() {
+      if (mode === 'private') return [];
+      if (presets) return presets;
+      const data: unknown = JSON.parse(await readFile(presetFile!, 'utf8'));
+      if (
+        !Array.isArray(data) ||
+        !data.length ||
+        data.length > 20 ||
+        !data.every(isPreset)
+      ) {
+        throw new Error('Invalid demo presets.');
+      }
+      if (
+        new Set(data.map(({ query }) => query.toLowerCase())).size !==
+        data.length
+      ) {
+        throw new Error('Duplicate demo presets.');
+      }
+      presets = data;
+      return presets;
+    },
+  };
+}
+
+function isPreset(value: unknown): value is Preset {
+  const item = value as Partial<Preset> | null;
+  return (
+    !!item &&
+    typeof item.query === 'string' &&
+    item.query === item.query.trim() &&
+    item.query.length > 0 &&
+    item.query.length <= maxQueryLength &&
+    Array.isArray(item.vector) &&
+    item.vector.length === 384 &&
+    item.vector.every(
+      (axis) => typeof axis === 'number' && Number.isFinite(axis),
+    ) &&
+    Math.abs(Math.hypot(...item.vector) - 1) < 0.001
+  );
+}
+
+function library(host: string | null) {
+  if (
+    process.env.ENGRAM_WEB_MODE === 'private' &&
+    !loopbackHost.test(host ?? '')
+  ) {
+    throw new SearchRequestError(
+      403,
+      'The private dashboard is available on this machine only.',
+    );
+  }
+  runtime ??= configureLibrary();
+  return runtime;
+}
+
+export async function loadDashboard(host: string | null) {
+  const { mode, pool, presets } = library(host);
+  const [brains, samples] = await Promise.all([loadBrains(pool), presets()]);
+  return {
+    brains: brains.map((brain) => ({
+      ...brain,
+      name: redactLocalPaths(brain.name),
+    })),
+    demo: mode === 'demo',
+    samples: samples.map(({ query }) => query),
+  };
+}
+
+async function loadBrains(pool: ReturnType<typeof createIngestPool>) {
+  const brains = [];
+  let cursor: string | undefined;
+  do {
+    const page = await listBrains({ cursor, limit: 100 }, { pool });
+    brains.push(...page.brains);
+    cursor = page.next_cursor ?? undefined;
+  } while (cursor);
+  return brains;
+}
+
+export async function searchDashboard(
+  query: string,
+  host: string | null,
+): Promise<DashboardResult> {
+  const { mode, pool, presets } = library(host);
+  const preset =
+    mode === 'demo'
+      ? (await presets()).find(
+          (item) => item.query.toLowerCase() === query.toLowerCase(),
+        )
+      : undefined;
+  if (mode === 'demo' && !preset) {
+    throw new SearchRequestError(
+      400,
+      'Choose a sample query to search the demo library.',
+    );
+  }
+  const { brain, route, notes, proof, empty_reason } = preset
+    ? await searchMemory(
+        { query: preset.query },
+        { pool, readOnly: true, embed: async () => preset.vector },
+      )
+    : await searchMemory({ query }, { pool });
+  return {
+    brain: brain && { ...brain, name: redactLocalPaths(brain.name) },
+    route,
+    notes: notes.map((note) => ({
+      ...redactNote(note),
+      brain_name: redactLocalPaths(note.brain_name),
+    })),
+    proof,
+    ...(empty_reason ? { empty_reason: redactLocalPaths(empty_reason) } : {}),
+  };
+}
+
+export async function loadMapDashboard(host: string | null) {
+  const { pool, mode, presets } = library(host);
+  const [points, samples] = await Promise.all([
+    loadBrainMap({ pool }),
+    presets(),
+  ]);
+  return {
+    points: points.map((point) => ({
+      ...point,
+      brain_name: redactLocalPaths(point.brain_name),
+      sources: point.sources.map(({ id, label }) => ({
+        id,
+        label: safeMapSourceLabel(label),
+      })),
+    })),
+    demo: mode === 'demo',
+    samples: samples.map(({ query }) => query),
+  };
+}
+
+export async function inspectMapNote(noteId: string, host: string | null) {
+  const { pool } = library(host);
+  const note = await getMapNote(noteId, { pool });
+  return note && redactNote(note);
+}
+
+export async function mapSourceLabels(
+  brainId: string,
+  sourceId: string,
+  noteIds: string[],
+  host: string | null,
+) {
+  const { pool } = library(host);
+  const texts = await loadMapLabelTexts(brainId, sourceId, noteIds, { pool });
+  return texts.map(({ id, text }) => ({
+    noteId: id,
+    label: mapTitleExcerpt(text),
+  }));
+}

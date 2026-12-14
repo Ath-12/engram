@@ -3,18 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "node --env-file-if-exists=../../.env.local ./node_modules/next/dist/bin/next dev --hostname 127.0.0.1",
+    "start": "next start --hostname 127.0.0.1",
     "build": "next build",
+    "build:offline": "node checks/offline-build.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@engram/core": "workspace:*",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.183.2"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.183.1"
   }
 }

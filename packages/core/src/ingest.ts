@@ -24,6 +24,7 @@ import {
 import {
   claimNextChunk,
   checkpointChunk,
+  CorrectionEmbeddingMismatchError,
   EmptyCorrectionError,
   findManualRequest,
   openSourceVersion,
@@ -140,11 +141,19 @@ export async function readImportSource(input: IngestInput) {
       if (!(await file.stat()).isFile()) throw new ImportInputError('regular');
       const openedPath = await openedFilePath(file.fd);
       assertInsideImportRoot(root, openedPath);
-      return prepareSource(
+      const source = prepareSource(
         input.sourceKey,
         sourceFormat(openedPath),
         await file.readFile(),
       );
+      const importRelativePaths = [
+        ...new Set(
+          [resolve(root, input.relativePath), openedPath].map((filePath) =>
+            relative(root, filePath).split(sep).join('/'),
+          ),
+        ),
+      ];
+      return { ...source, importRelativePaths };
     } finally {
       await file.close();
     }
@@ -285,7 +294,13 @@ async function runSourceImport(
     throw new ImportInputError('reserved');
   const source = await readImportSource(input);
   const { id, label } = await withTransaction(pool, (db) =>
-    openSourceVersion(db, source, basename(input.relativePath), correction),
+    openSourceVersion(
+      db,
+      source,
+      basename(input.relativePath),
+      source.importRelativePaths,
+      correction,
+    ),
   );
   let provider: ImportProvider | undefined;
   try {
@@ -343,6 +358,8 @@ async function runSourceImport(
       throw error;
     if (error instanceof EmptyCorrectionError)
       throw new IngestError(id, false, error.message, { cause: error });
+    if (error instanceof CorrectionEmbeddingMismatchError)
+      throw new IngestError(id, true, error.message, { cause: error });
     const providerError = error instanceof LlmProviderError;
     throw new IngestError(
       id,

@@ -55,7 +55,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Add two token baselines, report recall@5 against the P4 golden evaluation set on every build, add source retirement and result explanation stories, verify or remove the AutoDream claim, and update the glossary in a new commit.
 - What was produced: The revised documentation has 12 stories, 39 acceptance criteria, and 76 glossary definitions. The token example compares the same retrieval against both baselines. Removed the AutoDream claim and kept the linked Claude Managed Agents example. Checked story structure, glossary definitions, and both token calculations. No test/lint configured yet.
 - Commits / PR: `docs: refine Engram retrieval requirements` on `codex/engram-understand`.
-- My judgement:
+- My judgement: No separate human check recorded; the requirements were later tested by the golden evaluation set and the search review.
 - Screenshot:
 
 ## 2026-12-05 — Inventory sample data and measure the whole-library baseline
@@ -139,7 +139,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Refresh the handover after P6, record missing decisions, correct five evidence entries from Atharva's values, and verify T04 corpus totals and CI coverage before publication.
 - What was produced: An updated [handover](../docs/HANDOVER.md), [decision log](../docs/DECISIONS.md), and corrected evidence. The separate T04 check reproduced the frozen 303,623-token baseline. The dense emoji spot check ran locally outside Vitest.
 - Commits / PR: Handover commit on [codex/handover-p6](https://github.com/Ath-12/engram/commits/codex/handover-p6).
-- My judgement:
+- My judgement: Documentation-only refresh. No separate human check recorded.
 - Screenshot:
 
 ## 2026-12-08 — Add corpus ingest and chunking
@@ -181,7 +181,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Add `pnpm llm:smoke`, load `.env.local` with per-run overrides, refuse CI, and report only provider, model, status, timing, and validation. Assert the observer's exact five fields. Check normal Groq, Ollama alone, and a one-run invalid Groq key with Ollama configured as fallback.
 - What was produced: [Local smoke command](../scripts/llm-smoke.mts) and an exact-field observer test. Groq returned HTTP 200 with validation passing in 760 ms. Ollama returned HTTP 200 with validation passing in 2,225 ms on the recheck after the local daemon was ready. The invalid key returned `auth` from Groq in 248 ms with exit code 1 and no fallback. The Ollama daemon used the existing E: cache with cloud disabled. The CI guard refused execution. `pnpm lint` and `pnpm test` passed with 74 Vitest tests and one pytest test.
 - Commits / PR: Amended `feat(core): add LLM provider switch` on `codex/engram-provider`.
-- My judgement:
+- My judgement: No separate human check recorded; the provider switch was reviewed in the next entry.
 - Screenshot:
 
 ## 2026-12-09 — Review the LLM provider switch
@@ -189,7 +189,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-09
 - Stage: Review
 - Title: Review the LLM provider switch (P8 / T05)
-- Model / effort: GPT-6 / effort unavailable
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Check that provider fallback preserves retry limits and the local-only profile before distillation depends on the adapter.
 - Codex features used: Git and GitHub Actions inspection, synthetic IPv4 and IPv6 loopback checks, and in-memory Vitest mutations.
 - What was asked: Review PR #12 against main. Verify every T05 acceptance check, retry behavior, concurrency, loopback routing, diagnostics, configuration, CI, and Windows paths. Leave the implementation untouched.
@@ -219,13 +219,13 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-09
 - Stage: Build
 - Title: Apply and verify Engram storage migrations
-- Model / effort: GPT-6 / not reported
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Apply the committed storage schema to the configured database using the documented bootstrap and owner migration path.
 - Codex features used: PowerShell prerequisite checks, the pnpm migration runner, and read-only PostgreSQL checks.
 - What was asked: Bootstrap as required, apply migrations using the direct URL from .env.local, and verify the schema and filename/hash ledger without exposing credentials or caching on C:.
 - What was produced: After Atharva configured the app credential, ran pnpm db:migrate against the direct owner connection. Applied 0001_storage.sql and 0002_app_grants.sql. Verified the engram schema and both SHA-256 ledger rows. A read-only check on the pooled app connection confirmed engram_app could log in and lacked schema CREATE and database CREATE and TEMP privileges.
 - Commits / PR:
-- My judgement:
+- My judgement: I created the Neon project and applied db/bootstrap.sql as the owner myself; the migrations were then applied through pnpm db:migrate.
 - Screenshot:
 
 ## 2026-12-09 — Local TypeScript embeddings (T07)
@@ -281,7 +281,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Try PowerShell 7 first, fall back to Windows PowerShell 5.1, and give a clear error if neither can verify the file.
 - What was produced: Tested shell preference, fallback, and safe failure. A real import succeeded with Windows PowerShell 5.1 as the only available verifier. The real CLI reported the verification failure with both shells absent. Local lint, 154 Vitest tests, one pytest test, and the storage suite passed.
 - Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16)
-- My judgement:
+- My judgement: No separate human check recorded; the fallback was exercised by the P11 review and the storage tests.
 - Screenshot:
 
 ## 2026-12-11 — First real ingest
@@ -289,7 +289,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-11
 - Stage: Build
 - Title: First real ingest
-- Model / effort: GPT-6 for evidence logging. The ingest was run manually.
+- Model / effort: GPT-6.2 Sol (evidence logging only; the ingest was run manually) / effort not recorded
 - Why: Verify that the merged ingest pipeline can complete on a real transcript with the configured providers.
 - Codex features used: Workspace evidence logging and screenshot linking. Atharva ran the ingest CLI.
 - What was asked: Record the first real ingest and its provider outcomes.
@@ -317,7 +317,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-11
 - Stage: Review
 - Title: Review P12 brain-scoped search
-- Model / effort: GPT-6 / effort not exposed in this session.
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Verify retrieval scope, ranking, database permissions, and private eval reporting before merge.
 - Codex features used: Source and diff inspection, GitHub Actions verification, disposable PostgreSQL, local embedding checks, and in-memory regression probes.
 - What was asked: Review PR #18 against main, verify each T09 acceptance check, and report findings by severity with file and line references.
@@ -345,7 +345,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Date: 2026-12-11
 - Stage: Review
 - Title: Review P13 token proof meter
-- Model / effort: GPT-6 / effort not exposed in this session.
+- Model / effort: GPT-6.2 Sol / effort not recorded
 - Why: Verify the token accounting, query privacy, and database behavior before merge.
 - Codex features used: Git and source inspection, GitHub Actions verification, disposable PostgreSQL, and in-memory regression probes.
 - What was asked: Review PR #19 against main. Verify the T10 acceptance checks, snapshot and rollback behavior, grants, query privacy, project rules, and CI.
@@ -505,7 +505,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: GitHub Actions inspection, exact-head source review, PowerShell, disposable PostgreSQL 17.12 with pgvector, a synthetic loopback provider, Windows stream capture and isolated mutation tests.
 - What was asked: Review draft PR #24 at `92cc1ed` against `main`. Reproduce findings locally, verify T14 acceptance, run lint, unit tests and storage tests, and publish an evidence-only commit.
 - What was produced: Changes requested. Publishing an equivalent pair under one embedding revision, then activating replacement vectors for both originals under a new revision, made two consecutive dream runs fail after reading and staging both originals. The previous publication pointer and historical merge remained, and search still returned both originals. The lookup uses a fingerprint of original IDs alone and reuses a result that cannot satisfy the new run's vector tuple. An open contradiction attached to a current merged result lost its inline opposing claim after a third original extended that merge. The extended result showed zero flags, the opposing original showed one flag ID without its inline claim, and both notes remained searchable. The search mapping follows original input IDs and misses the superseded result ID. [Merge publication](../db/migrations/0009_duplicate_merges.sql) · [Search evidence](../packages/core/src/search-store.ts)
-- Verification: Scenario tests confirmed all-pairs and same-brain grouping, exact representative text and stored vector, distinct provenance, intact originals and historical memberships, stable repeat IDs, and retained history when extending a group. Synthetic qualifier, scope, condition, attribution and advice differences stayed separate on scripted non-equivalent verdicts. T14 search passed for flags on originals and failed for a flag on a superseded result. Retirement of either contributing source and source correction updated search, `get_brain`, `list_brains`, routing centroid and both baselines at the commit. Mixed-support originals stayed hidden and a run staged before retirement became stale. A clean `0009` installation and a populated `0008` installation upgraded without rerunning bootstrap matched the frozen T13 fixture, including ranks, scores, route, baselines and brain counts. Windows lint, tests (216 Vitest and 22 pytest), and the full storage suite (including 31 dream database tests) passed. The first restricted unit run failed in core and passed on a rerun with Windows filesystem permissions.
+- Initial synthetic verification (2026-12-12): Scenario tests confirmed all-pairs and same-brain grouping, exact representative text and stored vector, distinct provenance, intact originals and historical memberships, stable repeat IDs, and retained history when extending a group. Synthetic qualifier, scope, condition, attribution and advice differences stayed separate on scripted non-equivalent verdicts. T14 search passed for flags on originals and failed for a flag on a superseded result. Retirement of either contributing source and source correction updated search, `get_brain`, `list_brains`, routing centroid and both baselines at the commit. Mixed-support originals stayed hidden and a run staged before retirement became stale. A clean `0009` installation and a populated `0008` installation upgraded without rerunning bootstrap matched the frozen T13 fixture, including ranks, scores, route, baselines and brain counts. Windows lint, tests (216 Vitest and 22 pytest), and the full storage suite (including 31 dream database tests) passed. The first restricted unit run failed in core and passed on a rerun with Windows filesystem permissions.
 - Security and disk: Verified six owner functions with fixed search paths, qualified Engram relations, static SQL and revoked PUBLIC execute. Real `SET ROLE` checks denied `TRUNCATE`, `DELETE` and forbidden `UPDATE` on merge tables to the dream, search and app roles. The Windows CLI streams contained none of the synthetic credentials, absolute paths, note markers or raw tracebacks with `NODE_DEBUG=child_process`. Invalid provider responses, retry exhaustion and a loopback request timeout preserved the publication and search results. The worker environment excluded provider keys and the worker used stored vectors without computing embeddings. The bridge kept note text in quoted JSON separate from system instructions. Adversarial model behavior remains unverified. Test files, venv, caches, pnpm store and Docker storage used E:.
 - Mutation checks: The combined unit and database suites caught all six mutations. Claim-check bypass, all-pairs bypass and cross-brain plans failed Python unit and database checks. Skipping retirement restore, randomizing the merge fingerprint and attempting to delete an original passed the Python unit suite and failed database tests. PostgreSQL also rejected the original deletion on a provenance foreign key. The unchanged comparison passed all 31 dream database tests.
 - Review fixes (gpt-6.2-sol / medium): The revision regression first recorded two failed runs after activating a new revision for both originals. Migration `0010` includes the model ID, revision and pooling in the merge key. Both runs then succeeded, reused the current result, copied the current representative vector and returned identical search results across reruns. An upgrade with a published `0009` merge kept its result and history and reused it under the matching configuration.
@@ -514,12 +514,50 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Real-library finding (gpt-6.2-sol / medium): The first dream merged two cross-source pairs whose subjects were implicit: “The video is in English” and “The curriculum covers more than ten AI tools.” The video notes described different videos, and the curriculum notes did not establish a shared entity. Before the fix, each synthetic pair published one result instead of two; both now stay separate, while claims naming the same entity still merge. After Atharva applies `0011` with `pnpm db:migrate` and runs the updated `pnpm dream`, the two existing merges observed in the library will be rechecked. A successful run restores the eligible originals and their citations for rejected groups and retains the old results and lineage in history. A provider failure preserves the previous publication. The disposable regression verified restoration and unchanged search on the next run. No migration or dream was run on Neon for this fix.
 - Real-library fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed with caches on E:. The storage suite passed all 39 dream database tests, including the upgrade of a published merge and timeout preservation during rechecking. The cosine threshold remains 0.90.
 - Real-library idempotence follow-up (gpt-6.2-sol / medium): At library revision 7, consecutive runs published 214 and 213 notes. The second republished the historical “The video is in English” merge and replaced its two separately published originals. Before the fix, an always-equivalent fake merged both unnamed cross-source pairs, and a flipping fake changed publication on the second run. Migration `0012` stores pair decisions by input digest and policy version in the publication transaction. Claim checks use temperature 0 and require a repeat positive, and cross-source pairs also require matching, non-generic names quoted from both notes. The unnamed and flipping fixtures each cached one rejection across reruns. The named fixture cached one acceptance. Search stayed stable on unchanged inputs.
-- Production rollout for `0012`: Read-only inspection found zero cached decisions because the table does not exist yet. After Atharva applies the migration and runs the updated worker, the two active merges will be rechecked under the new policy: “The video is in English” (`bbdf0490`) and “The curriculum covers more than ten AI tools” (`ef585038`). Rejected groups restore their eligible originals while preserving merge history. The number of production verdicts after the run has not been measured. The migration was tested only in disposable PostgreSQL.
+- Before the `0012` production rollout (2026-12-12): Read-only inspection found that the verdict table did not yet exist. The updated worker was expected to recheck the two active merges under the new policy: “The video is in English” (`bbdf0490`) and “The curriculum covers more than ten AI tools” (`ef585038`). Rejected groups restore their eligible originals while preserving merge history. At this point the migration had been tested in disposable PostgreSQL. A production verdict count was not recorded.
 - Idempotence fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed with caches on E:, including 42 dream database tests. The storage suite verified that staged verdicts stay invisible and an expired or rolled-back publication leaves no cache rows. The cosine threshold remains 0.90.
 - Commits / PR: [Draft PR #24](https://github.com/Ath-12/engram/pull/24), reviewed at [92cc1ed](https://github.com/Ath-12/engram/commit/92cc1edd7eec21188610d9c0fd02ede73e1b9be9) against `1ed9989`. [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48930280170).
 - My judgement:
-- Real-library check: Atharva applied migrations `0009` through `0012` to Neon from this branch. The first real dream merged two pairs. Reading the merged notes beside their originals showed one pair described two different videos in the same words and the other discussed an unnamed curriculum. Consecutive runs published 214 and then 213 notes. After the entity-grounding rule, cached verdicts and repeat check, two consecutive real runs each published 215 notes.
+- Subsequent human verification (2026-12-12): Atharva applied migrations `0009` through `0012` to Neon from this branch. The first real dream merged two pairs. Reading the merged notes beside their originals showed one pair described two different videos in the same words and the other discussed an unnamed curriculum. Consecutive runs published 214 and then 213 notes. After the entity-grounding rule, cached verdicts and repeat check, two consecutive real runs each published 215 notes.
 - Screenshot: [Superseded merge flag review](screenshots/2026-12-12_review_merge-flag-lost.png) · [Real-library search check](screenshots/2026-12-12_test_real-library-merges.png) · [Real dream runs before and after the fix](screenshots/2026-12-12_test_real-library-merges-after-fix.png)
+
+## 2026-12-12 — T15 contradictions
+
+- Date: 2026-12-12
+- Stage: Build
+- Title: Detect contradictory claims and preserve human resolutions
+- Model / effort: Planned and implemented on gpt-6.3-astra / high. The push and PR step was started on gpt-6.2-astra by a model-picker mistake, hit the session limit, and finished on gpt-6.2 at low effort.
+- Why: Keep incompatible advice inspectable with both sets of citations and let a human settle a disagreement once. Bound the number of new pairs sent for provider checks each night.
+- Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, MCP stdio and disposable PostgreSQL 17 with pgvector.
+- What was asked: Extend the merged dream runner using stored vectors, conservative provider checks, a 40-pair budget, inline MCP evidence and token accounting. Preserve flags through merges and support changes. Add safe local listing and resolution commands. Leave dashboard presentation for T19 and T21.
+- What was produced: Policy 3 checks eligible same-brain pairs in descending cosine order with ordered note IDs breaking ties. An incompatible result needs two agreeing checks with matching conditions, qualifications and entity names quoted verbatim from each note. The provisional contradiction cutoff is 0.75. The merge cutoff remains 0.90. Migration `0013` publishes flags and cached decisions with the snapshot, preserves resolutions and records the deferred count. The app can resolve an open flag through a restricted function. No bootstrap rerun is required from `0012`. The commands are `pnpm contradictions:list` and `pnpm contradictions:resolve`.
+- Regression evidence: The original worker checked all 45 pairs and returned no flag for the planted conflict. The updated worker checked 40, deferred five and checked only those five on the next run. A 55-pair fixture deferred 15 without creating any flags or merges, then produced both on the next run. Tests also covered an unnamed cross-source subject, different qualifications, flipping verdicts, rollback, expiry, stale publication, resolution during a fresh check, merge extension, retirement and restored support. A real stdio fixture compared both directions of `search_memory` with core. An independent compact JSON count matched the proof and retrieval log. The frozen search JSON stayed unchanged, with a separate assertion for the retired opponent's hidden flag.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed on Windows, including 48 worker unit tests and 51 dream storage tests. The migration upgrade from `0012` passed without rerunning bootstrap. Used fake providers, synthetic data and disposable local Postgres with the venv, caches and Docker disk on E:. No Neon changes, real provider requests or private corpus evaluation.
+- Commits / PR: [Implementation](https://github.com/Ath-12/engram/commit/d4ea7673cc9f397c1138f515f01a4665b658a0ae) · [P18 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-contradictions)
+- My judgement: Codex's plan proposed a throwaway dashboard search page and had no cap on provider calls. I took the dashboard page out of scope, because MCP search already covers the acceptance check, and I required a per-run budget of new claim checks, because one real dream on my 215 notes could have used up Groq's daily token limit. The 0.75 contradiction threshold is a provisional guess, and I have not yet run the new step on my real library.
+- Screenshot:
+
+## 2026-12-12 — T15 contradictions review
+
+- Date: 2026-12-12
+- Stage: Review
+- Title: Review P18 contradiction detection, publication and retrieval
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify whether the worker can safely publish a disagreement, bound provider traffic and preserve human resolutions.
+- Codex features used: Source inspection, PowerShell, Git, GitHub Actions, local fake providers, MCP stdio, disposable PostgreSQL and isolated mutation tests.
+- What was asked: Review PR #25 at `121edc6` against `4f8c2bb`, reproduce findings, verify acceptance and test strength, and publish evidence only.
+- What was produced: Changes requested. An always-incompatible fake returned exact Acorn quotes and asserted matching conditions and scope twice. The worker accepted a contradiction between approval for new orders only and a prohibition for renewals only. Grounding validates the entity string, while both statements about applicability are trusted provider booleans. The bridge kept instruction-like synthetic note content in the user JSON message, but fake-provider tests do not establish resistance to model-level prompt injection.
+- Budget: Forty cross-source equivalent pairs produced 120 bridge requests locally, including grounding and repeat calls. A loopback fake exercised three attempts on each of two providers for one bridge request. The derived maximum is 360 times the configured provider count, or 720 attempts with two providers. There is no absolute configured-chain or per-dream attempt cap. Deferrals remained undecided, were checked on the next run and produced no side effects before being checked. A seeded policy-2 row was ignored by policy 3, and the new verdict was reused on the next run.
+- Retrieval and lifecycle: Both originals remained searchable with unchanged rank and scores. The storage suite checked inline opposing evidence, independent compact-JSON token counts, retrieval-log agreement, cross-brain ID-only responses, merge extension, retirement and restored support, and resolution through reruns and republication. The frozen fixture bytes were unchanged. Windows pnpm CLI probes under child-process debugging produced expected success, unknown-ID, replay and usage statuses, with no synthetic credentials, path, note text, rationale or reason in either stream.
+- Roles and migration: Disposable fixtures exercised a populated upgrade to 0013 without bootstrap and real role checks for restricted functions and table writes, including TRUNCATE, DELETE and UPDATE. An additional catalog and SQL probe verified the resolution function's fixed search path, revoked PUBLIC execute, and blank-reason and unknown-ID behavior.
+- Mutation checks: All seven targeted regressions caught the injected errors. Grounding, repeat, deferral caching and inline token omission were caught by unit assertions. Hiding a flagged note, reopening a resolution and skipping retirement hiding were caught by disposable-storage assertions. Mutations ran only in ignored E: copies.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally, including 51 dream storage tests. Initial concurrent runs hit Windows subprocess timeouts and passed when rerun sequentially. Docker VHDs, temporary files, caches and Python venv were on E:. Used synthetic data and loopback fixtures. No private corpus, real provider or Neon access.
+- Trailers: `d4ea767` matches gpt-6.3-astra / high. `121edc6` records the gpt-6.2-astra / low session that wrote the evidence commit. The Build entry records the separate session that finished publication. Existing commits and trailers were preserved.
+- Commits / PR: [Draft PR #25](https://github.com/Ath-12/engram/pull/25) · [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48981624930).
+- Review fixes (2026-12-13, gpt-6.2-sol / medium): The Acorn regression first received an incompatible verdict for new orders versus renewals. Policy 4 now checks each scope quote in its own note, compares normalized scope and caches rejection for mismatched, missing or ungrounded quotes. Matching-scope claims still flag after confirmation. The provider regression first let fallback send a fourth request after a three-attempt test guard. The real dream launcher now shares a 120-attempt budget across grounding, confirmation, retries and fallback, and uses at most two eligible configured providers. The disposable launcher test sent 120 attempts, cached 13 complete pairs and deferred 32. The next run checked those 32 without revisiting the 13. The summary reports attempts and deferrals.
+- Fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed locally with caches on E:. Migration `0014` was tested with disposable PostgreSQL.
+- My judgement: Codex's first plan proposed a throwaway dashboard search page and had no cap on provider calls. I cut the page and asked for a 40-pair budget. Review then found the detector trusted the provider's word that two claims had the same conditions, and that the budget still allowed hundreds of HTTP attempts. Both were fixed failing-first, with quotes now verified against the notes and a hard cap of 120 attempts. I applied migrations 0013 and 0014 to my real library and ran dream four times. The first run failed and I did not investigate why. The second published all 215 notes and the next two were stable. The contradiction list is empty, so the detector has not yet been tested on a real contradiction. Thresholds 0.75 and 0.90 are still provisional.
+- Screenshot: [Disjoint conditions review](screenshots/2026-12-12_review_contradiction-disjoint-conditions.png)
 
 ## 2026-12-13 — Whole-project review before Signature
 
@@ -540,3 +578,376 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 
 - My judgement: I asked for a whole-project review by Astra 6.3 High before spending my free quota reset, so I could spend it on the highest-value fixes. It found two must-fix problems (merges that ignored scope, and runaway provider calls) and twelve should-fix items. Most of them are fixed in later pull requests, with failing tests first. Three polish items are deferred on purpose.
 - Screenshot:
+
+## 2026-12-13 — T15 real-library contradictions test
+
+- Date: 2026-12-13 (evidence recorded)
+- Stage: Test
+- Title: Record the T15 real-library dream runs
+- Model / effort: gpt-6.2-sol / low for evidence recording. Atharva ran the checks.
+- Why: Record the observed behavior after applying migrations `0013` and `0014`.
+- Codex features used: Workspace editing and Git.
+- What was asked: Record Atharva's reported real-library results.
+- What was produced: Atharva applied migrations `0013` and `0014` to Neon from this branch and ran `pnpm dream` four times. Run 1 failed after 20 attempts. The cause was not investigated. Run 2 published 215 notes with 29 attempts and 0 deferred. Runs 3 and 4 were stable with 0 attempts. `pnpm contradictions:list` showed no open contradictions.
+- Commits / PR: [PR #25](https://github.com/Ath-12/engram/pull/25).
+- My judgement:
+- Screenshot: [Real-library contradictions test](screenshots/2026-12-12_test_real-library-contradictions.png)
+
+## 2026-12-13 — Getting started and schema documentation
+
+- Date: 2026-12-13
+- Stage: Document
+- Title: Update Engram setup and the first synthetic run
+- Model / effort: gpt-6.2-sol / medium
+- Why: Give new readers a reproducible run with citations and both token baselines, and make the storage guide the source for the current schema.
+- Codex features used: Source and review inspection, workspace editing, PowerShell, Git, and disposable PostgreSQL with pgvector.
+- What was asked: Address review findings S1, S7, S12, N1 and N2 with documentation and comments only. Correct the stage list, verify all three checks, and create a local commit.
+- What was produced: Linked setup guides to the migration ledger through `0014`, documented the synthetic quickstart, updated handover and current design decisions, dated T14 synthetic and human verification, and corrected the stage list. The T14 judgement text was preserved.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The storage suite exercised a populated dream upgrade, 51 dream storage tests, synthetic evaluation, nonempty and empty MCP search, citations and token proof, and source retirement.
+- Commits / PR: Local documentation commit on `codex/docs-fixes`, based on `df4a019`.
+- My judgement: I asked for this after the whole-project review found stale migration numbers and no quickstart. Codex made the changes. I have not yet followed the quickstart myself on a clean checkout.
+- Screenshot:
+
+## 2026-12-13 — Cited phrase recall and synthetic miss trace
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Reject negated and wrong-unit phrase matches
+- Model / effort: gpt-6.2-sol / medium
+- Why: A correctly cited note could receive full credit while explicitly negating the expected claim or using a different unit. Earlier records also lacked a stage-by-stage miss trace and a consistent per-build evaluation record.
+- Codex features used: Source inspection, PowerShell, Git, Vitest, a fake distillation provider, and disposable PostgreSQL with pgvector.
+- What was asked: Address S2, S3, and S10 with synthetic data, keep the frozen set, report cited phrase recall, trace an actual synthetic miss without note text, and add recent build records.
+- What was produced: Scorer v2 rejects the tested negation and wrong-unit cases. Historical scores retain their v1 label. The PR template and build ledger record available measurements or why they are missing. The [miss trace](../docs/EVAL-MISS.md) follows the source citation and distilled claim through automatic routing, the shortlist, and final rank. It records only the published legacy aggregates and unknowns for G21.
+- Verification: On the old scorer, all four negative regression cases incorrectly earned full credit. On v2, all 16 eval unit tests passed, including exact, wrong-citation, and paraphrase controls. `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The synthetic miss was sixth in the shortlist and sixth after reranking. The fixture covered 2/3 queries with 50% cited phrase recall@5 and 1/1 empty check passing.
+- Commits / PR: Local test commit on `codex/eval-honesty`, based on `df4a019`.
+- My judgement: The whole-project review showed the eval gave full credit to a negated claim and mixed up percentages with dollars. All four cases earned credit before the fix and zero after. The rank-six miss is synthetic. The real G21 miss is still unexplained, and my real recall is unchanged until I rerun on real data.
+
+## 2026-12-13 — Grounded merge subjects and scope
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Require grounded evidence for duplicate merges
+- Model / effort: gpt-6.2-sol / high
+- Why: A provider that repeats an incorrect equivalent verdict could hide distinct advice behind one searchable merge.
+- Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, the stdio bridge, a loopback fake provider, and disposable PostgreSQL with pgvector.
+- What was asked: Address M1 and M2 from the December 12 review. Reuse T15 grounding, keep grounded paraphrases, prove the regression failing-first, and verify partial publication under the shared attempt limit. Use only synthetic fixtures and commit locally.
+- What was produced: Both equivalent replies must agree on grounded subjects and scope, including within one source. Migration `0015` advances the verdict cache to policy 5 and preserves the existing publication and lineage during upgrade. The decisions log records the risk of incomplete or selectively quoted evidence.
+- Regression evidence: The verdict-only unit test failed on the old worker. With an always-equivalent fake, both the same-source Acorn/Birch pair and the cross-source new-orders/renewals pair published one searchable result each. Both now keep two searchable originals with their citations. Grounded paraphrases still merge. A cached policy-4 acceptance was retained as history and the worker rechecked and rejected the pair under policy 5.
+- Shared attempt budget: A 28-pair mixed fixture hit exactly 120 outbound attempts during confirmation. The run published 20 completed decisions with both merges and contradiction flags. The interrupted pair and seven unchecked pairs had no stored decision. The next run used 16 attempts for those eight pairs alone and finished with 14 merges and 14 flags.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The worker passed 54 unit and 54 storage tests, including populated `0014` → `0015` upgrade, role grants, and search parity. Verification used disposable Postgres and fake providers.
+- Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019`.
+- My judgement: The judgement for this change is in the P19 grounded merge review entry, because the review changed the design.
+- Screenshot:
+
+## 2026-12-13 — P19 grounded merge review
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review PR #27 grounded merges and the shared dream budget
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that policy 5 protects separately scoped and separately attributed advice while preserving upgrade and retrieval behavior.
+- Codex features used: Source review, GitHub Actions inspection, PowerShell, Vitest, pytest, disposable PostgreSQL with pgvector, loopback fake providers, and in-memory mutation checks.
+- What was asked: Review `codex/merge-scope`, reproduce defects using synthetic data, assess the acceptance checks, and push one evidence-only Review commit.
+- What was produced: Changes requested at `a9ec612aefca5353e2b053e96132974d82bd4401`. Each false merge below published one searchable result with two citations and hid the two independently eligible originals. Each stored an `equivalent` policy-5 verdict.
+
+### Must fix
+
+1. Complete scope can be omitted or selectively quoted. The fake twice returned `none stated` for Acorn's new-orders-only versus renewals-only notes. It also twice quoted only `online orders` for Cedar's India-only versus Canada-only notes. Both pairs merged. A rerun with the fake switched to reject made zero provider calls and kept the Acorn merge via the cache. Require evidence that covers the actual qualifications before allowing automatic publication. [Scope validation](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L17-L33)
+2. A shared incidental name can stand in for the claim's subject. The fake quoted `Relay` twice for notes describing Elm's and Birch's respective use of Relay. Both passed the text-presence check and merged. Require evidence that identifies the subject of the advice, and keep the originals searchable when the subject is ambiguous. [Subject validation](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/merges.py#L50-L58)
+
+### Should fix
+
+- Exercise misleading evidence and disagreeing positive verdicts. The existing always-equivalent fake still supplies accurate subjects and scopes. All 54 worker unit tests passed after removing the check that the second verdict matches the first. A focused probe holding the evidence fixed and flipping the verdict from `equivalent` to `incompatible` rejected on the reviewed code and accepted with that check removed. [Fake provider](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/scripts/storage/dream-checks.mts#L523-L535) · [Confirmation check](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L45-L57)
+
+### Nit
+
+- The budget comment still refers to grounding calls. Claim replies now carry grounding evidence, and confirmation repeats the claim request. [Budget comment](https://github.com/Ath-12/engram/blob/a9ec612aefca5353e2b053e96132974d82bd4401/workers/dream/dream/contradictions.py#L10-L13)
+
+### Acceptance
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Merge safety | Fail | Three false merges reproduced. A genuinely equivalent scoped paraphrase still merged and kept both citations. |
+| Budget cap | Pass | Mixed fixture made exactly 120 attempts and committed 20 decisions. Eight pairs stayed undecided. The rerun made 16 attempts for those pairs. |
+| `0014` → `0015` | Pass | Populated upgrade preserved snapshot, merge, lineage, two policy-4 verdicts and a resolved flag. The in-flight run became stale. Reapply was a no-op. |
+| Search parity | Pass | The frozen search fixture matched, including rankings, citations, routing, counts and both baselines. |
+| Role grants | Pass | The exact-head suite checked the three runtime roles and denied forbidden writes, truncation and dream functions to search. |
+| Secrets in output | Pass | Success and provider-failure streams omitted synthetic DB credentials, API key, note, source label and absolute path with child-process and HTTP debugging enabled. |
+| Mutation coverage | Partial | Unit tests caught removing subject matching, scope matching and repeated evidence. Storage caught 121 attempts. The unit suite missed removing only the repeated-verdict guard. |
+
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 54 dream tests. Reproductions and storage checks used isolated disposable PostgreSQL fixtures and synthetic inputs. Docker data, dependencies and temporary files were on E:. Neon was untouched.
+- Review fixes (`gpt-6.2-sol / medium`): After merging the docs and eval updates from `origin/main`, all three new storage regressions failed on policy 5. Acorn's omitted scope, Cedar's partial scope and the Elm/Birch shared Relay quote each published one result where two originals were expected. Under policy 6, all three keep both original texts and citations searchable. The scoped paraphrase still merges.
+- Validation changes: The bridge requires verbatim claim sentences, named subjects and arrays of complete qualifiers. The worker verifies subject roles and explicit scope against each original note, compares normalized qualifier sets and abstains when it cannot ground the evidence. Migration `0015` switches the staging, publication and cache policy to 6. Synthetic policy-4 and policy-5 acceptances remain inspectable and cannot authorize a policy-6 merge. Migrations `0001`–`0014` are unchanged.
+- Mutation proof: Removing only the verdict-match guard caused the new identical-evidence, changed-verdict case to fail. All four confirmation cases passed after restoring it. The budget comment now distinguishes worker pair limits from bridge HTTP attempts.
+- Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 58 dream tests, the populated upgrade, exact search parity and the 120-attempt budget check. An earlier concurrent unit run failed in MCP. The isolated MCP tests and the full unit rerun passed. All database verification used disposable PostgreSQL with synthetic data and fake providers.
+- Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/a9ec612aefca5353e2b053e96132974d82bd4401) · [PR #27](https://github.com/Ath-12/engram/pull/27) · [Reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49022961357).
+- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
+
+## 2026-12-13 — P19 real-library grounded merges test
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Record the real-library grounded merges test
+- Model / effort: gpt-6.2-sol / low for evidence recording. Atharva ran the checks.
+- Why: Verify whether the two earlier false merges return in the real library under policy 6.
+- Codex features used: Screenshot inspection, workspace editing, Git, and GitHub PR and CI tools.
+- What was asked: Record Atharva's reported migration, dream runs, contradiction check and judgement.
+- What was produced: Atharva applied migration `0015` to Neon from `codex/merge-scope` and ran `pnpm dream` twice. Run 1 failed. The cause was not investigated. Flag for S9 because the first run after a migration has failed on the last two PRs. Run 2 read 215 notes, staged 215, published 215, deferred 0 and made 22 attempts. `pnpm contradictions:list` showed no open contradictions. The two earlier false merges did not return.
+- Commits / PR: [Policy 6 fix](https://github.com/Ath-12/engram/commit/7e0c40ec32f65cf60532f0a5c7c7b69975fa33b5) · [PR #27](https://github.com/Ath-12/engram/pull/27).
+- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
+
+## 2026-12-13 — Revision-safe corrections and neutral claim labels
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Address review findings S4 and S8
+- Model / effort: gpt-6.2-sol / medium
+- Why: A resumed correction could retire its predecessor before the replacement was searchable, and hosted claim checks could disclose identifying source labels.
+- Codex features used: Plan approval, workspace editing, PowerShell, Git, and disposable PostgreSQL with fake provider requests.
+- What was asked: Prove the S4 regression failing first, protect correction publication without a migration, disclose hosted label sharing, and add an off-by-default neutral-label option with tests.
+- What was produced: Before the fix, `pnpm test:storage` failed with `Missing expected rejection` when a resumed correction had an active vector from an old revision. After the fix, it rejected publication without exposing vector values, preserved predecessor search and both token baselines, and published once after the fixture restored the matching vector. A loopback fake provider received the imported filename and manual label with default settings, then received pair-local aliases with neutral labels enabled. The worker tests covered shared aliases, confirmation payloads, and verdict cache separation. Updated the privacy disclosure and `.env.example`.
+- Verification: `pnpm test`, `pnpm lint`, and `pnpm test:storage` passed. The unit check needed permission to create its Windows junction fixture. Storage used synthetic data, fake providers, and disposable PostgreSQL on E:.
+- Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels`.
+- My judgement: The whole-project review found that a resumed correction could retire its predecessor while the replacement was invisible to search, and that hosted claim checks send source labels and file names. I approved a guard inside the publication transaction and an opt-in neutral-label setting, off by default. Review found no must-fix issue and one unclear CLI message, which is fixed. I did not run this against my real library: it needs a mismatched embedding that my data does not have, so it is covered by synthetic tests only.
+- Screenshot:
+
+## 2026-12-13 — Review revision-safe corrections and neutral claim labels
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review S4 and S8 on PR #30
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify the correction publication boundary and inspect the actual claim-check requests in both label modes.
+- Codex features used: Source and GitHub inspection, in-memory test probes, disposable PostgreSQL, and a loopback fake provider.
+- What was asked: Review without code edits, reproduce the defects with synthetic data, verify the acceptance cases, and publish only review evidence.
+- What was produced: Reviewed `5a554ad`. Substituting the parent publication code into the same fixture retired the predecessor and left search with zero notes. The rejection assertion then failed as expected. The PR head preserved the predecessor and passed the recovery and replay checks.
+
+| Acceptance check | Result |
+| --- | --- |
+| Stale active vector with an inactive current vector | Pass. The correction was rejected, the replacement stayed staged, and the predecessor stayed searchable. Both token baselines and the library revision stayed the same. The core diagnostic and CLI formatter omitted fixture vector values. |
+| Restore current vector and replay | Pass. The correction published the staged source, switched search to the replacement, and advanced the library revision once. A further replay performed no inference. |
+| Neutral labels, IDs, and confirmation | Pass. The loopback fake provider captured the initial and confirmation HTTP requests in each mode. Both neutral requests carried aliases in place of the synthetic filename and manual label. Source IDs were absent and claim text was preserved. Worker tests verified alias reuse for a shared source. |
+| Cache separation and default | Pass. PostgreSQL held two distinct digests for the same pair. Replays in neutral mode and explicit off mode made zero provider attempts. With the setting absent, the filename and manual label were sent in both requests. |
+| Privacy disclosure | Pass. The disclosure matches the label and claim-text fields captured at the provider. Source text is sent in chunks during distillation. |
+
+- Must fix: None.
+- Should fix: `scripts/source-correct.mts:102` replaces the actionable core embedding-mismatch diagnostic with a generic instruction to retry the same arguments. The formatter reproduced that message from the real fixture rejection. Until the staged vector is repaired or the matching embedding configuration is restored, those arguments reach the same guard. Surface a fixed mismatch-specific diagnostic that gives the recovery prerequisite and remains free of vector values.
+- Follow-up: The real Postgres rejection first failed the exact CLI-output assertion on the generic retry message. The formatter now names the matching active embedding prerequisite and keeps only the safe staged-source summary. The assertion excludes raw vectors, paths, and extra IDs by matching the full message.
+- Nit: None.
+- Verification: The augmented storage suite and 48 focused worker tests passed. PostgreSQL was disposable, with its Docker disk on E:. Test inputs were synthetic and requests went to fake providers. [Build-head CI](https://github.com/Ath-12/engram/actions/runs/49032253110) passed.
+- Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/5a554ad484f86e795321c82a31b11a375a17170e) and [draft PR #30](https://github.com/Ath-12/engram/pull/30).
+- My judgement: Review found no must-fix issue and one unclear CLI message, which was fixed. I did not run this against my real library.
+- Screenshot:
+
+## 2026-12-13 — T16 named brains
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Publish stable named brains in the dream cycle
+- Model / effort: gpt-6.3-astra / high
+- Why: Organize the library into searchable topics while preserving note evidence, retrieval accounting and the last successful publication.
+- Codex features used: Plan Mode, local source inspection, GitHub comparison, PowerShell, patch editing, failing-first tests, disposable PostgreSQL with pgvector, fake providers, MCP stdio and mutation checks.
+- What was asked: Cluster stored vectors, preserve brain IDs, cache labels by evidence digest and share the 120-attempt budget. Verify retirement, merges, contradictions, routing, both baselines, atomicity and least-privilege upgrades. Commit locally and stop before pushing.
+- What was produced: HDBSCAN in the existing E: worker venv, original-ID overlap matching, TypeScript label validation, cached names, temporary names for deferred labels, and [migration 0016](../db/migrations/0016_named_brains.sql). The snapshot includes final canonical centroids. Live routing still reflects eligibility changes immediately. No bootstrap rerun was needed for the populated 0015 upgrade.
+- Failing first: Four clustering tests failed on the missing module, label validation initially failed seven checks, and the disposable post-dream routing assertion returned Inbox instead of Outreach. Two further provider tests exposed acceptance of a Unix path and an embedded null. All passed with the implementation.
+- Stable-ID mutation: Removing overlap matching in an isolated copy changed the grown group's ID from `00000000-0000-0000-0000-000000000002` to `4abf4fba-5a8b-5a45-a21f-63fa87ca9f51`. The original matching test passed after restoration.
+- Publication mutation: Removing the previous-publication comparison from an isolated migration copy let an older run succeed instead of becoming stale. After isolating generated brain names between fixtures, exactly two competing-run tests failed and 58 passed. With the guard restored, all 60 storage pytest cases passed.
+- Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed. The Windows junction fixture needed a run outside the sandbox. Two synthetic topics and a 215-vector synthetic library exercised clustering. The mixed budget fixture used 120, then 3, then 0 attempts. MCP stdio verified names, counts, metadata privacy, intact citation labels and explicit search. Frozen routing and token parity passed across publication and retirement with library/brain totals of 12,000/6,000 and 8,000/2,000. The frozen fixture was unchanged.
+- Limits: Synthetic data, fake providers and disposable Postgres only. No Neon apply, private corpus access, real provider calls or new private P4 recall score. Clustering thresholds remain provisional.
+- Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR.
+- My judgement:
+- Screenshot:
+
+## 2026-12-13 — T16 named brains review
+
+- Date: 2026-12-13
+- Stage: Review
+- Title: Review stable brain IDs, label privacy and publication
+- Model / effort: gpt-6.2-sol / high
+- Why: Verify that the new clustering and naming preserve searchable memory, stable brain links and source privacy.
+- Codex features used: Source and GitHub inspection, independent fixture probes, temporary PostgreSQL with pgvector, loopback fake providers, and MCP stdio.
+- What was asked: Review draft PR #31 against the named-brain acceptance cases, reproduce defects with synthetic data, and publish review evidence only.
+- What was produced: Reviewed `db414dc76568c3237a1cc2916d8ceba92535adbb`. Hold for label privacy. The three-way identity case also needs attention before promising continuity for arbitrary splits or combinations.
+
+- **Must fix — Identifier disclosure in brain names.** The worker sends selected note excerpts verbatim. I seeded two plain source labels, one shaped like a CSV filename, a Markdown filename in the note text, and a source UUID from the synthetic database. The label requests contained those strings with neutral labels both on and off. A fake provider echoed the plain source label, CSV filename and UUID as names. All three persisted and were returned as `brain.name` by MCP `list_brains` and `get_brain`. The bridge rejects common text-file extensions but accepts these outputs. Redact known source identifiers from naming inputs and validate generated names against them before publication or cache reuse. Keep legitimate source references in citations. [Excerpt selection](https://github.com/Ath-12/engram/blob/db414dc76568c3237a1cc2916d8ceba92535adbb/workers/dream/dream/clustering.py#L69-L74) · [Bridge validation](https://github.com/Ath-12/engram/blob/db414dc76568c3237a1cc2916d8ceba92535adbb/scripts/dream.mts#L50-L61).
+- **Should fix — Three-way changes lose every immediately preceding ID.** I published one 18-note brain and an independent six-note control in disposable Postgres. Moving two six-note subgroups onto separate synthetic vector axes produced three brains, none with the original ID. Restoring the original vectors combined them and revived the historical ID, leaving all three immediately preceding IDs empty. The control stayed stable through both changes, and a 12/6 two-way split and recombination preserved the dominant ID. At 6/18 overlap, every candidate is below the documented 0.50 Jaccard cutoff, which divides shared membership by the union. Define and test a deterministic survivor rule for multi-way changes if continuity is expected in those cases. [Matching rule](https://github.com/Ath-12/engram/blob/db414dc76568c3237a1cc2916d8ceba92535adbb/workers/dream/dream/clustering.py#L41-L65).
+- **Nit:** None.
+
+| Acceptance check | Result |
+| --- | --- |
+| IDs, small library and noise | Reversing input preserved IDs and label keys. One addition preserved both named IDs. All seven notes in a small library stayed in Inbox, and the noise note stayed there after two topics formed. Two-way continuity passed. Three-way continuity failed. |
+| Privacy and MCP metadata | Normal MCP names, IDs, counts, and scoped note pages agreed. The adversarial echo case exposed three identifiers in names. Citations retained source labels as expected. |
+| Cache and shared attempt budget | A fully processed unchanged run made zero requests. Two fake providers recorded 94 primary and 26 fallback HTTP requests, including retries and naming. One label completed at the cap and the other resumed. The run sequence was 120, 3, then 0 attempts. |
+| Centroids and lifecycle | Independent normalized means from stored vectors agreed across three destinations within `1.9e-8` per component. Last-note retirement removed automatic routing to the empty brain and left it available by ID with zero notes and zero scoped baseline. Merge withdrawal restored supported originals, and correction retired the predecessor and made the replacement searchable. |
+| Publication failures | A second label failure and a forced failure after centroid insertion each preserved the published pointer, brain names, assignments, labels and centroids. Retrying after removing the database fault published both labels. The suite also verified competing-run rejection. |
+| Upgrade and role grants | Populated `0015` → `0016` applied without rerunning bootstrap, preserved the prior publication, lineage and verdicts, marked the in-flight run stale, and replayed as a no-op. The dream role could stage via its function. Direct writes and search-role execution were denied. |
+| Search and token baselines | Frozen rankings, citations, routing and tokens matched before and after publication. Retirement passed the frozen lifecycle comparison with the existing contradiction visibility exception. Whole-library and searched-brain totals were 12,000/6,000 before retirement and 8,000/2,000 afterward. |
+
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed on the reviewed code. Storage included 60 worker checks and used disposable Postgres on E:. All fixtures were synthetic and all provider calls went to fakes. Neon was untouched.
+- Fix follow-up: The original code failed the new three-way ID assertion and made two naming requests where the privacy regression expected four, accepting one unsafe echo per cluster. Naming now redacts known identifiers before taking the 400-character excerpts. The local bridge rejects unsafe responses through the existing provider retry path, and the worker treats unsafe cached names as misses. Migration `0017` keeps verified import-relative paths in an insert-only table for the app. The dream input function reads the paths for redaction. Older imports still use their stored filenames and recognizable paths in note text. Claim-check settings and citation labels retain their existing behavior.
+- Identity follow-up: The first pass still matches Jaccard overlaps of at least 0.50. The second pass awards remaining overlaps one-to-one by the share of each previous brain's members, with ties settled by previous UUID and sorted original-note membership. Regressions cover reversed inputs, a 12/6 split and recombination, and a published 18-note brain splitting into three groups of six and recombining alongside an unchanged control brain.
+- Privacy regression: Both naming modes retried echoed synthetic source labels, CSV filenames, source UUIDs, and paths. Poisoned cache entries caused fresh naming requests. The captured HTTP requests omitted those identifiers, and MCP `list_brains` and `get_brain` returned safe names. A worker test also proved that name disambiguation avoids adding an identifier in a suffix.
+- Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed, as did all 69 focused Python unit tests. The Windows workspace rerun used one Vitest worker. A temporary local launcher option extended the storage worker watchdog after it timed out under host load. All 61 worker storage cases and the remaining storage and stdio checks finished. Tracked timeouts were unchanged. All database and provider verification used synthetic fixtures, disposable Postgres, and fake providers.
+- Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/db414dc76568c3237a1cc2916d8ceba92535adbb) · [Draft PR #31](https://github.com/Ath-12/engram/pull/31) · [Passing reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49081868552).
+- My judgement: Review found that source labels, file names or ids inside a note excerpt could become brain names, and that three-way splits lost brain ids. Both were fixed failing-first. I applied 0016 and 0017 to my real library and ran dream. The six brains I read in the Neon console have sensible topic names and none shows a file name or id. 156 of my 215 notes still sit in Inbox because the clustering settings are provisional, so I do not yet know whether they are too strict. Unchanged reruns make zero provider calls.
+- Screenshot:
+
+## 2026-12-13 — T16 real-library named brains test
+
+- Date: 2026-12-13
+- Stage: Test
+- Title: Record the real-library named brains test
+- Model / effort: gpt-6.2-sol / high for evidence recording. Atharva ran the real-library checks.
+- Why: Verify named brain publication, visible labels, and provider reuse on the real library.
+- Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
+- What was asked: Record Atharva's reported Neon migration and dream run, verify the supplied screenshot, and update PR #31.
+- What was produced: Atharva applied migrations `0016` and `0017` to Neon from `codex/engram-named-brains`. He reported that `pnpm dream` succeeded with 215 notes read, 215 staged, 215 published, and zero provider attempts. The Neon SQL editor screenshot shows six brains: Inbox with 156 notes and five topic-style names with 20, 18, 15, 7, and 5 notes. The visible brain names show no file names or IDs.
+- Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
+- My judgement:
+- Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
+
+## 2026-12-13 — T17 deterministic 3D coordinates
+
+- Date: 2026-12-13
+- Stage: Build
+- Title: Publish stable 3D note coordinates with the dream snapshot
+- Model / effort: gpt-6.2-sol / high
+- Why: The dashboard needs one stable map point per searchable canonical note in a published dream run.
+- Codex features used: Plan Mode, source inspection, PowerShell, an isolated Windows Python venv, failing-first pytest, disposable Postgres with pgvector, synthetic provider fixtures, and in-memory SQL mutations.
+- What was asked: Pin and verify CPU-only UMAP, align subsequent layouts, handle tiny and degenerate libraries, and publish through migration `0018` with a restricted read path and immediate retirement filtering.
+- What was produced: The worker lays out stored canonical vectors and reuses exact coordinates on unchanged inputs. The map exposes snapshot IDs and finite XYZ values through `engram.current_note_layout`. Merged notes use one point and restored originals inherit their merge's point until the next successful run.
+- Failing-first evidence: Seven layout tests failed on the missing layout module and four storage cases failed on the missing coordinate view. The Windows Python 3.13.6 preflight installed `umap-learn==0.5.12` in a disposable E: venv. Package inspection found zero Torch or GPU packages, and two fresh processes returned identical finite XYZ values.
+- Mutation checks: Removing the previous-publication guard let an older run replace the winning snapshot. Removing live eligibility from the coordinate view left a retired point visible. Each isolated mutation failed its targeted storage assertion. Both assertions passed with the original SQL.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The 70 dream storage cases covered a populated upgrade from `0017`, read-only grants, complete finite layout coverage, merge and retirement behavior, rollback and expiry, and an unchanged named-brain rerun with identical coordinates and zero provider calls. Tests used synthetic data, disposable Postgres and fake providers.
+- Commits / PR: Local Build commit on `codex/engram-coordinates`.
+- My judgement:
+- Screenshot:
+
+## 2026-12-14 — T17 deterministic 3D coordinates review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review stable map coordinates and atomic dream publication
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify map stability, lifecycle visibility, and retrieval parity before the draft is ready to merge.
+- Codex features used: Source review, GitHub draft and head verification, PowerShell, disposable PostgreSQL with pgvector, synthetic inputs, and a fake provider bridge.
+- What was asked: Review exact reruns, append alignment, degenerate inputs, merge and retirement behavior, map access, migration, atomicity, and retrieval parity. Push the review evidence only.
+- Must fix: Adding an equivalent note with a lower UUID and an independent note moved two unrelated existing points by 1.5598 layout units each. The equivalent note became the merge representative. `workers/dream/dream/layout.py:91` keeps surviving anchor XYZ only if all previous representatives survive. Preserve the pin for surviving notes whose vectors are unchanged and cover this append case in the storage suite.
+- Should fix: Qualify the zero-provider acceptance condition for a library with deferred work. Ten unchanged identical vectors kept all ten XYZ triples exactly equal, but the second run made five fake claim checks (40 on the first run, 45 cumulative). This is the existing deferred-work behavior in `build_snapshot`; a fully processed unchanged rerun made zero calls.
+- Nit: None.
+
+| Acceptance check | Result |
+| --- | --- |
+| Rerun and edge inputs | Exact XYZ equality and zero provider calls after work was complete. Empty, singleton, and ten identical vectors published successfully. |
+| Append and alignment | The real UMAP unit test kept all existing points fixed when the canonical set only grew. The database probe failed when the append changed a merge representative and two unchanged points moved. |
+| Merge and retirement | One point per merged result. Retirement hid a point immediately, and a surviving original inherited the withdrawn merge's XYZ on the same publication. |
+| View and upgrade | `engram_search` received precisely `run_id`, `note_id`, `brain_id`, `x`, `y`, `z` and only `SELECT` on the view. The populated `0017` → `0018` upgrade preserved publication, lineage, and verdicts, marked the in-flight run stale, and reapplied as a no-op. |
+| Atomic publication | Rollback, expiry, and parallel publication preserved a complete visible snapshot. The expiry trigger delayed publication after inserting coordinates. The competing run became stale and left zero layout rows. |
+| Search and token baselines | Frozen routing, ranks, citations, and accounting matched. Whole-library and searched-brain totals were 12,000/6,000 before retirement and 8,000/2,000 after it. |
+
+- Verification limits: `pnpm lint`, eight focused layout unit tests, and all 70 stock dream storage tests passed, as did the CLI, grant, and provider-budget storage checks. The stock storage command hit a Postgres connection timeout afterward. Frozen parity passed in a separate disposable run with a longer test-only connection timeout. The workspace unit rerun reported Windows subprocess failures in existing source and contradiction CLI tests. All database inputs were synthetic and every provider was a test fake. Neon was untouched.
+- Fix follow-up: The new storage regression made a lower-UUID duplicate eligible and added one independent note. It verified that the duplicate became the merge representative, then failed on both unrelated notes' exact XYZ values before the fix. The worker now restores the previous XYZ for every surviving note with an unchanged vector after aligning new and changed points.
+- Provider follow-up: The map docs specify that the layout itself makes zero provider calls and that a fully processed unchanged dream run makes zero calls. The deferred-work fixture now checks exact XYZ equality while the second run finishes five deferred claim checks and again on the fully processed third run, which makes zero calls. This assertion already passed before the pinning fix.
+- Follow-up local verification: Lint, all 77 dream unit tests, and both focused regressions passed. The full workspace unit run hit Windows subprocess timeouts in existing source-correction and MCP tests. The full storage run hit the Windows worker watchdog without reporting an assertion failure. Both storage runs used disposable pgvector databases and fixture providers.
+- Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/632e41185170b30e02ab671d4281544535a734b1) · [Draft PR #33](https://github.com/Ath-12/engram/pull/33).
+- My judgement: Review found that when a duplicate became the new merge representative, two unrelated points on the map jumped. Existing points must not move unless their notes change, so that was fixed failing-first. I applied 0018 to my real library, ran dream twice, and read the point count in the Neon console: 215 points for 215 notes. I have not looked at the map yet because the web app does not exist, so I cannot say yet whether the layout looks sensible.
+- Screenshot:
+
+## 2026-12-14 — T17 real-library coordinates test
+
+- Date: 2026-12-14
+- Stage: Test
+- Title: Record the real-library coordinate count
+- Model / effort: gpt-6.2-sol / medium for evidence recording. Atharva ran the real-library checks.
+- Why: Verify that the published layout includes a point for every searchable note in the real library.
+- Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
+- What was asked: Record Atharva's Neon migration and dream runs, verify the supplied screenshot, and update PR #33.
+- What was produced: Atharva reported applying migration `0018` to Neon from `codex/engram-coordinates` and running `pnpm dream` successfully twice. The Neon SQL editor screenshot shows `engram.current_note_layout` returned 215 points for his 215 searchable notes.
+- Commits / PR: [Reviewed fix](https://github.com/Ath-12/engram/commit/c1290497504d9cae832c498e7e8d6ed0a2dbbaf4) · [PR #33](https://github.com/Ath-12/engram/pull/33).
+- My judgement:
+- Screenshot: [Real-library coordinate count](screenshots/2026-12-13_test_real-library-coordinates.png)
+
+## 2026-12-14 — T19 dashboard search and token proof
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Show ranked memory search, citations, and token proof in the dashboard
+- Model / effort: gpt-6.2-sol / high
+- Why: Give a judge a short path from a sample task to cited notes, inline disagreements, and both token comparisons.
+- Codex features used: Plan Mode, workspace editing, the GitHub connector, offline production build, disposable pgvector, Playwright Chromium, and MCP stdio.
+- What was asked: Implement the approved dashboard search and brain counts, an isolated read-only demo, and a map route backed by T17 coordinates. Keep ingest on the CLI and MCP. Capture synthetic desktop and mobile screenshots.
+- What was produced: The dashboard displays routed and ranked results, citations, disagreements, and token proof. `/map` reads the published point count through core. Lint, unit tests, storage checks, and the offline production build passed. Chromium matched the dashboard search payload to MCP on disposable Postgres, verified that demo search added no history, and captured both screenshots. Synthetic cited phrase recall@5 was 50% on a fixture with one intentional miss. The private P4 evaluation remains unrun.
+- Commits / PR: `feat(web): add memory search and token proof dashboard` on `codex/engram-web`.
+- My judgement: The first version Codex built was a conventional search dashboard with the token proof, not the 3D brain map I had in mind. I decided to keep it as the secondary page and make the 3D map the landing page in the next task. Review found no must-fix issue and one slow-request weakness on the search endpoint, which is fixed. I have only seen the demo on synthetic data in screenshots; I have not yet run it against my real library.
+- Screenshot:
+
+## 2026-12-14 — P21 web server boundary review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the P21 web server boundary at `ab7d2b7`
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the private and demo retrieval boundaries before the web PR advances.
+- Codex features used: Source review, loopback production probes, offline build, disposable pgvector, Playwright Chromium, and real MCP stdio with fixture embeddings.
+- What was asked: Review server boundaries and publish an evidence-only commit on the draft PR. Use synthetic inputs, disposable Postgres, and fake providers for reproduction.
+- What was produced: The offline build and storage checks passed. Browser and MCP search payloads matched on the synthetic fixture. Client assets, HTML, HTTP errors, and application output passed the credential and path canary checks. Method checks returned 405 for GET, HEAD, PUT, PATCH, and DELETE. The 501-character input returned 400, the oversized body returned 413, and the demo returned 429 with `Retry-After` after 30 admissions in the test window. Demo search left history unchanged. The MCP call wrote normal history. Private web still calls the default logged core path by inspection, with live private embedding outside this synthetic review. The map selects only run, note and brain IDs and XYZ and renders a point count.
+- Must fix: None.
+- Should fix: Add a request-body read deadline in `apps/web/app/_server/search-request.ts:52`. A single partial chunked POST to the loopback production app stayed pending for 15 seconds and received its response after the body was completed. The size cap controls bytes while the handler has no read deadline of its own.
+- Fix follow-up: The stalled-stream regression received 400 after closing the test stream before the fix. With the fix it receives the fixed 408 error at five seconds and verifies cancellation. The production server also returned 408 on an unfinished chunked POST. The 4 KiB cap still returns 413 for oversized input.
+- Nit: None.
+- Commits / PR: Reviewed `ab7d2b7` on [draft PR #34](https://github.com/Ath-12/engram/pull/34).
+- My judgement:
+- Screenshot:
+
+## 2026-12-14 — T20 interactive 3D brain map
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Add the interactive brain map to the Engram dashboard
+- Model / effort: gpt-6.2-sol / high
+- Why: Make it possible to explore published brains spatially and open the evidence behind an individual memory.
+- Codex features used: Plan Mode, workspace editing, Git, the GitHub connector, disposable pgvector, the offline production build, and Playwright Chromium.
+- What was asked: Make the 3D galaxy the landing page, keep search and token proof as a secondary page, and use published note positions. Load note details on selection through core with the same request safeguards as search. Include keyboard and screen-reader navigation, reduced motion, mobile touch, and synthetic desktop and mobile evidence. I described my concept to ChatGPT, and it generated the prototype HTML file that I used as a visual reference.
+- What was produced: The Three.js galaxy, an accessible list, on-demand note evidence, and map search with both token baselines. The repo UI skill records the prototype palette, glow, typography, and motion. Regression tests cover the 4 KiB request limit, five-second body deadline, demo throttling, and fixed public errors. The browser verified highlighting, pinch zoom, note inspection, keyboard focus restoration, path redaction, WebGL fallback, and a changed brain assignment after synthetic dream publication. The split renderer was 134,589 bytes gzip. At 215 synthetic notes, the 95th-percentile frame interval in headless Chromium was 16.7 ms on desktop and 16.8 ms in mobile emulation. [Desktop galaxy](screenshots/2026-12-14_build_t20-desktop-galaxy.png) · [Mobile note inspection](screenshots/2026-12-14_build_t20-mobile-note.png)
+- Verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. The synthetic Chromium run used disposable Postgres.
+- Design pass: The full-bleed galaxy adds floating glass panels, collision-aware labels, and navigation from brains through source satellites to notes. Notes keep one primary placement, and the inspector links to other active sources. Protected close-up excerpts and node labels redact paths as `(local file)`. Chromium verified desktop and touch navigation, secondary-source jumps, reduced motion, and source visibility after publication. [Desktop overview](screenshots/2026-12-14_build_t20-design-desktop-galaxy.png) · [Focused brain](screenshots/2026-12-14_build_t20-design-focused-brain.png) · [Mobile note](screenshots/2026-12-14_build_t20-design-mobile-note.png)
+- Design-pass performance: At 215 synthetic notes, desktop Chromium p95 frame interval fell from 133.4 ms to 33.4 ms as quality moved from tier 3 to tier 0. Mobile emulation measured 33.4 ms initially and 33.3 ms after settling at tier 2. All effects remained enabled. Desktop missed the 22 ms adaptation target and was slower than the first T20 baseline of 16.7 ms p95. Renderer and effects transferred 137,961 bytes gzip against the 200 KiB budget.
+- Design-pass verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` all passed. Storage and browser checks used synthetic data and disposable pgvector.
+- Commits / PR: `771d2ac` and `feat(web): deepen the interactive galaxy` on `codex/engram-map`.
+- My judgement:
+- Screenshot:
+
+## 2026-12-14 — T20 brain map review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the interactive brain map at `321308f`
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the map's disclosure boundaries, note lifecycle, accessibility, and renderer budget before merge.
+- Codex features used: Source review, synthetic HTTP probes, disposable pgvector, Chromium, and the offline production build.
+- What was asked: Review the draft map PR, reproduce defects with synthetic data, classify findings, and push only review evidence.
+- What was produced: Lint, tests, disposable Postgres storage checks, Chromium dashboard and map checks, and the production build with TCP blocked passed. The initial map and map search responses omitted note text. The excerpt endpoint accepted up to 32 unique IDs, applied redaction before the 60-character cap on recognized paths, rechecked the live primary source, shared its 30-request allowance with note details, and returned fixed 400, 429 and 503 responses with `no-store`. Note inspection rechecked visibility. Fresh map responses had deterministic primary placement and excluded withdrawn sources. The dream fixture verified merged placement. Demo search wrote zero retrieval history rows. Chromium fetched seven scripts on `/search` and zero renderer chunks. The map renderer measured 137,961 bytes gzip against a 204,800-byte limit. Reduced motion and the WebGL-disabled list fallback passed. Verification used synthetic fixtures and local infrastructure.
+- Must fix: `apps/web/app/_server/redact-local-paths.ts:8` misses an absolute Windows path next to an inline field label in synthetic note text. Both the close-up excerpt and the single-note response returned the path. Require a regression case on both endpoints.
+- Should fix: `apps/web/app/brain-map.tsx:25` leaves the lazy renderer import unhandled. Aborting only its JavaScript request in Chromium produced a chunk-load error and removed the list controls. Keep the list usable when the renderer download fails.
+- Should fix: `apps/web/app/brain-map.tsx:475` keeps rendering the original map snapshot after the server reports a note is unavailable. In Chromium, a list that was open before a source retirement still showed the withdrawn source after inspection returned 404. A reload removed it. Refresh the map when inspection shows that its snapshot is stale.
+- Fix follow-up (gpt-6.2-sol / medium): All three regressions failed first on `a518482`. Both note endpoints exposed unspaced inline paths, aborting only the renderer chunk removed the list, and a real 404 left the withdrawn source visible. After the fixes, both endpoints passed all ten quoted and bare Windows drive, POSIX, UNC, and file URL cases. The excerpt retained the expected text after redacting before its 60-character cap. Chromium verified that the renderer failure leaves search, list navigation, and note inspection usable. It also verified that a 404 removes the withdrawn source and a surviving note still opens in the same document. `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. Database checks used synthetic data and disposable loopback Postgres.
+- Nit: None.
+- Commits / PR: Reviewed [`321308f`](https://github.com/Ath-12/engram/commit/321308f4160999126d2fd3e170d49b8e050f0c54) on [draft PR #35](https://github.com/Ath-12/engram/pull/35). Verdict is hold for path redaction.
+- My judgement: I wanted a 3D galaxy of brains. The first version Codex built was a plain dashboard, so I gave it a prototype I had ChatGPT generate as a visual reference, and Codex rebuilt the landing page as the map with brains, source files and notes. Review found an absolute file path that could leak into a note excerpt, a list view that disappeared if the renderer failed to load, and a stale source that stayed after a note was withdrawn. All three were fixed failing-first. I then ran the map against my real library on my own machine: it opens real notes with their transcript and passage, and it looks the way I imagined. A Close button wrapped onto two lines and was fixed. The 3D labels and links are still plain and could be polished later.
+- Screenshot:
+
+## 2026-12-14 — T20 real-library map test
+
+- Date: 2026-12-14
+- Stage: Test
+- Title: Inspect real notes in the private map
+- Model / effort: gpt-6.2-sol / low for evidence recording and browser coverage. Atharva ran the real-library test.
+- Why: Verify that the map opens real notes with their supporting evidence.
+- Codex features used: Evidence editing and Playwright Chromium.
+- What was asked: Record Atharva's private-mode test and verify the Close button at desktop and mobile widths.
+- What was produced: Atharva reported running the map locally in private mode against his real library of 6 brains and 215 notes. Clicking a source and then a note opened the real note text, its transcript source, and its passage location. The only console warning or error he reported was the pg `sslmode` warning. The inspector now gives Close a minimum width and keeps its label on one line. The Chromium check covers both desktop and mobile widths using synthetic data.
+- Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
+- My judgement:
+- Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png)

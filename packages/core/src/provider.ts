@@ -406,6 +406,7 @@ async function runProvider<T>(
   responseByteLimit: number,
   onAttempt: AttemptObserver,
   warmup = false,
+  beforeAttempt?: () => void,
 ): Promise<GenerateResult<T> | undefined> {
   const endpoint = provider.endpoint.href;
   let state = endpoints.get(endpoint);
@@ -455,6 +456,7 @@ async function runProvider<T>(
         }
       };
       const signal = AbortSignal.timeout(warmup ? 180_000 : requestTimeoutMs);
+      beforeAttempt?.();
       let response: ChatResponse | undefined;
       try {
         response = await sendChatCompletion(
@@ -539,10 +541,22 @@ export interface ImportProvider extends LlmProvider {
 
 export function createImportProvider(
   env: NodeJS.ProcessEnv = process.env,
-  { onAttempt = logAttempt }: { onAttempt?: AttemptObserver } = {},
+  {
+    onAttempt = logAttempt,
+    beforeAttempt,
+    maxProviders,
+  }: {
+    onAttempt?: AttemptObserver;
+    beforeAttempt?: () => void;
+    maxProviders?: number;
+  } = {},
 ): ImportProvider {
-  const { providers, maxRetryWaitMs, responseByteLimit } =
-    readProviderConfig(env);
+  const config = readProviderConfig(env);
+  const { maxRetryWaitMs, responseByteLimit } = config;
+  const providers = config.providers.slice(
+    0,
+    maxProviders ?? config.providers.length,
+  );
   let eligible = providers;
   let attempts = 0;
   const countAttempt: AttemptObserver = (event) => {
@@ -573,6 +587,7 @@ export function createImportProvider(
               responseByteLimit,
               countAttempt,
               true,
+              beforeAttempt,
             );
             if (!result) continue;
           } catch (error) {
@@ -603,6 +618,8 @@ export function createImportProvider(
           retryBudget,
           responseByteLimit,
           observeAttempt,
+          false,
+          beforeAttempt,
         );
         if (result) return result;
       }
@@ -617,7 +634,7 @@ export function createImportProvider(
 
 export function createLlmProvider(
   env: NodeJS.ProcessEnv = process.env,
-  options: { onAttempt?: AttemptObserver } = {},
+  options: Parameters<typeof createImportProvider>[1] = {},
 ): LlmProvider {
   return createImportProvider(env, options);
 }

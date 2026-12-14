@@ -1,14 +1,23 @@
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { runDreamCli, workerEnvironment } from '../dream.mts';
 import { readFile } from 'node:fs/promises';
 import type { Client, Pool, PoolClient } from 'pg';
 import { searchMemory } from '../../packages/core/src/search.ts';
-import { getBrain, listBrains } from '../../packages/core/src/brains.ts';
+import {
+  getBrain,
+  listBrains,
+  listNoteCoordinates,
+  loadBrainMap,
+  loadMapLabelTexts,
+} from '../../packages/core/src/brains.ts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import {
   fetchCandidates,
   selectSearchBrain,
 } from '../../packages/core/src/search-store.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
+import { publishMapFixture } from './map-fixture.mts';
 
 const id = (n: number) =>
   '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
@@ -127,22 +136,108 @@ async function inspectSearchPlans(pool: Pool) {
   }
 }
 
-export async function verifySearchParity(pool: Pool, owner: Client) {
+export async function verifySearchParity(
+  pool: Pool,
+  owner: Client,
+  url: string,
+) {
   await seedParityFixture(owner);
   const before = await captureSearchResults(pool);
+  // Preserve the hand-assigned tie and empty brain while exercising real publication.
+  const fake = createServer((req, res) => {
+    req.resume();
+    res.end(
+      JSON.stringify({
+        choices: [
+          { message: { content: JSON.stringify({ verdict: 'unrelated' }) } },
+        ],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => fake.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = fake.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const run = await runDreamCli([], env);
+    assert.equal(run.code, 0, run.line);
+    assert.deepEqual(await captureSearchResults(pool), before);
+  } finally {
+    await new Promise<void>((resolve) => fake.close(() => resolve()));
+  }
+  const points = await listNoteCoordinates({ pool });
+  assert.ok(points.some(({ note_id }) => note_id === id(32)));
+  for (const point of points) {
+    assert.deepEqual(Object.keys(point).sort(), [
+      'brain_id',
+      'note_id',
+      'run_id',
+      'x',
+      'y',
+      'z',
+    ]);
+    assert.ok([point.x, point.y, point.z].every(Number.isFinite));
+  }
   if (process.env.ENGRAM_EXPLAIN_SEARCH === '1') await inspectSearchPlans(pool);
   await retireSource(
     { sourceId: id(12), reason: 'Synthetic retirement' },
     { pool },
   );
   const after = await captureSearchResults(pool);
+  const remainingPoints = await listNoteCoordinates({ pool });
+  assert.ok(remainingPoints.length < points.length);
+  assert.ok(
+    remainingPoints.every(
+      ({ note_id }) => note_id !== id(32) && note_id !== id(33),
+    ),
+  );
+  const remainingMap = await loadBrainMap({ pool });
+  assert.ok(
+    remainingMap.every((point) =>
+      point.sources.every(({ id: sourceId }) => sourceId !== id(12)),
+    ),
+  );
+  assert.deepEqual(
+    await loadMapLabelTexts(id(2), id(12), [id(32)], { pool }),
+    [],
+  );
   const expected = new URL(
     './fixtures/search-before-dream.json',
     import.meta.url,
   );
+  const frozen = JSON.parse(await readFile(expected, 'utf8'));
+  // T15's only intentional difference from T13: retirement hides the whole flag.
+  for (const key of ['automatic', 'explicit', 'details'] as const) {
+    const note = after[key].notes[0];
+    assert.deepEqual(
+      note.open_contradictions,
+      [],
+      'T15: retired opponent hides the entire flag',
+    );
+    const prior = frozen.after[key].notes[0];
+    assert.equal(prior.id, id(31));
+    assert.deepEqual(prior.open_contradictions, [{ id: id(50) }]);
+    prior.open_contradictions = [];
+  }
   assert.deepEqual(
     { before, after },
-    JSON.parse(await readFile(expected, 'utf8')),
+    frozen,
+    'All other frozen search fields must match',
   );
   console.log('Search parity passed.');
+}
+
+export async function verifyWebFixture(pool: Pool, owner: Client, url: string) {
+  await seedParityFixture(owner);
+  await publishMapFixture(owner);
+  const points = await listNoteCoordinates({ pool });
+  const { verifyDashboard } =
+    await import('../../apps/web/checks/dashboard.mts');
+  await verifyDashboard(owner, url, query, vector(1, 0), points.length);
 }

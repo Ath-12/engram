@@ -44,6 +44,102 @@ function withBrainRead<T>(pool: Pool, work: (db: PoolClient) => Promise<T>) {
   });
 }
 
+export function listNoteCoordinates({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, async (db) => {
+    const { rows } = await db.query<{
+      run_id: string;
+      note_id: string;
+      brain_id: string;
+      x: number;
+      y: number;
+      z: number;
+    }>(`SELECT run_id, note_id, brain_id, x, y, z
+        FROM engram.current_note_layout ORDER BY brain_id, note_id`);
+    return rows;
+  });
+}
+
+// The earliest cited passage determines the map placement. Retrieval keeps its
+// existing citation order, which groups references by source.
+const primaryMapSource = `
+    SELECT r.source_id FROM engram.note_refs_with_state r
+    WHERE r.note_id=p.note_id AND r.searchable
+    ORDER BY r.ordinal,r.span_start_byte,r.source_id,r.span_end_byte,r.chunk_id
+    LIMIT 1`;
+
+export function loadBrainMap({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, async (db) => {
+    const { rows } = await db.query<{
+      note_id: string;
+      brain_id: string;
+      brain_name: string;
+      x: number;
+      y: number;
+      z: number;
+      primary_source_id: string;
+      sources: { id: string; label: string }[];
+    }>(`SELECT p.note_id,p.brain_id,b.name AS brain_name,p.x,p.y,p.z,
+          primary_ref.source_id AS primary_source_id, refs.sources
+        FROM engram.current_note_layout p JOIN engram.brains b ON b.id=p.brain_id
+        JOIN LATERAL (${primaryMapSource}) primary_ref ON true
+        CROSS JOIN LATERAL (
+          SELECT jsonb_agg(jsonb_build_object('id',r.source_id,'label',r.display_label)
+                    ORDER BY r.source_id) AS sources
+          FROM (SELECT DISTINCT source_id,display_label FROM engram.note_refs_with_state
+                WHERE note_id=p.note_id AND searchable) r
+        ) refs
+        ORDER BY p.brain_id,p.note_id`);
+    return rows;
+  });
+}
+
+export function loadMapLabelTexts(
+  brainId: string,
+  sourceId: string,
+  noteIds: readonly string[],
+  { pool }: { pool: Pool },
+) {
+  if (
+    !uuid.test(brainId) ||
+    !uuid.test(sourceId) ||
+    noteIds.length < 1 ||
+    noteIds.length > 32 ||
+    noteIds.some((id) => !uuid.test(id))
+  ) {
+    throw new BrainInputError('Invalid map label selection.');
+  }
+  return withBrainRead(pool, async (db) => {
+    const { rows } = await db.query<{ id: string; text: string }>(
+      `SELECT n.id,n.text FROM engram.current_note_layout p
+        JOIN engram.memory_notes n ON n.id=p.note_id
+        JOIN LATERAL (${primaryMapSource}) primary_ref ON true
+        WHERE p.brain_id=$1 AND primary_ref.source_id=$2 AND p.note_id=ANY($3::uuid[])
+        ORDER BY n.id`,
+      [brainId, sourceId, noteIds],
+    );
+    return rows;
+  });
+}
+
+export function getMapNote(noteId: string, { pool }: { pool: Pool }) {
+  if (!uuid.test(noteId)) throw new BrainInputError('Invalid note ID.');
+  return withBrainRead(pool, async (db) => {
+    const {
+      rows: [note],
+    } = await db.query<{ id: string; text: string; primary_source_id: string }>(
+      `SELECT n.id,n.text,primary_ref.source_id AS primary_source_id
+        FROM engram.current_note_layout p JOIN engram.memory_notes n ON n.id=p.note_id
+        JOIN LATERAL (${primaryMapSource}) primary_ref ON true WHERE n.id=$1`,
+      [noteId],
+    );
+    if (!note) return null;
+    const evidence = (await loadResultEvidence(db, [note.id], null)).get(
+      note.id,
+    );
+    return evidence ? { ...note, ...evidence } : null;
+  });
+}
+
 export function listBrains(input: PageInput, { pool }: { pool: Pool }) {
   const scope = 'list';
   const { after, limit } = readPageOptions(scope, input);

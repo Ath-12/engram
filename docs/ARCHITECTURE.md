@@ -4,6 +4,8 @@ Engram ingests a source once and turns it into short, source-linked notes. A wri
 
 ## Components and data flow
 
+The diagram shows the target architecture, including planned dashboard routes and 3D coordinates.
+
 ```mermaid
 flowchart LR
     Source[Local Markdown or text] --> Ingest[Core ingest and chunking]
@@ -26,7 +28,7 @@ flowchart LR
     Web -->|Map, history and review via core| DB
 ```
 
-`packages/core` owns the TypeScript pipeline, database queries, provider switch, and token accounting. `packages/mcp` adapts core operations for agents using stdio. The Next.js app in `apps/web` calls core from server-side routes for the private dashboard. `workers/dream` reads stored vectors and writes nightly results. `eval` holds the golden tasks and recall@5 scorer. [Stack ADR](adr/0001-stack.md) · [Data model ADR](adr/0002-data-model.md) · [MCP ADR](adr/0003-mcp-contract.md)
+`packages/core` owns the TypeScript pipeline, database queries, provider switch, and token accounting. `packages/mcp` adapts core operations for agents using stdio. The Next.js app in `apps/web` is a scaffold for the planned private dashboard and its server-side calls to core. `workers/dream` reads stored vectors and publishes results when invoked. `eval` holds the golden tasks and cited phrase recall@5 scorer. [Stack ADR](adr/0001-stack.md) · [Data model ADR](adr/0002-data-model.md) · [MCP ADR](adr/0003-mcp-contract.md)
 
 ### Ingest, distil, and embed
 
@@ -46,14 +48,18 @@ Set `MODEL_CACHE_DIR` to an absolute directory on `E:` on Windows, such as `E:\P
 
 ### Nightly dream cycle
 
-The local scheduler runs Python 3.13 in `workers/dream/.venv`. Python uses stored vectors to find candidates for duplicate and contradiction checks and invokes the TypeScript provider interface for claim checks and labels. Merge claims with equivalent scope, conditions, and advice. Copy a representative original's wording and vector, union the citations, and retain the originals. Flag incompatible claims in the same situation for human review. A repeat run preserves existing merges and flag resolutions.
+`pnpm dream` launches Python 3.13 in `workers/dream/.venv` and can be scheduled locally. Python uses stored vectors to find candidates for duplicate and contradiction checks and invokes the TypeScript provider interface for claim checks. The worker merges claims with equivalent scope, conditions, and advice. It copies a representative original's wording and vector, combines citations, and retains the originals. It flags incompatible claims in the same situation for human review. A repeat run preserves existing merges and flag resolutions.
 
-Run HDBSCAN on eligible canonical notes and use UMAP for three-dimensional coordinates. Keep noise points in `Inbox` and use deterministic coordinates for tiny libraries. Match clusters to previous brains by membership overlap to retain stable IDs where possible. Publish memberships, centroids, and coordinates together when a run completes. A failed or stale run leaves the prior successful publication available. Retiring a source withdraws affected merges and restores any independently supported originals with surviving citations. The dashboard lets users rotate and zoom the map, inspect citations and merge history, and review contradictions and retirement.
+A failed or stale run leaves the prior successful publication available. Retiring a source withdraws affected merges and restores any independently supported originals with surviving citations.
+
+The worker checks pairs in their current brain, then runs HDBSCAN on stored canonical vectors. Each merged group contributes once. Noise stays in `Inbox`. Original-note overlap matches clusters to stable IDs, and the TypeScript bridge names clusters using selected excerpts. The worker publishes names, assignments, normalized centroids and label cache entries in the same transaction as the merge and flag results. Search recomputes live means to reflect ingestion and retirement immediately. [Clustering and labels](../workers/dream/README.md#named-brains)
+
+The worker publishes three-dimensional UMAP coordinates with the dream snapshot. Tiny and degenerate libraries use a deterministic layout. The dashboard can read the published map through a restricted view that reflects retirement immediately. T20 and T21 target map rotation and zoom, citation inspection, merge history, contradiction review, and retirement in the dashboard. [Map coordinates](../workers/dream/README.md#map-coordinates) · [Signature backlog](BACKLOG.md#signature--due-december-21-2026)
 
 ## Retrieval and token proof
 
 1. Embed the task in the same local configuration used for notes. An explicit `brain_id` fixes the scope. Otherwise compare the task vector with each nonempty brain's centroid and choose the highest cosine similarity, breaking ties by stable brain ID. Return the selected brain and explain whether it was selected explicitly or by centroid similarity. An empty explicit brain returns an explained empty result.
-2. Fetch up to `4 × k` eligible candidates from that brain. Default to `k = 5` and allow 1–20. Start with a provisional cosine cutoff of `0.30`. Rerank using `0.85 × cosine similarity + 0.15 × query-term coverage`, where coverage is the fraction of distinct meaningful query terms found in the note. Break ties by note ID. Use the P4 golden set to calibrate the cutoff and weights. Report recall@5 on each build once search is wired to the scorer.
+2. Fetch up to `4 × k` eligible candidates from that brain. Default to `k = 5` and allow 1–20. Start with a provisional cosine cutoff of `0.30`. Rerank using `0.85 × cosine similarity + 0.15 × query-term coverage`, where coverage is the fraction of distinct meaningful query terms found in the note. Break ties by note ID. Use the P4 golden set to calibrate the cutoff and weights. Report cited phrase recall@5 on each build once search is wired to the scorer.
 3. Return each note's own cosine similarity, rerank score, searched brain, route reason, active citations, and any open contradiction. Keep the centroid score separate from the note's score. Retrieve from one brain even if another brain contains matching terms.
 4. Read eligibility, candidates, and baseline inputs from one consistent database snapshot. With pinned `o200k_base`, count one compact JSON array in result order. Each entry contains `text`, `source_references` with IDs, labels and locators, and `open_contradictions` with the inline opposing claim's text, source references and rationale. Count the JSON keys, punctuation and escaping inside that projection. Omit flag-only entries, note and flag IDs, ranks, scores, routing, the meter and the transport envelope. An empty result contributes zero tokens. The **whole-library baseline** sums original tokens once per distinct active source available to retrieval. The **searched-brain baseline** sums original tokens once per distinct active source behind **all** searchable notes in that brain, including notes outside the result set. Chunk overlap contributes no extra baseline tokens. The P2 snapshot totals **297,521** when all 16 source files are in scope.
 5. For baseline `B` and returned tokens `R`, savings are `B − R` and `100 × (B − R) / B` percent. Compute from the integer counts and round only for display. Show the increase when `R > B` and display the percentage as unavailable when `B = 0`. For `R = 400`, a 20,000-token library gives **19,600 saved (98%)** and a 4,000-token brain gives **3,600 saved (90%)**. Store the returned count, both baselines, ranks, scores and query-free routing metadata in the retrieval transaction so the comparison survives later library changes. Engram stores no query text. [Stories 2–4 and 12](USER_STORIES.md#2-retrieve-notes-for-a-task)

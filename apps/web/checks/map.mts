@@ -1,0 +1,637 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { retireSource } from '@engram/core';
+import {
+  expect,
+  type Browser,
+  type Page,
+  type Response,
+} from '@playwright/test';
+import pg, { type Client } from 'pg';
+
+import {
+  alternateSource,
+  fixtureId,
+  pathCanary,
+  publishMapFixture,
+  scaleNote,
+  scaleNoteText,
+  scaleSource,
+  seedMapScale,
+} from '../../../scripts/storage/map-fixture.mts';
+
+const evidence = fileURLToPath(
+  new URL('../../../.cache/web-evidence/', import.meta.url),
+);
+
+async function framePacing(page: Page) {
+  return page.evaluate(async () => {
+    const samples: number[] = [];
+    let previous = await new Promise<number>((resolve) =>
+      requestAnimationFrame(resolve),
+    );
+    for (let index = 0; index < 168; index++) {
+      const next = await new Promise<number>((resolve) =>
+        requestAnimationFrame(resolve),
+      );
+      samples.push(next - previous);
+      previous = next;
+    }
+    function percentile(window: number[]) {
+      window.sort((a, b) => a - b);
+      return window[Math.floor(window.length * 0.95)].toFixed(1);
+    }
+    return {
+      initial: percentile(samples.slice(0, 30)),
+      settled: percentile(samples.slice(-50)),
+    };
+  });
+}
+
+function captureScripts(page: Page) {
+  const scripts = new Map<string, Response>();
+  page.on('response', (response) => {
+    if (response.request().resourceType() === 'script')
+      scripts.set(response.url(), response);
+  });
+  return scripts;
+}
+
+async function sceneReady(page: Page) {
+  const canvas = page.locator('.map-galaxy canvas');
+  await expect(canvas).toBeVisible();
+  await expect(page.locator('.map-axis')).toHaveAttribute('data-zoom', '1.0');
+  return canvas;
+}
+
+async function pinchZoom(page: Page) {
+  const bounds = (await page.locator('.map-galaxy canvas').boundingBox())!;
+  const x = Math.round(bounds.x + bounds.width / 2);
+  const y = Math.round(bounds.y + bounds.height * 0.76);
+  const device = await page.context().newCDPSession(page);
+  try {
+    await device.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: x - 30, y, id: 0 }],
+    });
+    await device.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        { x: x - 30, y, id: 0 },
+        { x: x + 30, y, id: 1 },
+      ],
+    });
+    for (const spread of [45, 60, 75]) {
+      await device.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [
+          { x: x - spread, y, id: 0 },
+          { x: x + spread, y, id: 1 },
+        ],
+      });
+    }
+    await device.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await expect(page.locator('.map-axis')).not.toHaveAttribute(
+      'data-zoom',
+      '1.0',
+    );
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  } finally {
+    await device.detach();
+  }
+}
+
+async function labelRequest(
+  page: Page,
+  base: string,
+  brainId: string,
+  sourceId: string,
+) {
+  const response = await page.request.post(base + '/api/map/source-labels', {
+    data: { brainId, sourceId, noteIds: [scaleNote] },
+  });
+  assert.equal(response.status(), 200);
+  assert.equal(response.headers()['cache-control'], 'no-store');
+  return response.json();
+}
+
+async function verifyInlinePathRedaction(
+  page: Page,
+  owner: Client,
+  base: string,
+) {
+  const paths = [
+    ['C:\\synthetic', '\\'],
+    ['D:/synthetic', '/'],
+    ['/home/synthetic', '/'],
+    ['\\\\synthetic\\share', '\\'],
+    ['file:///synthetic', '/'],
+  ];
+  const cases = paths.flatMap(([path, separator], index) =>
+    [false, true].map((quoted, variant) => {
+      const noteId = fixtureId(1002 + 18 * (1 + index * 2 + variant));
+      const prefix =
+        'Synthetic interview reference. ' +
+        (quoted && index % 2 ? 'Reference: ' : 'Source:');
+      const file = [
+        path,
+        ...(quoted ? ['fixture folder'] : []),
+        pathCanary + '.md',
+      ].join(separator);
+      return {
+        noteId,
+        text: prefix + (quoted ? '"' + file + '"' : file) + ' end',
+        expected: prefix + '(local file) end',
+      };
+    }),
+  );
+  for (const { noteId, text, expected } of cases) {
+    assert.ok(text.length > 60 && expected.length <= 60);
+    await owner.query('UPDATE engram.memory_notes SET text=$1 WHERE id=$2', [
+      text,
+      noteId,
+    ]);
+  }
+  const response = await page.request.post(base + '/api/map/source-labels', {
+    data: {
+      brainId: fixtureId(5),
+      sourceId: scaleSource,
+      noteIds: cases.map(({ noteId }) => noteId),
+    },
+  });
+  assert.equal(response.status(), 200);
+  const { labels } = await response.json();
+  const excerpts = new Map<string, string>(
+    labels.map(({ noteId, label }: { noteId: string; label: string }) => [
+      noteId,
+      label,
+    ]),
+  );
+  const failures: string[] = [];
+  for (const { noteId, text, expected } of cases) {
+    const detail = await page.request.post(base + '/api/map/note', {
+      data: { noteId },
+    });
+    assert.equal(detail.status(), 200);
+    if (excerpts.get(noteId) !== expected)
+      failures.push('Excerpt failed to redact before truncation: ' + text);
+    if ((await detail.json()).text !== expected)
+      failures.push('Note detail failed to redact: ' + text);
+  }
+  assert.deepEqual(failures, []);
+}
+
+async function verifyRendererFailure(
+  page: Page,
+  base: string,
+  rendererUrl: string,
+) {
+  let intercepted = 0;
+  await page.route(
+    (url) => url.href === rendererUrl,
+    (route) => {
+      assert.equal(route.request().resourceType(), 'script');
+      intercepted++;
+      return route.abort();
+    },
+  );
+  await page.goto(base);
+  await expect.poll(() => intercepted).toBeGreaterThan(0);
+  const listing = page.getByRole('region', { name: 'Brains and notes' });
+  await expect(listing).toContainText('3D is unavailable on this device.');
+  await expect(
+    page.getByRole('searchbox', { name: 'Search memory' }),
+  ).toBeVisible();
+  await listing
+    .getByRole('button', { name: /Product Research.*notes/ })
+    .click();
+  await listing
+    .getByRole('button', { name: /Interview notebook.*notes/ })
+    .click();
+  await listing.getByRole('button', { name: 'Note 1', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('from the workshop.');
+}
+
+async function verifyWithdrawnSource(
+  page: Page,
+  base: string,
+  databaseUrl: string,
+) {
+  await page.goto(base);
+  await page.getByRole('button', { name: 'List view' }).click();
+  const listing = page.getByRole('region', { name: 'Brains and notes' });
+  await listing
+    .getByRole('button', { name: /Product Research.*notes/ })
+    .click();
+  const source = listing.getByRole('button', {
+    name: /Interview notebook.*notes/,
+  });
+  await source.click();
+  const pool = new pg.Pool({ connectionString: databaseUrl });
+  try {
+    await retireSource(
+      { sourceId: fixtureId(2007), reason: 'Synthetic withdrawn source' },
+      { pool },
+    );
+  } finally {
+    await pool.end();
+  }
+  const documentTimeOrigin = await page.evaluate(() => performance.timeOrigin);
+  const inspected = page.waitForResponse((response) =>
+    response.url().endsWith('/api/map/note'),
+  );
+  await listing.getByRole('button', { name: 'Note 1', exact: true }).click();
+  assert.equal((await inspected).status(), 404);
+  await expect(page.getByRole('dialog')).toContainText(
+    'This note is unavailable.',
+  );
+  await page.getByRole('button', { name: 'Close note' }).click();
+  await expect(source).toHaveCount(0);
+  const surviving = listing.getByRole('button', {
+    name: /Research outline.*notes/,
+  });
+  await surviving.click();
+  await listing.getByRole('button', { name: 'Note 1', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('from the workshop.');
+  assert.equal(
+    await page.evaluate(() => performance.timeOrigin),
+    documentTimeOrigin,
+  );
+}
+
+export async function verifyMap(
+  browser: Browser,
+  owner: Client,
+  base: string,
+  query: string,
+  databaseUrl: string,
+) {
+  await mkdir(evidence, { recursive: true });
+  await seedMapScale(owner);
+  await publishMapFixture(owner);
+  const desktop = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    reducedMotion: 'reduce',
+  });
+  let rendererUrl: string;
+  try {
+    const searchScripts = captureScripts(desktop);
+    await desktop.goto(base + '/search');
+    await expect(
+      desktop.getByRole('heading', { name: 'Search your memory' }),
+    ).toBeVisible();
+    const originalScripts = new Set(searchScripts.keys());
+    const mapScripts = captureScripts(desktop);
+    const initial = await desktop.goto(base + '/map');
+    assert.equal(new URL(desktop.url()).pathname, '/');
+    const canvas = await sceneReady(desktop);
+    assert.deepEqual(await canvas.boundingBox(), {
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 960,
+    });
+    await expect(desktop.getByText('215 published notes')).toBeVisible();
+    assert.ok(!(await initial!.text()).includes(scaleNoteText));
+    assert.ok(!(await desktop.content()).includes(pathCanary));
+    const additional = [...mapScripts].filter(
+      ([url]) => !originalScripts.has(url),
+    );
+    const rendererFiles = [];
+    for (const [url, response] of additional) {
+      const content = await response.body();
+      if (content.includes('WebGLRenderer') || content.includes('cloudSize')) {
+        rendererFiles.push([url, gzipSync(content).length] as const);
+      }
+    }
+    assert.ok(
+      rendererFiles.length > 0,
+      'No lazy WebGL renderer chunk was transferred.',
+    );
+    rendererUrl = rendererFiles[0][0];
+    const rendererBytes = rendererFiles.reduce(
+      (sum, [, bytes]) => sum + bytes,
+      0,
+    );
+    console.log(
+      'Lazy map renderer and effects gzip transfer:',
+      rendererBytes,
+      'bytes',
+    );
+    assert.ok(
+      rendererBytes <= 200 * 1024,
+      'The renderer exceeded 200 KiB gzip.',
+    );
+    await desktop.screenshot({
+      path: join(evidence, 't20-desktop-galaxy.png'),
+    });
+    await desktop.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(desktop.locator('.map-axis')).not.toHaveAttribute(
+      'data-zoom',
+      '1.0',
+    );
+    await desktop.getByRole('button', { name: 'Reset galaxy' }).click();
+    await expect(desktop.locator('.map-axis')).toHaveAttribute(
+      'data-zoom',
+      '1.0',
+    );
+    await expect(
+      desktop.getByRole('button', { name: 'Reduced motion' }),
+    ).toBeDisabled();
+    const gallery = desktop.getByRole('region', { name: '3D galaxy' });
+    await desktop.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(
+      desktop.getByRole('button', { name: 'Pause motion' }),
+    ).toBeEnabled();
+    const desktopTier = await gallery.getAttribute('data-effect-quality');
+    const desktopFrame = await framePacing(desktop);
+    const settledDesktopTier = await gallery.getAttribute(
+      'data-effect-quality',
+    );
+    await desktop.getByRole('button', { name: 'Pause motion' }).click();
+    await expect(
+      desktop.getByRole('button', { name: 'Resume motion' }),
+    ).toBeVisible();
+
+    const result = desktop.waitForResponse((response) =>
+      response.url().endsWith('/api/search?view=map'),
+    );
+    await desktop.getByRole('button', { name: query, exact: true }).click();
+    const payload = await (await result).json();
+    assert.ok(payload.noteIds.length > 0 && !Object.hasOwn(payload, 'notes'));
+    assert.ok(JSON.stringify(payload).includes('whole_library_baseline'));
+    assert.ok(!JSON.stringify(payload).includes('Cold email subject.'));
+    await expect(gallery).toHaveAttribute(
+      'data-highlighted',
+      String(payload.noteIds.length),
+    );
+    await expect(
+      desktop.getByRole('heading', { name: 'Token proof' }),
+    ).toBeVisible();
+    await desktop.getByRole('button', { name: 'Clear search' }).click();
+    await gallery
+      .getByRole('button', { name: 'Product Research', exact: true })
+      .click();
+    const breadcrumb = desktop.getByRole('navigation', {
+      name: 'Map breadcrumb',
+    });
+    await expect(breadcrumb).toContainText('Product Research');
+    await expect(
+      gallery.getByRole('button', {
+        name: 'Synthetic field guide',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      gallery.getByRole('button', { name: 'Interview notebook', exact: true }),
+    ).toBeVisible();
+    await desktop.screenshot({ path: join(evidence, 't20-focused-brain.png') });
+
+    assert.deepEqual(
+      await labelRequest(desktop, base, fixtureId(5), alternateSource),
+      { labels: [] },
+    );
+    assert.deepEqual(
+      await labelRequest(desktop, base, fixtureId(6), scaleSource),
+      { labels: [] },
+    );
+    const labelPayload = await labelRequest(
+      desktop,
+      base,
+      fixtureId(5),
+      scaleSource,
+    );
+    assert.equal(labelPayload.labels[0].noteId, scaleNote);
+    assert.equal([...labelPayload.labels[0].label].length, 60);
+    assert.ok(!JSON.stringify(labelPayload).includes(scaleNoteText));
+
+    await desktop.getByRole('button', { name: 'List view' }).press('Enter');
+    const listing = desktop.getByRole('region', { name: 'Brains and notes' });
+    await listing
+      .getByRole('button', { name: /Synthetic field guide.*notes/ })
+      .press('Enter');
+    const opener = listing.getByRole('button', { name: 'Note 1', exact: true });
+    await expect(opener).toBeVisible();
+    const pending = desktop.waitForResponse((response) =>
+      response.url().endsWith('/api/map/note'),
+    );
+    await opener.press('Enter');
+    const detail = await pending;
+    assert.equal(detail.request().postDataJSON().noteId, scaleNote);
+    const body = await detail.json();
+    assert.equal(body.primary_source_id, scaleSource);
+    assert.equal(
+      body.source_references.length,
+      4,
+      'All active citations remain available to the inspector.',
+    );
+    assert.ok(!JSON.stringify(body).includes(pathCanary));
+    const dialog = desktop.getByRole('dialog');
+    const desktopClose = dialog.getByRole('button', { name: 'Close note' });
+    await expect(desktopClose).toHaveCSS('white-space', 'nowrap');
+    await expect(desktopClose).toHaveCSS('min-width', '80px');
+    await expect(dialog).toContainText(scaleNoteText);
+    await expect(dialog).toContainText('(local file)');
+    await expect(
+      dialog.getByRole('list', { name: 'Citations' }).first(),
+    ).toContainText('Interview planning');
+    await expect(
+      dialog.getByRole('heading', { name: 'Open disagreement' }),
+    ).toBeVisible();
+    await expect(dialog).toContainText('Synthetic memory 4');
+    await desktop.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await opener.press('Enter');
+    await dialog
+      .getByRole('button', { name: 'Follow-up observations' })
+      .click();
+    await expect(dialog).toHaveCount(0);
+    await expect(breadcrumb).toContainText('Follow-up observations');
+    await expect(
+      listing.getByRole('button', { name: 'Citing note 1' }),
+    ).toBeVisible();
+
+    const mobile = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1.5,
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: 'reduce',
+    });
+    try {
+      await mobile.goto(base);
+      const mobileCanvas = await sceneReady(mobile);
+      assert.deepEqual(await mobileCanvas.boundingBox(), {
+        x: 0,
+        y: 0,
+        width: 390,
+        height: 844,
+      });
+      await pinchZoom(mobile);
+      await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
+      await mobile.emulateMedia({ reducedMotion: 'no-preference' });
+      await expect(
+        mobile.getByRole('button', { name: 'Pause motion' }),
+      ).toBeEnabled();
+      const mobileGallery = mobile.getByRole('region', { name: '3D galaxy' });
+      const mobileTier = await mobileGallery.getAttribute(
+        'data-effect-quality',
+      );
+      const mobileFrame = await framePacing(mobile);
+      const settledMobileTier = await mobileGallery.getAttribute(
+        'data-effect-quality',
+      );
+      console.log(
+        'Chromium 215-note p95 frame interval desktop (initial/settled), tiers:',
+        desktopFrame,
+        desktopTier,
+        settledDesktopTier,
+      );
+      console.log(
+        'Chromium 215-note p95 frame interval mobile emulation (initial/settled), tiers:',
+        mobileFrame,
+        mobileTier,
+        settledMobileTier,
+      );
+
+      await mobile.emulateMedia({ reducedMotion: 'reduce' });
+      await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
+      await mobile.getByRole('button', { name: 'List view' }).tap();
+      const mobileList = mobile.getByRole('region', {
+        name: 'Brains and notes',
+      });
+      await mobileList
+        .getByRole('button', { name: /Product Research.*35 notes/ })
+        .tap();
+      await mobileList
+        .getByRole('button', { name: /Synthetic field guide.*notes/ })
+        .tap();
+      const requested = mobile.waitForResponse((response) =>
+        response.url().endsWith('/api/map/source-labels'),
+      );
+      await mobileList.getByRole('button', { name: 'Close list' }).tap();
+      const excerpts = await (await requested).json();
+      assert.ok(excerpts.labels.length > 0);
+      assert.ok(
+        excerpts.labels.every(
+          ({ label }: { label: string }) => [...label].length <= 60,
+        ),
+      );
+      assert.ok(!JSON.stringify(excerpts).includes(pathCanary));
+      await mobileGallery
+        .locator('.note-label:visible')
+        .first()
+        .tap({ timeout: 5000 });
+      await expect(mobile.getByRole('dialog')).toBeVisible();
+      const mobileClose = mobile.getByRole('button', { name: 'Close note' });
+      await expect(mobileClose).toHaveCSS('white-space', 'nowrap');
+      await expect(mobileClose).toHaveCSS('min-width', '80px');
+      await mobileClose.tap();
+      await mobile.getByRole('button', { name: 'List view' }).tap();
+      await mobileList
+        .getByRole('button', { name: 'Note 1', exact: true })
+        .tap();
+      await expect(mobile.getByRole('dialog')).toContainText(scaleNoteText);
+      await mobile.screenshot({ path: join(evidence, 't20-mobile-note.png') });
+    } finally {
+      await mobile.close();
+    }
+
+    await publishMapFixture(owner, true);
+    assert.deepEqual(
+      await labelRequest(desktop, base, fixtureId(5), scaleSource),
+      { labels: [] },
+    );
+    assert.equal(
+      (await labelRequest(desktop, base, fixtureId(6), scaleSource)).labels[0]
+        .noteId,
+      scaleNote,
+    );
+    await desktop.reload();
+    await expect(desktop.getByText('215 published notes')).toBeVisible();
+    await desktop.getByRole('button', { name: 'List view' }).click();
+    await expect(
+      listing.getByRole('button', { name: /Product Research.*34 notes/ }),
+    ).toBeVisible();
+    await listing
+      .getByRole('button', { name: /Design Systems.*36 notes/ })
+      .click();
+    await listing
+      .getByRole('button', {
+        name: 'Synthetic field guide · 1 note',
+        exact: true,
+      })
+      .last()
+      .click();
+    const newSourceNotes = listing.getByRole('button', {
+      name: 'Note 1',
+      exact: true,
+    });
+    await newSourceNotes.last().click();
+    await expect(desktop.getByRole('dialog')).toContainText(scaleNoteText);
+  } finally {
+    await desktop.close();
+  }
+
+  const fallback = await browser.newPage();
+  try {
+    await fallback.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+        value(this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
+          return String(args[0]).startsWith('webgl')
+            ? null
+            : getContext.apply(this, args);
+        },
+      });
+    });
+    await fallback.goto(base);
+    await expect(
+      fallback.getByText(
+        '3D is unavailable on this device. Explore the list below.',
+      ),
+    ).toBeVisible();
+    await expect(
+      fallback.getByRole('region', { name: 'Brains and notes' }),
+    ).toBeVisible();
+  } finally {
+    await fallback.close();
+  }
+
+  const failures: unknown[] = [];
+  for (const [name, check] of [
+    [
+      'inline path redaction',
+      (page: Page) => verifyInlinePathRedaction(page, owner, base),
+    ],
+    [
+      'renderer download fallback',
+      (page: Page) => verifyRendererFailure(page, base, rendererUrl),
+    ],
+    [
+      'withdrawn source refresh',
+      (page: Page) => verifyWithdrawnSource(page, base, databaseUrl),
+    ],
+  ] as const) {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    try {
+      await check(page);
+      console.log('Map regression passed: ' + name);
+    } catch (error) {
+      failures.push(
+        new Error('Map regression failed: ' + name, { cause: error }),
+      );
+    } finally {
+      await page.close();
+    }
+  }
+  if (failures.length)
+    throw new AggregateError(failures, 'Map regressions failed.');
+}

@@ -81,6 +81,7 @@ async function readWindowsOpenedFilePath(executable: string, fd: number) {
         // Node's child-process diagnostics can print this environment.
         SystemRoot: process.env.SystemRoot,
         PATH: process.env.PATH,
+        NODE_ENV: process.env.NODE_ENV,
         POWERSHELL_TELEMETRY_OPTOUT: '1',
         POWERSHELL_UPDATECHECK: 'Off',
       },

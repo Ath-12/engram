@@ -1,21 +1,33 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createServer } from 'node:http';
+import { text } from 'node:stream/consumers';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Client, Pool } from 'pg';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import {
   addManualNote,
+  resolveContradiction,
+  listOpenContradictions,
+  ContradictionError,
   correctSource,
   ingestSource,
   searchMemory,
   getBrain,
   listBrains,
+  loadBrainMap,
+  loadMapLabelTexts,
 } from '../../packages/core/src/index.ts';
 import { readImportResult } from '../../packages/core/src/ingest-store.ts';
+import {
+  readBrainMetadataNames,
+  verifyContradictionVisibility,
+  verifyNamedBrains,
+} from '../../packages/mcp/test/stdio-checks.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
@@ -28,8 +40,10 @@ import {
 const functions = [
   "start_dream_run('fixture','fixture','mean')",
   'read_dream_input(NULL::uuid)',
+  'read_previous_dream_layout(NULL::uuid,1)',
   "stage_dream_memberships(NULL::uuid,'[]'::jsonb)",
-  "stage_dream_pair_verdicts(NULL::uuid,2,'[]'::jsonb)",
+  "stage_dream_pair_verdicts(NULL::uuid,6,'[]'::jsonb,0)",
+  "stage_dream_brains(NULL::uuid,'{}'::jsonb,'[]'::jsonb)",
   'publish_dream_run(NULL::uuid)',
   "fail_dream_run(NULL::uuid,'worker_error')",
   'expire_dream_runs()',
@@ -51,7 +65,7 @@ async function verifyDreamFunctionDefinitions(owner: Client) {
     assert.doesNotMatch(row.prosrc, /\bEXECUTE\b/i);
     assert.doesNotMatch(
       row.prosrc,
-      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts)\b/i,
+      /(?<!engram\.)\b(dream_runs|library_state|dream_memberships|eligible_note_vectors|dream_staged_inputs|merges|merge_inputs|original_dream_vectors|memory_notes|embeddings|note_provenance|note_brain_memberships|claim_pair_verdicts|contradictions|note_layout)\b/i,
     );
     assert.deepEqual(
       [row.allowed, row.inherited, row.searchable],
@@ -103,6 +117,29 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
           await denied('SELECT * FROM engram.' + table);
         else await db.query('SELECT * FROM engram.' + table);
       }
+      await denied('INSERT INTO engram.contradictions DEFAULT VALUES');
+      await denied('SELECT paths FROM engram.source_import_paths');
+      await denied('SELECT * FROM engram.note_layout');
+      await denied('INSERT INTO engram.note_layout DEFAULT VALUES');
+      if (role === 'engram_search')
+        await db.query('TABLE engram.current_note_layout');
+      else await denied('TABLE engram.current_note_layout');
+      const { rows: grants } = await db.query(
+        "SELECT has_table_privilege(current_user,'engram.current_note_layout','INSERT,UPDATE,DELETE') AS writable",
+      );
+      assert.equal(grants[0].writable, false);
+      if (role !== 'engram_app')
+        await denied("SELECT * FROM engram.resolve_contradiction(NULL,'test')");
+      else {
+        assert.equal(
+          (
+            await db.query(
+              "SELECT * FROM engram.resolve_contradiction(NULL,'test')",
+            )
+          ).rowCount,
+          0,
+        );
+      }
       await denied('INSERT INTO engram.claim_pair_verdicts DEFAULT VALUES');
       if (role === 'engram_dream')
         await db.query('SELECT * FROM engram.claim_pair_verdicts');
@@ -141,6 +178,8 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
       'note_brain_memberships',
       'dream_runs',
       'dream_memberships',
+      'dream_brains',
+      'brains',
     ]) {
       await denied('INSERT INTO engram.' + table + ' DEFAULT VALUES');
     }
@@ -182,38 +221,60 @@ const variants: Record<string, string> = {
     'For first-time outreach about Acorn, name the specific problem in the subject line.',
   other: 'Other brain note.',
   opposite: 'Avoid naming the problem.',
+  conflict: 'For Acorn, avoid naming the specific problem in the subject line.',
   'video-a': 'The video uses automatic captions.',
   'video-b': 'The video uses automatic captions.',
   'curriculum-a': 'The curriculum covers more than ten AI tools.',
   'curriculum-b': 'The curriculum covers more than ten AI tools.',
   'named-a': 'The Acorn curriculum covers more than ten AI tools.',
   'named-b': 'The Acorn curriculum covers more than ten AI tools.',
+  'acorn-returns': 'Acorn permits returns.',
+  'birch-returns': 'Birch permits returns.',
+  'new-orders': 'Acorn permits returns for new orders only.',
+  renewals: 'Acorn permits returns for renewals only.',
+  'india-only': 'Cedar permits returns for online orders placed in India only.',
+  'canada-only':
+    'Cedar permits returns for online orders placed in Canada only.',
+  'elm-relay': 'Elm uses Relay to send shipping updates.',
+  'birch-relay': 'Birch uses Relay to send shipping updates.',
 };
 
-async function seedMergeFixture(pool: Pool, owner: Client, kind: string) {
+async function seedMergeFixture(
+  pool: Pool,
+  owner: Client,
+  kind: string,
+  pair?: { index: number; brainId: string },
+) {
   const text = variants[kind];
   const note = await addManualNote(
     {
       requestId: randomUUID(),
       text,
-      sourceLabel: kind,
+      sourceLabel: pair ? `${kind}-${pair.index}` : kind,
       locator: 'locator-' + kind,
     },
     {
       pool,
       embed: async () =>
-        kind === 'b'
-          ? vector(0.96, 0.28)
-          : kind === 'opposite'
-            ? vector(0.6, 0.8)
-            : vector(1, 0),
+        pair
+          ? vector(1, 0)
+          : kind === 'conflict'
+            ? vector(0.8, 0.6)
+            : kind === 'b'
+              ? vector(0.96, 0.28)
+              : kind === 'opposite'
+                ? vector(0.6, 0.8)
+                : vector(1, 0),
     },
   );
+  if (pair) note.brainId = pair.brainId;
   if (kind === 'other') {
     const brain = await owner.query(
       "INSERT INTO engram.brains(name) VALUES('Other') ON CONFLICT(name) DO UPDATE SET name=EXCLUDED.name RETURNING id",
     );
     note.brainId = brain.rows[0].id;
+  }
+  if (pair || kind === 'other') {
     await owner.query(
       'UPDATE engram.note_brain_memberships SET brain_id=$1 WHERE note_id=$2',
       [note.brainId, note.noteId],
@@ -227,20 +288,23 @@ async function seedMergeFixture(pool: Pool, owner: Client, kind: string) {
   };
 }
 
-async function importFixture(pool: Pool, previousSourceId?: string) {
+async function importFixture(
+  pool: Pool,
+  previousSourceId?: string,
+  relativePath = 'note.md',
+) {
   const importRoot = await mkdtemp(
     fileURLToPath(new URL('../../.cache/merge-', import.meta.url)),
   );
   try {
     const input = {
       importRoot,
-      relativePath: 'note.md',
+      relativePath,
       sourceKey: 'merge-fixture',
     };
-    await writeFile(
-      join(importRoot, input.relativePath),
-      previousSourceId ? 'New advice.' : advice,
-    );
+    const fixturePath = join(importRoot, relativePath);
+    await mkdir(dirname(fixturePath), { recursive: true });
+    await writeFile(fixturePath, previousSourceId ? 'New advice.' : advice);
     const runtime = {
       pool,
       embed: async () => vector(1, 0),
@@ -292,14 +356,107 @@ async function handleFixtureRequest(
       await owner.query(
         'TRUNCATE engram.sources, engram.memory_notes, engram.library_state, engram.dream_runs CASCADE',
       );
+      await owner.query('DELETE FROM engram.brains WHERE automatic');
       await owner.query(
         'INSERT INTO engram.library_state(singleton) VALUES(true)',
       );
       return true;
     case 'add':
       return seedDreamFixture(pool);
+    case 'identity-topics': {
+      const groups: string[][] = [];
+      for (let group = 0; group < 4; group++) {
+        const ids = [];
+        for (let i = 1; i <= 6; i++) {
+          const angle = (group * 6 + i) / 1000;
+          const note = await addManualNote(
+            {
+              text: `Synthetic identity topic ${group}, note ${i}.`,
+              sourceLabel: 'Synthetic identity fixture',
+              requestId: randomUUID(),
+            },
+            {
+              pool,
+              embed: async () =>
+                group === 3
+                  ? vector(0, 1)
+                  : vector(Math.cos(angle), Math.sin(angle)),
+            },
+          );
+          ids.push(note.noteId);
+        }
+        groups.push(ids);
+      }
+      return groups;
+    }
+    case 'identity-vectors': {
+      const { groups, split } = JSON.parse(id) as {
+        groups: string[][];
+        split: boolean;
+      };
+      for (const group of [1, 2]) {
+        for (const [i, noteId] of groups[group].entries()) {
+          const angle = (group * 6 + i + 1) / 1000;
+          const embedding = split
+            ? Array.from({ length: 384 }, (_, axis) =>
+                axis === group + 1
+                  ? Math.cos(angle)
+                  : axis === 0
+                    ? Math.sin(angle)
+                    : 0,
+              )
+            : vector(Math.cos(angle), Math.sin(angle));
+          await owner.query(
+            'UPDATE engram.embeddings SET embedding=$1 WHERE note_id=$2',
+            [JSON.stringify(embedding), noteId],
+          );
+        }
+      }
+      await owner.query(
+        'UPDATE engram.library_state SET revision=revision+1 WHERE singleton',
+      );
+      return true;
+    }
+    case 'topics': {
+      const notes = [];
+      for (const topic of ['Outreach', 'Gardening']) {
+        for (let i = 1; i <= (id === 'budget' ? 7 : 5); i++) {
+          const text = topic + ' lesson ' + i + '.';
+          const angle = i / 100;
+          const x = Math.cos(angle),
+            y = Math.sin(angle);
+          const note = await addManualNote(
+            {
+              text,
+              sourceLabel: 'private-topic-' + topic + i + (i % 2 ? '.md' : ''),
+              requestId: randomUUID(),
+            },
+            {
+              pool,
+              embed: async () =>
+                topic === 'Outreach' ? vector(x, y) : vector(y, x),
+            },
+          );
+          notes.push({ ...note, topic, tokens: countTokens(text) });
+        }
+      }
+      return notes;
+    }
     case 'seed':
       return seedMergeFixture(pool, owner, id);
+    case 'shared-subjects': {
+      const left = await seedMergeFixture(pool, owner, 'acorn-returns');
+      const right = await seedMergeFixture(pool, owner, 'birch-returns');
+      await owner.query(
+        `UPDATE engram.note_provenance AS target
+         SET source_id=original.source_id,chunk_id=original.chunk_id,
+             span_start_byte=original.span_start_byte,span_end_byte=original.span_end_byte
+         FROM engram.note_provenance AS original
+         WHERE target.note_id=$1 AND original.note_id=$2`,
+        [right.noteId, left.noteId],
+      );
+      return [left, { ...right, sourceId: left.sourceId }];
+    }
     case 'import':
       return importFixture(pool);
     case 'correct':
@@ -312,9 +469,31 @@ async function handleFixtureRequest(
       return countTokens(id);
     case 'history':
       return inspectMergeHistory(owner);
+    case 'layout-history-count':
+      return (
+        await owner.query(
+          'SELECT count(*)::int AS count FROM engram.note_layout WHERE run_id=$1',
+          [id],
+        )
+      ).rows[0].count;
     case 'clearVerdicts':
       await owner.query('TRUNCATE engram.claim_pair_verdicts');
       return true;
+    case 'acceptUnderPriorPolicy': {
+      const [policy, left, right, digest] = JSON.parse(id) as [
+        number,
+        string,
+        string,
+        string,
+      ];
+      await owner.query(
+        `INSERT INTO engram.claim_pair_verdicts
+           (policy_version,left_note_id,right_note_id,input_digest,equivalent,verdict)
+         VALUES ($1,$2,$3,decode($4,'hex'),true,'equivalent')`,
+        [policy, left, right, digest],
+      );
+      return true;
+    }
     case 'verdictCounts':
       return (
         await owner.query(`SELECT
@@ -346,6 +525,40 @@ async function handleFixtureRequest(
         JOIN engram.note_provenance p USING(note_id) JOIN engram.note_brain_memberships b USING(note_id)
         WHERE n.creation_method<>'merged' ORDER BY n.id,p.chunk_id`)
       ).rows;
+    case 'list': {
+      const rows = await listOpenContradictions({ pool });
+      for (const row of rows) {
+        assert.ok(row.leftSources > 0 && row.rightSources > 0);
+        assert.ok(row.leftId < row.rightId);
+      }
+      return rows.map((row) => row.id);
+    }
+    case 'flags':
+      return (
+        await owner.query('SELECT * FROM engram.contradictions ORDER BY id')
+      ).rows;
+    case 'resolve': {
+      const input = { flagId: id, reason: 'Reviewed fixture' };
+      await assert.rejects(
+        resolveContradiction({ ...input, reason: '  ' }, { pool }),
+        ContradictionError,
+      );
+      assert.equal((await resolveContradiction(input, { pool })).id, id);
+      await assert.rejects(
+        resolveContradiction({ ...input, reason: 'Overwrite' }, { pool }),
+        ContradictionError,
+      );
+      return true;
+    }
+    case 'restore':
+      await owner.query(
+        'DELETE FROM engram.source_retirements WHERE source_id=$1',
+        [id],
+      );
+      await owner.query(
+        'UPDATE engram.library_state SET revision=revision+1 WHERE singleton',
+      );
+      return true;
     case 'flag':
       await owner.query(
         "INSERT INTO engram.contradictions(left_note_id,right_note_id,rationale) VALUES ($1,$2,'Fixture')",
@@ -420,18 +633,60 @@ function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
     throw new DOMException('Synthetic timeout', 'TimeoutError');
   if (mode === 'invalid') return { verdict: 'maybe' };
   if (mode === 'reject') return { verdict: 'unrelated' };
-  if (mode === 'always-equivalent') return { verdict: 'equivalent' };
-  if (prompt === 'synthetic') return { verdict: 'equivalent' };
-  const payload = JSON.parse(prompt);
-  const claims: string[] = Array.isArray(payload)
-    ? payload
-    : payload.claims.map((claim: { text: string }) => claim.text);
+  if (prompt === 'synthetic') return { verdict: 'unrelated' };
+  const payload = JSON.parse(prompt) as {
+    same_sources: boolean;
+    claims: { text: string; source_labels: string[] }[];
+  };
+  const claims = payload.claims.map((claim) => claim.text);
   assert.equal(claims.length, 2);
-  if (
-    mode !== 'legacy' &&
-    instructions.includes('unresolved references') &&
-    !Array.isArray(payload)
-  ) {
+  if (['omit-scope', 'partial-scope', 'shared-infrastructure'].includes(mode)) {
+    const [subject, qualifier] =
+      mode === 'omit-scope'
+        ? ['Acorn', 'none stated']
+        : mode === 'partial-scope'
+          ? ['Cedar', 'online orders']
+          : ['Relay', 'none stated'];
+    const qualifiers = qualifier === 'none stated' ? [] : [qualifier];
+    return {
+      verdict: 'equivalent',
+      left: subject,
+      right: subject,
+      left_claim: claims[0],
+      right_claim: claims[1],
+      left_qualifiers: qualifiers,
+      right_qualifiers: qualifiers,
+    };
+  }
+  const qualifiers = (claim: string) =>
+    claim.match(
+      /first-time outreach about Acorn|(?:new orders|renewals) only/g,
+    ) ?? [];
+  const subject = (claim: string) =>
+    claim.match(/\b(?:Acorn|Birch)\b/)?.[0] ?? 'none';
+  const evidence = {
+    left: subject(claims[0]),
+    right: subject(claims[1]),
+    left_claim: claims[0],
+    right_claim: claims[1],
+    left_qualifiers: qualifiers(claims[0]),
+    right_qualifiers: qualifiers(claims[1]),
+  };
+  if (mode === 'always-equivalent') {
+    return { verdict: 'equivalent', ...evidence };
+  }
+  if (claims.includes(variants.conflict) || mode === 'force-conflict') {
+    const unnamed = mode === 'force-conflict';
+    assert.match(instructions, /right_qualifiers/);
+    return {
+      verdict: 'incompatible',
+      ...evidence,
+      left: unnamed ? 'The video' : evidence.left,
+      right: unnamed ? 'The video' : evidence.right,
+      rationale: 'Opposite advice for Acorn.',
+    };
+  }
+  if (mode !== 'legacy' && instructions.includes('unresolved references')) {
     const [left, right] = payload.claims;
     if (left.source_labels[0] !== right.source_labels[0]) {
       assert.equal(payload.same_sources, false);
@@ -439,20 +694,9 @@ function fakeClaimVerdict(prompt: string, instructions: string, mode: string) {
         return { verdict: 'unrelated' };
     }
   }
-  return {
-    verdict: claims.includes(variants.qualified) ? 'unrelated' : 'equivalent',
-  };
-}
-
-function fakeGrounding(prompt: string) {
-  const { claims } = JSON.parse(prompt) as { claims: { text: string }[] };
-  const [left, right] = claims.map(
-    ({ text }) =>
-      text.match(/\bAcorn\b/i)?.[0] ??
-      text.match(/^The (?:video|curriculum)\b/i)?.[0] ??
-      'none',
-  );
-  return { left, right };
+  return claims.includes(variants.qualified)
+    ? { verdict: 'unrelated' }
+    : { verdict: 'equivalent', ...evidence };
 }
 
 async function runDreamPytest(pool: Pool, owner: Client, url: string) {
@@ -493,16 +737,19 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
               if (request.operation !== 'label') assert.equal(temperature, 0);
               const value =
                 request.operation === 'label'
-                  ? { label: 'Outreach' }
-                  : request.operation === 'entity_grounding'
-                    ? fakeGrounding(request.prompt)
-                    : mode === 'flipping'
-                      ? { verdict: calls === 1 ? 'unrelated' : 'equivalent' }
-                      : fakeClaimVerdict(
-                          request.prompt,
-                          messages[0].content,
-                          mode,
-                        );
+                  ? {
+                      label: request.prompt.includes('Gardening')
+                        ? 'Gardening'
+                        : 'Outreach',
+                    }
+                  : (mode === 'flip-conflict' && calls > 1) ||
+                      (mode === 'flipping' && calls === 1)
+                    ? { verdict: 'unrelated' }
+                    : fakeClaimVerdict(
+                        request.prompt,
+                        messages[0].content,
+                        mode,
+                      );
               return {
                 provider: 'fixture',
                 model: 'fixture',
@@ -519,6 +766,11 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
         }
         if (request.action === 'mode' || request.action === 'calls')
           reply(calls);
+        else if (request.action === 'named-mcp') {
+          await verifyNamedBrains(url);
+          reply(true);
+        } else if (request.action === 'mcp')
+          reply(await verifyContradictionVisibility(url, request.id, pool));
         else reply(await handleFixtureRequest(request, pool, owner));
       } else if (line) console.log(line.replaceAll(url, '[fixture]'));
     }
@@ -526,6 +778,448 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
   } finally {
     child.stdin.end();
     if (child.exitCode === null) child.kill();
+  }
+}
+
+async function verifyDreamAttemptBudget(
+  pool: Pool,
+  owner: Client,
+  url: string,
+) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  // One pair per brain gives exactly 28 eligible pairs. Either verdict must
+  // account for part of the first 20 completions, regardless of UUID order.
+  const pairs: {
+    notes: string[];
+    verdict: 'equivalent' | 'incompatible';
+  }[] = [];
+  for (let index = 0; index < 28; index++) {
+    const {
+      rows: [brain],
+    } = await owner.query<{ id: string }>(
+      'INSERT INTO engram.brains(name) VALUES($1) RETURNING id',
+      [`Budget fixture ${index}`],
+    );
+    const pair = { index, brainId: brain.id };
+    const conflict = index % 2 === 1;
+    const first = await seedMergeFixture(pool, owner, 'a', pair);
+    const second = await seedMergeFixture(
+      pool,
+      owner,
+      conflict ? 'conflict' : 'b',
+      pair,
+    );
+    pairs.push({
+      notes: [first.noteId, second.noteId].sort(),
+      verdict: conflict ? 'incompatible' : 'equivalent',
+    });
+  }
+
+  const attempts: number[] = [];
+  const replies: number[] = [];
+  let retry = true;
+  const server = createServer(async (req, res) => {
+    const [system, user] = JSON.parse(await text(req)).messages;
+    const { claims } = JSON.parse(user.content) as {
+      claims: { source_labels: string[] }[];
+    };
+    const index = Number(claims[0].source_labels[0].split('-').at(-1));
+    attempts.push(index);
+    // The first two calls succeed immediately. Retrying twice per subsequent
+    // call leaves attempt 120 on the confirmation of pair 21.
+    if (retry && attempts.length > 2 && (attempts.length - 2) % 3 !== 0) {
+      res.writeHead(503, { 'Retry-After': '0' }).end();
+      return;
+    }
+    replies.push(index);
+    const value = fakeClaimVerdict(user.content, system.content, 'normal');
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const first = await runDreamCli([], env);
+    assert.equal(first.code, 0, first.line);
+    assert.equal(attempts.length, 120);
+    assert.equal(replies.length, 41);
+    const interrupted = replies[40];
+    const completed = [...new Set(replies.slice(0, 40))];
+    assert.equal(completed.length, 20);
+    assert.deepEqual(
+      replies.slice(0, 40),
+      completed.flatMap((i) => [i, i]),
+    );
+    assert.equal(attempts.at(-1), interrupted);
+    assert.ok(!completed.includes(interrupted));
+    const deferred = pairs.length - completed.length;
+    const accepted = completed.filter((i) => pairs[i].verdict === 'equivalent');
+    const flagged = completed.filter(
+      (i) => pairs[i].verdict === 'incompatible',
+    );
+    assert.ok(accepted.length > 0 && flagged.length > 0);
+    assert.ok(
+      first.line.endsWith(
+        `published ${pairs.length * 2 - accepted.length} | deferred ${deferred} | attempts 120`,
+      ),
+      first.line,
+    );
+    const { rows: verdicts } = await owner.query(
+      'SELECT left_note_id,right_note_id,verdict,policy_version FROM engram.claim_pair_verdicts ORDER BY 1,2',
+    );
+    assert.deepEqual(
+      verdicts.map(
+        ({ left_note_id, right_note_id, verdict, policy_version }) =>
+          `${left_note_id},${right_note_id},${verdict},${policy_version}`,
+      ),
+      completed
+        .map((i) => `${pairs[i].notes.join(',')},${pairs[i].verdict},6`)
+        .sort(),
+    );
+    const { rows: flags } = await owner.query<{ pair: string }>(
+      `SELECT concat(left_note_id,',',right_note_id) AS pair FROM engram.contradictions
+       WHERE detection_run_id=(SELECT published_dream_run_id FROM engram.library_state) ORDER BY 1`,
+    );
+    assert.deepEqual(
+      flags.map(({ pair }) => pair),
+      flagged.map((i) => pairs[i].notes.join(',')).sort(),
+    );
+    const { rows: merges } = await owner.query<{
+      pair: string;
+      note_id: string;
+    }>(
+      `SELECT string_agg(i.input_note_id::text,',' ORDER BY i.input_note_id) AS pair,
+              m.result_note_id AS note_id
+       FROM engram.merge_inputs i JOIN engram.merges m ON m.id=i.merge_id
+       JOIN engram.current_dream_memberships d ON d.note_id=m.result_note_id
+       GROUP BY m.id ORDER BY 1`,
+    );
+    assert.deepEqual(
+      merges.map(({ pair }) => pair),
+      accepted.map((i) => pairs[i].notes.join(',')).sort(),
+    );
+    const map = await loadBrainMap({ pool });
+    const merged = map.find(({ note_id }) => note_id === merges[0].note_id);
+    assert.ok(merged);
+    assert.equal(
+      merged.sources.length,
+      2,
+      'A merged note keeps the sources of both originals.',
+    );
+    const primary = merged.sources.find(
+      ({ id }) => id === merged.primary_source_id,
+    );
+    const alternate = merged.sources.find(
+      ({ id }) => id !== merged.primary_source_id,
+    );
+    assert.ok(primary && alternate);
+    assert.deepEqual(
+      (
+        await loadMapLabelTexts(merged.brain_id, primary.id, [merged.note_id], {
+          pool,
+        })
+      ).map(({ id }) => id),
+      [merged.note_id],
+    );
+    assert.deepEqual(
+      await loadMapLabelTexts(merged.brain_id, alternate.id, [merged.note_id], {
+        pool,
+      }),
+      [],
+    );
+
+    retry = false;
+    attempts.length = 0;
+    const second = await runDreamCli([], env);
+    assert.equal(second.code, 0, second.line);
+    const remaining = pairs.flatMap((_, i) =>
+      completed.includes(i) ? [] : [i, i],
+    );
+    assert.deepEqual(
+      attempts.sort((a, b) => a - b),
+      remaining,
+    );
+    assert.ok(
+      second.line.endsWith(
+        `published 42 | deferred 0 | attempts ${remaining.length}`,
+      ),
+      second.line,
+    );
+    assert.deepEqual(
+      await handleFixtureRequest(
+        { action: 'verdictCounts', id: '' },
+        pool,
+        owner,
+      ),
+      { accepted: 14, rejected: 14 },
+    );
+    assert.equal(
+      (await owner.query('TABLE engram.contradictions')).rowCount,
+      14,
+    );
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await handleFixtureRequest({ action: 'topics', id: 'budget' }, pool, owner);
+  let attempts = 0;
+  let labels = 0;
+  const prompts: string[] = [];
+  // Two groups of seven yield 42 pairs. Allow 39 three-attempt checks,
+  // one two-attempt check, then exactly one label before the shared cap.
+  const server = createServer(async (req, res) => {
+    const [, user] = JSON.parse(await text(req)).messages;
+    const prompt = JSON.parse(user.content);
+    prompts.push(user.content);
+    attempts++;
+    if ((attempts <= 117 && attempts % 3 !== 0) || attempts === 118) {
+      res.writeHead(503, { 'Retry-After': '0' }).end();
+      return;
+    }
+    if (prompt.excerpts) labels++;
+    const value = prompt.excerpts
+      ? { label: user.content.includes('Gardening') ? 'Plants' : 'Mail' }
+      : { verdict: 'unrelated' };
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS: '1',
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const first = await runDreamCli([], env);
+    assert.match(first.line, /published 14 \| deferred 2 \| attempts 120$/);
+    assert.deepEqual([attempts, labels], [120, 1]);
+    const current = async () =>
+      (
+        await owner.query(`SELECT brain_id,name,label_key FROM engram.dream_brains
+      WHERE run_id=(SELECT published_dream_run_id FROM engram.library_state) ORDER BY brain_id`)
+      ).rows;
+    const initial = await current();
+    assert.equal(initial.length, 2);
+    assert.equal(
+      initial.filter((b) => b.name.startsWith('Brain ') && b.label_key === null)
+        .length,
+      1,
+    );
+    const resumed = await runDreamCli([], env);
+    assert.match(resumed.line, /deferred 0 \| attempts 3$/);
+    const complete = await current();
+    assert.deepEqual(
+      complete.map((b) => b.brain_id),
+      initial.map((b) => b.brain_id),
+    );
+    assert.deepEqual(complete.map((b) => b.name).sort(), ['Mail', 'Plants']);
+    const cached = await runDreamCli([], env);
+    assert.match(cached.line, /deferred 0 \| attempts 0$/);
+    assert.deepEqual(await current(), complete);
+    assert.deepEqual([attempts, labels], [123, 2]);
+    assert.doesNotMatch(prompts.join(''), /private-topic|\.md/);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+async function verifyDreamSourceLabels(pool: Pool, owner: Client, url: string) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await importFixture(pool);
+  await seedMergeFixture(pool, owner, 'a');
+  const prompts: {
+    same_sources: boolean;
+    claims: { text: string; source_labels: string[] }[];
+  }[] = [];
+  const server = createServer(async (req, res) => {
+    const [, user] = JSON.parse(await text(req)).messages;
+    prompts.push(JSON.parse(user.content));
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: '{"verdict":"unrelated"}' } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    const descriptive = await runDreamCli([], env);
+    assert.equal(descriptive.code, 0, descriptive.line);
+    const neutralEnv = { ...env, ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS: '1' };
+    const neutral = await runDreamCli([], neutralEnv);
+    assert.equal(neutral.code, 0, neutral.line);
+    const cached = await runDreamCli([], neutralEnv);
+    assert.equal(cached.code, 0, cached.line);
+    assert.match(cached.line, /attempts 0$/);
+    assert.equal(prompts.length, 2);
+    const [named, aliased] = prompts;
+    assert.deepEqual(
+      named.claims.flatMap((claim) => claim.source_labels).sort(),
+      ['a', 'note.md'],
+    );
+    assert.deepEqual(
+      aliased.claims.flatMap((claim) => claim.source_labels).sort(),
+      ['Source 1', 'Source 2'],
+    );
+    assert.deepEqual(
+      aliased.claims.map((claim) => claim.text),
+      named.claims.map((claim) => claim.text),
+    );
+    assert.equal(aliased.same_sources, named.same_sources);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+async function verifyNamingPrivacy(pool: Pool, owner: Client, url: string) {
+  const observations: {
+    prompt: string;
+    names: string[];
+    forbidden: string[];
+    calls: number;
+  }[] = [];
+  let echo = '';
+  let requests: string[] = [];
+  let byTopic = new Set<string>();
+  const server = createServer(async (req, res) => {
+    const body = await text(req);
+    const [, user] = JSON.parse(body).messages;
+    const { excerpts } = JSON.parse(user.content);
+    let value: { verdict: string } | { label: string } = {
+      verdict: 'unrelated',
+    };
+    if (excerpts) {
+      const topic = user.content.includes('Outreach') ? 'Mail' : 'Plants';
+      requests.push(body);
+      value = { label: byTopic.has(topic) ? topic : echo };
+      byTopic.add(topic);
+    }
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    for (const neutral of ['0', '1']) {
+      await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+      await handleFixtureRequest({ action: 'topics', id: '' }, pool, owner);
+      const importPath = 'Private Archive/reports/note.md';
+      const imported = await importFixture(pool, undefined, importPath);
+      assert.deepEqual(
+        (
+          await owner.query(
+            'SELECT paths FROM engram.source_import_paths WHERE source_id=$1',
+            [imported.sourceId],
+          )
+        ).rows,
+        [{ paths: [importPath] }],
+      );
+      const {
+        rows: [source],
+      } = await owner.query<{ id: string }>(
+        "SELECT id FROM engram.sources WHERE display_label='private-topic-Outreach1.md'",
+      );
+      const forbidden = [
+        'Synthetic Filing Department',
+        'synthetic-contacts.csv',
+        source.id,
+        'archive/synthetic-contacts.csv',
+        importPath,
+      ];
+      await owner.query(
+        'UPDATE engram.sources SET display_label=$1 WHERE id=$2',
+        [forbidden[0], source.id],
+      );
+      await owner.query(
+        "UPDATE engram.sources SET display_label=$1 WHERE display_label='private-topic-Gardening1.md'",
+        [forbidden[1]],
+      );
+      await owner.query('UPDATE engram.memory_notes SET text=text || $1', [
+        ' See ' + forbidden.join(', ') + '.',
+      ]);
+      for (const identifier of forbidden) {
+        echo = identifier;
+        requests = [];
+        byTopic = new Set();
+        await owner.query(
+          'UPDATE engram.dream_brains SET name=$1 WHERE label_key IS NOT NULL',
+          [identifier],
+        );
+        const result = await runDreamCli([], {
+          ...env,
+          ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS: neutral,
+        });
+        assert.equal(result.code, 0, result.line);
+        observations.push({
+          prompt: requests.join(''),
+          names: await readBrainMetadataNames(url),
+          forbidden,
+          calls: requests.length,
+        });
+      }
+    }
+    for (const { prompt, names, calls, forbidden } of observations) {
+      assert.equal(
+        calls,
+        4,
+        'Both clusters must retry after the provider echoes a forbidden identifier',
+      );
+      for (const expected of ['Inbox', 'Mail', 'Plants'])
+        assert.ok(names.includes(expected), 'Missing brain ' + expected);
+      for (const identifier of forbidden) {
+        assert.ok(
+          !prompt.includes(identifier),
+          'Naming request contains a known identifier',
+        );
+        assert.ok(
+          names.every((name) => !name.includes(identifier)),
+          'MCP brain name contains a known identifier',
+        );
+      }
+    }
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }
 
@@ -545,7 +1239,13 @@ export async function verifyDreamRunner(
   assert.equal(result.code, 0, result.line);
   assert.match(
     result.line,
-    /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1$/,
+    /^Dream succeeded \| run [a-f0-9-]+ \| read 1 \| staged 1 \| published 1 \| deferred 0 \| attempts 0$/,
   );
-  console.log('Dream grants, CLI and PostgreSQL checks passed.');
+  await verifyDreamSourceLabels(pool, owner, url);
+  await verifyDreamAttemptBudget(pool, owner, url);
+  await verifyMixedBudget(pool, owner, url);
+  await verifyNamingPrivacy(pool, owner, url);
+  console.log(
+    'Dream grants, CLI, attempt budget and PostgreSQL checks passed.',
+  );
 }

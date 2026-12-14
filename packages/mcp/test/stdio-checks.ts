@@ -91,6 +91,21 @@ async function call(
   return response.structuredContent;
 }
 
+export async function searchFixtureMcp(
+  url: string,
+  importRoot: string,
+  query: string,
+) {
+  const { client } = await connectClient(url, importRoot);
+  try {
+    return schemas.search_memory.output.parse(
+      await call(client, 'search_memory', { query }),
+    );
+  } finally {
+    await client.close();
+  }
+}
+
 async function assertToolError(
   client: Client,
   name: keyof typeof schemas,
@@ -286,6 +301,139 @@ async function verifyLifecycleVisibility(
     page.brain.searchable_note_count,
     active.brain!.searchable_note_count - 1,
   );
+}
+
+export async function readBrainMetadataNames(url: string) {
+  const directory = await mkdtemp(
+    fileURLToPath(new URL('.cache/mcp-brain-privacy-', repo)),
+  );
+  try {
+    const { client } = await connectClient(url, directory);
+    try {
+      const { brains } = schemas.list_brains.output.parse(
+        await call(client, 'list_brains', { limit: 100 }),
+      );
+      const names = brains.map((brain) => brain.name);
+      for (const { id } of brains.filter(
+        (brain) => brain.searchable_note_count > 0,
+      )) {
+        const page = schemas.get_brain.output.parse(
+          await call(client, 'get_brain', { brain_id: id }),
+        );
+        names.push(page.brain.name);
+      }
+      return names;
+    } finally {
+      await client.close();
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+export async function verifyNamedBrains(url: string) {
+  const directory = await mkdtemp(
+    fileURLToPath(new URL('.cache/mcp-brains-', repo)),
+  );
+  try {
+    const { client } = await connectClient(url, directory);
+    try {
+      const { brains } = schemas.list_brains.output.parse(
+        await call(client, 'list_brains', { limit: 100 }),
+      );
+      assert.doesNotMatch(
+        JSON.stringify(brains),
+        /private-topic|\.md|source_label/i,
+      );
+      for (const [name, count, query] of [
+        ['Outreach', 6, 'subject line'],
+        ['Gardening', 5, 'Unrelated plants'],
+      ] as const) {
+        const brain = brains.find((b) => b.name === name);
+        assert.ok(brain, 'Missing named brain ' + name);
+        assert.equal(brain.searchable_note_count, count);
+        const brain_id = brain.id;
+        const page = schemas.get_brain.output.parse(
+          await call(client, 'get_brain', { brain_id }),
+        );
+        assert.deepEqual(page.brain, brain);
+        assert.equal(page.notes.length, count);
+        assert.ok(
+          page.notes.some((n) =>
+            n.source_references.some((r) =>
+              r.source_label.startsWith('private-topic'),
+            ),
+          ),
+        );
+        const search = schemas.search_memory.output.parse(
+          await call(client, 'search_memory', { brain_id, query, k: 20 }),
+        );
+        assert.equal(search.route.mode, 'explicit');
+        assert.deepEqual(search.brain, brain);
+        assert.deepEqual(
+          search.notes.map((n) => n.id).sort(),
+          page.notes.map((n) => n.id).sort(),
+        );
+        assert.ok(search.notes.every((n) => n.brain_id === brain_id));
+        assert.ok(
+          search.proof.whole_library_baseline.tokens >
+            search.proof.searched_brain_baseline.tokens,
+        );
+      }
+    } finally {
+      await client.close();
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+export async function verifyContradictionVisibility(
+  url: string,
+  brain_id: string,
+  pool: Pool,
+) {
+  const directory = await mkdtemp(
+    fileURLToPath(new URL('.cache/mcp-contradictions-', repo)),
+  );
+  try {
+    const { client } = await connectClient(url, directory);
+    try {
+      const result = schemas.search_memory.output.parse(
+        await call(client, 'search_memory', {
+          query: 'subject line',
+          brain_id,
+        }),
+      );
+      assert.equal(result.notes.length, 2);
+      const flags = result.notes.map((note, index) => {
+        const other = result.notes[1 - index];
+        assert.equal(note.open_contradictions.length, 1);
+        const flag = note.open_contradictions[0];
+        assert.ok('other_claim' in flag);
+        assert.deepEqual(flag.other_claim, {
+          id: other.id,
+          text: other.text,
+          source_references: other.source_references,
+        });
+        return flag;
+      });
+      assert.equal(flags[0].id, flags[1].id);
+      // The output schema reorders citation keys. The proof covers the original
+      // core projection, independently counted in the Python storage test.
+      const direct = await searchMemory(
+        { query: 'subject line', brain_id },
+        { pool, embed: fixtureEmbed },
+      );
+      assert.deepEqual(result.notes, direct.notes);
+      assert.deepEqual(result.proof, direct.proof);
+      return flags[0].id;
+    } finally {
+      await client.close();
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }
 
 export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {

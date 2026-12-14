@@ -51,13 +51,23 @@ test.each([
     read: 1,
     staged: 1,
     published: 0,
+    deferred: 5,
+    attempts: 42,
     error: marker,
   });
   expect(result).toEqual({
-    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0`,
+    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0 | deferred 5 | attempts 42`,
     code,
   });
-  for (const field of ['id', 'status', 'read', 'staged', 'published']) {
+  for (const field of [
+    'id',
+    'status',
+    'read',
+    'staged',
+    'published',
+    'deferred',
+    'attempts',
+  ]) {
     expect(() =>
       formatDreamSummary({
         id,
@@ -65,6 +75,8 @@ test.each([
         read: 1,
         staged: 1,
         published: 0,
+        deferred: 5,
+        attempts: 42,
         [field]: marker,
       }),
     ).toThrow();
@@ -72,13 +84,24 @@ test.each([
 });
 test.each([
   ['label', { label: 'Outreach' }],
-  ['claim_check', { verdict: 'equivalent' }],
+  [
+    'claim_check',
+    {
+      verdict: 'equivalent',
+      left: 'Acorn',
+      right: 'Acorn',
+      left_claim: 'Acorn permits returns for new orders only.',
+      right_claim: 'For new orders only, Acorn permits returns.',
+      left_qualifiers: ['new orders only'],
+      right_qualifiers: ['new orders only'],
+    },
+  ],
 ] as const)('validates %s inside generate', async (operation, value) => {
   const fake = (data: unknown): LlmProvider => ({
     async generate<T>({ validate, messages, temperature }: GenerateRequest<T>) {
       expect(messages[1].content).toBe('synthetic');
+      expect(temperature).toBe(0);
       if (operation === 'claim_check') {
-        expect(temperature).toBe(0);
         expect(messages[0].content).toMatch(/scope, conditions and advice/);
         expect(messages[0].content).toContain('first-time outreach');
       }
@@ -91,6 +114,31 @@ test.each([
   });
   expect(
     await handleProviderRequest(request, () => fake({ bad: marker })),
+  ).toEqual({ error: 'provider_failed' });
+});
+test.each([
+  'Inbox',
+  'inbox',
+  'two\nlines',
+  'x'.repeat(81),
+  'secret.md',
+  '/private/archive',
+  'Draft\u0000name',
+  'C:\\private\\file.txt',
+])('rejects unsafe brain name %s inside provider validation', async (label) => {
+  expect(
+    await handleProviderRequest(
+      { operation: 'label', prompt: 'synthetic' },
+      () => ({
+        async generate({ validate }) {
+          return {
+            provider: 'fake',
+            model: 'fake',
+            value: validate({ label }),
+          };
+        },
+      }),
+    ),
   ).toEqual({ error: 'provider_failed' });
 });
 test.each(['invalid', 'timeout'])(
@@ -118,6 +166,32 @@ test('malformed request never initializes a provider', async () => {
     error: 'provider_failed',
   });
   expect(provider).not.toHaveBeenCalled();
+});
+
+test('equivalent without evidence reaches the worker as an abstention candidate', async () => {
+  const result = await handleProviderRequest(
+    { operation: 'claim_check', prompt: 'synthetic' },
+    () => ({
+      async generate({ validate }) {
+        return {
+          provider: 'fake',
+          model: 'fake',
+          value: validate({ verdict: 'equivalent', left: 7 }),
+        };
+      },
+    }),
+  );
+  expect(result).toEqual({
+    value: {
+      verdict: 'equivalent',
+      left: null,
+      right: null,
+      left_claim: null,
+      right_claim: null,
+      left_qualifiers: null,
+      right_qualifiers: null,
+    },
+  });
 });
 test('real CLI and Python worker redact configuration failures on both streams', () => {
   const result = spawnSync(
@@ -188,3 +262,43 @@ test('real Python crash under child-process debugging exposes no paths', () => {
     rmSync(fixture, { recursive: true, force: true });
   }
 }, 15000);
+
+test('incompatible responses require entity fields and a bounded rationale', async () => {
+  const valid = {
+    verdict: 'incompatible',
+    left: 'Acorn',
+    right: 'Acorn',
+    left_claim: 'Acorn permits returns.',
+    right_claim: 'Acorn forbids returns.',
+    left_qualifiers: [],
+    right_qualifiers: [],
+    rationale: 'Opposite advice.',
+  };
+  const request = {
+    operation: 'claim_check',
+    prompt: 'quoted synthetic claims',
+  };
+  const check = (data: unknown) =>
+    handleProviderRequest(request, () => ({
+      async generate({ messages, temperature, validate }) {
+        expect(temperature).toBe(0);
+        expect(messages[0].content).toContain('left_qualifiers');
+        expect(messages[0].content).toContain('source labels');
+        return { provider: 'fake', model: 'fake', value: validate(data) };
+      },
+    }));
+  expect(await check(valid)).toEqual({ value: valid });
+  for (const invalid of [
+    { left: null },
+    { right: 1 },
+    { left_claim: null },
+    { right_qualifiers: 'none stated' },
+    { right_qualifiers: [1] },
+    { rationale: ' ' },
+    { rationale: 'x'.repeat(401) },
+  ]) {
+    expect(await check({ ...valid, ...invalid })).toEqual({
+      error: 'provider_failed',
+    });
+  }
+});

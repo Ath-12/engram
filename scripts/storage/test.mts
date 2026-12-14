@@ -18,7 +18,7 @@ import { verifyBrainScopedSearch } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
 import { seedDreamFixture, verifyDreamRunner } from './dream-checks.mts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
-import { verifySearchParity } from './search-parity.mts';
+import { verifySearchParity, verifyWebFixture } from './search-parity.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
@@ -54,6 +54,7 @@ async function runIsolatedStorageChecks(
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
+    | 'engram_web_fixture'
     | 'engram_dream_fixture',
   verify: (pool: pg.Pool, owner: Client, url: string) => Promise<void>,
 ) {
@@ -75,7 +76,8 @@ async function runIsolatedStorageChecks(
       try {
         await cp(migrationDirectory, previous, {
           recursive: true,
-          filter: (source) => !/(?:000[89]|001[012])_.*\.sql$/.test(source),
+          filter: (source) =>
+            !source.endsWith('.sql') || /000[1-7]_.*\.sql$/.test(source),
         });
         const applied = await applyMigrations(
           owner,
@@ -141,11 +143,173 @@ async function runIsolatedStorageChecks(
           ),
         ]);
         await owner.query('SELECT engram.publish_dream_run($1)', [legacy.id]);
-        assert.deepEqual(await applyMigrations(owner), [
+        const updates = [
           '0010_merge_identity_and_lineage.sql',
           '0011_entity_aware_merges.sql',
           '0012_claim_pair_verdicts.sql',
+        ];
+        for (const file of updates)
+          await cp(new URL(file, migrationDirectory), previous + '/' + file);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          updates,
+        );
+        const pending = (
+          await owner.query(
+            "SELECT id FROM engram.start_dream_run('old','old','mean')",
+          )
+        ).rows[0];
+        const groundedContradictions = [
+          '0013_contradictions.sql',
+          '0014_grounded_conditions.sql',
+        ];
+        for (const file of groundedContradictions)
+          await cp(new URL(file, migrationDirectory), previous + '/' + file);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          groundedContradictions,
+        );
+        assert.equal(
+          (
+            await owner.query(
+              'SELECT status FROM engram.dream_runs WHERE id=$1',
+              [pending.id],
+            )
+          ).rows[0].status,
+          'stale',
+        );
+
+        const {
+          rows: [policy4],
+        } = await owner.query(
+          'SELECT id FROM engram.start_dream_run($1,$2,$3)',
+          [embeddingModel.id, embeddingModel.revision, embeddingModel.pooling],
+        );
+        const { rows: policy4Inputs } = await owner.query(
+          'SELECT note_id,brain_id,merge_id FROM engram.read_dream_input($1)',
+          [policy4.id],
+        );
+        assert.equal(policy4Inputs.length, 2);
+        await owner.query('SELECT engram.stage_dream_memberships($1,$2)', [
+          policy4.id,
+          JSON.stringify(
+            policy4Inputs.map((input) => ({
+              ...input,
+              representative_id: policy4Inputs[0].note_id,
+            })),
+          ),
         ]);
+        await owner.query(
+          "SELECT engram.stage_dream_pair_verdicts($1,4,'[]'::jsonb,0)",
+          [policy4.id],
+        );
+        await owner.query('SELECT engram.publish_dream_run($1)', [policy4.id]);
+        const { rows: priorPublication } = await owner.query(
+          'SELECT * FROM engram.current_dream_memberships',
+        );
+        assert.equal(priorPublication.length, 1);
+        assert.equal(priorPublication[0].run_id, policy4.id);
+        const {
+          rows: [oldWorker],
+        } = await owner.query(
+          "SELECT id FROM engram.start_dream_run('old','old','mean')",
+        );
+        const policy6 = '0015_grounded_merge_pairs.sql';
+        await cp(
+          new URL(policy6, migrationDirectory),
+          previous + '/' + policy6,
+        );
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [policy6],
+        );
+        assert.deepEqual(
+          (await owner.query('SELECT * FROM engram.current_dream_memberships'))
+            .rows,
+          priorPublication,
+        );
+        assert.equal(
+          (
+            await owner.query(
+              'SELECT status FROM engram.dream_runs WHERE id=$1',
+              [oldWorker.id],
+            )
+          ).rows[0].status,
+          'stale',
+        );
+        await assert.rejects(
+          owner.query(
+            "SELECT engram.stage_dream_pair_verdicts($1,4,'[]'::jsonb,0)",
+            [oldWorker.id],
+          ),
+          /Invalid claim policy/,
+        );
+        const inFlight = (
+          await owner.query(
+            "SELECT id FROM engram.start_dream_run('old','old','mean')",
+          )
+        ).rows[0];
+        const lineage = (await owner.query('TABLE engram.merges')).rows;
+        const verdicts = (await owner.query('TABLE engram.claim_pair_verdicts'))
+          .rows;
+        const named = '0016_named_brains.sql';
+        await cp(new URL(named, migrationDirectory), previous + '/' + named);
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [named],
+        );
+        const privacy = '0017_brain_naming_privacy.sql';
+        await cp(
+          new URL(privacy, migrationDirectory),
+          previous + '/' + privacy,
+        );
+        assert.deepEqual(
+          await applyMigrations(owner, pathToFileURL(previous + '/')),
+          [privacy],
+        );
+        const beforeLayout = (
+          await owner.query(
+            "SELECT id FROM engram.start_dream_run('old','old','mean')",
+          )
+        ).rows[0];
+        assert.deepEqual(await applyMigrations(owner), [
+          '0018_note_layout.sql',
+        ]);
+        assert.deepEqual(await applyMigrations(owner), []);
+        assert.equal(
+          (
+            await owner.query(
+              'SELECT status FROM engram.dream_runs WHERE id=$1',
+              [beforeLayout.id],
+            )
+          ).rows[0].status,
+          'stale',
+        );
+        assert.deepEqual(
+          (await owner.query('TABLE engram.note_layout')).rows,
+          [],
+        );
+        assert.equal(
+          (
+            await owner.query(
+              'SELECT status FROM engram.dream_runs WHERE id=$1',
+              [inFlight.id],
+            )
+          ).rows[0].status,
+          'stale',
+        );
+        assert.deepEqual(
+          (await owner.query('TABLE engram.current_dream_memberships')).rows,
+          priorPublication,
+        );
+        assert.deepEqual(
+          (await owner.query('TABLE engram.merges')).rows,
+          lineage,
+        );
+        assert.deepEqual(
+          (await owner.query('TABLE engram.claim_pair_verdicts')).rows,
+          verdicts,
+        );
       } finally {
         await rm(previous, { recursive: true, force: true });
       }
@@ -186,6 +350,12 @@ async function verifyMigrations(owner: Client) {
     '0010_merge_identity_and_lineage.sql',
     '0011_entity_aware_merges.sql',
     '0012_claim_pair_verdicts.sql',
+    '0013_contradictions.sql',
+    '0014_grounded_conditions.sql',
+    '0015_grounded_merge_pairs.sql',
+    '0016_named_brains.sql',
+    '0017_brain_naming_privacy.sql',
+    '0018_note_layout.sql',
   ];
   try {
     const result = await Promise.all([
@@ -229,11 +399,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0013_rollback_probe.sql', directory),
+      new URL('0019_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0014_fail.sql', directory),
+      new URL('0020_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -520,6 +690,14 @@ try {
     'engram_parity_fixture',
     verifySearchParity,
   );
+  if (process.env.ENGRAM_WEB_E2E === '1') {
+    await runIsolatedStorageChecks(
+      admin,
+      bootstrap,
+      'engram_web_fixture',
+      verifyWebFixture,
+    );
+  }
   app = databaseClient('engram_app');
   await app.connect();
   await verifyRuntime(app);

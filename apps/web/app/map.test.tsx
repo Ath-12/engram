@@ -1,0 +1,311 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
+import {
+  mapTitleExcerpt,
+  redactLocalPaths,
+  safeMapSourceLabel,
+} from './_server/redact-local-paths';
+import { BrainMap, MapList } from './brain-map';
+import { groupPoints } from './map-model';
+import {
+  createQualityController,
+  galaxyQuality,
+  placeLabel,
+} from './galaxy-quality';
+
+const noteId = '00000000-0000-4000-8000-000000000032';
+const brainId = '00000000-0000-4000-8000-000000000001';
+const sourceId = '00000000-0000-4000-8000-000000000002';
+const otherSource = '00000000-0000-4000-8000-000000000003';
+const points = [
+  {
+    note_id: noteId,
+    brain_id: brainId,
+    brain_name: 'Workshop',
+    x: 1,
+    y: -2,
+    z: 3,
+    primary_source_id: sourceId,
+    sources: [{ id: sourceId, label: 'Workbook' }],
+  },
+];
+const mocks = vi.hoisted(() => ({
+  inspectMapNote: vi.fn(),
+  searchDashboard: vi.fn(),
+  mapSourceLabels: vi.fn(),
+}));
+vi.mock('./_server/library', () => mocks);
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+  vi.resetModules();
+  mocks.inspectMapNote.mockReset();
+  mocks.searchDashboard.mockReset();
+  mocks.mapSourceLabels.mockReset();
+});
+
+function request(body: BodyInit | null, headers: Record<string, string> = {}) {
+  return new Request('http://127.0.0.1/api/map/note', {
+    method: 'POST',
+    body,
+    headers: {
+      Host: '127.0.0.1',
+      'Content-Type': 'application/json',
+      ...headers,
+    },
+    duplex: 'half',
+  } as RequestInit & { duplex: 'half' });
+}
+
+test('map shell and expanded list expose hierarchy and search matches without note content', () => {
+  const markup = renderToStaticMarkup(
+    <BrainMap points={points} samples={[]} demo />,
+  );
+  expect(markup).toContain('Brain map');
+  expect(markup).toContain('1 published note');
+  expect(markup).toContain('List view');
+  expect(markup).not.toContain('/api/map/note');
+  const list = renderToStaticMarkup(
+    <MapList
+      brains={groupPoints(points)}
+      focus={brainId}
+      source={sourceId}
+      matches={new Set([noteId])}
+      onFocus={vi.fn()}
+      onNote={vi.fn()}
+    />,
+  );
+  expect(list).toContain('aria-expanded="true"');
+  expect(list).toContain('Workshop');
+  expect(list).toContain('Search match');
+  expect(list).not.toContain(noteId);
+  expect(groupPoints(points)[0].points).toEqual(points);
+});
+
+test('redacts local path forms while retaining a source label and a web link', () => {
+  const text = String.raw`See "C:\Private Notes\one.md", \\host\share\two.md, /home/user/three.md and file:///private/four.md https://example.com/reference`;
+  expect(redactLocalPaths(text)).toBe(
+    'See (local file), (local file), (local file) and (local file) https://example.com/reference',
+  );
+  expect(redactLocalPaths('Marketing / Cold Email')).toBe(
+    'Marketing / Cold Email',
+  );
+  expect(safeMapSourceLabel(String.raw`C:\Some Folder\summary.md`)).toBe(
+    '(local file)',
+  );
+  expect(
+    mapTitleExcerpt(
+      'Check ' +
+        String.raw`"C:\Some Folder\summary.md"` +
+        '   ' +
+        '🌌'.repeat(70),
+    ),
+  ).toBe('Check (local file) ' + '🌌'.repeat(40) + '…');
+});
+
+test('keeps a single spatial placement and centers each source on all its citing notes', () => {
+  const first = {
+    ...points[0],
+    sources: [...points[0].sources, { id: otherSource, label: 'Workbook' }],
+  };
+  const second = {
+    ...first,
+    note_id: brainId,
+    primary_source_id: otherSource,
+    x: 3,
+    y: 4,
+    z: 9,
+  };
+  const [brain] = groupPoints([first, second]);
+  expect(brain.points).toHaveLength(2);
+  expect(
+    brain.sources.map(({ id, center, notes, additional }) => [
+      id,
+      center,
+      notes[0].note_id,
+      additional[0].note_id,
+    ]),
+  ).toEqual([
+    [sourceId, [2, 1, 6], noteId, brainId],
+    [otherSource, [2, 1, 6], brainId, noteId],
+  ]);
+});
+
+test('places labels around panels and adapts effects without eliminating bloom or nebula detail', () => {
+  const viewport = { left: 0, top: 0, right: 200, bottom: 200 };
+  const panel = { left: 0, top: 0, right: 200, bottom: 108 };
+  expect(placeLabel(100, 103, 40, 25, viewport, [panel])).toEqual({
+    left: 80,
+    top: 113,
+    right: 120,
+    bottom: 138,
+  });
+  expect(placeLabel(100, 103, 40, 25, viewport, [viewport])).toBeNull();
+  const quality = createQualityController(3, 22);
+  for (let index = 0; index < 240; index++) quality.sample(40);
+  expect(quality.tier).toBe(0);
+  expect(galaxyQuality[quality.tier]).toMatchObject({
+    blurTaps: 1,
+    cloudDetail: 1,
+  });
+  for (let index = 0; index < 120; index++) quality.sample(12);
+  expect(quality.tier).toBe(0);
+  for (let index = 0; index < 1000; index++) quality.sample(12);
+  expect(quality.tier).toBe(1);
+});
+
+test('close-up label route rejects cross-origin, oversize, and duplicate ID requests and shares the inspector quota', async () => {
+  vi.stubEnv('ENGRAM_WEB_MODE', 'demo');
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-14T00:00:00Z'));
+  const { POST } = await import('./api/map/source-labels/route');
+  const { POST: detail } = await import('./api/map/note/route');
+  const body = { brainId, sourceId, noteIds: [noteId] };
+  expect(
+    (
+      await POST(
+        request(JSON.stringify(body), { Origin: 'https://example.com' }),
+      )
+    ).status,
+  ).toBe(403);
+  expect((await POST(request(' '.repeat(4097)))).status).toBe(413);
+  expect(
+    (
+      await POST(
+        request(JSON.stringify({ ...body, noteIds: [noteId, noteId] })),
+      )
+    ).status,
+  ).toBe(400);
+  expect(mocks.mapSourceLabels).not.toHaveBeenCalled();
+  mocks.mapSourceLabels.mockResolvedValueOnce([
+    { noteId, label: 'Short note title' },
+  ]);
+  const response = await POST(request(JSON.stringify(body)));
+  expect(response.headers.get('Cache-Control')).toBe('no-store');
+  expect(await response.json()).toEqual({
+    labels: [{ noteId, label: 'Short note title' }],
+  });
+  expect(mocks.mapSourceLabels).toHaveBeenCalledExactlyOnceWith(
+    brainId,
+    sourceId,
+    [noteId],
+    '127.0.0.1',
+  );
+  for (let index = 0; index < 27; index++)
+    expect((await detail(request('{}'))).status).toBe(400);
+  const limited = await POST(request(JSON.stringify(body)));
+  expect(limited.status).toBe(429);
+  expect(limited.headers.get('Retry-After')).toBe('60');
+});
+
+test('note route rejects malformed, oversized, cross-origin and stalled requests before lookup', async () => {
+  vi.stubEnv('ENGRAM_WEB_MODE', 'private');
+  const { POST } = await import('./api/map/note/route');
+  const body = JSON.stringify({ noteId });
+  const cases = [
+    [
+      request(body, { 'Content-Type': 'text/plain' }),
+      415,
+      'Send a JSON note request.',
+    ],
+    [
+      request(body, { Origin: 'https://example.com' }),
+      403,
+      'Submit the note request from the Engram dashboard.',
+    ],
+    [
+      request(body, { 'Content-Length': '4097' }),
+      413,
+      'The note request is too large.',
+    ],
+    [
+      request(' '.repeat(4097), { 'Content-Length': '10' }),
+      413,
+      'The note request is too large.',
+    ],
+    [
+      request(new Uint8Array([0xff])),
+      400,
+      'The note request could not be read.',
+    ],
+    [request('{'), 400, 'The note request could not be read.'],
+    [request(null), 400, 'Provide one valid note ID.'],
+    [
+      request(JSON.stringify({ noteId: 'bogus' })),
+      400,
+      'Provide one valid note ID.',
+    ],
+    [
+      request(JSON.stringify({ noteId, extra: true })),
+      400,
+      'Provide one valid note ID.',
+    ],
+  ] as const;
+  for (const [input, status, message] of cases) {
+    const response = await POST(input);
+    expect(response.status).toBe(status);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.json()).toEqual({ message });
+  }
+  vi.useFakeTimers();
+  const cancel = vi.fn();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"noteId":"'));
+    },
+    cancel,
+  });
+  const pending = POST(request(stream));
+  await vi.advanceTimersByTimeAsync(4999);
+  expect(cancel).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  const expired = await pending;
+  expect(expired.status).toBe(408);
+  expect(await expired.json()).toEqual({
+    message: 'The note request took too long to read.',
+  });
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(mocks.inspectMapNote).not.toHaveBeenCalled();
+});
+
+test('note route uses a separate 30-per-minute demo budget and fixed public failures', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-14T00:00:00Z'));
+  vi.stubEnv('ENGRAM_WEB_MODE', 'demo');
+  const { POST } = await import('./api/map/note/route');
+  const { POST: search } = await import('./api/search/route');
+  const valid = () =>
+    request(JSON.stringify({ noteId }), { Origin: 'http://127.0.0.1' });
+  for (let index = 0; index < 30; index++) {
+    expect((await POST(request('{}'))).status).toBe(400);
+  }
+  const limited = await POST(valid());
+  expect(limited.status).toBe(429);
+  expect(limited.headers.get('Retry-After')).toBe('60');
+  expect(await limited.json()).toEqual({
+    message: 'The demo is busy. Try again in a minute.',
+  });
+  expect((await search(request('{}'))).status).toBe(400);
+  expect(mocks.inspectMapNote).not.toHaveBeenCalled();
+  vi.setSystemTime(new Date('2026-12-14T00:01:00Z'));
+  mocks.inspectMapNote
+    .mockResolvedValueOnce(null)
+    .mockRejectedValueOnce(new Error('secret database error'));
+  const missing = await POST(valid());
+  expect(missing.status).toBe(404);
+  expect(await missing.json()).toEqual({
+    message: 'This note is unavailable.',
+  });
+  const logger = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const failed = await POST(valid());
+  expect(failed.status).toBe(503);
+  expect(await failed.json()).toEqual({
+    message: 'The note is temporarily unavailable. Try again.',
+  });
+  expect(logger).toHaveBeenCalledExactlyOnceWith(
+    'Engram web note detail failed.',
+  );
+  expect(mocks.inspectMapNote).toHaveBeenNthCalledWith(1, noteId, '127.0.0.1');
+});

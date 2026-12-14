@@ -55,10 +55,12 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm test:storage` runs Postgres storage integration checks against a disposable container. Verify Docker's disk image is on E: first. See [storage setup](db/README.md).
 - `pnpm db:migrate` applies committed migrations using the owner connection. See [migration steps](db/README.md#applying-migrations-later).
 - `pnpm lint` runs ESLint, strict TypeScript checks, and Prettier checks on the scaffold.
-- `pnpm eval` runs the 30 P4 queries locally using `DATABASE_URL` and appends aggregate retrieval scores to `eval/RESULTS.md` after migration `0006`. CI runs a synthetic eval against disposable Postgres.
+- `pnpm eval` runs the 30 P4 queries locally using `DATABASE_URL` and appends aggregate retrieval scores to `eval/RESULTS.md`. Apply the [current schema](db/README.md#current-schema) first. CI runs a synthetic eval against disposable Postgres.
 - `pnpm ingest --source-key <key> <relative-path>` imports one file under `ENGRAM_IMPORT_ROOT` using the pooled app connection. It prints destinations before reading the file, then completed chunks, accepted notes, original source tokens and provider attempts made by this invocation (including warm-ups and retries).
   File import verifies the opened handle before reading. On Windows it tries PowerShell 7, then Windows PowerShell 5.1. On Linux it uses `/proc`.
-- `pnpm dream` runs one [dream cycle](workers/dream/README.md) in the worker venv. It requires migration `0009` and the T13 bootstrap. It can send candidate note pairs to the configured provider through TypeScript. It publishes duplicate merges, lineage and the membership snapshot together using the pooled app connection.
+- `pnpm dream` runs one [dream cycle](workers/dream/README.md) in the worker venv. Follow the [current schema and dream upgrade instructions](db/README.md#current-schema) first. The TypeScript bridge checks up to 40 new pairs and makes up to 120 attempts across the first two eligible configured providers. Brain labels share that budget. The worker clusters canonical vectors with HDBSCAN and publishes named brains, centroids, memberships, duplicate merges, lineage, contradictions and pair decisions together using the pooled app connection. Unchecked pairs and missing labels can resume on later runs.
+- `pnpm contradictions:list` lists visible open flags, short note IDs and source counts.
+- `pnpm contradictions:resolve --flag-id <id> --reason "<text>"` records a human resolution through the pooled app connection.
 - `pnpm source:retire --source-id <id> --reason "<text>"` records retirement using the pooled app connection.
 - `pnpm source:correct --previous-source-id <id> --source-key <key> <relative-path> --reason "<text>"` imports a replacement under `ENGRAM_IMPORT_ROOT` using the pooled app connection. Publication retires the predecessor in the same transaction.
 - `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.
@@ -68,7 +70,7 @@ pnpm keeps the dependency store in `.pnpm-store` and its cache in `.cache/pnpm`.
 
 ## Commit format
 Conventional commits (feat, fix, test, docs, refactor, chore, ci) with a short body, ending in these trailers:
-Stage: <Understand|Plan|Build|Test|Review|Debug|Deploy|Automate>
+Stage: <Understand|Plan|Build|Test|Review|Document|Ship|Automate>
 Model: <model id used for this task>
 Effort: <reasoning effort used>
 

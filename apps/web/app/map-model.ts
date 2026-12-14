@@ -1,0 +1,93 @@
+import type { getMapNote, loadBrainMap } from '@engram/core';
+import type { DashboardResult } from './search-model';
+
+export type MapPoint = Awaited<ReturnType<typeof loadBrainMap>>[number];
+export type MapNote = NonNullable<Awaited<ReturnType<typeof getMapNote>>>;
+export type MapSearchResult = Pick<
+  DashboardResult,
+  'brain' | 'route' | 'proof' | 'empty_reason'
+> & {
+  noteIds: string[];
+};
+
+export const brainPalette = [
+  '#7baaff',
+  '#bc83ff',
+  '#54e3cd',
+  '#ffb369',
+  '#ea77c6',
+  '#65d7ff',
+];
+
+type SourceGroup = {
+  id: string;
+  label: string;
+  center: [number, number, number];
+  notes: MapPoint[];
+  additional: MapPoint[];
+};
+
+export function groupPoints(points: MapPoint[]) {
+  const groups = new Map<
+    string,
+    {
+      id: string;
+      name: string;
+      color: string;
+      points: MapPoint[];
+      sources: Map<string, SourceGroup>;
+    }
+  >();
+  const used = new Set<string>();
+  for (const point of points) {
+    let group = groups.get(point.brain_id);
+    if (!group) {
+      const hash =
+        [...point.brain_id].reduce(
+          (value, char) => Math.imul(31, value) + char.charCodeAt(0),
+          0,
+        ) >>> 0;
+      const preferred = hash % brainPalette.length;
+      if (used.size === brainPalette.length) used.clear();
+      const palette = [
+        ...brainPalette.slice(preferred),
+        ...brainPalette.slice(0, preferred),
+      ];
+      const color = palette.find((candidate) => !used.has(candidate))!;
+      used.add(color);
+      group = {
+        id: point.brain_id,
+        name: point.brain_name,
+        color,
+        points: [],
+        sources: new Map(),
+      };
+      groups.set(group.id, group);
+    }
+    group.points.push(point);
+    for (const { id, label } of point.sources) {
+      let source = group.sources.get(id);
+      if (!source) {
+        source = { id, label, center: [0, 0, 0], notes: [], additional: [] };
+        group.sources.set(id, source);
+      }
+      const notes =
+        point.primary_source_id === id ? source.notes : source.additional;
+      notes.push(point);
+      source.center[0] += point.x;
+      source.center[1] += point.y;
+      source.center[2] += point.z;
+    }
+  }
+  return [...groups.values()].map(({ sources, ...brain }) => ({
+    ...brain,
+    sources: [...sources.values()].map((source) => {
+      const count = source.notes.length + source.additional.length;
+      const [x, y, z] = source.center;
+      return { ...source, center: [x / count, y / count, z / count] as const };
+    }),
+  }));
+}
+
+export type MapBrain = ReturnType<typeof groupPoints>[number];
+export type MapSource = MapBrain['sources'][number];

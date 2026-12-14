@@ -20,6 +20,7 @@ import {
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { LlmProviderError } from '../../packages/core/src/provider.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
+import { formatCorrectError } from '../source-correct.mts';
 
 const vector = (x: number, y: number) => [x, y, ...Array<number>(382).fill(0)];
 
@@ -173,7 +174,7 @@ async function verifySourceRetirement(
     after.notes[0].source_references.map((r) => r.source_id),
     [kept.sourceId],
   );
-  assert.equal(after.notes[0].open_contradictions[0].other_claim, undefined);
+  assert.deepEqual(after.notes[0].open_contradictions, []);
   for (const key of [
     'whole_library_baseline',
     'searched_brain_baseline',
@@ -371,6 +372,118 @@ async function verifyAtomicCorrection(
     reused: true,
   });
   assert.equal(await revision(pool), initialRevision + 1n);
+}
+
+async function verifyCorrectionEmbeddingRevision(
+  pool: Pool,
+  owner: Client,
+  root: string,
+  runtime: IngestRuntime,
+) {
+  const original = {
+    sourceKey: 'revision-correction',
+    relativePath: 'revision-original.txt',
+    importRoot: root,
+  };
+  await writeFile(join(root, original.relativePath), 'Keep the original code.');
+  await writeFile(
+    join(root, 'revision-updated.txt'),
+    'Use the corrected code.',
+  );
+  const predecessor = await ingestSource(original, runtime);
+  const input = {
+    ...original,
+    relativePath: 'revision-updated.txt',
+    previousSourceId: predecessor.sourceId,
+    reason: 'Code changed',
+  };
+  const search = () => searchMemory({ query: 'code', k: 20 }, runtime);
+  const before = await search();
+  const stagedId = await verifyCorrectionRollback(
+    pool,
+    owner,
+    runtime,
+    input,
+    search,
+  );
+  const previousVector = JSON.stringify(vector(0.6, 0.8));
+  const oldRevision = 'synthetic-previous-revision';
+  await owner.query(
+    `UPDATE engram.embeddings SET is_active=false WHERE note_id IN
+     (SELECT note_id FROM engram.note_provenance WHERE source_id=$1)`,
+    [stagedId],
+  );
+  await owner.query(
+    `INSERT INTO engram.embeddings(note_id,model_id,model_revision,pooling,embedding)
+     SELECT e.note_id,e.model_id,$2,e.pooling,$3::vector FROM engram.embeddings e
+     JOIN engram.note_provenance p USING (note_id) WHERE p.source_id=$1`,
+    [stagedId, oldRevision, previousVector],
+  );
+  const initial = await revision(pool);
+  const noInference = {
+    ...runtime,
+    embed: async () => assert.fail('completed checkpoint must not embed again'),
+    createProvider: () =>
+      assert.fail('completed checkpoint must not distil again'),
+  };
+  await assert.rejects(
+    correctSource(input, noInference),
+    (error) => {
+      assert.ok(error instanceof IngestError && error.retryable);
+      assert.equal(error.sourceId, stagedId);
+      assert.match(error.message, /embedding configuration/i);
+      assert.doesNotMatch(error.message, /0\.6|0\.8/);
+      assert.equal(
+        formatCorrectError(error),
+        `Staged source ${stagedId}. The replacement needs an active embedding matching the search configuration before a retry can succeed.`,
+      );
+      return true;
+    },
+    'A resumed correction with an old active vector must reject publication',
+  );
+  assert.equal(await revision(pool), initial);
+  assert.equal(
+    (await getSourceHistory({ sourceId: stagedId }, runtime)).status,
+    'processing',
+  );
+  assert.equal(
+    (await getSourceHistory({ sourceId: predecessor.sourceId }, runtime))
+      .retiredAt,
+    null,
+  );
+  assert.deepEqual((await search()).notes, before.notes);
+  const { proof } = await search();
+  assert.deepEqual(
+    proof.whole_library_baseline,
+    before.proof.whole_library_baseline,
+  );
+  assert.deepEqual(
+    proof.searched_brain_baseline,
+    before.proof.searched_brain_baseline,
+  );
+
+  await owner.query(
+    `UPDATE engram.embeddings SET is_active=false WHERE model_revision=$2 AND note_id IN
+     (SELECT note_id FROM engram.note_provenance WHERE source_id=$1)`,
+    [stagedId, oldRevision],
+  );
+  await owner.query(
+    `UPDATE engram.embeddings SET is_active=true WHERE model_revision<>$2 AND note_id IN
+     (SELECT note_id FROM engram.note_provenance WHERE source_id=$1)`,
+    [stagedId, oldRevision],
+  );
+  const published = await correctSource(input, noInference);
+  assert.equal(published.sourceId, stagedId);
+  assert.equal(published.status, 'complete');
+  assert.ok(published.retiredAt);
+  assert.equal(await revision(pool), initial + 1n);
+  assert.deepEqual(
+    (await search()).notes.map((note) => note.text),
+    ['Use the corrected code.'],
+  );
+  assert.equal((await correctSource(input, noInference)).reused, true);
+  assert.equal(await revision(pool), initial + 1n);
+  await retireSource({ sourceId: stagedId, reason: 'Finish fixture' }, runtime);
 }
 
 async function verifyCorrectionDistillation(
@@ -719,6 +832,7 @@ export async function verifySourceLifecycle(pool: Pool, owner: Client) {
   };
   try {
     await verifySourceRetirement(pool, owner, root, runtime);
+    await verifyCorrectionEmbeddingRevision(pool, owner, root, runtime);
     await verifyAtomicCorrection(pool, owner, root, runtime);
     await verifyCorrectionDistillation(root, runtime);
     await verifyLifecycleConflicts(pool, root, runtime);
