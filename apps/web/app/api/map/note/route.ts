@@ -1,15 +1,14 @@
 import { inspectMapNote } from '../../../_server/library';
 import {
-  createSearchLimiter,
+  chargeDemoNote,
   dashboardResponse as response,
+  isMapUuid,
   readDashboardJson,
   rejectCrossOrigin,
   SearchRequestError,
 } from '../../../_server/search-request';
 
 export const runtime = 'nodejs';
-const chargeDemoNote = createSearchLimiter();
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const invalidNote = 'Provide one valid note ID.';
 
 export async function POST(request: Request) {
@@ -30,9 +29,7 @@ export async function POST(request: Request) {
       typeof payload !== 'object' ||
       Object.keys(payload).length !== 1 ||
       !('noteId' in payload) ||
-      typeof payload.noteId !== 'string' ||
-      payload.noteId.length !== 36 ||
-      !uuid.test(payload.noteId)
+      !isMapUuid(payload.noteId)
     ) {
       return response({ message: invalidNote }, 400);
     }

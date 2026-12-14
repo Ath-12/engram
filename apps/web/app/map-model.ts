@@ -19,10 +19,24 @@ export const brainPalette = [
   '#65d7ff',
 ];
 
+type SourceGroup = {
+  id: string;
+  label: string;
+  center: [number, number, number];
+  notes: MapPoint[];
+  additional: MapPoint[];
+};
+
 export function groupPoints(points: MapPoint[]) {
   const groups = new Map<
     string,
-    { id: string; name: string; color: string; points: MapPoint[] }
+    {
+      id: string;
+      name: string;
+      color: string;
+      points: MapPoint[];
+      sources: Map<string, SourceGroup>;
+    }
   >();
   const used = new Set<string>();
   for (const point of points) {
@@ -46,12 +60,34 @@ export function groupPoints(points: MapPoint[]) {
         name: point.brain_name,
         color,
         points: [],
+        sources: new Map(),
       };
       groups.set(group.id, group);
     }
     group.points.push(point);
+    for (const { id, label } of point.sources) {
+      let source = group.sources.get(id);
+      if (!source) {
+        source = { id, label, center: [0, 0, 0], notes: [], additional: [] };
+        group.sources.set(id, source);
+      }
+      const notes =
+        point.primary_source_id === id ? source.notes : source.additional;
+      notes.push(point);
+      source.center[0] += point.x;
+      source.center[1] += point.y;
+      source.center[2] += point.z;
+    }
   }
-  return [...groups.values()];
+  return [...groups.values()].map(({ sources, ...brain }) => ({
+    ...brain,
+    sources: [...sources.values()].map((source) => {
+      const count = source.notes.length + source.additional.length;
+      const [x, y, z] = source.center;
+      return { ...source, center: [x / count, y / count, z / count] as const };
+    }),
+  }));
 }
 
 export type MapBrain = ReturnType<typeof groupPoints>[number];
+export type MapSource = MapBrain['sources'][number];

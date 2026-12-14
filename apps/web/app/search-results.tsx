@@ -94,7 +94,11 @@ export function TokenProof({ proof }: { proof: Proof }) {
   );
 }
 
-export function NoteEvidence({ note }: { note: MapNote }) {
+export function NoteEvidence({
+  note,
+}: {
+  note: Pick<MapNote, 'source_references' | 'open_contradictions'>;
+}) {
   return (
     <>
       <Citations citations={note.source_references} />

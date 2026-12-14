@@ -19,6 +19,8 @@ import {
   searchMemory,
   getBrain,
   listBrains,
+  loadBrainMap,
+  loadMapLabelTexts,
 } from '../../packages/core/src/index.ts';
 import { readImportResult } from '../../packages/core/src/ingest-store.ts';
 import {
@@ -893,8 +895,12 @@ async function verifyDreamAttemptBudget(
       flags.map(({ pair }) => pair),
       flagged.map((i) => pairs[i].notes.join(',')).sort(),
     );
-    const { rows: merges } = await owner.query<{ pair: string }>(
-      `SELECT string_agg(i.input_note_id::text,',' ORDER BY i.input_note_id) AS pair
+    const { rows: merges } = await owner.query<{
+      pair: string;
+      note_id: string;
+    }>(
+      `SELECT string_agg(i.input_note_id::text,',' ORDER BY i.input_note_id) AS pair,
+              m.result_note_id AS note_id
        FROM engram.merge_inputs i JOIN engram.merges m ON m.id=i.merge_id
        JOIN engram.current_dream_memberships d ON d.note_id=m.result_note_id
        GROUP BY m.id ORDER BY 1`,
@@ -902,6 +908,35 @@ async function verifyDreamAttemptBudget(
     assert.deepEqual(
       merges.map(({ pair }) => pair),
       accepted.map((i) => pairs[i].notes.join(',')).sort(),
+    );
+    const map = await loadBrainMap({ pool });
+    const merged = map.find(({ note_id }) => note_id === merges[0].note_id);
+    assert.ok(merged);
+    assert.equal(
+      merged.sources.length,
+      2,
+      'A merged note keeps the sources of both originals.',
+    );
+    const primary = merged.sources.find(
+      ({ id }) => id === merged.primary_source_id,
+    );
+    const alternate = merged.sources.find(
+      ({ id }) => id !== merged.primary_source_id,
+    );
+    assert.ok(primary && alternate);
+    assert.deepEqual(
+      (
+        await loadMapLabelTexts(merged.brain_id, primary.id, [merged.note_id], {
+          pool,
+        })
+      ).map(({ id }) => id),
+      [merged.note_id],
+    );
+    assert.deepEqual(
+      await loadMapLabelTexts(merged.brain_id, alternate.id, [merged.note_id], {
+        pool,
+      }),
+      [],
     );
 
     retry = false;

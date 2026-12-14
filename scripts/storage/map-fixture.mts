@@ -15,6 +15,8 @@ const centers = [
   [-0.1, -1.5, -1.7],
 ];
 export const scaleNote = fixtureId(1002);
+export const scaleSource = fixtureId(2006);
+export const alternateSource = fixtureId(1999);
 export const pathCanary = 'synthetic-local-path-canary';
 export const scaleNoteText =
   'Review the interview sample before the second research session.';
@@ -36,11 +38,19 @@ export async function seedMapScale(owner: Client) {
   );
   const items = Array.from({ length: 209 }, (_, index) => {
     const group = index % centers.length;
+    const document = Math.floor(index / centers.length) % 3;
+    const sourceIndex = group * 3 + document;
     return {
       id: fixtureId(1000 + index),
       brain: fixtureId(group < 2 ? 2 + group : 3 + group),
-      source: fixtureId(2000 + group),
-      chunk: fixtureId(2100 + group),
+      source: fixtureId(2000 + sourceIndex),
+      chunk: fixtureId(2100 + sourceIndex),
+      label: [
+        'Synthetic field guide',
+        'Interview notebook',
+        'Research outline',
+      ][document],
+      ordinal: 0,
       text:
         index === 2
           ? scaleNoteText + ' Reference: C:\\fixture\\' + pathCanary + '.md'
@@ -50,17 +60,31 @@ export async function seedMapScale(owner: Client) {
       ),
     };
   });
-  const docs = items.slice(0, 6);
+  const docs = [
+    ...items.slice(0, 18),
+    {
+      source: alternateSource,
+      chunk: fixtureId(2150),
+      label: 'Follow-up observations',
+      ordinal: 1,
+    },
+    {
+      source: fixtureId(2051),
+      chunk: fixtureId(2151),
+      label: 'Workshop appendix',
+      ordinal: 0,
+    },
+  ];
   await owner.query(
     `INSERT INTO engram.sources(id,source_key,display_label,content_sha256,original_token_count,tokenizer,ingest_state,published_at)
-     SELECT source,'map-'||source::text,'Synthetic field guide',decode(repeat('c1',32),'hex'),420,
-       'o200k_base','published',now() FROM jsonb_to_recordset($1) AS d(source uuid)`,
+     SELECT source,'map-'||source::text,label,decode(repeat('c1',32),'hex'),420,
+       'o200k_base','published',now() FROM jsonb_to_recordset($1) AS d(source uuid,label text)`,
     [JSON.stringify(docs)],
   );
   await owner.query(
     `INSERT INTO engram.chunks(id,source_id,ordinal,start_byte,end_byte,token_count,fingerprint_sha256,processing_state,heading)
-     SELECT chunk,source,0,0,120,30,decode(repeat('c2',32),'hex'),'complete','Interview planning'
-     FROM jsonb_to_recordset($1) AS d(source uuid,chunk uuid)`,
+     SELECT chunk,source,ordinal,0,120,30,decode(repeat('c2',32),'hex'),'complete','Interview planning'
+     FROM jsonb_to_recordset($1) AS d(source uuid,chunk uuid,ordinal int)`,
     [JSON.stringify(docs)],
   );
   const rows = JSON.stringify(items);
@@ -73,6 +97,18 @@ export async function seedMapScale(owner: Client) {
     `INSERT INTO engram.note_provenance
      SELECT id,source,chunk,0,80 FROM jsonb_to_recordset($1) AS n(id uuid,source uuid,chunk uuid)`,
     [rows],
+  );
+  await owner.query(
+    'INSERT INTO engram.note_provenance VALUES ($1,$2,$3,0,80),($1,$4,$5,0,42),($1,$6,$7,8,31)',
+    [
+      scaleNote,
+      alternateSource,
+      fixtureId(2150),
+      fixtureId(2051),
+      fixtureId(2151),
+      scaleSource,
+      fixtureId(2106),
+    ],
   );
   await owner.query(
     `INSERT INTO engram.embeddings(note_id,model_id,model_revision,pooling,embedding)
@@ -117,11 +153,19 @@ export async function publishMapFixture(owner: Client, moveNote = false) {
     const [x, y, z] = centers[brain < 4 ? brain - 2 : brain - 3];
     const angle = (index + 1) * 2.39996;
     const radius = 0.2 + (index % 17) / 24;
+    const number = Number(note_id.slice(-4));
+    const local =
+      number >= 1000 ? Math.floor((number - 1000) / centers.length) % 3 : 0;
+    const [shiftX, shiftY] = [
+      [-0.57, 0.3],
+      [0.85, 0.32],
+      [0.2, -0.64],
+    ][local];
     return {
       representative_id: note_id,
       digest: createHash('sha256').update(note_id).digest('hex'),
-      x: x + Math.cos(angle) * radius,
-      y: y + Math.sin(angle) * radius,
+      x: x + shiftX + Math.cos(angle) * radius * 0.66,
+      y: y + shiftY + Math.sin(angle) * radius * 0.66,
       z: z + Math.cos(angle * 0.65) * 0.55,
     };
   });

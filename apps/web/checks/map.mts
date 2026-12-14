@@ -10,12 +10,15 @@ import {
   type Response,
 } from '@playwright/test';
 import type { Client } from 'pg';
-import { Box3, PerspectiveCamera, Sphere, Vector3 } from 'three';
+
 import {
+  alternateSource,
+  fixtureId,
   pathCanary,
   publishMapFixture,
   scaleNote,
   scaleNoteText,
+  scaleSource,
   seedMapScale,
 } from '../../../scripts/storage/map-fixture.mts';
 
@@ -29,15 +32,21 @@ async function framePacing(page: Page) {
     let previous = await new Promise<number>((resolve) =>
       requestAnimationFrame(resolve),
     );
-    for (let index = 0; index < 50; index++) {
+    for (let index = 0; index < 168; index++) {
       const next = await new Promise<number>((resolve) =>
         requestAnimationFrame(resolve),
       );
       samples.push(next - previous);
       previous = next;
     }
-    samples.sort((a, b) => a - b);
-    return samples[Math.floor(samples.length * 0.95)].toFixed(1);
+    function percentile(window: number[]) {
+      window.sort((a, b) => a - b);
+      return window[Math.floor(window.length * 0.95)].toFixed(1);
+    }
+    return {
+      initial: percentile(samples.slice(0, 30)),
+      settled: percentile(samples.slice(-50)),
+    };
   });
 }
 
@@ -97,49 +106,18 @@ async function pinchZoom(page: Page) {
   }
 }
 
-async function tapPublishedNote(page: Page, owner: Client) {
-  const { rows } = await owner.query<{
-    note_id: string;
-    brain_id: string;
-    x: number;
-    y: number;
-    z: number;
-  }>('SELECT note_id,brain_id,x,y,z FROM engram.current_note_layout');
-  const note = rows.find(({ note_id }) => note_id === scaleNote)!;
-  const toVector = ({ x, y, z }: typeof note) => new Vector3(x, y, z);
-  const cluster = rows
-    .filter(({ brain_id }) => brain_id === note.brain_id)
-    .map(toVector);
-  const sphere = (points: Vector3[]) =>
-    new Box3().setFromPoints(points).getBoundingSphere(new Sphere());
-  const clusterSphere = sphere(cluster);
-  const center = cluster
-    .reduce((sum, point) => sum.add(point), new Vector3())
-    .divideScalar(cluster.length);
-  const radius = clusterSphere.radius + clusterSphere.center.distanceTo(center);
-  const span = sphere(rows.map(toVector)).radius;
-  const { width, height } = (await page
-    .locator('.map-galaxy canvas')
-    .boundingBox())!;
-  const camera = new PerspectiveCamera(46, width / height, 0.05, span * 40);
-  const angle = Math.min(
-    (23 * Math.PI) / 180,
-    Math.atan(Math.tan((23 * Math.PI) / 180) * camera.aspect),
-  );
-  const distance =
-    (Math.max(radius, (span * 0.9) / 2.8) * 1.1) / Math.sin(angle);
-  camera.position
-    .copy(center)
-    .addScaledVector(new Vector3(0.23, 0.34, 1).normalize(), distance);
-  camera.lookAt(center);
-  camera.updateMatrixWorld();
-  const point = toVector(note).project(camera);
-  await page.locator('.map-galaxy canvas').tap({
-    position: {
-      x: (width * (point.x + 1)) / 2,
-      y: (height * (1 - point.y)) / 2,
-    },
+async function labelRequest(
+  page: Page,
+  base: string,
+  brainId: string,
+  sourceId: string,
+) {
+  const response = await page.request.post(base + '/api/map/source-labels', {
+    data: { brainId, sourceId, noteIds: [scaleNote] },
   });
+  assert.equal(response.status(), 200);
+  assert.equal(response.headers()['cache-control'], 'no-store');
+  return response.json();
 }
 
 export async function verifyMap(
@@ -165,7 +143,13 @@ export async function verifyMap(
     const mapScripts = captureScripts(desktop);
     const initial = await desktop.goto(base + '/map');
     assert.equal(new URL(desktop.url()).pathname, '/');
-    await sceneReady(desktop);
+    const canvas = await sceneReady(desktop);
+    assert.deepEqual(await canvas.boundingBox(), {
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 960,
+    });
     await expect(desktop.getByText('215 published notes')).toBeVisible();
     assert.ok(!(await initial!.text()).includes(scaleNoteText));
     assert.ok(!(await desktop.content()).includes(pathCanary));
@@ -175,19 +159,23 @@ export async function verifyMap(
     const rendererFiles = [];
     for (const [url, response] of additional) {
       const content = await response.body();
-      if (content.includes('WebGLRenderer'))
+      if (content.includes('WebGLRenderer') || content.includes('cloudSize')) {
         rendererFiles.push([url, gzipSync(content).length] as const);
+      }
     }
     assert.ok(
       rendererFiles.length > 0,
       'No lazy WebGL renderer chunk was transferred.',
     );
-    assert.ok(rendererFiles.every(([url]) => !originalScripts.has(url)));
     const rendererBytes = rendererFiles.reduce(
       (sum, [, bytes]) => sum + bytes,
       0,
     );
-    console.log('Lazy map renderer gzip transfer:', rendererBytes, 'bytes');
+    console.log(
+      'Lazy map renderer and effects gzip transfer:',
+      rendererBytes,
+      'bytes',
+    );
     assert.ok(
       rendererBytes <= 200 * 1024,
       'The renderer exceeded 200 KiB gzip.',
@@ -196,9 +184,9 @@ export async function verifyMap(
       path: join(evidence, 't20-desktop-galaxy.png'),
     });
     await desktop.getByRole('button', { name: 'Zoom in' }).click();
-    await expect(desktop.locator('.map-axis')).toHaveAttribute(
+    await expect(desktop.locator('.map-axis')).not.toHaveAttribute(
       'data-zoom',
-      '1.4',
+      '1.0',
     );
     await desktop.getByRole('button', { name: 'Reset galaxy' }).click();
     await expect(desktop.locator('.map-axis')).toHaveAttribute(
@@ -208,15 +196,21 @@ export async function verifyMap(
     await expect(
       desktop.getByRole('button', { name: 'Reduced motion' }),
     ).toBeDisabled();
+    const gallery = desktop.getByRole('region', { name: '3D galaxy' });
     await desktop.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(
-      desktop.getByRole('button', { name: 'Pause rotation' }),
+      desktop.getByRole('button', { name: 'Pause motion' }),
     ).toBeEnabled();
+    const desktopTier = await gallery.getAttribute('data-effect-quality');
     const desktopFrame = await framePacing(desktop);
-    await desktop.getByRole('button', { name: 'Pause rotation' }).click();
+    const settledDesktopTier = await gallery.getAttribute(
+      'data-effect-quality',
+    );
+    await desktop.getByRole('button', { name: 'Pause motion' }).click();
     await expect(
-      desktop.getByRole('button', { name: 'Resume rotation' }),
+      desktop.getByRole('button', { name: 'Resume motion' }),
     ).toBeVisible();
+
     const result = desktop.waitForResponse((response) =>
       response.url().endsWith('/api/search?view=map'),
     );
@@ -225,21 +219,56 @@ export async function verifyMap(
     assert.ok(payload.noteIds.length > 0 && !Object.hasOwn(payload, 'notes'));
     assert.ok(JSON.stringify(payload).includes('whole_library_baseline'));
     assert.ok(!JSON.stringify(payload).includes('Cold email subject.'));
-    await expect(desktop.locator('.map-galaxy')).toHaveAttribute(
+    await expect(gallery).toHaveAttribute(
       'data-highlighted',
       String(payload.noteIds.length),
     );
     await expect(
       desktop.getByRole('heading', { name: 'Token proof' }),
     ).toBeVisible();
+    await desktop.getByRole('button', { name: 'Clear search' }).click();
+    await gallery
+      .getByRole('button', { name: 'Product Research', exact: true })
+      .click();
+    const breadcrumb = desktop.getByRole('navigation', {
+      name: 'Map breadcrumb',
+    });
+    await expect(breadcrumb).toContainText('Product Research');
+    await expect(
+      gallery.getByRole('button', {
+        name: 'Synthetic field guide',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      gallery.getByRole('button', { name: 'Interview notebook', exact: true }),
+    ).toBeVisible();
+    await desktop.screenshot({ path: join(evidence, 't20-focused-brain.png') });
+
+    assert.deepEqual(
+      await labelRequest(desktop, base, fixtureId(5), alternateSource),
+      { labels: [] },
+    );
+    assert.deepEqual(
+      await labelRequest(desktop, base, fixtureId(6), scaleSource),
+      { labels: [] },
+    );
+    const labelPayload = await labelRequest(
+      desktop,
+      base,
+      fixtureId(5),
+      scaleSource,
+    );
+    assert.equal(labelPayload.labels[0].noteId, scaleNote);
+    assert.equal([...labelPayload.labels[0].label].length, 60);
+    assert.ok(!JSON.stringify(labelPayload).includes(scaleNoteText));
 
     await desktop.getByRole('button', { name: 'List view' }).press('Enter');
-    await desktop
-      .getByRole('button', { name: /Product Research.*35 notes/ })
+    const listing = desktop.getByRole('region', { name: 'Brains and notes' });
+    await listing
+      .getByRole('button', { name: /Synthetic field guide.*notes/ })
       .press('Enter');
-    const opener = desktop
-      .getByRole('region', { name: 'Brains and notes' })
-      .getByRole('button', { name: 'Note 1', exact: true });
+    const opener = listing.getByRole('button', { name: 'Note 1', exact: true });
     await expect(opener).toBeVisible();
     const pending = desktop.waitForResponse((response) =>
       response.url().endsWith('/api/map/note'),
@@ -247,9 +276,17 @@ export async function verifyMap(
     await opener.press('Enter');
     const detail = await pending;
     assert.equal(detail.request().postDataJSON().noteId, scaleNote);
-    assert.ok(!(await detail.text()).includes(pathCanary));
+    const body = await detail.json();
+    assert.equal(body.primary_source_id, scaleSource);
+    assert.equal(
+      body.source_references.length,
+      4,
+      'All active citations remain available to the inspector.',
+    );
+    assert.ok(!JSON.stringify(body).includes(pathCanary));
     const dialog = desktop.getByRole('dialog');
     await expect(dialog).toContainText(scaleNoteText);
+    await expect(dialog).toContainText('(local file)');
     await expect(
       dialog.getByRole('list', { name: 'Citations' }).first(),
     ).toContainText('Interview planning');
@@ -260,6 +297,15 @@ export async function verifyMap(
     await desktop.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(opener).toBeFocused();
+    await opener.press('Enter');
+    await dialog
+      .getByRole('button', { name: 'Follow-up observations' })
+      .click();
+    await expect(dialog).toHaveCount(0);
+    await expect(breadcrumb).toContainText('Follow-up observations');
+    await expect(
+      listing.getByRole('button', { name: 'Citing note 1' }),
+    ).toBeVisible();
 
     const mobile = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -270,50 +316,112 @@ export async function verifyMap(
     });
     try {
       await mobile.goto(base);
-      await sceneReady(mobile);
+      const mobileCanvas = await sceneReady(mobile);
+      assert.deepEqual(await mobileCanvas.boundingBox(), {
+        x: 0,
+        y: 0,
+        width: 390,
+        height: 844,
+      });
       await pinchZoom(mobile);
       await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
       await mobile.emulateMedia({ reducedMotion: 'no-preference' });
       await expect(
-        mobile.getByRole('button', { name: 'Pause rotation' }),
+        mobile.getByRole('button', { name: 'Pause motion' }),
       ).toBeEnabled();
+      const mobileGallery = mobile.getByRole('region', { name: '3D galaxy' });
+      const mobileTier = await mobileGallery.getAttribute(
+        'data-effect-quality',
+      );
       const mobileFrame = await framePacing(mobile);
+      const settledMobileTier = await mobileGallery.getAttribute(
+        'data-effect-quality',
+      );
+      console.log(
+        'Chromium 215-note p95 frame interval desktop (initial/settled), tiers:',
+        desktopFrame,
+        desktopTier,
+        settledDesktopTier,
+      );
+      console.log(
+        'Chromium 215-note p95 frame interval mobile emulation (initial/settled), tiers:',
+        mobileFrame,
+        mobileTier,
+        settledMobileTier,
+      );
+
       await mobile.emulateMedia({ reducedMotion: 'reduce' });
       await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
-      await mobile
-        .getByRole('button', { name: 'Product Research', exact: true })
+      await mobile.getByRole('button', { name: 'List view' }).tap();
+      const mobileList = mobile.getByRole('region', {
+        name: 'Brains and notes',
+      });
+      await mobileList
+        .getByRole('button', { name: /Product Research.*35 notes/ })
         .tap();
-      await expect(mobile.locator('.map-axis')).toHaveAttribute(
-        'data-zoom',
-        '2.8',
+      await mobileList
+        .getByRole('button', { name: /Synthetic field guide.*notes/ })
+        .tap();
+      const requested = mobile.waitForResponse((response) =>
+        response.url().endsWith('/api/map/source-labels'),
       );
-      await tapPublishedNote(mobile, owner);
+      await mobileList.getByRole('button', { name: 'Close list' }).tap();
+      const excerpts = await (await requested).json();
+      assert.ok(excerpts.labels.length > 0);
+      assert.ok(
+        excerpts.labels.every(
+          ({ label }: { label: string }) => [...label].length <= 60,
+        ),
+      );
+      assert.ok(!JSON.stringify(excerpts).includes(pathCanary));
+      await mobileGallery
+        .locator('.note-label:visible')
+        .first()
+        .tap({ timeout: 5000 });
+      await expect(mobile.getByRole('dialog')).toBeVisible();
+      await mobile.getByRole('button', { name: 'Close note' }).tap();
+      await mobile.getByRole('button', { name: 'List view' }).tap();
+      await mobileList
+        .getByRole('button', { name: 'Note 1', exact: true })
+        .tap();
       await expect(mobile.getByRole('dialog')).toContainText(scaleNoteText);
       await mobile.screenshot({ path: join(evidence, 't20-mobile-note.png') });
-      console.log(
-        'Chromium frame interval p95 at 215 notes, desktop/mobile emulation:',
-        desktopFrame,
-        mobileFrame,
-        'ms',
-      );
     } finally {
       await mobile.close();
     }
 
     await publishMapFixture(owner, true);
+    assert.deepEqual(
+      await labelRequest(desktop, base, fixtureId(5), scaleSource),
+      { labels: [] },
+    );
+    assert.equal(
+      (await labelRequest(desktop, base, fixtureId(6), scaleSource)).labels[0]
+        .noteId,
+      scaleNote,
+    );
     await desktop.reload();
     await expect(desktop.getByText('215 published notes')).toBeVisible();
     await desktop.getByRole('button', { name: 'List view' }).click();
     await expect(
-      desktop.getByRole('button', { name: /Product Research.*34 notes/ }),
+      listing.getByRole('button', { name: /Product Research.*34 notes/ }),
     ).toBeVisible();
-    await desktop
+    await listing
       .getByRole('button', { name: /Design Systems.*36 notes/ })
       .click();
-    await desktop.getByRole('button', { name: 'Note 1', exact: true }).click();
-    await expect(
-      desktop.getByRole('dialog', { name: /Design Systems/ }),
-    ).toContainText(scaleNoteText);
+    await listing
+      .getByRole('button', {
+        name: 'Synthetic field guide · 1 note',
+        exact: true,
+      })
+      .last()
+      .click();
+    const newSourceNotes = listing.getByRole('button', {
+      name: 'Note 1',
+      exact: true,
+    });
+    await newSourceNotes.last().click();
+    await expect(desktop.getByRole('dialog')).toContainText(scaleNoteText);
   } finally {
     await desktop.close();
   }

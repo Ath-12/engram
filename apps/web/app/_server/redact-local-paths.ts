@@ -12,14 +12,26 @@ const barePath = new RegExp(
 
 export function redactLocalPaths(text: string) {
   return text
-    .replace(quotedPath, '[local path]')
-    .replace(barePath, '$1[local path]');
+    .replace(quotedPath, '(local file)')
+    .replace(barePath, '$1(local file)');
+}
+
+export function safeMapSourceLabel(label: string) {
+  const cleaned = redactLocalPaths(label);
+  return cleaned === label ? label : '(local file)';
+}
+
+export function mapTitleExcerpt(text: string) {
+  const words = [...redactLocalPaths(text).trim().replace(/\s+/g, ' ')];
+  return words.length <= 60
+    ? words.join('')
+    : words.slice(0, 59).join('').trimEnd() + '…';
 }
 
 function redactCitations(references: MapNote['source_references']) {
   return references.map((ref) => ({
     ...ref,
-    source_label: redactLocalPaths(ref.source_label),
+    source_label: safeMapSourceLabel(ref.source_label),
     locator: {
       ...ref.locator,
       ...(ref.locator.heading && {
@@ -32,7 +44,9 @@ function redactCitations(references: MapNote['source_references']) {
   }));
 }
 
-export function redactNote<T extends MapNote>(note: T): T {
+export function redactNote<
+  T extends Pick<MapNote, 'text' | 'source_references' | 'open_contradictions'>,
+>(note: T): T {
   return {
     ...note,
     text: redactLocalPaths(note.text),

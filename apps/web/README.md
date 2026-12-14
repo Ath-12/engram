@@ -1,6 +1,6 @@
 # Engram dashboard
 
-Open `/` to orbit the brain map or switch to List view. Select a brain to focus the camera, then open a note to see its citations and any open disagreements. Search highlights published notes on the map. Open `/search` for ranked results and the full token proof. The map shows the latest published dream layout on reload.
+Open `/` to orbit the brain map or switch to List view. Select a brain and a source, then open a note to see its citations and any open disagreements. Use **Also cited in** to jump to a note’s other sources. Search highlights published notes on the map. Open `/search` for ranked results and the full token proof. The map shows the latest published dream layout on reload.
 
 ## Local library
 
@@ -8,7 +8,7 @@ Set `ENGRAM_WEB_MODE=private` and run `pnpm --filter @engram/web dev` from the r
 
 ## Synthetic demo
 
-Demo is the default mode. Point `ENGRAM_DEMO_DATABASE_URL` at a separate, synthetic-only database using its pooled `engram_app` credentials. Set `ENGRAM_DEMO_PRESETS_FILE` to the server-side location of a JSON array of `{ "query": "...", "vector": [...] }` objects. Provide one to twenty unique query texts with normalized 384-dimensional vectors embedded in the same configuration as the seeded notes. The browser gets the sample labels. Searching a preset runs live retrieval against that database without writing retrieval history. Each server process admits up to 30 search requests and 30 note inspections per minute. The hosted demo will also need an ingress rate limit.
+Demo is the default mode. Point `ENGRAM_DEMO_DATABASE_URL` at a separate, synthetic-only database using its pooled `engram_app` credentials. Set `ENGRAM_DEMO_PRESETS_FILE` to the server-side location of a JSON array of `{ "query": "...", "vector": [...] }` objects. Provide one to twenty unique query texts with normalized 384-dimensional vectors embedded in the same configuration as the seeded notes. The browser gets the sample labels. Searching a preset runs live retrieval against that database without writing retrieval history. Each server process admits up to 30 search requests per minute. Close-up label batches and note inspections share a separate allowance of 30 requests per minute. The hosted demo will also need an ingress rate limit.
 
 ## Checks
 

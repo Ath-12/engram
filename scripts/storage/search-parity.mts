@@ -8,6 +8,8 @@ import {
   getBrain,
   listBrains,
   listNoteCoordinates,
+  loadBrainMap,
+  loadMapLabelTexts,
 } from '../../packages/core/src/brains.ts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
 import {
@@ -194,6 +196,16 @@ export async function verifySearchParity(
     remainingPoints.every(
       ({ note_id }) => note_id !== id(32) && note_id !== id(33),
     ),
+  );
+  const remainingMap = await loadBrainMap({ pool });
+  assert.ok(
+    remainingMap.every((point) =>
+      point.sources.every(({ id: sourceId }) => sourceId !== id(12)),
+    ),
+  );
+  assert.deepEqual(
+    await loadMapLabelTexts(id(2), id(12), [id(32)], { pool }),
+    [],
   );
   const expected = new URL(
     './fixtures/search-before-dream.json',

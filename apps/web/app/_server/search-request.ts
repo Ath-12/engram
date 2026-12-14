@@ -28,9 +28,19 @@ export function createSearchLimiter(now = Date.now) {
   };
 }
 
+export const chargeDemoNote = createSearchLimiter();
+
+export function isMapUuid(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length === 36 &&
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
 export function rejectCrossOrigin(
   request: Request,
-  action: 'search' | 'note request',
+  action: 'search' | 'note request' | 'note label request',
 ) {
   const host = request.headers.get('host');
   const origin = request.headers.get('origin');
@@ -54,7 +64,7 @@ export function dashboardResponse(body: unknown, status = 200, retryAfter = 0) {
 
 export async function readDashboardJson(
   request: Request,
-  action: 'search' | 'note',
+  action: 'search' | 'note' | 'note label',
   emptyMessage: string,
 ): Promise<unknown> {
   if (

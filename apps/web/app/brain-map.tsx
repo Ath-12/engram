@@ -16,6 +16,7 @@ import {
   type MapNote,
   type MapPoint,
   type MapSearchResult,
+  type MapSource,
 } from './map-model';
 import { maxQueryLength } from './search-model';
 import { NoteEvidence, TokenProof } from './search-results';
@@ -81,7 +82,7 @@ function MapSearch({
   }
 
   return (
-    <div className="map-search">
+    <div className="map-search map-glass" data-occlusion>
       <form onSubmit={submit} role="search" aria-label="Search the brain map">
         <label className="visually-hidden" htmlFor="map-query">
           Search memory
@@ -164,22 +165,45 @@ function MapSearch({
 export function MapList({
   brains,
   focus,
+  source,
   matches,
   onFocus,
   onNote,
+  onClose,
+  fallback = false,
 }: {
   brains: MapBrain[];
   focus: string | null;
+  source: string | null;
   matches: ReadonlySet<string>;
-  onFocus: (id: string | null) => void;
+  onFocus: (id: string | null, sourceId?: string) => void;
   onNote: (id: string, trigger: HTMLElement) => void;
+  onClose?: () => void;
+  fallback?: boolean;
 }) {
   return (
-    <section className="map-list" aria-label="Brains and notes">
+    <section
+      className="map-list map-glass"
+      data-occlusion
+      aria-label="Brains and notes"
+    >
+      <header>
+        <h2>Explore the library</h2>
+        {onClose && (
+          <button type="button" onClick={onClose}>
+            Close list
+          </button>
+        )}
+      </header>
+      {fallback && (
+        <p role="status">
+          3D is unavailable on this device. Explore the list below.
+        </p>
+      )}
       <ul className="map-brains">
         {brains.map((brain) => (
           <li key={brain.id}>
-            <h2>
+            <h3>
               <button
                 type="button"
                 aria-expanded={focus === brain.id}
@@ -192,21 +216,40 @@ export function MapList({
                   {brain.points.length === 1 ? 'note' : 'notes'}
                 </span>
               </button>
-            </h2>
+            </h3>
             {focus === brain.id && (
-              <ol className="map-notes">
-                {brain.points.map(({ note_id }, index) => (
-                  <li key={note_id}>
+              <ul className="map-sources">
+                {brain.sources.map((file) => (
+                  <li key={file.id}>
                     <button
                       type="button"
-                      onClick={(event) => onNote(note_id, event.currentTarget)}
+                      aria-expanded={source === file.id}
+                      onClick={() =>
+                        onFocus(
+                          brain.id,
+                          source === file.id ? undefined : file.id,
+                        )
+                      }
                     >
-                      Note {index + 1}
-                      {matches.has(note_id) && <span> · Search match</span>}
+                      {file.label}
+                      {file.notes.length > 0 && (
+                        <span>
+                          {' '}
+                          · {file.notes.length}{' '}
+                          {file.notes.length === 1 ? 'note' : 'notes'}
+                        </span>
+                      )}
                     </button>
+                    {source === file.id && (
+                      <SourceNotes
+                        file={file}
+                        matches={matches}
+                        onNote={onNote}
+                      />
+                    )}
                   </li>
                 ))}
-              </ol>
+              </ul>
             )}
           </li>
         ))}
@@ -215,14 +258,64 @@ export function MapList({
   );
 }
 
+function SourceNotes({
+  file,
+  matches,
+  onNote,
+}: {
+  file: MapSource;
+  matches: ReadonlySet<string>;
+  onNote: (id: string, trigger: HTMLElement) => void;
+}) {
+  return (
+    <>
+      <ol className="map-notes" aria-label="Notes placed here">
+        {file.notes.map(({ note_id }, index) => (
+          <li key={note_id}>
+            <button
+              type="button"
+              onClick={(event) => onNote(note_id, event.currentTarget)}
+            >
+              Note {index + 1}
+              {matches.has(note_id) && <span> · Search match</span>}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {file.additional.length > 0 && (
+        <div className="map-related">
+          <p>Notes that also cite this source</p>
+          <ol className="map-notes">
+            {file.additional.map(({ note_id }, index) => (
+              <li key={note_id}>
+                <button
+                  type="button"
+                  onClick={(event) => onNote(note_id, event.currentTarget)}
+                >
+                  Citing note {index + 1}
+                  {matches.has(note_id) && <span> · Search match</span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </>
+  );
+}
+
 function NoteDialog({
   id,
   title,
+  files,
   onClose,
+  onJump,
 }: {
   id: string;
   title: string;
+  files: MapSource[];
   onClose: () => void;
+  onJump: (id: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [note, setNote] = useState<MapNote | null>(null);
@@ -256,10 +349,18 @@ function NoteDialog({
     return () => controller.abort();
   }, [id]);
 
+  const alternatives = note
+    ? files.filter(
+        (file) =>
+          file.id !== note.primary_source_id &&
+          note.source_references.some(({ source_id }) => source_id === file.id),
+      )
+    : [];
+
   return (
     <dialog
       ref={dialog}
-      className="map-note"
+      className="map-note map-glass"
       aria-labelledby="map-note-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -278,12 +379,88 @@ function NoteDialog({
         <>
           <p className="map-note-text">{note.text}</p>
           <NoteEvidence note={note} />
+          {alternatives.length > 0 && (
+            <section className="map-alternatives" aria-label="Also cited in">
+              <h3>Also cited in</h3>
+              <ul>
+                {alternatives.map(({ id: fileId, label }) => (
+                  <li key={fileId}>
+                    <button type="button" onClick={() => onJump(fileId)}>
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       ) : (
         <p role="status">Loading note…</p>
       )}
     </dialog>
   );
+}
+
+type NearNotes = { brainId: string; sourceId: string; noteIds: string[] };
+const noTitles = new Map<string, string>();
+
+function useSourceTitles(
+  near: NearNotes | null,
+  focused: string | null,
+  source: string | null,
+) {
+  const [cache, setCache] = useState<{
+    key: string;
+    labels: Map<string, string>;
+  }>();
+  const key = focused && source ? focused + ':' + source : '';
+  const labels = cache?.key === key ? cache.labels : noTitles;
+  const noteIds =
+    near?.brainId === focused && near?.sourceId === source
+      ? near.noteIds
+          .filter((id) => !labels.has(id))
+          .slice(0, 32)
+          .join(',')
+      : '';
+
+  useEffect(() => {
+    if (!noteIds || !focused || !source) return;
+    const controller = new AbortController();
+    const ids = noteIds.split(',');
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/map/source-labels', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            brainId: focused,
+            sourceId: source,
+            noteIds: ids,
+          }),
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data: { labels: { noteId: string; label: string }[] } =
+          await response.json();
+        if (controller.signal.aborted) return;
+        setCache((previous) => {
+          const next = new Map(
+            previous?.key === key ? previous.labels : undefined,
+          );
+          for (const id of ids) next.set(id, '');
+          for (const { noteId, label } of data.labels) next.set(noteId, label);
+          return { key, labels: next };
+        });
+      } catch {
+        // Numbered labels remain available even if the request is interrupted.
+      }
+    }, 120);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [focused, source, key, noteIds]);
+  return labels;
 }
 
 export function BrainMap({
@@ -297,10 +474,13 @@ export function BrainMap({
 }) {
   const brains = useMemo(() => groupPoints(points), [points]);
   const [focused, setFocused] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [list, setList] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [intro, setIntro] = useState(true);
+  const [near, setNear] = useState<NearNotes | null>(null);
   const [command, setCommand] = useState<{ action: 'in' | 'out' | 'reset' }>({
     action: 'reset',
   });
@@ -314,76 +494,166 @@ export function BrainMap({
   const matchCount = points.filter(({ note_id }) =>
     matches.has(note_id),
   ).length;
+  const titles = useSourceTitles(near, focused, source);
   const brain = brains.find(({ id }) => id === focused);
-  const selectedBrain =
-    selected &&
-    brains.find((item) =>
-      item.points.some(({ note_id }) => note_id === selected),
-    );
-  const noteNumber = selectedBrain
-    ? selectedBrain.points.findIndex(({ note_id }) => note_id === selected) + 1
+  const file = brain?.sources.find(({ id }) => id === source);
+  const selectedPoint = brain?.points.find(
+    ({ note_id }) => note_id === selected,
+  );
+  const primary = brain?.sources.find(
+    ({ id }) => id === selectedPoint?.primary_source_id,
+  );
+  const noteNumber = primary
+    ? primary.notes.findIndex(({ note_id }) => note_id === selected) + 1
     : null;
   const listMode = list || unavailable;
-  const resetControl = useRef<HTMLButtonElement>(null);
+  const listToggle = useRef<HTMLButtonElement>(null);
+  const crumb = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
+  function focus(id: string | null, sourceId?: string) {
+    setIntro(false);
+    setNear(null);
+    setFocused(id);
+    setSource(sourceId ?? null);
+  }
+
   function openNote(id: string, trigger?: HTMLElement) {
-    returnFocus.current = trigger ?? resetControl.current;
+    returnFocus.current = trigger ?? crumb.current;
     setSelected(id);
   }
 
   function closeNote() {
+    const returnTo = returnFocus.current;
+    returnFocus.current = null;
     setSelected(null);
     requestAnimationFrame(() => {
-      if (returnFocus.current?.isConnected) returnFocus.current.focus();
-      returnFocus.current = null;
+      if (returnTo?.isConnected && !returnTo.hidden) returnTo.focus();
+      else crumb.current?.focus();
     });
   }
 
-  function reset() {
-    setFocused(null);
-    setCommand({ action: 'reset' });
+  function jumpToCitation(id: string) {
+    setSelected(null);
+    returnFocus.current = null;
+    if (brain) focus(brain.id, id);
+    requestAnimationFrame(() => crumb.current?.focus());
+  }
+
+  function consumeIntro() {
+    setIntro(false);
   }
 
   return (
     <div className="map-frame">
-      <header className="map-heading">
-        <div>
+      {points.length > 0 && !unavailable && (
+        <GalaxyScene
+          brains={brains}
+          focused={focused}
+          source={source}
+          selected={selected}
+          matches={matches}
+          reduced={reduced}
+          paused={paused || selected !== null || listMode}
+          showIntro={intro}
+          titles={titles}
+          command={command}
+          onFocus={focus}
+          onNote={openNote}
+          onNear={(brainId, sourceId, noteIds) =>
+            setNear({ brainId, sourceId, noteIds })
+          }
+          onIntro={consumeIntro}
+          onUnavailable={setUnavailable}
+        />
+      )}
+      <header className="map-heading map-glass" data-occlusion>
+        <div className="map-brand">
+          <span>Engram</span>
           <h1>Brain map</h1>
           {demo && <span className="map-demo">Synthetic demo</span>}
         </div>
-        {points.length > 0 && (
+        <nav aria-label="Dashboard navigation">
+          <Link href="/search">Search dashboard</Link>
+          {points.length > 0 && !unavailable && (
+            <button
+              ref={listToggle}
+              type="button"
+              aria-pressed={listMode}
+              onClick={() => {
+                consumeIntro();
+                setList(!list);
+              }}
+            >
+              List view
+            </button>
+          )}
+        </nav>
+      </header>
+      <MapSearch
+        demo={demo}
+        samples={samples}
+        onResult={setSearch}
+        result={search}
+        matches={matchCount}
+      />
+      <div className="map-context map-glass" data-occlusion>
+        <nav
+          ref={crumb}
+          tabIndex={-1}
+          className="map-breadcrumb"
+          aria-label="Map breadcrumb"
+        >
           <button
             type="button"
-            disabled={unavailable}
-            aria-pressed={listMode}
-            onClick={() => setList(!list)}
+            aria-current={!brain ? 'location' : undefined}
+            onClick={() => {
+              focus(null);
+              setCommand({ action: 'reset' });
+            }}
           >
-            List view
+            Galaxy
           </button>
-        )}
-      </header>
-      <div
-        className={
-          'map-stage' + (listMode || !points.length ? ' map-stage-list' : '')
-        }
-      >
-        <MapSearch
-          demo={demo}
-          samples={samples}
-          onResult={setSearch}
-          result={search}
-          matches={matchCount}
-        />
-        <div className="map-status" role="status">
-          {brain ? (
+          {brain && (
             <>
-              <strong>{brain.name}</strong>
-              <span>
-                {brain.points.length}{' '}
-                {brain.points.length === 1 ? 'note' : 'notes'}
-              </span>
+              <span aria-hidden="true">/</span>
+              <button
+                type="button"
+                aria-current={!file ? 'location' : undefined}
+                onClick={() => focus(brain.id)}
+              >
+                {brain.name}
+              </button>
             </>
+          )}
+          {brain && file && (
+            <>
+              <span aria-hidden="true">/</span>
+              <button
+                type="button"
+                aria-current="location"
+                onClick={() => focus(brain.id, file.id)}
+              >
+                {file.label}
+              </button>
+            </>
+          )}
+        </nav>
+        <div className="map-status" role="status">
+          {file ? (
+            <span>
+              {file.notes.length}{' '}
+              {file.notes.length === 1
+                ? 'note placed here'
+                : 'notes placed here'}
+            </span>
+          ) : brain ? (
+            <span>
+              {brain.sources.length}{' '}
+              {brain.sources.length === 1 ? 'source' : 'sources'} ·{' '}
+              {brain.points.length}{' '}
+              {brain.points.length === 1 ? 'note' : 'notes'}
+            </span>
           ) : (
             <>
               <span>
@@ -397,67 +667,92 @@ export function BrainMap({
             </>
           )}
         </div>
-        {unavailable && (
-          <p className="map-fallback" role="status">
-            3D is unavailable on this device. Explore the list below.
-          </p>
-        )}
-        {!points.length ? (
-          <p className="map-empty">No notes have a published layout yet.</p>
-        ) : listMode ? (
-          <MapList
-            brains={brains}
-            focus={focused}
-            matches={matches}
-            onFocus={setFocused}
-            onNote={openNote}
-          />
-        ) : (
-          <GalaxyScene
-            brains={brains}
-            focused={focused}
-            matches={matches}
-            reduced={reduced}
-            paused={paused || selected !== null}
-            command={command}
-            onFocus={setFocused}
-            onNote={openNote}
-            onUnavailable={setUnavailable}
-          />
-        )}
       </div>
+      {!points.length && (
+        <p className="map-empty" role="status">
+          No notes have a published layout yet.
+        </p>
+      )}
+      {listMode && (
+        <MapList
+          brains={brains}
+          focus={focused}
+          source={source}
+          matches={matches}
+          onFocus={focus}
+          onNote={openNote}
+          fallback={unavailable}
+          onClose={
+            unavailable
+              ? undefined
+              : () => {
+                  setList(false);
+                  listToggle.current?.focus();
+                }
+          }
+        />
+      )}
+      {!listMode && file && file.notes.length === 0 && (
+        <section
+          className="map-list map-glass"
+          data-occlusion
+          aria-label="Citing notes"
+        >
+          <header>
+            <h2>{file.label}</h2>
+          </header>
+          <SourceNotes file={file} matches={matches} onNote={openNote} />
+        </section>
+      )}
       {points.length > 0 && !listMode && (
-        <footer className="map-controls" aria-label="Camera controls">
-          <div className="map-zoom">
-            <button
-              type="button"
-              aria-label="Zoom out"
-              onClick={() => setCommand({ action: 'out' })}
-            >
-              −
-            </button>
-            <button
-              type="button"
-              aria-label="Zoom in"
-              onClick={() => setCommand({ action: 'in' })}
-            >
-              +
-            </button>
-          </div>
-          <button ref={resetControl} type="button" onClick={reset}>
+        <footer
+          className="map-controls map-glass"
+          aria-label="Camera controls"
+          data-occlusion
+        >
+          <button
+            type="button"
+            aria-label="Zoom out"
+            onClick={() => {
+              consumeIntro();
+              setCommand({ action: 'out' });
+            }}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            onClick={() => {
+              consumeIntro();
+              setCommand({ action: 'in' });
+            }}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              focus(null);
+              setCommand({ action: 'reset' });
+            }}
+          >
             Reset galaxy
           </button>
           <button
             type="button"
             disabled={reduced}
             aria-pressed={paused}
-            onClick={() => setPaused(!paused)}
+            onClick={() => {
+              consumeIntro();
+              setPaused(!paused);
+            }}
           >
             {reduced
               ? 'Reduced motion'
               : paused
-                ? 'Resume rotation'
-                : 'Pause rotation'}
+                ? 'Resume motion'
+                : 'Pause motion'}
           </button>
         </footer>
       )}
@@ -465,12 +760,12 @@ export function BrainMap({
         <NoteDialog
           key={selected}
           id={selected}
+          files={brain?.sources ?? []}
           title={
-            selectedBrain
-              ? selectedBrain.name + ' · Note ' + noteNumber
-              : 'Memory note'
+            primary ? primary.label + ' · Note ' + noteNumber : 'Memory note'
           }
           onClose={closeNote}
+          onJump={jumpToCitation}
         />
       )}
     </div>

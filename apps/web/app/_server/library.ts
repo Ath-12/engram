@@ -5,11 +5,17 @@ import {
   listBrains,
   getMapNote,
   loadBrainMap,
+  loadMapLabelTexts,
   searchMemory,
 } from '@engram/core';
 import { maxQueryLength, type DashboardResult } from '../search-model';
 import { SearchRequestError } from './search-request';
-import { redactLocalPaths, redactNote } from './redact-local-paths';
+import {
+  mapTitleExcerpt,
+  redactLocalPaths,
+  redactNote,
+  safeMapSourceLabel,
+} from './redact-local-paths';
 
 type Preset = { query: string; vector: number[] };
 const loopbackHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
@@ -166,6 +172,10 @@ export async function loadMapDashboard(host: string | null) {
     points: points.map((point) => ({
       ...point,
       brain_name: redactLocalPaths(point.brain_name),
+      sources: point.sources.map(({ id, label }) => ({
+        id,
+        label: safeMapSourceLabel(label),
+      })),
     })),
     demo: mode === 'demo',
     samples: samples.map(({ query }) => query),
@@ -176,4 +186,18 @@ export async function inspectMapNote(noteId: string, host: string | null) {
   const { pool } = library(host);
   const note = await getMapNote(noteId, { pool });
   return note && redactNote(note);
+}
+
+export async function mapSourceLabels(
+  brainId: string,
+  sourceId: string,
+  noteIds: string[],
+  host: string | null,
+) {
+  const { pool } = library(host);
+  const texts = await loadMapLabelTexts(brainId, sourceId, noteIds, { pool });
+  return texts.map(({ id, text }) => ({
+    noteId: id,
+    label: mapTitleExcerpt(text),
+  }));
 }

@@ -39,6 +39,7 @@ export {
   getBrain,
   listNoteCoordinates,
   loadBrainMap,
+  loadMapLabelTexts,
   getMapNote,
   BrainInputError,
 } from './brains.ts';

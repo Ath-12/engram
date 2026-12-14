@@ -1,11 +1,22 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { redactLocalPaths } from './_server/redact-local-paths';
+import {
+  mapTitleExcerpt,
+  redactLocalPaths,
+  safeMapSourceLabel,
+} from './_server/redact-local-paths';
 import { BrainMap, MapList } from './brain-map';
 import { groupPoints } from './map-model';
+import {
+  createQualityController,
+  galaxyQuality,
+  placeLabel,
+} from './galaxy-quality';
 
 const noteId = '00000000-0000-4000-8000-000000000032';
 const brainId = '00000000-0000-4000-8000-000000000001';
+const sourceId = '00000000-0000-4000-8000-000000000002';
+const otherSource = '00000000-0000-4000-8000-000000000003';
 const points = [
   {
     note_id: noteId,
@@ -14,11 +25,14 @@ const points = [
     x: 1,
     y: -2,
     z: 3,
+    primary_source_id: sourceId,
+    sources: [{ id: sourceId, label: 'Workbook' }],
   },
 ];
 const mocks = vi.hoisted(() => ({
   inspectMapNote: vi.fn(),
   searchDashboard: vi.fn(),
+  mapSourceLabels: vi.fn(),
 }));
 vi.mock('./_server/library', () => mocks);
 
@@ -29,6 +43,7 @@ afterEach(() => {
   vi.resetModules();
   mocks.inspectMapNote.mockReset();
   mocks.searchDashboard.mockReset();
+  mocks.mapSourceLabels.mockReset();
 });
 
 function request(body: BodyInit | null, headers: Record<string, string> = {}) {
@@ -56,6 +71,7 @@ test('map shell and expanded list expose hierarchy and search matches without no
     <MapList
       brains={groupPoints(points)}
       focus={brainId}
+      source={sourceId}
       matches={new Set([noteId])}
       onFocus={vi.fn()}
       onNote={vi.fn()}
@@ -71,11 +87,117 @@ test('map shell and expanded list expose hierarchy and search matches without no
 test('redacts local path forms while retaining a source label and a web link', () => {
   const text = String.raw`See "C:\Private Notes\one.md", \\host\share\two.md, /home/user/three.md and file:///private/four.md https://example.com/reference`;
   expect(redactLocalPaths(text)).toBe(
-    'See [local path], [local path], [local path] and [local path] https://example.com/reference',
+    'See (local file), (local file), (local file) and (local file) https://example.com/reference',
   );
   expect(redactLocalPaths('Marketing / Cold Email')).toBe(
     'Marketing / Cold Email',
   );
+  expect(safeMapSourceLabel(String.raw`C:\Some Folder\summary.md`)).toBe(
+    '(local file)',
+  );
+  expect(
+    mapTitleExcerpt(
+      'Check ' +
+        String.raw`"C:\Some Folder\summary.md"` +
+        '   ' +
+        '🌌'.repeat(70),
+    ),
+  ).toBe('Check (local file) ' + '🌌'.repeat(40) + '…');
+});
+
+test('keeps a single spatial placement and centers each source on all its citing notes', () => {
+  const first = {
+    ...points[0],
+    sources: [...points[0].sources, { id: otherSource, label: 'Workbook' }],
+  };
+  const second = {
+    ...first,
+    note_id: brainId,
+    primary_source_id: otherSource,
+    x: 3,
+    y: 4,
+    z: 9,
+  };
+  const [brain] = groupPoints([first, second]);
+  expect(brain.points).toHaveLength(2);
+  expect(
+    brain.sources.map(({ id, center, notes, additional }) => [
+      id,
+      center,
+      notes[0].note_id,
+      additional[0].note_id,
+    ]),
+  ).toEqual([
+    [sourceId, [2, 1, 6], noteId, brainId],
+    [otherSource, [2, 1, 6], brainId, noteId],
+  ]);
+});
+
+test('places labels around panels and adapts effects without eliminating bloom or nebula detail', () => {
+  const viewport = { left: 0, top: 0, right: 200, bottom: 200 };
+  const panel = { left: 0, top: 0, right: 200, bottom: 108 };
+  expect(placeLabel(100, 103, 40, 25, viewport, [panel])).toEqual({
+    left: 80,
+    top: 113,
+    right: 120,
+    bottom: 138,
+  });
+  expect(placeLabel(100, 103, 40, 25, viewport, [viewport])).toBeNull();
+  const quality = createQualityController(3, 22);
+  for (let index = 0; index < 240; index++) quality.sample(40);
+  expect(quality.tier).toBe(0);
+  expect(galaxyQuality[quality.tier]).toMatchObject({
+    blurTaps: 1,
+    cloudDetail: 1,
+  });
+  for (let index = 0; index < 120; index++) quality.sample(12);
+  expect(quality.tier).toBe(0);
+  for (let index = 0; index < 1000; index++) quality.sample(12);
+  expect(quality.tier).toBe(1);
+});
+
+test('close-up label route rejects cross-origin, oversize, and duplicate ID requests and shares the inspector quota', async () => {
+  vi.stubEnv('ENGRAM_WEB_MODE', 'demo');
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-14T00:00:00Z'));
+  const { POST } = await import('./api/map/source-labels/route');
+  const { POST: detail } = await import('./api/map/note/route');
+  const body = { brainId, sourceId, noteIds: [noteId] };
+  expect(
+    (
+      await POST(
+        request(JSON.stringify(body), { Origin: 'https://example.com' }),
+      )
+    ).status,
+  ).toBe(403);
+  expect((await POST(request(' '.repeat(4097)))).status).toBe(413);
+  expect(
+    (
+      await POST(
+        request(JSON.stringify({ ...body, noteIds: [noteId, noteId] })),
+      )
+    ).status,
+  ).toBe(400);
+  expect(mocks.mapSourceLabels).not.toHaveBeenCalled();
+  mocks.mapSourceLabels.mockResolvedValueOnce([
+    { noteId, label: 'Short note title' },
+  ]);
+  const response = await POST(request(JSON.stringify(body)));
+  expect(response.headers.get('Cache-Control')).toBe('no-store');
+  expect(await response.json()).toEqual({
+    labels: [{ noteId, label: 'Short note title' }],
+  });
+  expect(mocks.mapSourceLabels).toHaveBeenCalledExactlyOnceWith(
+    brainId,
+    sourceId,
+    [noteId],
+    '127.0.0.1',
+  );
+  for (let index = 0; index < 27; index++)
+    expect((await detail(request('{}'))).status).toBe(400);
+  const limited = await POST(request(JSON.stringify(body)));
+  expect(limited.status).toBe(429);
+  expect(limited.headers.get('Retry-After')).toBe('60');
 });
 
 test('note route rejects malformed, oversized, cross-origin and stalled requests before lookup', async () => {
