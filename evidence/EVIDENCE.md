@@ -880,3 +880,18 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Reviewed `ab7d2b7` on [draft PR #34](https://github.com/Ath-12/engram/pull/34).
 - My judgement:
 - Screenshot:
+
+## 2026-12-14 — T20 interactive 3D brain map
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Add the interactive brain map to the Engram dashboard
+- Model / effort: gpt-6.2-sol / high
+- Why: Make it possible to explore published brains spatially and open the evidence behind an individual memory.
+- Codex features used: Plan Mode, workspace editing, Git, the GitHub connector, disposable pgvector, the offline production build, and Playwright Chromium.
+- What was asked: Make the 3D galaxy the landing page, keep search and token proof as a secondary page, and use published note positions. Load note details on selection through core with the same request safeguards as search. Include keyboard and screen-reader navigation, reduced motion, mobile touch, and synthetic desktop and mobile evidence. I described my concept to ChatGPT, and it generated the prototype HTML file that I used as a visual reference.
+- What was produced: The Three.js galaxy, an accessible list, on-demand note evidence, and map search with both token baselines. The repo UI skill records the prototype palette, glow, typography, and motion. Regression tests cover the 4 KiB request limit, five-second body deadline, demo throttling, and fixed public errors. The browser verified highlighting, pinch zoom, note inspection, keyboard focus restoration, path redaction, WebGL fallback, and a changed brain assignment after synthetic dream publication. The split renderer was 134,589 bytes gzip. At 215 synthetic notes, the 95th-percentile frame interval in headless Chromium was 16.7 ms on desktop and 16.8 ms in mobile emulation. [Desktop galaxy](screenshots/2026-12-14_build_t20-desktop-galaxy.png) · [Mobile note inspection](screenshots/2026-12-14_build_t20-mobile-note.png)
+- Verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. The synthetic Chromium run used disposable Postgres.
+- Commits / PR: `feat(web): add the interactive brain map` on `codex/engram-map`.
+- My judgement:
+- Screenshot:

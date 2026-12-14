@@ -18,7 +18,7 @@ import { verifyBrainScopedSearch } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
 import { seedDreamFixture, verifyDreamRunner } from './dream-checks.mts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
-import { verifySearchParity } from './search-parity.mts';
+import { verifySearchParity, verifyWebFixture } from './search-parity.mts';
 
 const image = 'pgvector/pgvector:0.8.7-pg17-bookworm';
 const name = `engram-storage-${randomUUID()}`;
@@ -54,6 +54,7 @@ async function runIsolatedStorageChecks(
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
+    | 'engram_web_fixture'
     | 'engram_dream_fixture',
   verify: (pool: pg.Pool, owner: Client, url: string) => Promise<void>,
 ) {
@@ -689,6 +690,14 @@ try {
     'engram_parity_fixture',
     verifySearchParity,
   );
+  if (process.env.ENGRAM_WEB_E2E === '1') {
+    await runIsolatedStorageChecks(
+      admin,
+      bootstrap,
+      'engram_web_fixture',
+      verifyWebFixture,
+    );
+  }
   app = databaseClient('engram_app');
   await app.connect();
   await verifyRuntime(app);

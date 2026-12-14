@@ -38,6 +38,8 @@ export {
   listBrains,
   getBrain,
   listNoteCoordinates,
+  loadBrainMap,
+  getMapNote,
   BrainInputError,
 } from './brains.ts';
 export { UnknownBrainError } from './search-store.ts';

@@ -1,4 +1,5 @@
 import type { DashboardResult } from './search-model';
+import type { MapNote } from './map-model';
 
 type Citation = DashboardResult['notes'][number]['source_references'][number];
 type Proof = DashboardResult['proof'];
@@ -69,29 +70,57 @@ function Baseline({
   );
 }
 
+export function TokenProof({ proof }: { proof: Proof }) {
+  return (
+    <section aria-labelledby="proof-heading" className="proof">
+      <h2 id="proof-heading">Token proof</h2>
+      <dl>
+        <div>
+          <dt>Returned</dt>
+          <dd>
+            {numbers.format(proof.tokens_returned)} <span>tokens</span>
+          </dd>
+        </div>
+        <Baseline
+          label="Whole-library baseline"
+          baseline={proof.whole_library_baseline}
+        />
+        <Baseline
+          label="Searched-brain baseline"
+          baseline={proof.searched_brain_baseline}
+        />
+      </dl>
+    </section>
+  );
+}
+
+export function NoteEvidence({ note }: { note: MapNote }) {
+  return (
+    <>
+      <Citations citations={note.source_references} />
+      {note.open_contradictions.map((flag) => (
+        <div key={flag.id} className="disagreement">
+          <h3>Open disagreement</h3>
+          {flag.other_claim ? (
+            <>
+              <p>{flag.other_claim.text}</p>
+              {flag.rationale && <p className="rationale">{flag.rationale}</p>}
+              <Citations citations={flag.other_claim.source_references} />
+            </>
+          ) : (
+            <p>Flag {flag.id}</p>
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function SearchResults({ result }: { result: DashboardResult }) {
   const { brain, route, proof, notes } = result;
   return (
     <div className="search-results">
-      <section aria-labelledby="proof-heading" className="proof">
-        <h2 id="proof-heading">Token proof</h2>
-        <dl>
-          <div>
-            <dt>Returned</dt>
-            <dd>
-              {numbers.format(proof.tokens_returned)} <span>tokens</span>
-            </dd>
-          </div>
-          <Baseline
-            label="Whole-library baseline"
-            baseline={proof.whole_library_baseline}
-          />
-          <Baseline
-            label="Searched-brain baseline"
-            baseline={proof.searched_brain_baseline}
-          />
-        </dl>
-      </section>
+      <TokenProof proof={proof} />
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Ranked notes</h2>
         <p className="routing">
@@ -108,25 +137,7 @@ export function SearchResults({ result }: { result: DashboardResult }) {
               <li key={note.id} className="note" value={note.rank}>
                 <p>{note.text}</p>
                 <p className="score">Similarity {note.similarity.toFixed(2)}</p>
-                <Citations citations={note.source_references} />
-                {note.open_contradictions.map((flag) => (
-                  <div key={flag.id} className="disagreement">
-                    <h3>Open disagreement</h3>
-                    {flag.other_claim ? (
-                      <>
-                        <p>{flag.other_claim.text}</p>
-                        {flag.rationale && (
-                          <p className="rationale">{flag.rationale}</p>
-                        )}
-                        <Citations
-                          citations={flag.other_claim.source_references}
-                        />
-                      </>
-                    ) : (
-                      <p>Flag {flag.id}</p>
-                    )}
-                  </div>
-                ))}
+                <NoteEvidence note={note} />
               </li>
             ))}
           </ol>

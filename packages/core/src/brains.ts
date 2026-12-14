@@ -59,6 +59,41 @@ export function listNoteCoordinates({ pool }: { pool: Pool }) {
   });
 }
 
+export function loadBrainMap({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, async (db) => {
+    const { rows } = await db.query<{
+      note_id: string;
+      brain_id: string;
+      brain_name: string;
+      x: number;
+      y: number;
+      z: number;
+    }>(`SELECT p.note_id,p.brain_id,b.name AS brain_name,p.x,p.y,p.z
+        FROM engram.current_note_layout p JOIN engram.brains b ON b.id=p.brain_id
+        ORDER BY p.brain_id,p.note_id`);
+    return rows;
+  });
+}
+
+export function getMapNote(noteId: string, { pool }: { pool: Pool }) {
+  if (!uuid.test(noteId)) throw new BrainInputError('Invalid note ID.');
+  return withBrainRead(pool, async (db) => {
+    const {
+      rows: [note],
+    } = await db.query<{ id: string; text: string }>(
+      `SELECT n.id,n.text FROM engram.memory_notes n WHERE n.id=$1 AND EXISTS (
+        SELECT FROM engram.current_note_layout p WHERE p.note_id=n.id
+      )`,
+      [noteId],
+    );
+    if (!note) return null;
+    const evidence = (await loadResultEvidence(db, [note.id], null)).get(
+      note.id,
+    );
+    return evidence ? { ...note, ...evidence } : null;
+  });
+}
+
 export function listBrains(input: PageInput, { pool }: { pool: Pool }) {
   const scope = 'list';
   const { after, limit } = readPageOptions(scope, input);

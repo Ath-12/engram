@@ -1,45 +1,25 @@
 import { headers } from 'next/headers';
-import { loadDashboard } from './_server/library';
-import { SearchPanel } from './search-panel';
+import { loadMapDashboard } from './_server/library';
+import { BrainMap } from './brain-map';
 
 export default async function Home() {
   const host = (await headers()).get('host');
-  const dashboard = await loadDashboard(host).catch(() => {
-    console.error('Engram web dashboard could not load.');
+  const map = await loadMapDashboard(host).catch(() => {
+    console.error('Engram web map could not load.');
     return null;
   });
   return (
-    <main id="main" className="shell dashboard">
-      <div>
-        <h1>Search your memory</h1>
-        <p className="intro">
-          Find source-linked notes and see how much context they use.
-        </p>
-        <SearchPanel
-          demo={dashboard?.demo ?? process.env.ENGRAM_WEB_MODE !== 'private'}
-          samples={dashboard?.samples ?? []}
-        />
-      </div>
-      <aside className="brains" aria-labelledby="brains-heading">
-        <h2 id="brains-heading">Brains</h2>
-        {!dashboard ? (
-          <p>Brains are temporarily unavailable. Reload to try again.</p>
-        ) : dashboard.brains.length ? (
-          <ul>
-            {dashboard.brains.map((brain) => (
-              <li key={brain.id}>
-                <strong>{brain.name}</strong>
-                <span>
-                  {brain.searchable_note_count}{' '}
-                  {brain.searchable_note_count === 1 ? 'note' : 'notes'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No brains yet.</p>
-        )}
-      </aside>
+    <main id="main" className="map-shell">
+      {map ? (
+        <BrainMap {...map} />
+      ) : (
+        <>
+          <h1>Brain map</h1>
+          <p role="alert">
+            Map coordinates are temporarily unavailable. Reload to try again.
+          </p>
+        </>
+      )}
     </main>
   );
 }

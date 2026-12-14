@@ -2,6 +2,8 @@ import { EmbeddingLengthError } from '@engram/core';
 import { searchDashboard } from '../../_server/library';
 import {
   createSearchLimiter,
+  dashboardResponse as response,
+  rejectCrossOrigin,
   readSearchQuery,
   SearchRequestError,
 } from '../../_server/search-request';
@@ -9,37 +11,30 @@ import {
 export const runtime = 'nodejs';
 const chargeDemoSearch = createSearchLimiter();
 
-function response(body: unknown, status = 200, retryAfter = 0) {
-  return Response.json(body, {
-    status,
-    headers: {
-      'Cache-Control': 'no-store',
-      ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}),
-    },
-  });
-}
-
 export async function POST(request: Request) {
-  const host = request.headers.get('host');
-  const origin = request.headers.get('origin');
-  if (origin && origin !== `http://${host}` && origin !== `https://${host}`) {
-    return response(
-      { message: 'Submit the search from the Engram dashboard.' },
-      403,
-    );
-  }
-  if (process.env.ENGRAM_WEB_MODE !== 'private') {
-    const wait = chargeDemoSearch();
-    if (wait)
-      return response(
-        { message: 'The demo is busy. Try again in a minute.' },
-        429,
-        wait,
-      );
-  }
   try {
+    rejectCrossOrigin(request, 'search');
+    if (process.env.ENGRAM_WEB_MODE !== 'private') {
+      const wait = chargeDemoSearch();
+      if (wait)
+        return response(
+          { message: 'The demo is busy. Try again in a minute.' },
+          429,
+          wait,
+        );
+    }
     const query = await readSearchQuery(request);
-    return response(await searchDashboard(query, host));
+    const result = await searchDashboard(query, request.headers.get('host'));
+    if (new URL(request.url).searchParams.get('view') !== 'map')
+      return response(result);
+    const { brain, route, proof, empty_reason, notes } = result;
+    return response({
+      brain,
+      route,
+      proof,
+      empty_reason,
+      noteIds: notes.map(({ id }) => id),
+    });
   } catch (error) {
     if (error instanceof SearchRequestError)
       return response({ message: error.message }, error.status);
