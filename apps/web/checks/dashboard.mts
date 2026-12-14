@@ -24,7 +24,7 @@ const cache = fileURLToPath(new URL('../../../.cache/', import.meta.url));
 const providerCanary = 'synthetic-web-provider-secret';
 const localCanary = 'synthetic-web-private-db-marker';
 
-async function freePort() {
+export async function freePort() {
   const server = createServer().listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
@@ -34,7 +34,7 @@ async function freePort() {
   return address.port;
 }
 
-async function waitForApp(url: string, assertRunning: () => void) {
+export async function waitForApp(url: string, assertRunning: () => void) {
   for (let attempt = 0; attempt < 60; attempt++) {
     assertRunning();
     const status = await fetch(url, { signal: AbortSignal.timeout(1000) })
@@ -72,6 +72,7 @@ export async function verifyDashboard(
   query: string,
   vector: number[],
   points: number,
+  demoUrl: string,
 ) {
   await mkdir(cache, { recursive: true });
   const directory = await mkdtemp(join(cache, 'web-fixture-'));
@@ -101,7 +102,7 @@ export async function verifyDashboard(
           ...process.env,
           NEXT_TELEMETRY_DISABLED: '1',
           ENGRAM_WEB_MODE: 'demo',
-          ENGRAM_DEMO_DATABASE_URL: url,
+          ENGRAM_DEMO_DATABASE_URL: demoUrl,
           ENGRAM_DEMO_PRESETS_FILE: presetPath,
           DATABASE_URL: localCanary,
           DATABASE_URL_DIRECT: localCanary,

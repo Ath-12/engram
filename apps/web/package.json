@@ -2,6 +2,9 @@
   "name": "@engram/web",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env.local ./node_modules/next/dist/bin/next dev --hostname 127.0.0.1",
     "start": "next start --hostname 127.0.0.1",

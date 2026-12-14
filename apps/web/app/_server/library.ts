@@ -10,6 +10,7 @@ import {
 } from '@engram/core';
 import { maxQueryLength, type DashboardResult } from '../search-model';
 import { SearchRequestError } from './search-request';
+import bundledPresets from './demo-presets.json';
 import {
   mapTitleExcerpt,
   redactLocalPaths,
@@ -29,16 +30,16 @@ function configureLibrary() {
     mode === 'private'
       ? process.env.DATABASE_URL
       : process.env.ENGRAM_DEMO_DATABASE_URL;
-  const url = new URL(connectionString ?? '');
+  const url = URL.parse(connectionString ?? '');
   if (
+    !url ||
     !['postgres:', 'postgresql:'].includes(url.protocol) ||
-    url.username !== 'engram_app'
+    url.username !== (mode === 'private' ? 'engram_app' : 'engram_demo_web') ||
+    (mode === 'demo' && url.pathname !== '/engram_demo')
   ) {
     throw new Error('A pooled runtime connection is required.');
   }
   const presetFile = process.env.ENGRAM_DEMO_PRESETS_FILE;
-  if (mode === 'demo' && !presetFile)
-    throw new Error('Demo presets are required.');
 
   const pool = createIngestPool({ DATABASE_URL: connectionString });
   pool.on('error', () =>
@@ -51,7 +52,9 @@ function configureLibrary() {
     async presets() {
       if (mode === 'private') return [];
       if (presets) return presets;
-      const data: unknown = JSON.parse(await readFile(presetFile!, 'utf8'));
+      const data: unknown = presetFile
+        ? JSON.parse(await readFile(presetFile, 'utf8'))
+        : bundledPresets;
       if (
         !Array.isArray(data) ||
         !data.length ||

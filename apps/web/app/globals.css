@@ -52,6 +52,12 @@ button:disabled {
   border-bottom: 1px solid var(--line);
   background: #fff;
 }
+
+.demo-banner {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 .site-header-inner,
 .shell {
   width: min(100% - 3rem, 72rem);

@@ -951,3 +951,52 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
 - My judgement:
 - Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png)
+
+## 2026-12-14 — T22 public synthetic demo
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Package the signed-out Engram judge demo
+- Model / effort: gpt-6.2-sol / medium
+- Why: Let a judge explore the galaxy, run live preset searches, compare both token baselines, and inspect source citations using a separate synthetic library.
+- Codex features used: Plan Mode, the Engram UI skill, workspace editing, Git, disposable pgvector, the local MiniLM model, official Neon and Vercel documentation, and Playwright Chromium.
+- What was asked: Seed a deterministic synthetic demo through Engram’s pipelines, ship server-only preset vectors, enforce read-only access, document exact Neon and Vercel setup, and verify the production browser flow. Provisioning must be safe to rerun and keep credentials out of output. Commit locally before any push.
+- What was produced: The fixture seed published six named brains, 121 searchable notes from 12 fictional sources, one active merge with two source citations, one open disagreement, and finite map coordinates. Six presets use bundled server-side vectors. The demo login uses read-only transactions and search skips retrieval history. The Vercel runbook specifies `engram_demo`, `engram_demo_owner`, `engram_demo_web`, and the manual ingress rule. The existing migrations cover the schema.
+- Verification: `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The smoke verified rerun-safe seed and role setup, credential-free provisioning output, denied writes, zero retrieval history, application rate limits, source IDs against the fixtures, and the signed-out galaxy, search, token proof, and note citation. The demo build traces excluded the local embedding runtime. All database checks ran against disposable Postgres.
+- Commits / PR: Local Build commit on `codex/engram-demo`, based on `a0d7b97`. Deployment and a public URL check are pending the manual runbook.
+- My judgement:
+- Screenshot:
+
+## 2026-12-14 — T22 public demo review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the public demo isolation and runbook
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the safeguards before a public deployment.
+- Codex features used: GitHub PR lookup, Git inspection, disposable loopback pgvector, PowerShell, production Next.js, and Playwright Chromium.
+- What was asked: Review the draft demo PR against the seed target and fixture allowlist, database permissions, connection fallback, retrieval history, preset search, rate limits, provisioning, runbook, and banners. Push only review evidence.
+- Verdict: Hold deployment for the seed host check and database write privileges.
+- Must fix: `scripts/demo/config.mts:20` validates the URL authority hostname but passes the full URL to `pg`. The installed driver allows query options to override that hostname. `verifyDemoTarget` checks the database name, owner, and login after connecting and cannot distinguish hosts with the same identifiers. The seed and owner CLI should validate the effective destination before connecting.
+- Must fix: `scripts/demo/provision.sql:38` checks relation, database, and schema privileges, but the provisioned web login retained `EXECUTE` on PostgreSQL's large-object creation function in the fresh disposable database. Engram table writes are denied, while the login can still create persistent database objects through PostgreSQL's large-object interface. Include function privileges in the read-only guarantee. [PostgreSQL large-object functions](https://www.postgresql.org/docs/17/lo-funcs.html)
+- Should fix: `apps/web/app/page.tsx:15` omits the synthetic banner when map data is unavailable. The production smoke with a missing demo URL showed the map error without a banner, while `/search` still displayed it.
+- Nit: None.
+- Runbook scope: Replayed bootstrap, `demo:migrate`, `demo:seed`, two `demo:provision` runs, and the reader query in order on a fresh disposable database with the documented database and role names. The local administrator preinstalled pgvector, and the local replay used SQL equivalents of the interactive password prompts. Managed Neon TLS and pooling and the published Vercel rule are unverified. [Neon pgvector setup](https://neon.com/docs/extensions/pgvector) · [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. All database checks used synthetic data and disposable loopback PostgreSQL.
+
+| Acceptance check | Result |
+| --- | --- |
+| Seed target and source allowlist | Literal wrong name and host refused. The effective host check fails review. A synthetic source outside the manifest was rejected without changing the source count. |
+| Fixture privacy | Read all 12 source files and the manifest. The text is fictional and contained no apparent private material. |
+| Reader access, fallback, and history | Engram table writes denied. Large-object creation privilege remains. With the demo URL absent, search returned 503 and made zero connections to the loopback `DATABASE_URL` canary. Retrieval history stayed empty after searches. |
+| Presets and arbitrary input | All six presets returned results. Server code passes only query labels to clients. Browser HTML, search API responses, and static scripts passed the vector canary check. Unlisted input returned 400. |
+| Rate limits | Search, note detail, and source labels returned 429 in the production smoke. Hosted WAF enforcement remains unverified. |
+| Provisioning and runbook | Provisioning reran without changing the password or printing credentials. The local runbook replay read 121 notes. |
+| Banners | Both pages showed the banner with healthy data. The map omitted it on the unavailable-data screen. |
+
+- Commits / PR: Reviewed [`8317bd0`](https://github.com/Ath-12/engram/commit/8317bd0d2160404c4b3c61f7bd329f5b6a346420) on [draft PR #36](https://github.com/Ath-12/engram/pull/36).
+- Fix follow-up (2026-12-15, gpt-6.2-sol / medium): The regression tests first accepted the `host` and `hostaddr` overrides, found the database reader and its search role could create and write synthetic large objects, and found the synthetic banner missing from the map error screen. The connection guard now compares the destination parsed by `pg` before connecting, rejects unapproved connection parameters, and preserves the post-connect database, owner, and login checks. The administrator script revokes large-object function grants in `engram_demo`. Owner provisioning remains idempotent and refuses effective write privileges. The disposable replay confirmed both roles received `42501` for create and write operations after the revocations and the reader still returned 121 notes. The unavailable demo map now renders the banner.
+- Deployment constraint: The revised runbook requires a PostgreSQL superuser for the database-scoped revocations. Standard Neon disallows these revocations, so provisioning fails the read-only check there. Verification used synthetic data and disposable loopback PostgreSQL. [Neon built-in function privileges](https://neon.com/docs/manage/database-access#built-in-function-privileges)
+- Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The production smoke covered the unavailable map, successful preset search, throttling, and zero retrieval history. The demo published six brains and 121 notes from 12 synthetic sources. No managed database or hosted deployment was used.
+- My judgement: I wanted a public demo that cannot expose any of my own notes, so the plan uses a separate synthetic database, fictional fixtures, a read-only login, preset queries with server-held vectors and rate limits. Review found two must-fix problems: the seed's host check could be fooled by connection options, and the read-only login could still create large objects. Both were fixed failing-first, and the banner now stays on the map's error screen. I have not deployed it yet, so Neon TLS, pooling and the Vercel firewall rule are unverified; that is recorded separately once I do it.
+- Screenshot:

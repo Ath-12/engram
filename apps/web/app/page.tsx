@@ -14,6 +14,11 @@ export default async function Home() {
         <BrainMap {...map} />
       ) : (
         <>
+          {process.env.ENGRAM_WEB_MODE !== 'private' && (
+            <p className="demo-banner">
+              Synthetic demo · Read-only sample library
+            </p>
+          )}
           <h1>Brain map</h1>
           <p role="alert">
             Map coordinates are temporarily unavailable. Reload to try again.

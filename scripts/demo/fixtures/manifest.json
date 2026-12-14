@@ -1,0 +1,43 @@
+[
+  {
+    "key": "ceramics",
+    "label": "Ceramic Glazes",
+    "query": "How are ceramic glazes tested in the fictional pottery studio?",
+    "subject": "Mallow Glaze",
+    "duplicate": "Mallow Glaze contains zircon opacifier.",
+    "disagreement": [
+      "Mallow Glaze uses lead-free frit.",
+      "Mallow Glaze does not use lead-free frit."
+    ]
+  },
+  {
+    "key": "orchard",
+    "label": "Orchard Grafting",
+    "query": "How does the fictional orchard graft and train apple trees?",
+    "subject": "Pippin Orchard"
+  },
+  {
+    "key": "sailing",
+    "label": "Sailing Regattas",
+    "query": "How do the fictional sailors start and navigate a sailing regatta?",
+    "subject": "Kestrel Regatta"
+  },
+  {
+    "key": "origami",
+    "label": "Origami Folding",
+    "query": "How does the fictional workshop fold and display an origami crane?",
+    "subject": "Wren Origami"
+  },
+  {
+    "key": "observatory",
+    "label": "Stellar Observing",
+    "query": "How does the fictional observatory prepare its telescope to observe stars?",
+    "subject": "Juniper Observatory"
+  },
+  {
+    "key": "bakery",
+    "label": "Sourdough Baking",
+    "query": "How does the fictional bakery feed sourdough starter and bake bread?",
+    "subject": "Bracken Bakery"
+  }
+]
