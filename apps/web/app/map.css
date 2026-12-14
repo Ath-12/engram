@@ -373,6 +373,10 @@ body:has(.map-shell) .skip-link {
   margin: 0;
   font-size: 1rem;
 }
+.map-note header button {
+  min-width: 5rem;
+  white-space: nowrap;
+}
 .map-list header {
   align-items: center;
   padding-bottom: 0.65rem;

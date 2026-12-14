@@ -915,5 +915,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Fix follow-up (gpt-6.2-sol / medium): All three regressions failed first on `a518482`. Both note endpoints exposed unspaced inline paths, aborting only the renderer chunk removed the list, and a real 404 left the withdrawn source visible. After the fixes, both endpoints passed all ten quoted and bare Windows drive, POSIX, UNC, and file URL cases. The excerpt retained the expected text after redacting before its 60-character cap. Chromium verified that the renderer failure leaves search, list navigation, and note inspection usable. It also verified that a 404 removes the withdrawn source and a surviving note still opens in the same document. `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. Database checks used synthetic data and disposable loopback Postgres.
 - Nit: None.
 - Commits / PR: Reviewed [`321308f`](https://github.com/Ath-12/engram/commit/321308f4160999126d2fd3e170d49b8e050f0c54) on [draft PR #35](https://github.com/Ath-12/engram/pull/35). Verdict is hold for path redaction.
-- My judgement:
+- My judgement: I wanted a 3D galaxy of brains. The first version Codex built was a plain dashboard, so I gave it a prototype I had ChatGPT generate as a visual reference, and Codex rebuilt the landing page as the map with brains, source files and notes. Review found an absolute file path that could leak into a note excerpt, a list view that disappeared if the renderer failed to load, and a stale source that stayed after a note was withdrawn. All three were fixed failing-first. I then ran the map against my real library on my own machine: it opens real notes with their transcript and passage, and it looks the way I imagined. A Close button wrapped onto two lines and was fixed. The 3D labels and links are still plain and could be polished later.
 - Screenshot:
+
+## 2026-12-14 — T20 real-library map test
+
+- Date: 2026-12-14
+- Stage: Test
+- Title: Inspect real notes in the private map
+- Model / effort: gpt-6.2-sol / low for evidence recording and browser coverage. Atharva ran the real-library test.
+- Why: Verify that the map opens real notes with their supporting evidence.
+- Codex features used: Evidence editing and Playwright Chromium.
+- What was asked: Record Atharva's private-mode test and verify the Close button at desktop and mobile widths.
+- What was produced: Atharva reported running the map locally in private mode against his real library of 6 brains and 215 notes. Clicking a source and then a note opened the real note text, its transcript source, and its passage location. The only console warning or error he reported was the pg `sslmode` warning. The inspector now gives Close a minimum width and keeps its label on one line. The Chromium check covers both desktop and mobile widths using synthetic data.
+- Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
+- My judgement:
+- Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png)

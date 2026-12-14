@@ -433,6 +433,9 @@ export async function verifyMap(
     );
     assert.ok(!JSON.stringify(body).includes(pathCanary));
     const dialog = desktop.getByRole('dialog');
+    const desktopClose = dialog.getByRole('button', { name: 'Close note' });
+    await expect(desktopClose).toHaveCSS('white-space', 'nowrap');
+    await expect(desktopClose).toHaveCSS('min-width', '80px');
     await expect(dialog).toContainText(scaleNoteText);
     await expect(dialog).toContainText('(local file)');
     await expect(
@@ -527,7 +530,10 @@ export async function verifyMap(
         .first()
         .tap({ timeout: 5000 });
       await expect(mobile.getByRole('dialog')).toBeVisible();
-      await mobile.getByRole('button', { name: 'Close note' }).tap();
+      const mobileClose = mobile.getByRole('button', { name: 'Close note' });
+      await expect(mobileClose).toHaveCSS('white-space', 'nowrap');
+      await expect(mobileClose).toHaveCSS('min-width', '80px');
+      await mobileClose.tap();
       await mobile.getByRole('button', { name: 'List view' }).tap();
       await mobileList
         .getByRole('button', { name: 'Note 1', exact: true })
