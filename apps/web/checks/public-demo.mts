@@ -12,6 +12,61 @@ type Points = Awaited<ReturnType<typeof loadBrainMap>>;
 type Preset = { query: string; vector: number[] };
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
+const next = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
+const banner = 'Synthetic demo · Read-only sample library';
+
+function start(args: string[], env: NodeJS.ProcessEnv) {
+  const processHandle = spawn(process.execPath, [next, ...args], {
+    cwd: appRoot,
+    env,
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  processHandle.stdout.on('data', (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  processHandle.stderr.on('data', (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  const done = once(processHandle, 'close');
+  return { processHandle, done, output: () => output };
+}
+
+export async function verifyUnavailableDemoMap() {
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const server = start(
+    ['start', '--hostname', '127.0.0.1', '--port', String(port)],
+    {
+      ...process.env,
+      ENGRAM_WEB_MODE: 'demo',
+      ENGRAM_DEMO_DATABASE_URL: '',
+      DATABASE_URL: '',
+      DATABASE_URL_DIRECT: '',
+      NEXT_TELEMETRY_DISABLED: '1',
+    },
+  );
+  try {
+    await waitForApp(base, () =>
+      assert.equal(server.processHandle.exitCode, null),
+    );
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(base);
+      await expect(page.getByRole('main').getByRole('alert')).toContainText(
+        'Map coordinates are temporarily unavailable',
+      );
+      await expect(page.getByText(banner)).toBeVisible();
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.processHandle.kill();
+    await server.done;
+  }
+}
 
 export async function verifyPublicDemo(
   url: string,
@@ -21,7 +76,6 @@ export async function verifyPublicDemo(
 ) {
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
-  const next = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
   const env = {
     ...process.env,
     ENGRAM_WEB_MODE: 'demo',
@@ -41,24 +95,7 @@ export async function verifyPublicDemo(
       'Demo exposed a credential or vector.',
     );
   }
-  function start(args: string[]) {
-    const processHandle = spawn(process.execPath, [next, ...args], {
-      cwd: appRoot,
-      env,
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let output = '';
-    processHandle.stdout.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
-    });
-    processHandle.stderr.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
-    });
-    const done = once(processHandle, 'close');
-    return { processHandle, done, output: () => output };
-  }
-  const build = start(['build']);
+  const build = start(['build'], env);
   const [code] = await build.done;
   assertServerOnly(build.output());
   assert.equal(code, 0, build.output());
@@ -78,13 +115,12 @@ export async function verifyPublicDemo(
       'A hosted demo trace includes the local embedding runtime.',
     );
   }
-  const server = start([
-    'start',
-    '--hostname',
-    '127.0.0.1',
-    '--port',
-    String(port),
-  ]);
+  await verifyUnavailableDemoMap();
+
+  const server = start(
+    ['start', '--hostname', '127.0.0.1', '--port', String(port)],
+    env,
+  );
   try {
     await waitForApp(base, () =>
       assert.equal(server.processHandle.exitCode, null),
@@ -96,7 +132,6 @@ export async function verifyPublicDemo(
       const page = await browser.newPage({
         viewport: { width: 1360, height: 960 },
       });
-      const banner = 'Synthetic demo · Read-only sample library';
       await page.goto(base);
       await expect(page.getByText(banner)).toBeVisible();
       await expect(

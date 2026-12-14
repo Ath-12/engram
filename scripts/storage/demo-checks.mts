@@ -90,6 +90,31 @@ export async function verifyDemoFixture(
       ENGRAM_DEMO_SEED_DATABASE_URL: connection('engram_app', 'engram_fixture'),
     };
     await assert.rejects(seedDemo(rejected), /dedicated demo database/);
+    const restrictLargeObjects = await readFile(
+      new URL('../../db/demo-large-objects.sql', import.meta.url),
+      'utf8',
+    );
+    await assert.rejects(
+      admin.query(restrictLargeObjects),
+      /dedicated demo database/,
+    );
+    await assert.rejects(
+      owner.query(restrictLargeObjects),
+      /Expected a superuser/,
+    );
+    const largeObjectFailure = {
+      status: 1,
+      output:
+        'Demo provisioning requires the administrator to revoke large-object write privileges. See the demo runbook.\n',
+    };
+    assert.deepEqual(provision(), largeObjectFailure);
+    const {
+      rows: [{ absent }],
+    } = await admin.query<{ absent: boolean }>(
+      "SELECT to_regrole('engram_demo_web') IS NULL AS absent",
+    );
+    assert.ok(absent, 'Failed provisioning left a demo login behind.');
+    await extensionAdmin.query(restrictLargeObjects);
     assert.deepEqual(provision(), {
       status: 0,
       output: 'Demo reader provisioned.\n',
@@ -103,6 +128,12 @@ export async function verifyDemoFixture(
         )
       ).rows[0].rolpassword;
     const before = await verifier();
+    await extensionAdmin.query(
+      'GRANT EXECUTE ON FUNCTION pg_catalog.lo_create(oid) TO engram_demo_web, engram_search',
+    );
+    assert.deepEqual(provision(), largeObjectFailure);
+    await extensionAdmin.query(restrictLargeObjects);
+    await extensionAdmin.query(restrictLargeObjects);
     assert.equal(provision().status, 0);
     assert.ok(
       before && before === (await verifier()),
@@ -121,6 +152,40 @@ export async function verifyDemoFixture(
     }
 
     await reader.connect();
+    const {
+      rows: [{ oid }],
+    } = await extensionAdmin.query<{ oid: number }>(
+      "SELECT pg_catalog.lo_from_bytea(0, '\\x01'::bytea) AS oid",
+    );
+    try {
+      await extensionAdmin.query(
+        `GRANT SELECT, UPDATE ON LARGE OBJECT ${oid} TO engram_demo_web, engram_search`,
+      );
+      for (const role of ['engram_demo_web', 'engram_search']) {
+        for (const [sql, parameters, operation] of [
+          ['SELECT pg_catalog.lo_create(0)', [], /function lo_create/],
+          [
+            "SELECT pg_catalog.lo_put($1, 0, '\\x02'::bytea)",
+            [oid],
+            /function lo_put/,
+          ],
+        ] as const) {
+          await reader.query('BEGIN');
+          try {
+            if (role === 'engram_search')
+              await reader.query('SET LOCAL ROLE engram_search');
+            await assert.rejects(reader.query(sql, [...parameters]), {
+              code: '42501',
+              message: operation,
+            });
+          } finally {
+            await reader.query('ROLLBACK');
+          }
+        }
+      }
+    } finally {
+      await extensionAdmin.query('SELECT pg_catalog.lo_unlink($1)', [oid]);
+    }
     await assert.rejects(
       reader.query('DELETE FROM engram.memory_notes WHERE false'),
       { code: '42501' },

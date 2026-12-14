@@ -20,10 +20,14 @@ try {
     }
   });
 } catch (error) {
+  const largeObjectGrantsRemain =
+    error instanceof Error && 'code' in error && error.code === 'P2001';
   console.error(
-    error instanceof DemoError
-      ? error.message
-      : 'Demo owner operation failed. Check the dedicated database, permissions and migration state.',
+    largeObjectGrantsRemain
+      ? 'Demo provisioning requires the administrator to revoke large-object write privileges. See the demo runbook.'
+      : error instanceof DemoError
+        ? error.message
+        : 'Demo owner operation failed. Check the dedicated database, permissions and migration state.',
   );
   process.exitCode = 1;
 }

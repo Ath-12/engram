@@ -29,6 +29,20 @@ BEGIN
     GRANT engram_search TO engram_demo_web WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
     REVOKE INSERT ON engram.retrieval_logs, engram.retrieval_log_items FROM engram_search;
 
+    -- The administrator runs db/demo-large-objects.sql before provisioning.
+    IF EXISTS (
+        SELECT FROM pg_proc p
+        CROSS JOIN (VALUES ('engram_demo_web'), ('engram_search')) AS roles(role_name)
+        WHERE p.pronamespace = 'pg_catalog'::regnamespace
+          AND p.proname IN ('lo_create', 'lo_creat', 'lo_from_bytea', 'lo_put', 'lowrite',
+                            'lo_unlink', 'lo_import', 'lo_export', 'lo_open',
+                            'lo_truncate', 'lo_truncate64')
+          AND has_function_privilege(roles.role_name, p.oid, 'EXECUTE')
+    ) THEN
+        RAISE EXCEPTION 'The demo login can execute large-object write functions'
+            USING ERRCODE = 'P2001';
+    END IF;
+
     IF EXISTS (
         SELECT FROM pg_class c
         JOIN pg_namespace n ON n.oid = c.relnamespace

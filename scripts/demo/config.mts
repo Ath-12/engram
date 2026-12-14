@@ -5,6 +5,10 @@ export const demoOwner = 'engram_demo_owner';
 
 export class DemoError extends Error {}
 
+const demoTargetError =
+  'Set the dedicated demo database URL, role and exact expected host.';
+const demoConnectionParameters = new Set(['sslmode', 'channel_binding']);
+
 export function demoConnection(
   env: NodeJS.ProcessEnv,
   key: 'ENGRAM_DEMO_OWNER_DATABASE_URL' | 'ENGRAM_DEMO_SEED_DATABASE_URL',
@@ -17,13 +21,40 @@ export function demoConnection(
     url.pathname !== '/' + demoDatabase ||
     url.username !== user ||
     !env.ENGRAM_DEMO_EXPECT_HOST ||
-    url.hostname !== env.ENGRAM_DEMO_EXPECT_HOST
+    url.hostname !== env.ENGRAM_DEMO_EXPECT_HOST ||
+    process.env.PGOPTIONS
   ) {
-    throw new DemoError(
-      'Set the dedicated demo database URL, role and exact expected host.',
-    );
+    throw new DemoError(demoTargetError);
   }
-  return url.href;
+
+  const parameters = [...url.searchParams.keys()];
+  const sslMode = url.searchParams.get('sslmode');
+  if (
+    parameters.some((name) => !demoConnectionParameters.has(name)) ||
+    new Set(parameters).size !== parameters.length ||
+    (sslMode !== null && sslMode !== 'require' && sslMode !== 'verify-full')
+  ) {
+    throw new DemoError(demoTargetError);
+  }
+
+  const connectionString = url.href;
+  const expectedHost = env.ENGRAM_DEMO_EXPECT_HOST.replace(/^\[(.*)\]$/u, '$1');
+  let client: Client;
+  try {
+    // Constructing a client uses pg's actual connection parser without opening a socket.
+    client = new pg.Client({ connectionString });
+  } catch {
+    throw new DemoError(demoTargetError);
+  }
+  if (
+    client.host !== expectedHost ||
+    client.port !== Number(url.port || 5432) ||
+    client.database !== demoDatabase ||
+    client.user !== user
+  ) {
+    throw new DemoError(demoTargetError);
+  }
+  return connectionString;
 }
 
 export async function verifyDemoTarget(
