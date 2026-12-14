@@ -23,8 +23,10 @@ export async function verifyDemoFixture(
   const env = {
     ...process.env,
     ENGRAM_DEMO_EXPECT_HOST: '127.0.0.1',
+    ENGRAM_DEMO_MANAGED_HOST: '',
     ENGRAM_DEMO_OWNER_DATABASE_URL: ownerUrl,
     ENGRAM_DEMO_SEED_DATABASE_URL: connection('engram_app'),
+    PGOPTIONS: '',
   };
   const provision = (override: NodeJS.ProcessEnv = {}) => {
     const result = spawnSync(
@@ -50,10 +52,9 @@ export async function verifyDemoFixture(
     );
     return { status: result.status, output };
   };
-  assert.equal(
-    provision({ ENGRAM_DEMO_EXPECT_HOST: 'wrong.invalid' }).status,
-    1,
-  );
+  const managed = { ENGRAM_DEMO_MANAGED_HOST: '1' };
+  const provisionManaged = (override: NodeJS.ProcessEnv = {}) =>
+    provision({ ...managed, ...override });
 
   await admin.query(
     `CREATE ROLE engram_demo_owner LOGIN CREATEROLE PASSWORD '${password}'`,
@@ -80,10 +81,6 @@ export async function verifyDemoFixture(
     await owner.connect();
     await owner.query(bootstrap);
     await applyMigrations(owner);
-    const first = await seedDemo(env);
-    assert.deepEqual(await seedDemo(env), first);
-    assert.equal(first.brains, 6);
-    assert.equal(first.sources, 12);
 
     const rejected = {
       ...env,
@@ -108,12 +105,154 @@ export async function verifyDemoFixture(
         'Demo provisioning requires the administrator to revoke large-object write privileges. See the demo runbook.\n',
     };
     assert.deepEqual(provision(), largeObjectFailure);
+    assert.deepEqual(
+      provision({ ENGRAM_DEMO_MANAGED_HOST: '0' }),
+      largeObjectFailure,
+    );
     const {
       rows: [{ absent }],
     } = await admin.query<{ absent: boolean }>(
       "SELECT to_regrole('engram_demo_web') IS NULL AS absent",
     );
     assert.ok(absent, 'Failed provisioning left a demo login behind.');
+
+    const managedResult = provisionManaged();
+    assert.equal(managedResult.status, 0, managedResult.output);
+    assert.match(managedResult.output, /Demo reader provisioned\./);
+    assert.equal(
+      managedResult.output
+        .split('\n')
+        .filter((line) => line.startsWith('Warning:')).length,
+      1,
+    );
+    assert.match(managedResult.output, /large-object.*not revoked/);
+    const {
+      rows: [managedGrants],
+    } = await owner.query(`SELECT
+      has_function_privilege('engram_demo_web', 'pg_catalog.lo_create(oid)', 'EXECUTE') AS large_objects,
+      has_table_privilege('engram_search', 'engram.retrieval_logs', 'INSERT') AS log_writes`);
+    assert.deepEqual(managedGrants, { large_objects: true, log_writes: false });
+    assert.deepEqual(provision(), largeObjectFailure);
+    await extensionAdmin.query(
+      "ALTER DATABASE engram_demo SET engram.demo_managed_host = 'on'",
+    );
+    try {
+      assert.deepEqual(provision(), largeObjectFailure);
+    } finally {
+      await extensionAdmin.query(
+        'ALTER DATABASE engram_demo RESET engram.demo_managed_host',
+      );
+    }
+
+    const badConnections = [
+      { ENGRAM_DEMO_EXPECT_HOST: 'wrong.invalid' },
+      {
+        ENGRAM_DEMO_OWNER_DATABASE_URL: connection(
+          'engram_demo_owner',
+          'engram_fixture',
+        ),
+      },
+      { ENGRAM_DEMO_OWNER_DATABASE_URL: connection('engram_app') },
+      { ENGRAM_DEMO_OWNER_DATABASE_URL: ownerUrl + '?host=wrong.invalid' },
+      {
+        ENGRAM_DEMO_OWNER_DATABASE_URL:
+          ownerUrl + '?options=-c%20role%3Dpostgres',
+      },
+      { ENGRAM_DEMO_OWNER_DATABASE_URL: '', DATABASE_URL: ownerUrl },
+      { PGOPTIONS: '-c role=postgres' },
+    ];
+    for (const override of badConnections) {
+      const result = provisionManaged(override);
+      assert.equal(result.status, 1);
+      assert.match(result.output, /Set the dedicated demo database URL/);
+    }
+
+    const rejectedChanges = [
+      [
+        'ALTER DATABASE engram_demo OWNER TO postgres',
+        'ALTER DATABASE engram_demo OWNER TO engram_demo_owner',
+      ],
+      [
+        'ALTER ROLE engram_demo_web CREATEROLE',
+        'ALTER ROLE engram_demo_web NOCREATEROLE',
+      ],
+      [
+        'ALTER ROLE engram_demo_web NOLOGIN',
+        'ALTER ROLE engram_demo_web LOGIN',
+      ],
+      [
+        'GRANT engram_dream TO engram_demo_web',
+        'REVOKE engram_dream FROM engram_demo_web',
+      ],
+      [
+        'CREATE TABLE public.managed_owner_check (id int); ALTER TABLE public.managed_owner_check OWNER TO engram_demo_web',
+        'DROP TABLE public.managed_owner_check',
+      ],
+      [
+        'GRANT UPDATE (text) ON engram.memory_notes TO engram_demo_web',
+        'REVOKE UPDATE (text) ON engram.memory_notes FROM engram_demo_web',
+      ],
+      [
+        'GRANT DELETE ON engram.memory_notes TO engram_search',
+        'REVOKE DELETE ON engram.memory_notes FROM engram_search',
+      ],
+      [
+        'GRANT TEMP ON DATABASE engram_demo TO engram_demo_web',
+        'REVOKE TEMP ON DATABASE engram_demo FROM engram_demo_web',
+      ],
+      [
+        'GRANT CREATE ON SCHEMA public TO engram_search',
+        'REVOKE CREATE ON SCHEMA public FROM engram_search',
+      ],
+    ];
+    for (const [change, undo] of rejectedChanges) {
+      await extensionAdmin.query(change);
+      try {
+        assert.equal(provisionManaged().status, 1, change);
+      } finally {
+        await extensionAdmin.query(undo);
+      }
+    }
+    await extensionAdmin.query(
+      'ALTER ROLE engram_demo_web IN DATABASE engram_demo SET default_transaction_read_only = off',
+    );
+    try {
+      const overridden = provisionManaged();
+      assert.equal(overridden.status, 1);
+      assert.match(
+        overridden.output,
+        /could not verify the demo reader read-only default/,
+      );
+    } finally {
+      await extensionAdmin.query(
+        'ALTER ROLE engram_demo_web IN DATABASE engram_demo RESET default_transaction_read_only',
+      );
+    }
+    await admin.query(`ALTER ROLE engram_demo_web PASSWORD '${password}'`);
+    assert.deepEqual(provisionManaged(), managedResult);
+    const managedReader = new pg.Client({
+      connectionString: connection('engram_demo_web'),
+    });
+    try {
+      await managedReader.connect();
+      assert.deepEqual(
+        (await managedReader.query('SHOW default_transaction_read_only')).rows,
+        [{ default_transaction_read_only: 'on' }],
+      );
+      await managedReader.query('BEGIN');
+      await managedReader.query('SET LOCAL ROLE engram_search');
+      assert.deepEqual(
+        (await managedReader.query('SHOW transaction_read_only')).rows,
+        [{ transaction_read_only: 'on' }],
+      );
+      await managedReader.query('ROLLBACK');
+    } finally {
+      await managedReader.end();
+    }
+    // Restore the fresh strict-mode defaults for the checks below.
+    await admin.query(
+      'ALTER ROLE engram_demo_web RESET default_transaction_read_only',
+    );
     await extensionAdmin.query(restrictLargeObjects);
     assert.deepEqual(provision(), {
       status: 0,
@@ -201,6 +340,10 @@ export async function verifyDemoFixture(
       await reader.query('ROLLBACK');
     }
 
+    const first = await seedDemo(env);
+    assert.deepEqual(await seedDemo(env), first);
+    assert.equal(first.brains, 6);
+    assert.equal(first.sources, 12);
     const { rows } = await owner.query<{ id: string; source_key: string }>(
       'SELECT id, source_key FROM engram.sources',
     );

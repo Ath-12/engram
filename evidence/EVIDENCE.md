@@ -1000,3 +1000,19 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The production smoke covered the unavailable map, successful preset search, throttling, and zero retrieval history. The demo published six brains and 121 notes from 12 synthetic sources. No managed database or hosted deployment was used.
 - My judgement: I wanted a public demo that cannot expose any of my own notes, so the plan uses a separate synthetic database, fictional fixtures, a read-only login, preset queries with server-held vectors and rate limits. Review found two must-fix problems: the seed's host check could be fooled by connection options, and the read-only login could still create large objects. Both were fixed failing-first, and the banner now stays on the map's error screen. I have not deployed it yet, so Neon TLS, pooling and the Vercel firewall rule are unverified; that is recorded separately once I do it.
 - Screenshot:
+
+## 2026-12-15 — Managed-host public demo provisioning
+
+- Date: 2026-12-15
+- Stage: Build
+- Title: Add explicit managed-host mode to public demo provisioning
+- Model / effort: gpt-6.2-sol / medium
+- Why: Standard Neon administrators cannot revoke the built-in large-object grants. The isolated Free plan demo is synthetic and can be reseeded if storage is exhausted.
+- Codex features used: Source inspection, failing-first tests in disposable loopback PostgreSQL 17 with pgvector, local lint and tests, Git, and GitHub pull request and CI tools.
+- What was asked: Add an explicit opt-in, preserve the existing isolation checks, set and verify the reader's role-level read-only default, document the Neon runbook and accepted risk, and publish a draft PR.
+- What was produced: `ENGRAM_DEMO_MANAGED_HOST=1` for `pnpm demo:provision`, a single warning about the remaining grants, a catalog check that rejects a conflicting database-specific reader override, the managed-host runbook, and a decision entry. Existing demo data came from the checked-in fictional fixtures.
+- Failing-first evidence: With large-object grants still present, strict provisioning refused the non-superuser fixture and left no reader role behind. Before the implementation, the explicit opt-in also exited with the large-object revocation error, failing the new success assertion.
+- Verification: `pnpm lint`, `pnpm test`, and the focused public demo storage fixture passed. Managed provisioning succeeded and warned once while large-object grants remained. A fresh reader login and its search transaction were read-only by default. Invalid connections, owner and reader roles, unsafe grants, and a conflicting reader override were refused. Strict provisioning still required the revocations. The signed-out production build and browser smoke served 121 searchable notes from 12 fictional sources. Neon TLS and managed-host behavior on Neon were outside this local verification.
+- Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/demo-managed-host) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fdemo-managed-host)
+- My judgement:
+- Screenshot:
