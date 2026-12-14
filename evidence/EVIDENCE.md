@@ -532,10 +532,11 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Review main through #24, use #25 only as context and record prioritized findings without changing implementation or tests.
 - What was produced: [Review and coverage](../docs/REVIEW-2026-12-12.md) with reproduced false merges, provider call counts, evaluation counterexamples and release follow-ups.
 - Commits / PR: [Review branch against main](https://github.com/Ath-12/engram/compare/4f8c2bb...codex/project-review) · Whole-project review (Astra 6.3 High)
+- Resolution follow-up (gpt-6.2-sol / low): [Resolution status](../docs/REVIEW-2026-12-12.md#resolution-status) records all 17 findings against merged changes through PR #35, including the three intentionally deferred follow-ups.
 
 **Reviewed.** Main at `4f8c2bb`. Targeted source and documentation review of AGENTS, handover, architecture, decisions, backlog, data, problem, all three ADRs, READMEs, environment example, package and workspace configuration, CI, bootstrap and migrations 0001–0012, core, MCP, dream, scripts, eval, web entry point, evidence and screenshot inventory. Checked descriptions and inline thread listings for merged PRs #1–24 (zero inline threads returned), commit messages and trailers, and open #25 for context only. Ran local synthetic merge and scoring probes plus the ignore check.
 
 **Not reviewed yet or not exercised.** No exhaustive line-by-line audit, historical blob or screenshot pixel review, independent model-session verification, vulnerability testing, disposable Postgres replay, full test suites, hosted quota measurements, deployed visitor session or model cutover. No private corpus, live providers or Neon access. SQL and integration-test findings rely on committed source and assertions.
 
-- My judgement:
+- My judgement: I asked for a whole-project review by Astra 6.3 High before spending my free quota reset, so I could spend it on the highest-value fixes. It found two must-fix problems (merges that ignored scope, and runaway provider calls) and twelve should-fix items. Most of them are fixed in later pull requests, with failing tests first. Three polish items are deferred on purpose.
 - Screenshot:
