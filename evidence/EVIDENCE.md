@@ -966,3 +966,34 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: Local Build commit on `codex/engram-demo`, based on `a0d7b97`. Deployment and a public URL check are pending the manual runbook.
 - My judgement:
 - Screenshot:
+
+## 2026-12-14 — T22 public demo review
+
+- Date: 2026-12-14
+- Stage: Review
+- Title: Review the public demo isolation and runbook
+- Model / effort: gpt-6.2-sol / medium
+- Why: Verify the safeguards before a public deployment.
+- Codex features used: GitHub PR lookup, Git inspection, disposable loopback pgvector, PowerShell, production Next.js, and Playwright Chromium.
+- What was asked: Review the draft demo PR against the seed target and fixture allowlist, database permissions, connection fallback, retrieval history, preset search, rate limits, provisioning, runbook, and banners. Push only review evidence.
+- Verdict: Hold deployment for the seed host check and database write privileges.
+- Must fix: `scripts/demo/config.mts:20` validates the URL authority hostname but passes the full URL to `pg`. The installed driver allows query options to override that hostname. `verifyDemoTarget` checks the database name, owner, and login after connecting and cannot distinguish hosts with the same identifiers. The seed and owner CLI should validate the effective destination before connecting.
+- Must fix: `scripts/demo/provision.sql:38` checks relation, database, and schema privileges, but the provisioned web login retained `EXECUTE` on PostgreSQL's large-object creation function in the fresh disposable database. Engram table writes are denied, while the login can still create persistent database objects through PostgreSQL's large-object interface. Include function privileges in the read-only guarantee. [PostgreSQL large-object functions](https://www.postgresql.org/docs/17/lo-funcs.html)
+- Should fix: `apps/web/app/page.tsx:15` omits the synthetic banner when map data is unavailable. The production smoke with a missing demo URL showed the map error without a banner, while `/search` still displayed it.
+- Nit: None.
+- Runbook scope: Replayed bootstrap, `demo:migrate`, `demo:seed`, two `demo:provision` runs, and the reader query in order on a fresh disposable database with the documented database and role names. The local administrator preinstalled pgvector, and the local replay used SQL equivalents of the interactive password prompts. Managed Neon TLS and pooling and the published Vercel rule are unverified. [Neon pgvector setup](https://neon.com/docs/extensions/pgvector) · [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. All database checks used synthetic data and disposable loopback PostgreSQL.
+
+| Acceptance check | Result |
+| --- | --- |
+| Seed target and source allowlist | Literal wrong name and host refused. The effective host check fails review. A synthetic source outside the manifest was rejected without changing the source count. |
+| Fixture privacy | Read all 12 source files and the manifest. The text is fictional and contained no apparent private material. |
+| Reader access, fallback, and history | Engram table writes denied. Large-object creation privilege remains. With the demo URL absent, search returned 503 and made zero connections to the loopback `DATABASE_URL` canary. Retrieval history stayed empty after searches. |
+| Presets and arbitrary input | All six presets returned results. Server code passes only query labels to clients. Browser HTML, search API responses, and static scripts passed the vector canary check. Unlisted input returned 400. |
+| Rate limits | Search, note detail, and source labels returned 429 in the production smoke. Hosted WAF enforcement remains unverified. |
+| Provisioning and runbook | Provisioning reran without changing the password or printing credentials. The local runbook replay read 121 notes. |
+| Banners | Both pages showed the banner with healthy data. The map omitted it on the unavailable-data screen. |
+
+- Commits / PR: Reviewed [`8317bd0`](https://github.com/Ath-12/engram/commit/8317bd0d2160404c4b3c61f7bd329f5b6a346420) on [draft PR #36](https://github.com/Ath-12/engram/pull/36).
+- My judgement:
+- Screenshot:
