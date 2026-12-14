@@ -594,7 +594,11 @@ export function BrainMap({
         <div className="map-brand">
           <span>Engram</span>
           <h1>Brain map</h1>
-          {demo && <span className="map-demo">Synthetic demo</span>}
+          {demo && (
+            <span className="map-demo">
+              Synthetic demo · Read-only sample library
+            </span>
+          )}
         </div>
         <nav aria-label="Dashboard navigation">
           <Link href="/search">Search dashboard</Link>

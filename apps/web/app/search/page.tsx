@@ -11,6 +11,11 @@ export default async function Home() {
   return (
     <main id="main" className="shell dashboard">
       <div>
+        {(dashboard?.demo ?? process.env.ENGRAM_WEB_MODE !== 'private') && (
+          <p className="demo-banner">
+            Synthetic demo · Read-only sample library
+          </p>
+        )}
         <h1>Search your memory</h1>
         <p className="intro">
           Find source-linked notes and see how much context they use.

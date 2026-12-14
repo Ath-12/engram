@@ -54,7 +54,7 @@ async function runIsolatedStorageChecks(
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
-    | 'engram_web_fixture'
+    | 'engram_demo'
     | 'engram_dream_fixture',
   verify: (pool: pg.Pool, owner: Client, url: string) => Promise<void>,
 ) {
@@ -691,12 +691,36 @@ try {
     verifySearchParity,
   );
   if (process.env.ENGRAM_WEB_E2E === '1') {
-    await runIsolatedStorageChecks(
-      admin,
-      bootstrap,
-      'engram_web_fixture',
-      verifyWebFixture,
-    );
+    try {
+      await runIsolatedStorageChecks(
+        admin,
+        bootstrap,
+        'engram_demo',
+        async (pool, fixtureOwner, url) => {
+          const reader = new URL(url);
+          reader.username = 'engram_demo_web';
+          await admin!.query(
+            `CREATE ROLE engram_demo_web LOGIN NOINHERIT PASSWORD '${password}'`,
+          );
+          try {
+            await admin!.query(
+              'GRANT engram_search TO engram_demo_web WITH INHERIT FALSE, SET TRUE',
+            );
+            await admin!.query(
+              'GRANT CONNECT ON DATABASE engram_demo TO engram_demo_web',
+            );
+            await verifyWebFixture(pool, fixtureOwner, url, reader.href);
+          } finally {
+            await admin!.query(
+              'REVOKE CONNECT ON DATABASE engram_demo FROM engram_demo_web',
+            );
+            await admin!.query('DROP ROLE engram_demo_web');
+          }
+        },
+      );
+    } finally {
+      await admin.query('DROP DATABASE IF EXISTS engram_demo');
+    }
   }
   app = databaseClient('engram_app');
   await app.connect();
@@ -733,6 +757,10 @@ try {
     'engram_mcp_fixture',
     verifyMcpStdio,
   );
+  if (process.env.ENGRAM_DEMO_E2E === '1') {
+    const { verifyDemoFixture } = await import('./demo-checks.mts');
+    await verifyDemoFixture(admin, bootstrap, port, password);
+  }
   console.log('Storage fixture passed.');
 } finally {
   try {

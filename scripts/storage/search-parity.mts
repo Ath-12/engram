@@ -233,11 +233,23 @@ export async function verifySearchParity(
   console.log('Search parity passed.');
 }
 
-export async function verifyWebFixture(pool: Pool, owner: Client, url: string) {
+export async function verifyWebFixture(
+  pool: Pool,
+  owner: Client,
+  url: string,
+  demoUrl: string,
+) {
   await seedParityFixture(owner);
   await publishMapFixture(owner);
   const points = await listNoteCoordinates({ pool });
   const { verifyDashboard } =
     await import('../../apps/web/checks/dashboard.mts');
-  await verifyDashboard(owner, url, query, vector(1, 0), points.length);
+  await verifyDashboard(
+    owner,
+    url,
+    query,
+    vector(1, 0),
+    points.length,
+    demoUrl,
+  );
 }

@@ -951,3 +951,18 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
 - My judgement:
 - Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png)
+
+## 2026-12-14 — T22 public synthetic demo
+
+- Date: 2026-12-14
+- Stage: Build
+- Title: Package the signed-out Engram judge demo
+- Model / effort: gpt-6.2-sol / medium
+- Why: Let a judge explore the galaxy, run live preset searches, compare both token baselines, and inspect source citations using a separate synthetic library.
+- Codex features used: Plan Mode, the Engram UI skill, workspace editing, Git, disposable pgvector, the local MiniLM model, official Neon and Vercel documentation, and Playwright Chromium.
+- What was asked: Seed a deterministic synthetic demo through Engram’s pipelines, ship server-only preset vectors, enforce read-only access, document exact Neon and Vercel setup, and verify the production browser flow. Provisioning must be safe to rerun and keep credentials out of output. Commit locally before any push.
+- What was produced: The fixture seed published six named brains, 121 searchable notes from 12 fictional sources, one active merge with two source citations, one open disagreement, and finite map coordinates. Six presets use bundled server-side vectors. The demo login uses read-only transactions and search skips retrieval history. The Vercel runbook specifies `engram_demo`, `engram_demo_owner`, `engram_demo_web`, and the manual ingress rule. The existing migrations cover the schema.
+- Verification: `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The smoke verified rerun-safe seed and role setup, credential-free provisioning output, denied writes, zero retrieval history, application rate limits, source IDs against the fixtures, and the signed-out galaxy, search, token proof, and note citation. The demo build traces excluded the local embedding runtime. All database checks ran against disposable Postgres.
+- Commits / PR: Local Build commit on `codex/engram-demo`, based on `a0d7b97`. Deployment and a public URL check are pending the manual runbook.
+- My judgement:
+- Screenshot:
