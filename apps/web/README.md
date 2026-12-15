@@ -14,7 +14,7 @@ Demo is the default mode. The server uses the pooled `engram_demo_web` login fro
 
 Run the commands from the repository root in PowerShell 7 after completing the repository's Node, dependency, worker venv, and E: cache setup. [Repository setup](../../AGENTS.md#commands-update-this-section-as-the-project-grows)
 
-1. Create a dedicated **PostgreSQL 17** database named **`engram_demo`**. Use **`engram_demo_owner`** as its owner, with `LOGIN` and `CREATEROLE`. Have a PostgreSQL superuser run `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;` on this database before bootstrap. The superuser also applies the database-scoped large-object revocations in step 4. Standard Neon cannot meet this read-only requirement because its built-in large-object function grants are managed by Neon. Use a PostgreSQL host where the administrator can apply these revocations. [Neon built-in function privileges](https://neon.com/docs/manage/database-access#built-in-function-privileges)
+1. Create a dedicated **PostgreSQL 17** database named **`engram_demo`**. Use **`engram_demo_owner`** as its owner, with `LOGIN` and `CREATEROLE`. Have a PostgreSQL superuser run `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;` on this database before bootstrap. The superuser also applies the database-scoped large-object revocations in step 4. For standard Neon, use the [managed-host setup](#create-and-seed-a-managed-host-demo-on-neon).
 2. From the checkout root in PowerShell 7, bootstrap the new database. Use a PostgreSQL 17 or newer `psql` client. The block uses Docker's `postgres:17` client if `psql` is absent. Enter the direct TLS endpoint hostname and type the owner password at the `psql` prompt. The query should show `engram_demo` and `engram_demo_owner`.
 
    ```powershell
@@ -71,6 +71,30 @@ Run the commands from the repository root in PowerShell 7 after completing the r
    ```
 
    Check the reader with `psql -X -W -h <demo-reader-host> -U engram_demo_web -d engram_demo`. Run `BEGIN READ ONLY;`, `SET LOCAL ROLE engram_search;`, `SELECT count(*) FROM engram.current_note_layout;`, then `ROLLBACK;`. The count should match the seed summary. A separate `DELETE FROM engram.memory_notes WHERE false;` should fail with a permissions error. `SELECT has_function_privilege(current_user, 'pg_catalog.lo_create(oid)', 'EXECUTE');` should return `false`.
+
+### Create and seed a managed-host demo on Neon
+
+1. Create a separate Neon Free plan project on PostgreSQL 17 for the synthetic demo. In the Neon Console, create the administrative role `engram_demo_owner`, then add the database `engram_demo` and select that role as its owner. Use the direct connection for this role. The bootstrap and provision commands create the restricted runtime roles through SQL. [Neon roles](https://neon.com/docs/manage/roles) · [Neon databases](https://neon.com/docs/manage/databases)
+2. Follow steps 2 and 3 above in order. Bootstrap installs `vector` as the demo owner, `pnpm demo:migrate` applies the schema, and `pnpm demo:seed` loads the checked-in fictional fixtures. Use the direct owner hostname for bootstrap and migrations, and the exact writer hostname for seeding. Clear `PGOPTIONS` and use `sslmode=verify-full` in both URLs. [Neon pgvector setup](https://neon.com/docs/extensions/pgvector)
+3. In the same shell, restore the expected host to the direct owner endpoint and opt in for provisioning. Expect one warning about the remaining large-object grants.
+
+   ```powershell
+   $env:ENGRAM_DEMO_EXPECT_HOST = $env:PGHOST
+   $env:ENGRAM_DEMO_MANAGED_HOST = '1'
+   try {
+     pnpm demo:provision
+     if ($LASTEXITCODE -ne 0) { throw 'Demo provisioning failed.' }
+   } finally {
+     Remove-Item Env:ENGRAM_DEMO_MANAGED_HOST
+   }
+   psql -X -W
+   # At the owner prompt, run \password engram_demo_web, then \q.
+   Remove-Item Env:ENGRAM_DEMO_OWNER_DATABASE_URL
+   ```
+
+4. Open a fresh direct TLS connection as `engram_demo_web` on `engram_demo`. Run `SHOW default_transaction_read_only;` and confirm it returns `on`. Then run `BEGIN READ ONLY;`, `SET LOCAL ROLE engram_search;`, `SELECT count(*) FROM engram.current_note_layout;`, and `ROLLBACK;`. The count should match the seed summary. Use the pooled TLS URL for the same reader role when configuring Vercel.
+
+Neon controls the grants on built-in large-object functions. Managed-host provisioning leaves those grants in place, keeps the restricted reader and table, schema, and database privilege checks, and sets the reader's default transactions to read-only. The app also opens its read transactions explicitly. Someone with the reader credentials can request a read-write transaction directly and use large objects to consume storage, potentially making the demo unavailable. We accept this for the isolated, synthetic, reseedable demo within the Free plan's storage limit. [Neon built-in function privileges](https://neon.com/docs/manage/database-access#built-in-function-privileges) · [Neon Free plan](https://neon.com/docs/introduction/plans#free-plan)
 
 ### Configure Vercel and verify the judge URL
 

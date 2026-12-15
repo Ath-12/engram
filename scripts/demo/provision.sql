@@ -1,5 +1,7 @@
 -- Run as the owner of the dedicated demo database, in one transaction.
 DO $demo$
+DECLARE
+    managed_host boolean := current_setting('engram.demo_managed_host', true) IS NOT DISTINCT FROM 'on';
 BEGIN
     IF current_database() <> 'engram_demo' OR session_user <> 'engram_demo_owner'
        OR current_user <> 'engram_demo_owner'
@@ -30,7 +32,7 @@ BEGIN
     REVOKE INSERT ON engram.retrieval_logs, engram.retrieval_log_items FROM engram_search;
 
     -- The administrator runs db/demo-large-objects.sql before provisioning.
-    IF EXISTS (
+    IF NOT managed_host AND EXISTS (
         SELECT FROM pg_proc p
         CROSS JOIN (VALUES ('engram_demo_web'), ('engram_search')) AS roles(role_name)
         WHERE p.pronamespace = 'pg_catalog'::regnamespace
@@ -59,6 +61,27 @@ BEGIN
            OR has_schema_privilege(roles.role_name, 'public', 'CREATE')
     ) THEN
         RAISE EXCEPTION 'The demo login has unexpected write privileges';
+    END IF;
+
+    IF managed_host THEN
+        ALTER ROLE engram_demo_web SET default_transaction_read_only = on;
+
+        -- A database-specific role setting wins over the role-wide default.
+        IF NOT EXISTS (
+            SELECT FROM pg_catalog.pg_db_role_setting s
+            WHERE s.setrole = 'engram_demo_web'::regrole AND s.setdatabase = 0
+              AND 'default_transaction_read_only=on' = ANY(s.setconfig)
+        ) OR EXISTS (
+            SELECT FROM pg_catalog.pg_db_role_setting s
+            CROSS JOIN LATERAL unnest(s.setconfig) AS settings(setting)
+            WHERE s.setrole = 'engram_demo_web'::regrole
+              AND s.setdatabase = (SELECT oid FROM pg_database WHERE datname = current_database())
+              AND split_part(setting, '=', 1) = 'default_transaction_read_only'
+              AND NOT split_part(setting, '=', 2)::boolean
+        ) THEN
+            RAISE EXCEPTION 'The demo reader default is not read-only'
+                USING ERRCODE = 'P2002';
+        END IF;
     END IF;
 END
 $demo$;
