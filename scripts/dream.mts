@@ -181,7 +181,7 @@ export async function handleProviderRequest(
   }
 }
 
-export function formatDreamSummary(message: unknown) {
+export function formatDreamSummary(message: unknown, countsOnly = false) {
   if (!message || typeof message !== 'object') throw new Error();
   const { id, status, read, staged, published, deferred, attempts } =
     message as Record<string, unknown>;
@@ -195,8 +195,9 @@ export function formatDreamSummary(message: unknown) {
     )
   )
     throw new Error();
+  const run = countsOnly ? '' : ` | run ${id}`;
   return {
-    line: `Dream ${status} | run ${id} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred} | attempts ${attempts}`,
+    line: `Dream ${status}${run} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred} | attempts ${attempts}`,
     code: status === 'succeeded' ? 0 : status === 'stale' ? 2 : 1,
   };
 }
@@ -253,7 +254,10 @@ async function runPython(env: NodeJS.ProcessEnv) {
         );
         child.stdin.write(JSON.stringify(response) + '\n');
       } else if (frame.type === 'summary') {
-        result = formatDreamSummary({ ...frame, attempts: budget.attempts });
+        result = formatDreamSummary(
+          { ...frame, attempts: budget.attempts },
+          env.ENGRAM_DREAM_COUNTS_ONLY === '1',
+        );
       } else throw new Error();
     }
     if ((await finished) !== 0 || !result) throw new Error();

@@ -1016,3 +1016,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/demo-managed-host) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fdemo-managed-host)
 - My judgement:
 - Screenshot:
+
+## 2026-12-18 — Nightly synthetic demo dream
+
+- Date: 2026-12-18
+- Stage: Automate
+- Title: Schedule the public demo dream in GitHub Actions
+- Model / effort: gpt-6.2-sol / high
+- Why: Refresh the public demo's brains, map, merges, and disagreements using the existing synthetic fixtures and worker.
+- Codex features used: Source inspection, failing-first tests, disposable PostgreSQL, Git, and GitHub draft PR and CI tools.
+- What was asked: Schedule and guard the demo-only job, document secret names and manual use, and verify the draft with regular PR CI.
+- What was produced: A daily and manually dispatchable workflow with SHA-pinned actions and a guarded launcher that checks the target, fixture hashes, and published seed state before using the local fixture provider. Dream output contains statuses and counts.
+- Failing-first evidence: Eight negative cases failed against the initial unguarded path, including the private database name, private host, and private fallback URL. All 17 demo connection tests passed after the guard was added.
+- Verification: Lint, workflow formatting, and serial workspace tests passed. The nightly command refused a private database name, a private host, and a private fallback URL with a fixed status message. Disposable PostgreSQL published a fresh dream snapshot from 12 fictional sources, refused a run during demo setup, and refused a changed source hash without replacing the published snapshot. The signed-out demo smoke still passed. The nightly GitHub workflow was left undispatched.
+- Prior Automate material: `engram-ui` is a repo skill for brain-map and note UI work. The preceding demo PR has a recorded `@codex review` request and response. [Prior review request](https://github.com/Ath-12/engram/pull/37#issuecomment-7711251885)
+- Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/nightly-demo-dream) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fnightly-demo-dream)
+- My judgement:
+- Screenshot:

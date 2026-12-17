@@ -96,6 +96,19 @@ Run the commands from the repository root in PowerShell 7 after completing the r
 
 Neon controls the grants on built-in large-object functions. Managed-host provisioning leaves those grants in place, keeps the restricted reader and table, schema, and database privilege checks, and sets the reader's default transactions to read-only. The app also opens its read transactions explicitly. Someone with the reader credentials can request a read-write transaction directly and use large objects to consume storage, potentially making the demo unavailable. We accept this for the isolated, synthetic, reseedable demo within the Free plan's storage limit. [Neon built-in function privileges](https://neon.com/docs/manage/database-access#built-in-function-privileges) · [Neon Free plan](https://neon.com/docs/introduction/plans#free-plan)
 
+### Nightly demo dream
+
+The **Nightly Demo Dream** workflow runs daily at 02:17 India time. It refreshes brains, note positions, duplicate merges, and disagreement flags using the existing synthetic fixtures and a local fixture provider. The job verifies the demo target and the seeded sources before running the worker.
+
+Add both repository secrets under **Settings → Secrets and variables → Actions**.
+
+- `ENGRAM_DEMO_DREAM_DATABASE_URL` for the pooled `engram_app` URL on `engram_demo` with `sslmode=verify-full`.
+- `ENGRAM_DEMO_EXPECT_HOST` for the exact pooled demo hostname.
+
+To start a run manually, open **Actions → Nightly Demo Dream → Run workflow** and select `main`.
+
+GitHub disables scheduled workflows in public repositories after 60 days without repository activity. Re-enable the workflow, then use **Run workflow** if you want an immediate run. [GitHub workflow settings](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)
+
 ### Configure Vercel and verify the judge URL
 
 1. Import the repository into Vercel after publishing the branch you intend to deploy. Set **Root Directory** to `apps/web`, enable **Include source files outside of the Root Directory in the Build Step**, and select **Next.js** and **Node.js 22.x**. Keep the build and install commands from `vercel.json`. Vercel selects the patch release inside Node 22, so the hosting install override allows that patch while the repo retains its exact local Node pin. [Vercel monorepo setup](https://vercel.com/docs/monorepos)

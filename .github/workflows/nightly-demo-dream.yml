@@ -1,0 +1,48 @@
+name: Nightly Demo Dream
+
+on:
+  schedule:
+    - cron: '47 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-demo-dream
+  cancel-in-progress: false
+
+jobs:
+  dream:
+    if: github.repository == 'Ath-12/engram' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: workers/dream/.python-version
+      - name: Install dependencies
+        run: |
+          if {
+            pnpm install --frozen-lockfile &&
+            python -m venv workers/dream/.venv &&
+            workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:runtime
+          } >/dev/null 2>&1; then
+            echo 'Dependencies installed.'
+          else
+            echo 'Dependency installation failed.'
+            exit 1
+          fi
+      - name: Verify the synthetic demo and run the dream
+        env:
+          ENGRAM_DEMO_DREAM_DATABASE_URL: ${{ secrets.ENGRAM_DEMO_DREAM_DATABASE_URL }}
+          ENGRAM_DEMO_EXPECT_HOST: ${{ secrets.ENGRAM_DEMO_EXPECT_HOST }}
+        run: node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/demo/nightly-dream.mts

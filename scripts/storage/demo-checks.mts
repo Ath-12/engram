@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import pg, { type Client } from 'pg';
 import { loadBrainMap } from '../../packages/core/src/index.ts';
+import { runDemoDream } from '../demo/nightly-dream.mts';
 import { seedDemo } from '../demo/seed.mts';
 import { applyMigrations } from './migrations.mts';
 
@@ -344,6 +345,58 @@ export async function verifyDemoFixture(
     assert.deepEqual(await seedDemo(env), first);
     assert.equal(first.brains, 6);
     assert.equal(first.sources, 12);
+
+    const nightlyEnv = {
+      ...env,
+      ENGRAM_DEMO_DREAM_DATABASE_URL: connection('engram_app'),
+      MODEL_CACHE_DIR: '',
+      LLM_PROVIDERS: 'unused',
+    };
+    const dream = () => runDemoDream(nightlyEnv, { verifyTls: false });
+    const publishedRun = async () =>
+      (
+        await owner.query<{ published_dream_run_id: string }>(
+          'SELECT published_dream_run_id FROM engram.library_state',
+        )
+      ).rows[0].published_dream_run_id;
+    const seededRun = await publishedRun();
+    const result = await dream();
+    assert.equal(result.code, 0, result.line);
+    assert.match(
+      result.line,
+      /^Dream succeeded \| read \d+ \| staged \d+ \| published \d+ \| deferred 0 \| attempts \d+$/,
+    );
+    const nightlyRun = await publishedRun();
+    assert.ok(nightlyRun && nightlyRun !== seededRun);
+
+    await owner.query('BEGIN');
+    try {
+      await owner.query('SELECT pg_advisory_xact_lock(1162757970, 22)');
+      await assert.rejects(
+        dream(),
+        /Demo setup or another dream is in progress/,
+      );
+    } finally {
+      await owner.query('ROLLBACK');
+    }
+    const {
+      rows: [{ id: sourceId, content_sha256: sourceHash }],
+    } = await owner.query<{ id: string; content_sha256: Buffer }>(
+      'SELECT id, content_sha256 FROM engram.sources LIMIT 1',
+    );
+    await owner.query(
+      'UPDATE engram.sources SET content_sha256 = $1 WHERE id = $2',
+      [Buffer.alloc(32), sourceId],
+    );
+    try {
+      await assert.rejects(dream(), /source outside the fixture manifest/);
+      assert.equal(await publishedRun(), nightlyRun);
+    } finally {
+      await owner.query(
+        'UPDATE engram.sources SET content_sha256 = $1 WHERE id = $2',
+        [sourceHash, sourceId],
+      );
+    }
     const { rows } = await owner.query<{ id: string; source_key: string }>(
       'SELECT id, source_key FROM engram.sources',
     );
