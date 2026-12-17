@@ -11,7 +11,10 @@ const demoConnectionParameters = new Set(['sslmode', 'channel_binding']);
 
 export function demoConnection(
   env: NodeJS.ProcessEnv,
-  key: 'ENGRAM_DEMO_OWNER_DATABASE_URL' | 'ENGRAM_DEMO_SEED_DATABASE_URL',
+  key:
+    | 'ENGRAM_DEMO_OWNER_DATABASE_URL'
+    | 'ENGRAM_DEMO_SEED_DATABASE_URL'
+    | 'ENGRAM_DEMO_DREAM_DATABASE_URL',
   user: string,
 ) {
   const url = URL.parse(env[key] ?? '');
@@ -55,6 +58,22 @@ export function demoConnection(
     throw new DemoError(demoTargetError);
   }
   return connectionString;
+}
+
+export function nightlyDemoConnection(env: NodeJS.ProcessEnv) {
+  const connection = demoConnection(
+    env,
+    'ENGRAM_DEMO_DREAM_DATABASE_URL',
+    'engram_app',
+  );
+  const url = new URL(connection);
+  if (
+    !url.password ||
+    !/^[a-z0-9.-]+$/u.test(url.hostname) ||
+    url.searchParams.get('sslmode') !== 'verify-full'
+  )
+    throw new DemoError(demoTargetError);
+  return connection;
 }
 
 export async function verifyDemoTarget(
