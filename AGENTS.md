@@ -63,7 +63,7 @@ py -3.13 -m venv workers/dream/.venv
 - `pnpm contradictions:resolve --flag-id <id> --reason "<text>"` records a human resolution through the pooled app connection.
 - `pnpm source:retire --source-id <id> --reason "<text>"` records retirement using the pooled app connection.
 - `pnpm source:correct --previous-source-id <id> --source-key <key> <relative-path> --reason "<text>"` imports a replacement under `ENGRAM_IMPORT_ROOT` using the pooled app connection. Publication retires the predecessor in the same transaction.
-- `pnpm --filter @engram/web dev` starts the App Router dashboard on the loopback interface.
+- Follow the [private dashboard startup](README.md#5-open-the-private-dashboard-and-search) to start the App Router dashboard on the loopback interface. The pinned Node version requires the documented workaround for the dev script.
 - `node scripts/check-gitignore.mjs` checks ignore rules and tracked paths without opening any private files. Keep the real corpus in `E:\engram-data` outside the checkout.
 
 pnpm keeps the dependency store in `.pnpm-store` and its cache in `.cache/pnpm`. On Linux or macOS, create the worker environment with `python3.13 -m venv workers/dream/.venv` and run `workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test`.
