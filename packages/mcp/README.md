@@ -9,11 +9,11 @@ Install the workspace dependencies using the repository's pinned Node and pnpm v
 Set these required variables:
 
 - `DATABASE_URL` is the pooled Postgres connection for `engram_app`. Put it only in the local, ignored `.env.local`.
-- `MODEL_CACHE_DIR` is an absolute model-cache directory on E: on Windows.
+- `MODEL_CACHE_DIR` is an absolute model-cache directory. On Windows, use a native backslash path on E:. The embedding path validator rejects a forward slash as the drive-root separator.
 - `ENGRAM_IMPORT_ROOT` is the directory from which agents may import Markdown and plain text. Set it to the intended directory on E:.
 - `LLM_PROVIDERS` and the corresponding provider endpoint and model settings are required for new file ingestion. Put any provider keys only in `.env.local`. See the root `.env.example` for setting names.
 
-Add the following to your Codex `config.toml` and adjust the paths. `node` must resolve to the pinned Node version on Codex's PATH. The TOML example contains only non-secret settings. Leave `DATABASE_URL` and provider keys out of both the TOML `env` and `env_vars` settings.
+Add the following to your Codex `config.toml` and adjust the working directory. `node` must resolve to the pinned Node version on Codex's PATH. Supply the required settings in the ignored root `.env.local`. Leave database URLs and provider keys out of both the TOML `env` and `env_vars` settings.
 
 ```toml
 [mcp_servers.engram]
@@ -21,13 +21,11 @@ command = "node"
 cwd = "E:/Projects/Engram"
 args = ["--env-file=.env.local", "--experimental-transform-types", "--no-warnings", "packages/mcp/src/index.ts"]
 tool_timeout_sec = 900
-
-[mcp_servers.engram.env]
-MODEL_CACHE_DIR = "E:/model-cache"
-ENGRAM_IMPORT_ROOT = "E:/engram-data"
 ```
 
 Restart Codex and run `codex mcp list` to check registration. Startup configuration errors appear on stderr with the setting name. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli#configure-with-configtoml)
+
+For Claude Code, see the [quickstart registration command](../../README.md#6-connect-your-agents-over-mcp).
 
 ## Long imports and retrying
 

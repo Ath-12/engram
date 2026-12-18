@@ -4,7 +4,7 @@ Open `/` to orbit the brain map or switch to List view. Select a brain and a sou
 
 ## Local library
 
-Set `ENGRAM_WEB_MODE=private` and run `pnpm --filter @engram/web dev` from the repository root. Development reads the root `.env.local` if present. Use the pooled `engram_app` `DATABASE_URL` and configure the existing local embedding model through `MODEL_CACHE_DIR`. The server binds to `127.0.0.1`. Import sources through the CLI or MCP.
+Set `ENGRAM_WEB_MODE` to private in the root `.env.local`. Use the pooled `engram_app` `DATABASE_URL` and configure the existing local embedding model through `MODEL_CACHE_DIR`. With the pinned Node version, follow the [verified development-server workaround](../../README.md#5-open-the-private-dashboard-and-search). The server binds to `127.0.0.1`. Import sources through the CLI or MCP.
 
 ## Synthetic demo
 
