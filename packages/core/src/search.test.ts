@@ -26,6 +26,18 @@ test('lexical coverage reranks with fixed weights and stable ID ties', () => {
   expect(ranked.map((n) => n.id)).toEqual(['a', 'b']);
   expect(ranked[0].rerank_score).toBeCloseTo(0.83);
 });
+test('omitting a subject reduces the keyword contribution at equal cosine', () => {
+  const [named, omitted] = rerankCandidates(
+    'Acorn returns',
+    [
+      { id: 'a', text: 'It allows returns.', similarity: 0.8 },
+      { id: 'b', text: 'Acorn allows returns.', similarity: 0.8 },
+    ],
+    2,
+  );
+  expect(named.id).toBe('b');
+  expect(named.rerank_score - omitted.rerank_score).toBeCloseTo(0.075);
+});
 test('validates before embedding and propagates local length errors', async () => {
   const pool = new pg.Pool();
   const error = new EmbeddingLengthError(257);

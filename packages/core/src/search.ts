@@ -3,6 +3,8 @@ import type { Embedder } from './embed.ts';
 import { createLocalEmbedder } from './embed.node.ts';
 import { withTransaction } from './ingest-store.ts';
 import {
+  cosineWeight,
+  coverageWeight,
   selectSearchBrain,
   fetchCandidates,
   insertRetrievalLog,
@@ -47,7 +49,8 @@ export function rerankCandidates(
     .map((note) => ({
       ...note,
       rerank_score:
-        0.85 * note.similarity + 0.15 * queryTermCoverage(terms, note.text),
+        cosineWeight * note.similarity +
+        coverageWeight * queryTermCoverage(terms, note.text),
     }))
     .sort(
       (a, b) =>

@@ -91,19 +91,30 @@ export async function selectSearchBrain(
 }
 
 export type Candidate = { id: string; text: string; similarity: number };
+export const cosineWeight = 0.85;
+export const coverageWeight = 0.15;
+
 export async function fetchCandidates(
   db: PoolClient,
   vector: string,
   brainId: string,
   k: number,
 ) {
+  // The top k by cosine all score at least cosineWeight * kth similarity.
+  // Keep every possible tie, even if it requires full keyword coverage.
   const { rows } = await db.query<Candidate>(
     `WITH ${eligible}, scored AS (
     SELECT note_id,1-(embedding <=> $4::vector) AS similarity FROM eligible WHERE brain_id=$5
+  ), qualifying AS (
+    SELECT * FROM scored WHERE similarity>0.30
+  ), score_floor AS (
+    SELECT similarity * $7::float8 AS score FROM qualifying
+    ORDER BY similarity DESC OFFSET ($6::int - 1) LIMIT 1
   )
-  SELECT n.id,n.text,s.similarity FROM scored s JOIN engram.memory_notes n ON n.id=s.note_id
-  WHERE similarity>0.30 ORDER BY similarity DESC,n.id LIMIT $6`,
-    [...model, vector, brainId, 4 * k],
+  SELECT n.id,n.text,s.similarity FROM qualifying s JOIN engram.memory_notes n ON n.id=s.note_id
+  WHERE s.similarity * $7::float8 + $8::float8 >= COALESCE((SELECT score FROM score_floor), 0)
+  ORDER BY s.similarity DESC,n.id`,
+    [...model, vector, brainId, k, cosineWeight, coverageWeight],
   );
   return rows;
 }

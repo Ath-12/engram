@@ -10,6 +10,7 @@ import { withTransaction } from '../../packages/core/src/ingest-store.ts';
 import { fetchCandidates } from '../../packages/core/src/search-store.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import {
+  rerankCandidates,
   searchMemory,
   type SearchResult,
 } from '../../packages/core/src/search.ts';
@@ -676,7 +677,10 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
   assert.ok(top.notes.every(({ id }) => id !== distilled.id));
   const candidates = await withTransaction(pool, async (db) => {
     await db.query('SET LOCAL ROLE engram_search');
-    return fetchCandidates(db, JSON.stringify(vector(0, -1)), brain, 5);
+    const input = JSON.stringify(vector(0, -1));
+    // Even perfect term coverage would score 0.83, below the top five's 0.85.
+    assert.equal((await fetchCandidates(db, input, brain, 5)).length, 5);
+    return fetchCandidates(db, input, brain, 6);
   });
   assert.equal(candidates.length, 6);
   assert.equal(candidates.findIndex(({ id }) => id === distilled.id) + 1, 6);
@@ -724,9 +728,118 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
     emptyPassed: 1,
     emptyTotal: 1,
   });
+  assert.equal((await run(opposite)).notes[0].id, distractors[0].noteId);
   console.log(
-    `Synthetic eval miss traced: source trace-A bytes ${start_byte}–${end_byte}, routed brain ${brainName}, shortlist 6/6, rank 6 outside top 5.`,
+    `Synthetic eval miss traced: source trace-A bytes ${start_byte}–${end_byte}, routed brain ${brainName}, rank 6 at k=6, pruned at k=5.`,
   );
+}
+
+async function verifyHybridSelection(pool: Pool, owner: Client) {
+  const brain = await addBrain(owner, 'Synthetic maintenance');
+  const target = 'Orchid pump maintenance requires a weekly inspection.';
+  const control = 'Replace hydraulic filters monthly.';
+  const empty = 'Meteor sightings';
+  const seed = (text: string, cosine: number) =>
+    addFixtureNote(
+      pool,
+      owner,
+      brain,
+      text,
+      -cosine,
+      Math.sqrt(1 - cosine ** 2),
+    );
+  const first = await seed(control, 1);
+  for (let i = 1; i < 20; i++) await seed('Unrelated job ' + i, 1);
+  const winner = await seed(target, 0.95);
+  await seed('Orchid pump maintenance for a different model.', 0.7);
+  await seed('Orchid pump maintenance below cutoff.', 0.29);
+
+  const query = 'Orchid pump maintenance';
+  const run = (text: string, k = 5) =>
+    searchMemory(
+      { query: text, k, ...(text === empty ? { brain_id: brain } : {}) },
+      {
+        pool,
+        readOnly: true,
+        embed: async () => vector(text === empty ? 1 : -1, 0),
+      },
+    );
+  const metrics = await evaluateQueries(
+    [
+      { query, expected: [{ fact: target, sources: ['pump'] }] },
+      {
+        query: 'hydraulic filters',
+        expected: [{ fact: control, sources: ['filters'] }],
+      },
+      { query: empty, expected: [] },
+    ],
+    new Map([
+      [winner.sourceId, 'pump'],
+      [first.sourceId, 'filters'],
+    ]),
+    run,
+  );
+  const samples = [];
+  for (let i = 0; i < 24; i++) {
+    const start = performance.now();
+    const result = await run(query);
+    assert.equal(result.brain?.id, brain);
+    if (i >= 3) samples.push(performance.now() - start);
+  }
+  const candidates = await withTransaction(pool, async (db) => {
+    await db.query('SET LOCAL ROLE engram_search');
+    return fetchCandidates(db, JSON.stringify(vector(-1, 0)), brain, 5);
+  });
+  const hit = await run(query);
+  const stable = await run('hydraulic filters');
+  assert.equal(stable.brain?.id, brain);
+  assert.equal(stable.notes[0].id, first.noteId);
+  console.log('Synthetic hybrid selection', metrics, {
+    candidates: candidates.length,
+    medianMs: samples.sort((a, b) => a - b)[10],
+    targetRank: hit.notes.find((n) => n.id === winner.noteId)?.rank ?? 'miss',
+  });
+  assert.equal(
+    hit.notes[0].id,
+    winner.noteId,
+    'k=5: cosine rank 21 should win',
+  );
+  assert.equal(metrics.citedPhraseRecallAt5, 1);
+  assert.equal(metrics.coveredCitedPhraseRecallAt5, 1);
+  assert.equal(metrics.emptyPassed, 1);
+  assert.equal(candidates.length, 21, 'prune the weak keyword distractor');
+
+  // Independent exhaustive candidate list, including the weak keyword match.
+  const { rows: all } = await owner.query<{
+    id: string;
+    text: string;
+    similarity: number;
+  }>(
+    `SELECT n.id,n.text,1-(e.embedding <=> $1::vector) AS similarity
+     FROM engram.eligible_note_vectors e JOIN engram.memory_notes n ON n.id=e.note_id
+     WHERE e.brain_id=$2 AND 1-(e.embedding <=> $1::vector)>0.30`,
+    [JSON.stringify(vector(-1, 0)), brain],
+  );
+  assert.equal(all.length, 22);
+  for (const k of [1, 2, 5, 20]) {
+    for (const text of [query, 'unrelated job', 'of the']) {
+      const actual = await run(text, k);
+      assert.deepEqual(
+        actual.notes.map((n) => n.id),
+        rerankCandidates(text, all, k).map((n) => n.id),
+      );
+    }
+  }
+  // A better centroid can still route away from the answer. Explicit scope
+  // must stay authoritative even when that happens.
+  const decoy = await addBrain(owner, 'Other maintenance');
+  await addFixtureNote(pool, owner, decoy, 'Check the hinges.', -1, 0);
+  assert.equal((await run(query)).brain?.id, decoy);
+  const explicit = await searchMemory(
+    { query, brain_id: brain },
+    { pool, readOnly: true, embed: async () => vector(-1, 0) },
+  );
+  assert.equal(explicit.notes[0].id, winner.noteId);
 }
 
 export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
@@ -825,12 +938,8 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   assert.equal((await run('cold email')).brain?.id, [cold, tie].sort()[0]);
 
   const window = await addBrain(owner, 'Candidate window');
-  const top: string[] = [];
   for (let i = 0; i < 7; i++)
-    top.push(
-      (await addFixtureNote(pool, owner, window, 'Unrelated ' + i, 1, 0))
-        .noteId,
-    );
+    await addFixtureNote(pool, owner, window, 'Unrelated ' + i, 1, 0);
   const boosted = await addFixtureNote(
     pool,
     owner,
@@ -839,7 +948,7 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
     0.96,
     0.28,
   );
-  await addFixtureNote(
+  const ninth = await addFixtureNote(
     pool,
     owner,
     window,
@@ -847,12 +956,14 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
     0.95,
     Math.sqrt(1 - 0.95 ** 2),
   );
-  assert.equal((await run('cold email', window, 1)).notes[0].id, top.sort()[0]);
-  assert.equal(
-    (await run('cold email', window, 2)).notes[0].id,
-    boosted.noteId,
-    'the eighth cosine candidate wins reranking while the ninth stays outside the window',
+  const best = await run('cold email', window, 1);
+  const pair = await run('cold email', window, 2);
+  assert.deepEqual(
+    pair.notes.map((n) => n.id),
+    [ninth.noteId, boosted.noteId],
+    'k=2: cosine rank 9 should win',
   );
+  assert.equal(best.notes[0].id, ninth.noteId);
   assert.equal((await run('cold email', window)).notes.length, 5);
   const below = await addFixtureNote(
     pool,
@@ -872,6 +983,7 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   );
   const boundary = await run('cold email', window, 20);
   assert.equal(boundary.notes.length, 10);
+  assert.deepEqual((await run('cold email', window, 10)).notes, boundary.notes);
   assert.ok(
     boundary.notes.every(
       (n) => n.brain_id === window && n.route_reason === boundary.route.reason,
@@ -908,6 +1020,7 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   assert.equal((await run('cold email', ops)).brain?.searchable_note_count, 0);
   await verifyTokenBaselines(pool, owner);
   await verifySyntheticMiss(pool, owner);
+  await verifyHybridSelection(pool, owner);
   console.log(
     'Brain-scoped retrieval, contradiction visibility and synthetic evaluation passed.',
   );
