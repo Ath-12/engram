@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, expect } from '@playwright/test';
+import { chromium, expect, type Browser } from '@playwright/test';
 import type { loadBrainMap } from '@engram/core';
 import { freePort, waitForApp } from './dashboard.mts';
 
@@ -14,6 +14,127 @@ type Preset = { query: string; vector: number[] };
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
 const next = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
 const banner = 'Synthetic demo · Read-only sample library';
+
+async function captureMapEvidence(
+  browser: Browser,
+  base: string,
+  phase: string,
+) {
+  const directory = fileURLToPath(
+    new URL('../../../.cache/web-evidence/', import.meta.url),
+  );
+  await mkdir(directory, { recursive: true });
+  for (const [width, height] of [
+    [1920, 1080],
+    [2560, 1440],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      deviceScaleFactor: 2,
+      reducedMotion: 'reduce',
+    });
+    const shaderErrors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && /THREE\.WebGL/.test(message.text()))
+        shaderErrors.push(message.text());
+    });
+    try {
+      await page.goto(base);
+      await expect(page.getByText(banner)).toBeVisible();
+      const gallery = page.getByRole('region', { name: '3D galaxy' });
+      const canvas = gallery.locator('canvas');
+      const capture = async (view: string) => {
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve()),
+              ),
+            ),
+        );
+        const dimensions = await canvas.evaluate(
+          (element: HTMLCanvasElement) => {
+            const gl = element.getContext('webgl2');
+            const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+            return {
+              viewport: [element.clientWidth, element.clientHeight],
+              buffer: [
+                gl?.drawingBufferWidth ?? element.width,
+                gl?.drawingBufferHeight ?? element.height,
+              ],
+              dpr: window.devicePixelRatio,
+              renderer:
+                debug && gl?.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+            };
+          },
+        );
+        const path = join(directory, `${phase}-${view}-${width}x${height}.png`);
+        await page.screenshot({ path, scale: 'device', timeout: 60_000 });
+        console.log(
+          'UI capture',
+          phase,
+          view,
+          JSON.stringify(dimensions),
+          'zoom',
+          await page.locator('.map-axis').getAttribute('data-zoom'),
+        );
+      };
+      await expect(page.locator('.map-axis')).toHaveAttribute(
+        'data-zoom',
+        '1.0',
+      );
+      await capture('galaxy');
+      const list = page.getByRole('region', { name: 'Brains and notes' });
+      await page.getByRole('button', { name: 'List view' }).click();
+      await list.getByRole('button', { name: /Ceramic Glazes.*notes/ }).click();
+      await list.getByRole('button', { name: 'Close list' }).click();
+      await expect(
+        gallery.locator('.source-label:visible').first(),
+      ).toBeVisible();
+      await capture('brain');
+      await page.getByRole('button', { name: 'List view' }).click();
+      await list
+        .getByRole('button', { name: /^ceramics-field-notes\.md.*notes/ })
+        .click();
+      await list.getByRole('button', { name: 'Close list' }).click();
+      const visibleNotes = gallery.locator('.note-label:visible');
+      await expect(visibleNotes.first()).toBeVisible();
+      if (phase === 'final') {
+        await expect
+          .poll(async () =>
+            Number(await page.locator('.map-axis').getAttribute('data-zoom')),
+          )
+          .toBeGreaterThan(5.4);
+        await expect
+          .poll(async () =>
+            (await visibleNotes.allTextContents()).every(
+              (title) => !/^Note \d+$/.test(title),
+            ),
+          )
+          .toBe(true);
+      }
+      await capture('source');
+      // Prefer the note from the original capture, if its label fits.
+      const note = gallery.getByRole('button', {
+        name: 'Mallow Glaze needs a thin coat around the foot.',
+        exact: true,
+      });
+      if (await note.isVisible()) await note.click();
+      else await visibleNotes.first().click();
+      await expect(
+        page.getByRole('dialog').getByLabel('Citations').first(),
+      ).toBeVisible();
+      await capture('note');
+      assert.deepEqual(
+        shaderErrors,
+        [],
+        'The galaxy must render without WebGL shader errors.',
+      );
+    } finally {
+      await page.close();
+    }
+  }
+}
 
 function start(args: string[], env: NodeJS.ProcessEnv) {
   const processHandle = spawn(process.execPath, [next, ...args], {
@@ -129,6 +250,9 @@ export async function verifyPublicDemo(
       args: ['--enable-unsafe-swiftshader'],
     });
     try {
+      const phase = process.env.ENGRAM_MAP_EVIDENCE;
+      if (phase === 'baseline' || phase === 'final')
+        await captureMapEvidence(browser, base, phase);
       const page = await browser.newPage({
         viewport: { width: 1360, height: 960 },
       });

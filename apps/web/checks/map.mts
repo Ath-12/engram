@@ -33,7 +33,8 @@ async function framePacing(page: Page) {
     let previous = await new Promise<number>((resolve) =>
       requestAnimationFrame(resolve),
     );
-    for (let index = 0; index < 168; index++) {
+    const start = previous;
+    while (previous - start < 10_000 || samples.length < 50) {
       const next = await new Promise<number>((resolve) =>
         requestAnimationFrame(resolve),
       );
@@ -46,9 +47,19 @@ async function framePacing(page: Page) {
     }
     return {
       initial: percentile(samples.slice(0, 30)),
-      settled: percentile(samples.slice(-50)),
+      settled: percentile(samples.slice(-30)),
     };
   });
+}
+
+async function graphicsRenderer(page: Page) {
+  return page
+    .locator('.map-galaxy canvas')
+    .evaluate((element: HTMLCanvasElement) => {
+      const gl = element.getContext('webgl2');
+      const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+      return debug && gl?.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+    });
 }
 
 function captureScripts(page: Page) {
@@ -64,7 +75,65 @@ async function sceneReady(page: Page) {
   const canvas = page.locator('.map-galaxy canvas');
   await expect(canvas).toBeVisible();
   await expect(page.locator('.map-axis')).toHaveAttribute('data-zoom', '1.0');
+  await expect(page.getByRole('region', { name: '3D galaxy' })).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  const drawingBuffer = await canvas.evaluate((element: HTMLCanvasElement) => ({
+    width: element.width,
+    height: element.height,
+    dpr: Math.min(devicePixelRatio, 2),
+    cssWidth: element.clientWidth,
+    cssHeight: element.clientHeight,
+    antialias: element.getContext('webgl2')?.getContextAttributes()?.antialias,
+  }));
+  assert.equal(
+    drawingBuffer.width,
+    Math.floor(drawingBuffer.cssWidth * drawingBuffer.dpr),
+  );
+  assert.equal(
+    drawingBuffer.height,
+    Math.floor(drawingBuffer.cssHeight * drawingBuffer.dpr),
+  );
+  assert.equal(drawingBuffer.antialias, true);
   return canvas;
+}
+
+async function assertLabelLayout(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const labels = [
+          ...document.querySelectorAll<HTMLElement>(
+            '.map-node-label:not([hidden])',
+          ),
+        ];
+        const panels = [
+          ...document.querySelectorAll<HTMLElement>('[data-occlusion]'),
+        ].filter(
+          (panel) =>
+            !panel.hidden && getComputedStyle(panel).visibility !== 'hidden',
+        );
+        const overlap = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right &&
+          a.right > b.left &&
+          a.top < b.bottom &&
+          a.bottom > b.top;
+        return labels.every((label, index) => {
+          const a = label.getBoundingClientRect();
+          return (
+            a.left >= 0 &&
+            a.top >= 0 &&
+            a.right <= innerWidth &&
+            a.bottom <= innerHeight &&
+            [...labels.slice(index + 1), ...panels].every(
+              (other) => !overlap(a, other.getBoundingClientRect()),
+            )
+          );
+        });
+      }),
+    )
+    .toBe(true);
 }
 
 async function pinchZoom(page: Page) {
@@ -391,7 +460,23 @@ export async function verifyMap(
     await expect(
       gallery.getByRole('button', { name: 'Interview notebook', exact: true }),
     ).toBeVisible();
+    await assertLabelLayout(desktop);
     await desktop.screenshot({ path: join(evidence, 't20-focused-brain.png') });
+
+    const brainZoom = Number(
+      await desktop.locator('.map-axis').getAttribute('data-zoom'),
+    );
+    await gallery
+      .getByRole('button', { name: 'Synthetic field guide', exact: true })
+      .click();
+    await expect(gallery.locator('.note-label:visible').first()).toBeVisible();
+    await expect
+      .poll(async () =>
+        Number(await desktop.locator('.map-axis').getAttribute('data-zoom')),
+      )
+      .toBeGreaterThan(brainZoom);
+    await assertLabelLayout(desktop);
+    await breadcrumb.getByRole('button', { name: 'Product Research' }).click();
 
     assert.deepEqual(
       await labelRequest(desktop, base, fixtureId(5), alternateSource),
@@ -493,12 +578,16 @@ export async function verifyMap(
         desktopFrame,
         desktopTier,
         settledDesktopTier,
+        await gallery.getAttribute('data-render-dpr'),
+        await graphicsRenderer(desktop),
       );
       console.log(
         'Chromium 215-note p95 frame interval mobile emulation (initial/settled), tiers:',
         mobileFrame,
         mobileTier,
         settledMobileTier,
+        await mobileGallery.getAttribute('data-render-dpr'),
+        await graphicsRenderer(mobile),
       );
 
       await mobile.emulateMedia({ reducedMotion: 'reduce' });
@@ -518,6 +607,7 @@ export async function verifyMap(
       );
       await mobileList.getByRole('button', { name: 'Close list' }).tap();
       const excerpts = await (await requested).json();
+      await assertLabelLayout(mobile);
       assert.ok(excerpts.labels.length > 0);
       assert.ok(
         excerpts.labels.every(
@@ -542,6 +632,28 @@ export async function verifyMap(
       await mobile.screenshot({ path: join(evidence, 't20-mobile-note.png') });
     } finally {
       await mobile.close();
+    }
+
+    if (process.env.ENGRAM_GPU_CHECK === '1') {
+      const dense = await browser.newPage({
+        viewport: { width: 2560, height: 1440 },
+        deviceScaleFactor: 2,
+      });
+      try {
+        await dense.goto(base);
+        const denseGallery = dense.getByRole('region', { name: '3D galaxy' });
+        await expect(denseGallery).toHaveAttribute('aria-busy', 'false');
+        const denseFrame = await framePacing(dense);
+        console.log(
+          'Chromium 215-note p95 frame interval 2560x1440 at DPR 2 (initial/settled):',
+          denseFrame,
+          await denseGallery.getAttribute('data-effect-quality'),
+          await denseGallery.getAttribute('data-render-dpr'),
+          await graphicsRenderer(dense),
+        );
+      } finally {
+        await dense.close();
+      }
     }
 
     await publishMapFixture(owner, true);

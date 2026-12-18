@@ -144,9 +144,11 @@ test('places labels around panels and adapts effects without eliminating bloom o
   });
   expect(placeLabel(100, 103, 40, 25, viewport, [viewport])).toBeNull();
   const quality = createQualityController(3, 22);
+  expect(galaxyQuality[quality.tier].dpr).toBe(2);
   for (let index = 0; index < 240; index++) quality.sample(40);
   expect(quality.tier).toBe(0);
   expect(galaxyQuality[quality.tier]).toMatchObject({
+    dpr: 0.75,
     blurTaps: 1,
     cloudDetail: 1,
   });

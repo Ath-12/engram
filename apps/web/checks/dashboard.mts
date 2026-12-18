@@ -128,7 +128,18 @@ export async function verifyDashboard(
           'Production Next.js exited before the check.',
         ),
       );
-      const browser = await chromium.launch();
+      const browser = await chromium.launch(
+        process.env.ENGRAM_GPU_CHECK === '1'
+          ? {
+              channel: 'chromium',
+              args: [
+                '--enable-gpu',
+                '--ignore-gpu-blocklist',
+                '--force_high_performance_gpu',
+              ],
+            }
+          : {},
+      );
       try {
         const page = await browser.newPage({
           viewport: { width: 1360, height: 960 },

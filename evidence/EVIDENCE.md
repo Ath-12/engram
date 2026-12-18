@@ -950,7 +950,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: Atharva reported running the map locally in private mode against his real library of 6 brains and 215 notes. Clicking a source and then a note opened the real note text, its transcript source, and its passage location. The only console warning or error he reported was the pg `sslmode` warning. The inspector now gives Close a minimum width and keeps its label on one line. The Chromium check covers both desktop and mobile widths using synthetic data.
 - Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
 - My judgement:
-- Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png)
+- Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png) · [Additional real-library map screenshot](screenshots/2026-12-14_test_real-library-map_2.png)
 
 ## 2026-12-14 — T22 public synthetic demo
 
@@ -1017,6 +1017,20 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - My judgement:
 - Screenshot:
 
+## 2026-12-15 — Public Engram demo
+
+- Date: 2026-12-15
+- Stage: Ship
+- Title: Publish the synthetic demo at [engram.builtbyatharva.com](https://engram.builtbyatharva.com)
+- Model / effort: gpt-6.2-sol / high for recording Atharva's supplied evidence.
+- Why: Make the synthetic demo publicly accessible.
+- Codex features used: Evidence editing.
+- What was asked: Link Atharva's supplied screenshot of the live demo.
+- What was produced: This Ship evidence entry and screenshot link.
+- Commits / PR: [Public demo PR #36](https://github.com/Ath-12/engram/pull/36) · [Managed-host provisioning PR #37](https://github.com/Ath-12/engram/pull/37).
+- My judgement:
+- Screenshot: [Public demo](screenshots/2026-12-15_ship_public-demo.png)
+
 ## 2026-12-18 — Nightly synthetic demo dream
 
 - Date: 2026-12-18
@@ -1032,4 +1046,25 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Prior Automate material: `engram-ui` is a repo skill for brain-map and note UI work. The preceding demo PR has a recorded `@codex review` request and response. [Prior review request](https://github.com/Ath-12/engram/pull/37#issuecomment-7711251885)
 - Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/nightly-demo-dream) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fnightly-demo-dream)
 - My judgement:I created the two repository secrets myself, pointing at the separate synthetic demo database and its exact pooled host, and never pasted their values anywhere. I asked Codex to review the PR, focusing on whether the job can reach any other database, leak a secret or be triggered from a fork, and it came back with a thumbs-up and no findings. The first live run happens after the merge, because the workflow is restricted to main. Its result goes into the Ship evidence.
-- Screenshot:
+- Screenshot: [Nightly demo dream](screenshots/2026-12-17_automate_nightly-demo-dream.png)
+
+## 2026-12-18 — Final brain map UI polish
+
+- Date: 2026-12-18
+- Stage: Build
+- Title: Polish the 3D galaxy, brain, source and note views
+- Model / effort: gpt-6.2-sol / high
+- Why: Atharva reported washed-out nodes, distant close-ups and a soft, jagged WebGL scene in the public demo.
+- Codex features used: Approved implementation plan, the repository's `engram-ui` skill and knowledge-galaxy reference, failing-first Vitest tests, Playwright Chromium, disposable PostgreSQL, Git and GitHub draft PR and CI monitoring.
+- What was asked: Reduce close-up glow, automatically frame brains and sources, improve drawing resolution and connection lines, polish glass panels and keyboard access, check mobile, and record screenshots at two desktop viewports.
+- What was produced: Panel-aware bounding-sphere framing with a 12% margin and a 400 ms eased move (immediate with reduced or paused motion). Close-up bloom and nebula intensity are reduced, while the galaxy keeps its original glow. WebGL uses multisample anti-aliasing, screen-space Three.js lines, denser bloom targets and adaptive pixel-ratio caps of 2, 1.5, 1 and 0.75. Labels use collision checks and keyboard focus stays accessible. A first-frame loading status covers renderer initialization.
+- Failing-first evidence: All three camera-fit tests failed against the original fit calculation (margin, panel offset and near-plane clearance). The corrected function passed all three and the additional mobile/desktop free-space test. The quality controller test verifies the initial and fallback caps.
+- Verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and disposable `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. Two parallel workspace reruns reported failures in the unchanged core and MCP packages without test details. The focused MCP suite and the final full `pnpm test` with `npm_config_workspace_concurrency=1` passed, as did the tracked-path check. The 215-note map check covered brain/source framing without manual zoom, visible-label collision checks, keyboard inspection, touch interaction and the 390 × 844 mobile note sheet. It reported 145,633 bytes gzip for the lazy renderer and effects. A focused rerun of the public demo fixture captured the same ceramic source and note passage as the original comparison.
+- Performance: With `ENGRAM_GPU_CHECK=1`, Chromium identified the actual NVIDIA GeForce GTX 1650 through ANGLE/D3D11. On the 215-note synthetic fixture, measured p95 requestAnimationFrame intervals (initial / settled) were 7.1 / 7.1 ms at 1440 × 960 (effective DPR 1), 7.0 / 7.1 ms at 390 × 844 with touch emulation (effective DPR 1.5), and 7.0 / 7.1 ms at 2560 × 1440 (effective DPR 2). Each retained the highest tier. These are browser frame intervals. A matching pre-change GTX 1650 performance run was unavailable.
+- Visual comparison: The pre-change local captures from `ab17fb0` (retained in `.cache/web-evidence`) used the same fictional library, reduced-motion preference and device scale 2. Their drawing buffers were 2400 × 1350 and 3200 × 1800 at the original maximum ratio of 1.25. The original animated fallback could go down to 0.42 drawing-buffer pixels per CSS pixel, consistent with the reported 340p-like appearance at some viewport heights. The new captures show clearer continuous edges and distinct note cores against darker close-up backgrounds. The original ceramic brain/source zoom indicators were 2.8× / 5.4×. The new ones are 27.5× / 27.0× at 1920 × 1080 and 28.3× / 27.7× at 2560 × 1440, with the same source and cited passage openable directly. The two independent fixture seeds have different generated positions and palette assignments, so this is a qualitative visual comparison. Long excerpts still truncate and some labels are hidden when space is limited. The original overview framing can still place a core behind the controls at some angles, visible in the galaxy captures. The live deployment's original drawing buffer and frame rate were not measured.
+- Screenshot dimensions: All eight final captures were taken in Chromium using SwiftShader, static reduced motion, and device scale factor 2, against the disposable public demo with 121 notes from 12 checked-in fictional sources. Galaxy, brain, source and note at a 1920 × 1080 CSS viewport each have an actual 3840 × 2160 WebGL drawing buffer and 3840 × 2160 PNG. The same four views at a 2560 × 1440 CSS viewport each have a 5120 × 2880 WebGL drawing buffer and 5120 × 2880 PNG. Missing captures: none (8/8). The separate GPU performance measurements above used the actual laptop GPU.
+- Evaluation: The private P4 recall set, Neon, real sources and real providers were outside this synthetic-only UI verification.
+- Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/brain-map-polish) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fbrain-map-polish)
+- My judgement:
+- Screenshot: 1920 × 1080 viewport — [Galaxy](screenshots/2026-12-18_build_brain-map-galaxy-1920x1080.png) · [Brain](screenshots/2026-12-18_build_brain-map-brain-1920x1080.png) · [Source](screenshots/2026-12-18_build_brain-map-source-1920x1080.png) · [Note](screenshots/2026-12-18_build_brain-map-note-1920x1080.png)
+  2560 × 1440 viewport — [Galaxy](screenshots/2026-12-18_build_brain-map-galaxy-2560x1440.png) · [Brain](screenshots/2026-12-18_build_brain-map-brain-2560x1440.png) · [Source](screenshots/2026-12-18_build_brain-map-source-2560x1440.png) · [Note](screenshots/2026-12-18_build_brain-map-note-2560x1440.png)
