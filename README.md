@@ -1,8 +1,56 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="Engram logo: a glowing constellation of connected memory nodes" width="96" height="96">
+
 # Engram
 
-Engram is a shared memory layer for AI agents with cited notes, local embeddings, dream-cycle maintenance (nightly in the synthetic demo), MCP tools, a 3D brain map and token proof.
+**Shared memory for AI agents, with cited recall and measurable token savings.**
+
+[![CI](https://github.com/Ath-12/engram/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Ath-12/engram/actions/workflows/ci.yml)
+[![Nightly Demo Dream](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml/badge.svg?branch=main)](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
+[![Node.js 22.17](https://img.shields.io/badge/Node.js-22.17-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](workers/dream/pyproject.toml)
+[![PostgreSQL + pgvector](https://img.shields.io/badge/PostgreSQL%20%2B-pgvector-4169E1?logo=postgresql&logoColor=white)](db/README.md)
+[![MCP](https://img.shields.io/badge/MCP-stdio-475569?logo=modelcontextprotocol&logoColor=white)](packages/mcp/README.md)
+[![Live demo](https://img.shields.io/badge/Live%20demo-synthetic-0F766E)](https://engram.builtbyatharva.com)
+[![Built with Codex](https://img.shields.io/badge/Built%20with-Codex-6D28D9)](evidence/EVIDENCE.md)
+
+[Demo](#live-demo) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [MCP tools](#mcp-tools) · [Evidence](#built-with-codex)
+
+</div>
+
+<p align="center">
+  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-18_build_brain-map-galaxy-1920x1080.png" alt="Engram's 3D galaxy with glowing constellations of fictional memories and preset search queries" width="900"></a>
+  <br><sub>Galaxy captured with the checked-in synthetic demo fixtures.</sub>
+</p>
+
+## Live demo
+
+[engram.builtbyatharva.com](https://engram.builtbyatharva.com) — synthetic demo data. Explore the brain map, inspect citations or try a preset search.
+
+<details>
+<summary>Watch the demo walkthrough (14 seconds)</summary>
+
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Animated walkthrough of the live synthetic Engram demo: galaxy, Ceramic Glazes brain, cited note and pottery preset search with token proof" width="900">
+</p>
+
+The recording shows a live preset search. The [token proof example](#token-proof) below records the separate local fixture measurement from release preparation.
+
+</details>
+
+## Why Engram
+
+- **One shared memory library.** Connected agents can retrieve relevant notes across sessions and tools.
+- **Source-linked answers.** Inspect the supporting passages behind returned notes.
+- **Local embeddings.** The self-hosted pipeline embeds notes and search queries on the machine running Engram.
+- **Dream-cycle maintenance.** Organize memory into named brains, merge eligible duplicates with provenance and flag disagreements for review.
+- **Measurable retrieval.** Compare returned memory tokens with both the whole library and the searched brain's sources.
 
 ## The problem
+
+Engram is a shared memory layer for AI agents with cited notes, local embeddings, dream-cycle maintenance (nightly in the synthetic demo), MCP tools, a 3D brain map and token proof.
 
 Growing context can make it harder for agents to find the information that matters to a task (context rot). Repeatedly sending the same documents consumes tokens, and agents can lose access to notes held in another session or tool. Engram lets connected agents retrieve relevant notes from one shared library. [Problem and privacy model](docs/PROBLEM.md)
 
@@ -17,11 +65,27 @@ Growing context can make it harder for agents to find the information that matte
 
 [Architecture](docs/ARCHITECTURE.md) · [Dream worker](workers/dream/README.md)
 
-## Live demo
+## Built with
 
-[engram.builtbyatharva.com](https://engram.builtbyatharva.com) — synthetic demo data. Explore the brain map, inspect citations or try a preset search.
+<p align="center">
+  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white"></a>
+  <a href="https://threejs.org/"><img alt="three.js" src="https://img.shields.io/badge/three.js-252525?logo=threedotjs&logoColor=white"></a>
+  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white"></a>
+  <a href="https://github.com/pgvector/pgvector"><img alt="pgvector" src="https://img.shields.io/badge/pgvector-4169E1"></a>
+  <a href="https://neon.com/"><img alt="Neon" src="https://img.shields.io/badge/Neon-173B35?logo=neon&logoColor=white"></a>
+  <a href="https://huggingface.co/docs/transformers.js/index"><img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-FFD21E?logo=huggingface&logoColor=black"></a>
+  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"></a>
+  <a href="https://scikit-learn.org/"><img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=black"></a>
+  <a href="https://modelcontextprotocol.io/"><img alt="Model Context Protocol" src="https://img.shields.io/badge/MCP-475569?logo=modelcontextprotocol&logoColor=white"></a>
+  <a href="https://vercel.com/"><img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white"></a>
+  <a href="https://github.com/features/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white"></a>
+</p>
 
-## What you get
+[Stack and deployment profiles](docs/adr/0001-stack.md)
+
+<a name="what-you-get"></a>
+
+## MCP tools
 
 Engram exposes five MCP tools.
 
@@ -71,6 +135,9 @@ workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.to
 
 Create `.env.local` in the repository root. Supply your own values for these variable names. The file is ignored by Git. Keep it private.
 
+<details>
+<summary>Environment variables and provider configuration</summary>
+
 | Required name         | Purpose                                                                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL_DIRECT` | Direct connection URL for the migration owner.                                                                                        |
@@ -88,6 +155,10 @@ Set the corresponding provider variables for your chosen provider.
 | Ollama   | `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, optional `OLLAMA_API_KEY` |
 
 `LLM_LOCAL_ONLY` can restrict Engram's provider requests to loopback endpoints. For local Ollama, also configure Ollama itself for local operation. [Environment example](.env.example) · [Privacy model](docs/PROBLEM.md#where-the-data-goes)
+
+Optional settings in [`.env.example`](.env.example) include `LLM_MAX_RETRY_WAIT_MS` (queued calls and retry waits), `LLM_MAX_RESPONSE_BYTES` (maximum successful provider response size) and `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS` (send neutral source labels during dream claim checks).
+
+</details>
 
 ### 3. Bootstrap the database
 
@@ -156,6 +227,9 @@ Ask a connected agent to call `search_memory` with the fictional query from step
 
 ### Windows notes
 
+<details>
+<summary>Windows cache paths and worker setup</summary>
+
 Use an E: checkout and a native absolute backslash path on E: for `MODEL_CACHE_DIR`. The Windows embedding path check rejects an E: path whose drive-root separator is a forward slash. Keep caches on E: and confirm Docker Desktop's disk image is on E: if using Docker.
 
 Set the cache paths from the repository root in PowerShell before installing dependencies.
@@ -180,6 +254,8 @@ py -3.13 -m venv workers/dream/.venv
 
 The [repository working instructions](AGENTS.md#commands-update-this-section-as-the-project-grows) cover the E: setup.
 
+</details>
+
 **Verification.** A fresh Windows clone completed this workflow on disposable PostgreSQL using local embeddings and the repository's synthetic fixture provider. The real-provider setup and the Linux/macOS walkthrough remain unverified here.
 
 **TODO (maintainer)** — Repeat the quickstart with your chosen real provider and verify the Linux/macOS instructions on a clean checkout.
@@ -203,6 +279,24 @@ The frozen golden set has 27 answerable queries and three expected-empty queries
 
 **TODO (maintainer)** — Add the real-library v2 cited phrase recall@5 result with its measured commit, coverage and empty-result outcomes.
 
+## FAQ
+
+**What leaves my machine?**
+
+Embeddings are generated locally. If you configure hosted services, the LLM provider receives source chunks during distillation and excerpts or claims during dream maintenance. Those chunks can collectively contain the entire source. Dream claim checks can include source labels such as filenames, unless neutral labels are enabled. Hosted Postgres stores notes, vectors, citations and other library metadata, and receives task embeddings for retrieval. Original files stay in your own storage. A hosted agent or its model provider may send or store the returned MCP memory content off-machine. See the [privacy model](docs/PROBLEM.md#where-the-data-goes).
+
+**Which LLM providers can I use?**
+
+Configure an ordered list of OpenAI-compatible endpoints with `LLM_PROVIDERS`. Groq and Ollama configurations are documented in [`.env.example`](.env.example). Local Ollama with cloud features disabled and a local PostgreSQL database is a configuration to verify for sustained offline operation.
+
+**Does it work with Claude Code and Codex?**
+
+Both can connect to the local stdio MCP server. Follow the [agent setup](#6-connect-your-agents-over-mcp). The release-preparation smoke verified isolated Claude Code registration, Codex configuration parsing and protocol search through the MCP SDK. [Verification](evidence/EVIDENCE.md#2026-12-18--v010-release-preparation)
+
+**Is the demo data real?**
+
+The public demo uses checked-in fictional sources in a separate database. It offers preset searches and read-only inspection. [Synthetic demo setup](apps/web/README.md#synthetic-demo)
+
 ## Known limitations
 
 - Engram is designed for a single user's library. The private dashboard is loopback-only.
@@ -216,6 +310,22 @@ The frozen golden set has 27 answerable queries and three expected-empty queries
 - The public demo uses checked-in synthetic fixtures and the restricted `engram_demo_web` reader. Searches use read-only transactions. The managed-host runbook documents the remaining large-object storage risk. [Demo isolation](apps/web/README.md#synthetic-demo)
 - Keep original private sources and credentials outside Git. Runtime connects as `engram_app`. Reserve the owner connection for bootstrap and migrations.
 - Retrieval history stores routing and result metadata and token counts without query text. [Privacy model](docs/PROBLEM.md#where-the-data-goes)
+
+## Roadmap
+
+The following are future directions and are not built yet.
+
+| Planned capability                | Status    |
+| --------------------------------- | --------- |
+| Automatic chat capture            | Not built |
+| One-command setup                 | Not built |
+| Hosted version for user libraries | Not built |
+
+[Project backlog](docs/BACKLOG.md)
+
+## Built with Codex
+
+Engram was developed with Codex through product planning, architecture, implementation, testing, review, documentation and deployment preparation. The [evidence pack](evidence/EVIDENCE.md) records prompts, decisions, tests, commits, screenshots and Atharva's own judgement throughout the project.
 
 ## Contributing
 
@@ -244,8 +354,6 @@ The storage check needs a running Linux Docker engine. It uses a disposable Post
 | [`scripts`](scripts)             | CLI, development and synthetic demo commands.                         |
 | [`docs`](docs)                   | Architecture, decisions and project guides.                           |
 
-Engram is released under the [MIT License](LICENSE).
-
 ## Release
 
 See [CHANGELOG.md](CHANGELOG.md) and the [v0.1.0 draft release notes](docs/RELEASE-v0.1.0.md). After the release preparation PR is merged, the maintainer can use Git and an authenticated GitHub CLI to publish the source release. Confirm the working tree and merged release commit before tagging.
@@ -266,3 +374,7 @@ gh release create v0.1.0 --verify-tag --title "Engram v0.1.0" --notes-file docs/
 ```
 
 [GitHub CLI release command](https://cli.github.com/manual/gh_release_create)
+
+## License
+
+Engram is released under the [MIT License](LICENSE).
