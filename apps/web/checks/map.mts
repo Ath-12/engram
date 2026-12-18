@@ -33,7 +33,8 @@ async function framePacing(page: Page) {
     let previous = await new Promise<number>((resolve) =>
       requestAnimationFrame(resolve),
     );
-    for (let index = 0; index < 168; index++) {
+    const start = previous;
+    while (previous - start < 10_000 || samples.length < 50) {
       const next = await new Promise<number>((resolve) =>
         requestAnimationFrame(resolve),
       );
@@ -46,9 +47,19 @@ async function framePacing(page: Page) {
     }
     return {
       initial: percentile(samples.slice(0, 30)),
-      settled: percentile(samples.slice(-50)),
+      settled: percentile(samples.slice(-30)),
     };
   });
+}
+
+async function graphicsRenderer(page: Page) {
+  return page
+    .locator('.map-galaxy canvas')
+    .evaluate((element: HTMLCanvasElement) => {
+      const gl = element.getContext('webgl2');
+      const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+      return debug && gl?.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+    });
 }
 
 function captureScripts(page: Page) {
@@ -60,11 +71,74 @@ function captureScripts(page: Page) {
   return scripts;
 }
 
-async function sceneReady(page: Page) {
+async function sceneReady(page: Page, staticDprCap: number) {
   const canvas = page.locator('.map-galaxy canvas');
   await expect(canvas).toBeVisible();
   await expect(page.locator('.map-axis')).toHaveAttribute('data-zoom', '1.0');
+  await expect(page.getByRole('region', { name: '3D galaxy' })).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  const drawingBuffer = await canvas.evaluate((element: HTMLCanvasElement) => ({
+    width: element.width,
+    height: element.height,
+    dpr: devicePixelRatio,
+    cssWidth: element.clientWidth,
+    cssHeight: element.clientHeight,
+    antialias: element.getContext('webgl2')?.getContextAttributes()?.antialias,
+  }));
+  assert.equal(
+    drawingBuffer.width,
+    Math.floor(
+      drawingBuffer.cssWidth * Math.min(drawingBuffer.dpr, staticDprCap),
+    ),
+    'Reduced-motion rendering must start with a conservative drawing buffer.',
+  );
+  assert.equal(
+    drawingBuffer.height,
+    Math.floor(
+      drawingBuffer.cssHeight * Math.min(drawingBuffer.dpr, staticDprCap),
+    ),
+  );
+  assert.equal(drawingBuffer.antialias, true);
   return canvas;
+}
+
+async function assertLabelLayout(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const labels = [
+          ...document.querySelectorAll<HTMLElement>(
+            '.map-node-label:not([hidden])',
+          ),
+        ];
+        const panels = [
+          ...document.querySelectorAll<HTMLElement>('[data-occlusion]'),
+        ].filter(
+          (panel) =>
+            !panel.hidden && getComputedStyle(panel).visibility !== 'hidden',
+        );
+        const overlap = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right &&
+          a.right > b.left &&
+          a.top < b.bottom &&
+          a.bottom > b.top;
+        return labels.every((label, index) => {
+          const a = label.getBoundingClientRect();
+          return (
+            a.left >= 0 &&
+            a.top >= 0 &&
+            a.right <= innerWidth &&
+            a.bottom <= innerHeight &&
+            [...labels.slice(index + 1), ...panels].every(
+              (other) => !overlap(a, other.getBoundingClientRect()),
+            )
+          );
+        });
+      }),
+    )
+    .toBe(true);
 }
 
 async function pinchZoom(page: Page) {
@@ -271,12 +345,14 @@ export async function verifyMap(
   base: string,
   query: string,
   databaseUrl: string,
+  withFreshApp: (check: (base: string) => Promise<void>) => Promise<void>,
 ) {
   await mkdir(evidence, { recursive: true });
   await seedMapScale(owner);
   await publishMapFixture(owner);
   const desktop = await browser.newPage({
     viewport: { width: 1440, height: 960 },
+    deviceScaleFactor: 2,
     reducedMotion: 'reduce',
   });
   let rendererUrl: string;
@@ -290,7 +366,7 @@ export async function verifyMap(
     const mapScripts = captureScripts(desktop);
     const initial = await desktop.goto(base + '/map');
     assert.equal(new URL(desktop.url()).pathname, '/');
-    const canvas = await sceneReady(desktop);
+    const canvas = await sceneReady(desktop, 1.25);
     assert.deepEqual(await canvas.boundingBox(), {
       x: 0,
       y: 0,
@@ -349,6 +425,11 @@ export async function verifyMap(
     await expect(
       desktop.getByRole('button', { name: 'Pause motion' }),
     ).toBeEnabled();
+    await expect(gallery).toHaveAttribute('data-render-dpr', '2');
+    await desktop.getByRole('button', { name: 'Pause motion' }).click();
+    await expect(gallery).toHaveAttribute('data-render-dpr', '1.25');
+    await desktop.getByRole('button', { name: 'Resume motion' }).click();
+    await expect(gallery).toHaveAttribute('data-render-dpr', '2');
     const desktopTier = await gallery.getAttribute('data-effect-quality');
     const desktopFrame = await framePacing(desktop);
     const settledDesktopTier = await gallery.getAttribute(
@@ -358,6 +439,9 @@ export async function verifyMap(
     await expect(
       desktop.getByRole('button', { name: 'Resume motion' }),
     ).toBeVisible();
+    await expect
+      .poll(async () => Number(await gallery.getAttribute('data-render-dpr')))
+      .toBeLessThanOrEqual(1.25);
 
     const result = desktop.waitForResponse((response) =>
       response.url().endsWith('/api/search?view=map'),
@@ -391,7 +475,23 @@ export async function verifyMap(
     await expect(
       gallery.getByRole('button', { name: 'Interview notebook', exact: true }),
     ).toBeVisible();
+    await assertLabelLayout(desktop);
     await desktop.screenshot({ path: join(evidence, 't20-focused-brain.png') });
+
+    const brainZoom = Number(
+      await desktop.locator('.map-axis').getAttribute('data-zoom'),
+    );
+    await gallery
+      .getByRole('button', { name: 'Synthetic field guide', exact: true })
+      .click();
+    await expect(gallery.locator('.note-label:visible').first()).toBeVisible();
+    await expect
+      .poll(async () =>
+        Number(await desktop.locator('.map-axis').getAttribute('data-zoom')),
+      )
+      .toBeGreaterThan(brainZoom);
+    await assertLabelLayout(desktop);
+    await breadcrumb.getByRole('button', { name: 'Product Research' }).click();
 
     assert.deepEqual(
       await labelRequest(desktop, base, fixtureId(5), alternateSource),
@@ -467,7 +567,7 @@ export async function verifyMap(
     });
     try {
       await mobile.goto(base);
-      const mobileCanvas = await sceneReady(mobile);
+      const mobileCanvas = await sceneReady(mobile, 1);
       assert.deepEqual(await mobileCanvas.boundingBox(), {
         x: 0,
         y: 0,
@@ -481,6 +581,7 @@ export async function verifyMap(
         mobile.getByRole('button', { name: 'Pause motion' }),
       ).toBeEnabled();
       const mobileGallery = mobile.getByRole('region', { name: '3D galaxy' });
+      await expect(mobileGallery).toHaveAttribute('data-render-dpr', '1.5');
       const mobileTier = await mobileGallery.getAttribute(
         'data-effect-quality',
       );
@@ -493,15 +594,24 @@ export async function verifyMap(
         desktopFrame,
         desktopTier,
         settledDesktopTier,
+        await gallery.getAttribute('data-render-dpr'),
+        await graphicsRenderer(desktop),
       );
       console.log(
         'Chromium 215-note p95 frame interval mobile emulation (initial/settled), tiers:',
         mobileFrame,
         mobileTier,
         settledMobileTier,
+        await mobileGallery.getAttribute('data-render-dpr'),
+        await graphicsRenderer(mobile),
       );
 
       await mobile.emulateMedia({ reducedMotion: 'reduce' });
+      await expect
+        .poll(async () =>
+          Number(await mobileGallery.getAttribute('data-render-dpr')),
+        )
+        .toBeLessThanOrEqual(1);
       await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
       await mobile.getByRole('button', { name: 'List view' }).tap();
       const mobileList = mobile.getByRole('region', {
@@ -510,12 +620,12 @@ export async function verifyMap(
       await mobileList
         .getByRole('button', { name: /Product Research.*35 notes/ })
         .tap();
-      await mobileList
-        .getByRole('button', { name: /Synthetic field guide.*notes/ })
-        .tap();
       const requested = mobile.waitForResponse((response) =>
         response.url().endsWith('/api/map/source-labels'),
       );
+      await mobileList
+        .getByRole('button', { name: /Synthetic field guide.*notes/ })
+        .tap();
       await mobileList.getByRole('button', { name: 'Close list' }).tap();
       const excerpts = await (await requested).json();
       assert.ok(excerpts.labels.length > 0);
@@ -525,10 +635,13 @@ export async function verifyMap(
         ),
       );
       assert.ok(!JSON.stringify(excerpts).includes(pathCanary));
-      await mobileGallery
+      const excerptLabel = mobileGallery
         .locator('.note-label:visible')
-        .first()
-        .tap({ timeout: 5000 });
+        .filter({ hasText: /Synthetic memory|Review the interview/ })
+        .first();
+      await expect(excerptLabel).toBeVisible();
+      await assertLabelLayout(mobile);
+      await excerptLabel.tap({ timeout: 5000 });
       await expect(mobile.getByRole('dialog')).toBeVisible();
       const mobileClose = mobile.getByRole('button', { name: 'Close note' });
       await expect(mobileClose).toHaveCSS('white-space', 'nowrap');
@@ -542,6 +655,28 @@ export async function verifyMap(
       await mobile.screenshot({ path: join(evidence, 't20-mobile-note.png') });
     } finally {
       await mobile.close();
+    }
+
+    if (process.env.ENGRAM_GPU_CHECK === '1') {
+      const dense = await browser.newPage({
+        viewport: { width: 2560, height: 1440 },
+        deviceScaleFactor: 2,
+      });
+      try {
+        await dense.goto(base);
+        const denseGallery = dense.getByRole('region', { name: '3D galaxy' });
+        await expect(denseGallery).toHaveAttribute('aria-busy', 'false');
+        const denseFrame = await framePacing(dense);
+        console.log(
+          'Chromium 215-note p95 frame interval 2560x1440 at DPR 2 (initial/settled):',
+          denseFrame,
+          await denseGallery.getAttribute('data-effect-quality'),
+          await denseGallery.getAttribute('data-render-dpr'),
+          await graphicsRenderer(dense),
+        );
+      } finally {
+        await dense.close();
+      }
     }
 
     await publishMapFixture(owner, true);
@@ -605,33 +740,41 @@ export async function verifyMap(
     await fallback.close();
   }
 
-  const failures: unknown[] = [];
-  for (const [name, check] of [
-    [
-      'inline path redaction',
-      (page: Page) => verifyInlinePathRedaction(page, owner, base),
-    ],
-    [
-      'renderer download fallback',
-      (page: Page) => verifyRendererFailure(page, base, rendererUrl),
-    ],
-    [
-      'withdrawn source refresh',
-      (page: Page) => verifyWithdrawnSource(page, base, databaseUrl),
-    ],
-  ] as const) {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
-    try {
-      await check(page);
-      console.log('Map regression passed: ' + name);
-    } catch (error) {
-      failures.push(
-        new Error('Map regression failed: ' + name, { cause: error }),
-      );
-    } finally {
-      await page.close();
+  // These independent scenarios share a production note quota. Isolate them
+  // from the interactive and frame-pacing checks without changing the limiter.
+  await withFreshApp(async (regressionBase) => {
+    const renderer = new URL(rendererUrl);
+    const chunk = new URL(renderer.pathname + renderer.search, regressionBase)
+      .href;
+    const failures: unknown[] = [];
+    for (const [name, check] of [
+      [
+        'inline path redaction',
+        (page: Page) => verifyInlinePathRedaction(page, owner, regressionBase),
+      ],
+      [
+        'renderer download fallback',
+        (page: Page) => verifyRendererFailure(page, regressionBase, chunk),
+      ],
+      [
+        'withdrawn source refresh',
+        (page: Page) =>
+          verifyWithdrawnSource(page, regressionBase, databaseUrl),
+      ],
+    ] as const) {
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      try {
+        await check(page);
+        console.log('Map regression passed: ' + name);
+      } catch (error) {
+        failures.push(
+          new Error('Map regression failed: ' + name, { cause: error }),
+        );
+      } finally {
+        await page.close();
+      }
     }
-  }
-  if (failures.length)
-    throw new AggregateError(failures, 'Map regressions failed.');
+    if (failures.length)
+      throw new AggregateError(failures, 'Map regressions failed.');
+  });
 }

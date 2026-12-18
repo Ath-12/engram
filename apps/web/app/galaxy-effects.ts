@@ -62,13 +62,16 @@ export function makeNebula(brains: MapBrain[], span: number) {
     depthWrite: false,
     uniforms: {
       screenHeight: { value: 1 },
+      pixelRatio: { value: 1 },
       detail: { value: 3 },
+      intensity: { value: 0.23 },
       span: { value: span },
     },
     vertexShader: `
       attribute vec3 tint;
       attribute float cloudSize;
       uniform float screenHeight;
+      uniform float pixelRatio;
       uniform float span;
       varying vec3 cloudTint;
       varying float seed;
@@ -76,7 +79,7 @@ export function makeNebula(brains: MapBrain[], span: number) {
       void main() {
         vec4 view = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * view;
-        gl_PointSize = min(750.0, cloudSize * screenHeight * projectionMatrix[1][1] / max(-view.z, 0.01));
+        gl_PointSize = min(600.0 * pixelRatio, cloudSize * screenHeight * projectionMatrix[1][1] / max(-view.z, 0.01));
         cloudTint = tint;
         seed = position.x + position.z;
         haze = 1.0 - 0.55 * smoothstep(span * 0.3, span * 4.0, -view.z);
@@ -84,6 +87,7 @@ export function makeNebula(brains: MapBrain[], span: number) {
     `,
     fragmentShader: `
       uniform int detail;
+      uniform float intensity;
       varying vec3 cloudTint;
       varying float seed;
       varying float haze;
@@ -96,7 +100,7 @@ export function makeNebula(brains: MapBrain[], span: number) {
           float n = float(i + 1);
           clouds += sin(uv.x * (19.0 + n * 8.0) + sin(uv.y * (13.0 + n * 7.0) + seed) + seed * n) * (0.18 / n);
         }
-        gl_FragColor = vec4(cloudTint, edge * edge * clouds * haze * 0.23);
+        gl_FragColor = vec4(cloudTint, edge * edge * clouds * haze * intensity);
         #include <colorspace_fragment>
       }
     `,
@@ -161,27 +165,32 @@ export function makeBloom(renderer: WebGLRenderer) {
     depthWrite: false,
     transparent: true,
     blending: AdditiveBlending,
-    uniforms: { glow: { value: blurred.texture } },
+    uniforms: { glow: { value: blurred.texture }, intensity: { value: 0.5 } },
     vertexShader: screenVertex,
     fragmentShader: `
       uniform sampler2D glow;
+      uniform float intensity;
       varying vec2 screenUv;
       void main() {
-        gl_FragColor = vec4(texture2D(glow, screenUv).rgb, 0.5);
+        gl_FragColor = vec4(texture2D(glow, screenUv).rgb, intensity);
       }
     `,
   });
   blurScene.add(new Mesh(geometry, blur));
   compositeScene.add(new Mesh(geometry, composite));
   return {
-    resize(width: number, height: number, tier: number) {
+    setFocus(focused: boolean, source: boolean) {
+      composite.uniforms.intensity.value = source ? 0.12 : focused ? 0.18 : 0.5;
+    },
+    resize(width: number, height: number, dpr: number, tier: number) {
       const quality = galaxyQuality[tier];
       target.setSize(
-        Math.max(1, Math.round(width * quality.bloomScale)),
-        Math.max(1, Math.round(height * quality.bloomScale)),
+        Math.max(1, Math.round(width * dpr * quality.bloomScale)),
+        Math.max(1, Math.round(height * dpr * quality.bloomScale)),
       );
       blurred.setSize(target.width, target.height);
-      blur.uniforms.stepSize.value.set(1 / target.width, 1 / target.height);
+      // Keep the blur radius stable in CSS pixels as sampling density changes.
+      blur.uniforms.stepSize.value.set(1 / (width * 0.38), 1 / (height * 0.38));
       blur.uniforms.taps.value = quality.blurTaps;
     },
     render(

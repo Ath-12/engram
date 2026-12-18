@@ -1,24 +1,24 @@
 // Keep bloom, nebulae and star animation at every tier. Only sampling and
-// resolution change. Start at the lower of the full quality and touch caps.
+// resolution change. Start at device density, capped at 2, and adapt downward.
 export const galaxyQuality = [
   {
-    dpr: 0.42,
-    bloomScale: 0.12,
+    dpr: 0.75,
+    bloomScale: 0.24,
     blurTaps: 1,
     cloudDetail: 1,
     bloomInterval: 5,
   },
-  { dpr: 0.68, bloomScale: 0.2, blurTaps: 2, cloudDetail: 2, bloomInterval: 3 },
+  { dpr: 1, bloomScale: 0.29, blurTaps: 2, cloudDetail: 2, bloomInterval: 3 },
   {
-    dpr: 0.98,
-    bloomScale: 0.28,
+    dpr: 1.5,
+    bloomScale: 0.34,
     blurTaps: 3,
     cloudDetail: 3,
     bloomInterval: 2,
   },
   {
-    dpr: 1.25,
-    bloomScale: 0.38,
+    dpr: 2,
+    bloomScale: 0.42,
     blurTaps: 4,
     cloudDetail: 4,
     bloomInterval: 1,
@@ -68,6 +68,18 @@ export type LabelBox = {
   right: number;
   bottom: number;
 };
+
+export function sceneLabelWidth(
+  characters: number,
+  small: boolean,
+  pending: boolean,
+) {
+  const maximum = small ? 144 : 210;
+  // A numeric placeholder must leave room for the fetched excerpt.
+  return pending
+    ? maximum
+    : Math.min(maximum, Math.max(46, characters * 7.4 + 18));
+}
 
 export function placeLabel(
   x: number,

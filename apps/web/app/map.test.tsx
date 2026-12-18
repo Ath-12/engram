@@ -11,6 +11,7 @@ import {
   createQualityController,
   galaxyQuality,
   placeLabel,
+  sceneLabelWidth,
 } from './galaxy-quality';
 
 const noteId = '00000000-0000-4000-8000-000000000032';
@@ -144,9 +145,11 @@ test('places labels around panels and adapts effects without eliminating bloom o
   });
   expect(placeLabel(100, 103, 40, 25, viewport, [viewport])).toBeNull();
   const quality = createQualityController(3, 22);
+  expect(galaxyQuality[quality.tier].dpr).toBe(2);
   for (let index = 0; index < 240; index++) quality.sample(40);
   expect(quality.tier).toBe(0);
   expect(galaxyQuality[quality.tier]).toMatchObject({
+    dpr: 0.75,
     blurTaps: 1,
     cloudDetail: 1,
   });
@@ -154,6 +157,14 @@ test('places labels around panels and adapts effects without eliminating bloom o
   expect(quality.tier).toBe(0);
   for (let index = 0; index < 1000; index++) quality.sample(12);
   expect(quality.tier).toBe(1);
+});
+
+test('reserves the excerpt width before a source note title arrives', () => {
+  expect(sceneLabelWidth(6, true, true)).toBe(144);
+  expect(sceneLabelWidth(38, true, false)).toBe(144);
+  expect(sceneLabelWidth(6, false, true)).toBe(210);
+  expect(sceneLabelWidth(38, false, false)).toBe(210);
+  expect(sceneLabelWidth(6, false, false)).toBeLessThan(210);
 });
 
 test('close-up label route rejects cross-origin, oversize, and duplicate ID requests and shares the inspector quota', async () => {

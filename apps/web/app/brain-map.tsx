@@ -382,6 +382,7 @@ function NoteDialog({
     <dialog
       ref={dialog}
       className="map-note map-glass"
+      data-occlusion
       aria-labelledby="map-note-title"
       onCancel={(event) => {
         event.preventDefault();
