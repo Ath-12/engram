@@ -469,6 +469,12 @@ function mountGalaxy(
   function setView(next: GalaxyProps) {
     const previous = view;
     view = next;
+    if (
+      (previous.reduced || previous.paused) !== (next.reduced || next.paused)
+    ) {
+      quality.resetSamples();
+      resizeEffects();
+    }
     const nextFocus = brains.findIndex(({ id }) => id === next.focused);
     const changed = focused !== nextFocus || previous.source !== next.source;
     focused = nextFocus;
@@ -573,8 +579,17 @@ function mountGalaxy(
   }
 
   function resizeEffects() {
-    const tier = quality.tier;
-    dpr = Math.min(window.devicePixelRatio || 1, galaxyQuality[tier].dpr);
+    // Static scenes do not continuously sample rendered frames. Limit their
+    // cost without discarding the measured tier used when motion resumes.
+    const still = view.reduced || view.paused;
+    const tier = still
+      ? Math.min(quality.tier, width <= 700 ? 1 : 2)
+      : quality.tier;
+    dpr = Math.min(
+      window.devicePixelRatio || 1,
+      galaxyQuality[tier].dpr,
+      still ? 1.25 : 2,
+    );
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
     bloom.resize(width, height, dpr, tier);

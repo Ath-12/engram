@@ -71,7 +71,7 @@ function captureScripts(page: Page) {
   return scripts;
 }
 
-async function sceneReady(page: Page) {
+async function sceneReady(page: Page, staticDprCap: number) {
   const canvas = page.locator('.map-galaxy canvas');
   await expect(canvas).toBeVisible();
   await expect(page.locator('.map-axis')).toHaveAttribute('data-zoom', '1.0');
@@ -82,18 +82,23 @@ async function sceneReady(page: Page) {
   const drawingBuffer = await canvas.evaluate((element: HTMLCanvasElement) => ({
     width: element.width,
     height: element.height,
-    dpr: Math.min(devicePixelRatio, 2),
+    dpr: devicePixelRatio,
     cssWidth: element.clientWidth,
     cssHeight: element.clientHeight,
     antialias: element.getContext('webgl2')?.getContextAttributes()?.antialias,
   }));
   assert.equal(
     drawingBuffer.width,
-    Math.floor(drawingBuffer.cssWidth * drawingBuffer.dpr),
+    Math.floor(
+      drawingBuffer.cssWidth * Math.min(drawingBuffer.dpr, staticDprCap),
+    ),
+    'Reduced-motion rendering must start with a conservative drawing buffer.',
   );
   assert.equal(
     drawingBuffer.height,
-    Math.floor(drawingBuffer.cssHeight * drawingBuffer.dpr),
+    Math.floor(
+      drawingBuffer.cssHeight * Math.min(drawingBuffer.dpr, staticDprCap),
+    ),
   );
   assert.equal(drawingBuffer.antialias, true);
   return canvas;
@@ -347,6 +352,7 @@ export async function verifyMap(
   await publishMapFixture(owner);
   const desktop = await browser.newPage({
     viewport: { width: 1440, height: 960 },
+    deviceScaleFactor: 2,
     reducedMotion: 'reduce',
   });
   let rendererUrl: string;
@@ -360,7 +366,7 @@ export async function verifyMap(
     const mapScripts = captureScripts(desktop);
     const initial = await desktop.goto(base + '/map');
     assert.equal(new URL(desktop.url()).pathname, '/');
-    const canvas = await sceneReady(desktop);
+    const canvas = await sceneReady(desktop, 1.25);
     assert.deepEqual(await canvas.boundingBox(), {
       x: 0,
       y: 0,
@@ -419,6 +425,11 @@ export async function verifyMap(
     await expect(
       desktop.getByRole('button', { name: 'Pause motion' }),
     ).toBeEnabled();
+    await expect(gallery).toHaveAttribute('data-render-dpr', '2');
+    await desktop.getByRole('button', { name: 'Pause motion' }).click();
+    await expect(gallery).toHaveAttribute('data-render-dpr', '1.25');
+    await desktop.getByRole('button', { name: 'Resume motion' }).click();
+    await expect(gallery).toHaveAttribute('data-render-dpr', '2');
     const desktopTier = await gallery.getAttribute('data-effect-quality');
     const desktopFrame = await framePacing(desktop);
     const settledDesktopTier = await gallery.getAttribute(
@@ -428,6 +439,9 @@ export async function verifyMap(
     await expect(
       desktop.getByRole('button', { name: 'Resume motion' }),
     ).toBeVisible();
+    await expect
+      .poll(async () => Number(await gallery.getAttribute('data-render-dpr')))
+      .toBeLessThanOrEqual(1.25);
 
     const result = desktop.waitForResponse((response) =>
       response.url().endsWith('/api/search?view=map'),
@@ -553,7 +567,7 @@ export async function verifyMap(
     });
     try {
       await mobile.goto(base);
-      const mobileCanvas = await sceneReady(mobile);
+      const mobileCanvas = await sceneReady(mobile, 1);
       assert.deepEqual(await mobileCanvas.boundingBox(), {
         x: 0,
         y: 0,
@@ -567,6 +581,7 @@ export async function verifyMap(
         mobile.getByRole('button', { name: 'Pause motion' }),
       ).toBeEnabled();
       const mobileGallery = mobile.getByRole('region', { name: '3D galaxy' });
+      await expect(mobileGallery).toHaveAttribute('data-render-dpr', '1.5');
       const mobileTier = await mobileGallery.getAttribute(
         'data-effect-quality',
       );
@@ -592,6 +607,11 @@ export async function verifyMap(
       );
 
       await mobile.emulateMedia({ reducedMotion: 'reduce' });
+      await expect
+        .poll(async () =>
+          Number(await mobileGallery.getAttribute('data-render-dpr')),
+        )
+        .toBeLessThanOrEqual(1);
       await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
       await mobile.getByRole('button', { name: 'List view' }).tap();
       const mobileList = mobile.getByRole('region', {
