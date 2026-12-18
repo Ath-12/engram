@@ -1088,3 +1088,21 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Commits / PR: [PR #39](https://github.com/Ath-12/engram/pull/39)
 - My judgement: I compared the Vercel preview with the earlier live page. It looks sharper and calmer inside a brain, and a brain or source opens framed without using the plus button. Codex's own review found one real problem (reduced-motion visitors on a weak GPU could not drop to lower quality), which was fixed failing-first. I decided to stop polishing here, because the result is good enough for submission.
 - Screenshot:
+
+## 2026-12-18 — Hybrid candidate selection
+
+- Date: 2026-12-18
+- Stage: Test
+- Title: Preserve possible hybrid winners beyond the cosine shortlist
+- Model / effort: gpt-6.3-astra / high
+- Why: The P12 real-library cited phrase recall@5 of 0.00% was measured with only 2/16 frozen sources ingested, 2/30 queries covered, and the v1 scorer. This historical partial-coverage result cannot serve as a v2 baseline.
+- Codex features used: Repository inspection, failing-first storage tests, synthetic embeddings, fake providers, disposable PostgreSQL with pgvector, paired timings, Git and GitHub Actions.
+- What was asked: Improve retrieval without tuning the frozen golden queries. Give Atharva matching private v2 evaluation commands, show synthetic before and after results, and open a draft PR.
+- What was produced: The kth cosine gives a lower bound on the score required to reach the top k. Search keeps each eligible note that could reach or tie that bound with full keyword coverage. The original weights, similarity cutoff, routing, citations, retrieval privacy, golden set and v2 scorer remain unchanged.
+- Failing-first evidence: With search unchanged at [24721d1](https://github.com/Ath-12/engram/commit/24721d1c4901893491750b5194236be7f835c834), the new assertions failed at cosine rank 9 for k=2 and rank 21 for k=5. Both now rank first. Ordered results matched exhaustive reranking for k=1, 2, 5 and 20. A separate competing-centroid control still misroutes automatically, and explicit brain selection finds the answer.
+- [Synthetic v2 results](../docs/EVAL-MISS.md#synthetic-v2-comparison): The cold-email, warranty and maintenance fixtures covered 5/9 queries. Cited phrase recall@5 rose from 3/6 (50%) to 4/6 (66.67%), covered recall from 3/5 to 4/5, and MRR from 0.50 to 0.67. Correct routing stayed 5/5 on covered queries and empty passes stayed 3/3. Only the maintenance fixture improved. The cited warranty answer remains sixth.
+- Cost: The maintenance query fetched 20 candidates before and 21 after. A temporary local comparison alternated versions on the same synthetic database with five warm-ups and 101 measured read-only searches each. Median latency was 58.41 ms before and 57.96 ms after. This small fixture cannot establish a speedup. Dense brains may require fetching all qualifying notes.
+- Verification: `pnpm lint`, `pnpm test`, `pnpm test:storage` and `node scripts/check-gitignore.mjs` passed. The initial sandboxed unit run failed to create a Windows junction. The full suite passed with junction permission. No private Neon, real library, real provider calls, new dependencies or schema changes. The private v2 before and after runs remain with Atharva.
+- Commits / PR: [6db2cf3](https://github.com/Ath-12/engram/commit/6db2cf3095be6961bddad3507ea8d456cbe0e68e) · [Draft PR #40](https://github.com/Ath-12/engram/pull/40)
+- My judgement: I ran the v2 eval on my real library at the base and at the PR head, back to back with no library changes. Both show 2/16 frozen sources and 2/30 queries covered, 0.00% recall and 0/3 correct empty results, because only 2 of the 16 golden-set files are ingested. The real library can't show the improvement yet. On synthetic fixtures recall@5 rose from 50% to 66.67%, and notes previously cut off at ranks 9 and 21 now rank first. The Codex review found no issues. I'm merging on the synthetic proof and the exhaustive-ranking check, and the next step is to ingest the remaining frozen files for a real measurement.
+- Screenshot:
