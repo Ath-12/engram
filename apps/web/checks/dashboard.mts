@@ -82,52 +82,61 @@ export async function verifyDashboard(
     const initialLogs = await countLogs(owner);
     const presetPath = join(directory, 'presets.json');
     await writeFile(presetPath, JSON.stringify([{ query, vector }]));
-    const port = await freePort();
-    const base = `http://127.0.0.1:${port}`;
-    const child = spawn(
-      process.execPath,
-      [
-        fileURLToPath(import.meta.resolve('next/dist/bin/next')),
-        'start',
-        '--hostname',
-        '127.0.0.1',
-        '--port',
-        String(port),
-      ],
-      {
-        cwd: appRoot,
-        windowsHide: true,
-        stdio: ['ignore', 'pipe', 'pipe'],
-        env: {
-          ...process.env,
-          NEXT_TELEMETRY_DISABLED: '1',
-          ENGRAM_WEB_MODE: 'demo',
-          ENGRAM_DEMO_DATABASE_URL: demoUrl,
-          ENGRAM_DEMO_PRESETS_FILE: presetPath,
-          DATABASE_URL: localCanary,
-          DATABASE_URL_DIRECT: localCanary,
-          GROQ_API_KEY: providerCanary,
-          LLM_PROVIDERS: '',
-          MODEL_CACHE_DIR: '',
+    async function withApp<T>(check: (base: string) => Promise<T>) {
+      const port = await freePort();
+      const base = `http://127.0.0.1:${port}`;
+      const child = spawn(
+        process.execPath,
+        [
+          fileURLToPath(import.meta.resolve('next/dist/bin/next')),
+          'start',
+          '--hostname',
+          '127.0.0.1',
+          '--port',
+          String(port),
+        ],
+        {
+          cwd: appRoot,
+          windowsHide: true,
+          stdio: ['ignore', 'pipe', 'pipe'],
+          env: {
+            ...process.env,
+            NEXT_TELEMETRY_DISABLED: '1',
+            ENGRAM_WEB_MODE: 'demo',
+            ENGRAM_DEMO_DATABASE_URL: demoUrl,
+            ENGRAM_DEMO_PRESETS_FILE: presetPath,
+            DATABASE_URL: localCanary,
+            DATABASE_URL_DIRECT: localCanary,
+            GROQ_API_KEY: providerCanary,
+            LLM_PROVIDERS: '',
+            MODEL_CACHE_DIR: '',
+          },
         },
-      },
-    );
-    let output = '';
-    child.stdout.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
-    });
-    child.stderr.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
-    });
-    const closed = once(child, 'close');
-    try {
-      await waitForApp(base, () =>
-        assert.equal(
-          child.exitCode,
-          null,
-          'Production Next.js exited before the check.',
-        ),
       );
+      let output = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        output += chunk.toString();
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        output += chunk.toString();
+      });
+      const closed = once(child, 'close');
+      try {
+        await waitForApp(base, () =>
+          assert.equal(
+            child.exitCode,
+            null,
+            'Production Next.js exited before the check.',
+          ),
+        );
+        return await check(base);
+      } finally {
+        child.kill();
+        await closed;
+        assertNoSecret(output, url);
+      }
+    }
+    await withApp(async (base) => {
       const browser = await chromium.launch(
         process.env.ENGRAM_GPU_CHECK === '1'
           ? {
@@ -205,11 +214,16 @@ export async function verifyDashboard(
           !(await page.content()).includes('Cold email subject.'),
           'Map exposed note text.',
         );
-        await verifyMap(browser, owner, base, query, url);
+        await page.close();
+        await verifyMap(browser, owner, base, query, url, withApp);
       } finally {
         await browser.close();
       }
+    });
 
+    // Exercise the exact search quota in a fresh production process. The
+    // independent browser scenarios may span a limiter window.
+    await withApp(async (base) => {
       const submit = (queryValue: string) =>
         fetch(`${base}/api/search`, {
           method: 'POST',
@@ -236,7 +250,7 @@ export async function verifyDashboard(
       } finally {
         stalled.destroy();
       }
-      for (let request = 0; request < 26; request++)
+      for (let request = 0; request < 29; request++)
         assert.equal((await submit('')).status, 400);
       const throttled = await submit(query);
       assert.equal(throttled.status, 429);
@@ -252,14 +266,10 @@ export async function verifyDashboard(
         if (path.endsWith('.js'))
           assertNoSecret(await readFile(join(assets, path), 'utf8'), url);
       }
-      assertNoSecret(output, url);
       console.log(
         'Dashboard Chromium search, MCP parity, map boundary and demo controls passed.',
       );
-    } finally {
-      child.kill();
-      await closed;
-    }
+    });
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

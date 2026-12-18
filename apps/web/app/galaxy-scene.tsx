@@ -25,6 +25,7 @@ import {
   createQualityController,
   galaxyQuality,
   placeLabel,
+  sceneLabelWidth,
   type LabelBox,
 } from './galaxy-quality';
 
@@ -643,9 +644,10 @@ function mountGalaxy(
     for (const { star, x, y } of candidates) {
       const label = labels.get(star.key);
       if (!label || visible.size >= (small ? 12 : 20)) continue;
-      const labelWidth = Math.min(
-        small ? 144 : 210,
-        Math.max(46, (label.textContent?.length ?? 0) * 7.4 + 18),
+      const labelWidth = sceneLabelWidth(
+        label.textContent?.length ?? 0,
+        small,
+        !!star.note && !view.titles.has(star.note),
       );
       const placement = placeLabel(
         x,

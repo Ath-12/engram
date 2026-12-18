@@ -340,6 +340,7 @@ export async function verifyMap(
   base: string,
   query: string,
   databaseUrl: string,
+  withFreshApp: (check: (base: string) => Promise<void>) => Promise<void>,
 ) {
   await mkdir(evidence, { recursive: true });
   await seedMapScale(owner);
@@ -599,15 +600,14 @@ export async function verifyMap(
       await mobileList
         .getByRole('button', { name: /Product Research.*35 notes/ })
         .tap();
-      await mobileList
-        .getByRole('button', { name: /Synthetic field guide.*notes/ })
-        .tap();
       const requested = mobile.waitForResponse((response) =>
         response.url().endsWith('/api/map/source-labels'),
       );
+      await mobileList
+        .getByRole('button', { name: /Synthetic field guide.*notes/ })
+        .tap();
       await mobileList.getByRole('button', { name: 'Close list' }).tap();
       const excerpts = await (await requested).json();
-      await assertLabelLayout(mobile);
       assert.ok(excerpts.labels.length > 0);
       assert.ok(
         excerpts.labels.every(
@@ -615,10 +615,13 @@ export async function verifyMap(
         ),
       );
       assert.ok(!JSON.stringify(excerpts).includes(pathCanary));
-      await mobileGallery
+      const excerptLabel = mobileGallery
         .locator('.note-label:visible')
-        .first()
-        .tap({ timeout: 5000 });
+        .filter({ hasText: /Synthetic memory|Review the interview/ })
+        .first();
+      await expect(excerptLabel).toBeVisible();
+      await assertLabelLayout(mobile);
+      await excerptLabel.tap({ timeout: 5000 });
       await expect(mobile.getByRole('dialog')).toBeVisible();
       const mobileClose = mobile.getByRole('button', { name: 'Close note' });
       await expect(mobileClose).toHaveCSS('white-space', 'nowrap');
@@ -717,33 +720,41 @@ export async function verifyMap(
     await fallback.close();
   }
 
-  const failures: unknown[] = [];
-  for (const [name, check] of [
-    [
-      'inline path redaction',
-      (page: Page) => verifyInlinePathRedaction(page, owner, base),
-    ],
-    [
-      'renderer download fallback',
-      (page: Page) => verifyRendererFailure(page, base, rendererUrl),
-    ],
-    [
-      'withdrawn source refresh',
-      (page: Page) => verifyWithdrawnSource(page, base, databaseUrl),
-    ],
-  ] as const) {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
-    try {
-      await check(page);
-      console.log('Map regression passed: ' + name);
-    } catch (error) {
-      failures.push(
-        new Error('Map regression failed: ' + name, { cause: error }),
-      );
-    } finally {
-      await page.close();
+  // These independent scenarios share a production note quota. Isolate them
+  // from the interactive and frame-pacing checks without changing the limiter.
+  await withFreshApp(async (regressionBase) => {
+    const renderer = new URL(rendererUrl);
+    const chunk = new URL(renderer.pathname + renderer.search, regressionBase)
+      .href;
+    const failures: unknown[] = [];
+    for (const [name, check] of [
+      [
+        'inline path redaction',
+        (page: Page) => verifyInlinePathRedaction(page, owner, regressionBase),
+      ],
+      [
+        'renderer download fallback',
+        (page: Page) => verifyRendererFailure(page, regressionBase, chunk),
+      ],
+      [
+        'withdrawn source refresh',
+        (page: Page) =>
+          verifyWithdrawnSource(page, regressionBase, databaseUrl),
+      ],
+    ] as const) {
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      try {
+        await check(page);
+        console.log('Map regression passed: ' + name);
+      } catch (error) {
+        failures.push(
+          new Error('Map regression failed: ' + name, { cause: error }),
+        );
+      } finally {
+        await page.close();
+      }
     }
-  }
-  if (failures.length)
-    throw new AggregateError(failures, 'Map regressions failed.');
+    if (failures.length)
+      throw new AggregateError(failures, 'Map regressions failed.');
+  });
 }

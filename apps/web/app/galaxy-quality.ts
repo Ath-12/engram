@@ -69,6 +69,18 @@ export type LabelBox = {
   bottom: number;
 };
 
+export function sceneLabelWidth(
+  characters: number,
+  small: boolean,
+  pending: boolean,
+) {
+  const maximum = small ? 144 : 210;
+  // A numeric placeholder must leave room for the fetched excerpt.
+  return pending
+    ? maximum
+    : Math.min(maximum, Math.max(46, characters * 7.4 + 18));
+}
+
 export function placeLabel(
   x: number,
   y: number,
