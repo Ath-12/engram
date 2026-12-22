@@ -106,7 +106,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Verify and revise 30 queries against private local sources, include three on-topic empty cases, freeze the inventory by neutral ID, explain recall@5 and MRR, add a loader stub, update the handover and decisions, then finish the pure scorer and open the P4 PR.
 - What was produced: [Golden set](../eval/golden.yaml), [evaluation guide](../eval/README.md), [runner stub](../eval/run.ts), [standalone scorer](../eval/score.ts), and [P4 snapshot](../docs/DATA.md). The snapshot records 16 SHA-256 digests and 303,623 `o200k_base` tokens. The four Node tests passed. The fake result lists give mean recall@5 of 0.5 and MRR of 5/12. The negative passes with zero results and fails if a note is returned. Project `pnpm test` and `pnpm lint` remain unavailable until P5 adds the workspace manifest and lint command.
 - Commits / PR: `test(eval): add the P4 golden retrieval set` on `codex/engram-golden-set` · [PR #6](https://github.com/Ath-12/engram/pull/6)
-- My judgement: Codex first proposed facts guessed from topic labels, so I had it check every one against my real files: of 27 positives, 22 were replaced, 4 corrected, 1 confirmed. I replaced fake negatives with on-topic questions my corpus can't answer, so they test the cutoff. My files had grown since P2, so I froze the corpus with hashes: the baseline is now 303,623 tokens, and scores and savings describe the same bytes.
+- My judgement: Codex first proposed facts guessed from topic labels, so I had it check every one against my real files: of 27 positives, 22 were replaced, 4 corrected, 1 confirmed. I had Codex replace fake negatives with on-topic questions my corpus can't answer, so they test the cutoff. My files had grown since P2, so I had Codex freeze the corpus with hashes: the baseline is now 303,623 tokens, and scores and savings describe the same bytes.
 - Screenshot:
 
 ## 2026-12-06 — Scaffold the Engram monorepo
@@ -165,7 +165,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Prepare UTF-8 Markdown and text with exact original token counts, bounded chunks, reproducible source versions, byte locators, and fingerprints. Cover every observed timestamp format with a synthetic test and distinguish Setext headings from horizontal rules.
 - What was produced: [File and byte ingest](../packages/core/src/source.ts), [chunking](../packages/core/src/chunk.ts), and [synthetic tests](../packages/core/src/source.test.ts). The local corpus scan produced timestamp pattern counts. All test fixtures were synthetic. Diff review removed redundant whole-source encodes and tuned boundary probes for dense Unicode. Lint and tests passed, increasing the suite from 7 Vitest tests and 1 pytest test to 45 Vitest tests and 1 pytest test.
 - Commits / PR: [Corpus ingest and chunking](https://github.com/Ath-12/engram/commit/7598cb4) · [PR #10](https://github.com/Ath-12/engram/pull/10) · [PR #11](https://github.com/Ath-12/engram/pull/11) (judgement and screenshot).
-- My judgement: Ran the chunker on my 16 real files: 303,623 tokens, an exact match to the frozen baseline, 601 chunks, median 575 and max 770 tokens. I added a scan of my real transcript timestamp formats (7 patterns, 7,055 markers) so the parser fits my data, not a guess. I asked for the full-corpus timing check before pushing: 26 s total.
+- My judgement: I had Codex run the chunker on my 16 real files: 303,623 tokens, matching the frozen baseline, 601 chunks. I asked for the timestamp scan and the full timing check before pushing.
 - Screenshot: [Chunker corpus check](screenshots/2026-12-08_build_chunker-corpus-check.png)
 
 ## 2026-12-08 — Add the LLM provider switch
@@ -179,7 +179,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Configure OpenAI-compatible providers and their order from the environment. Serialize Groq requests, honor `Retry-After`, bound retries and waiting, and use fallback for transient failures. Fail fast on HTTP 400, 401, 403, and 404. Block external endpoints in local-only mode and log only provider, status, and timing. Show the local commit before pushing.
 - What was produced: [Provider interface](../packages/core/src/provider.ts), [environment template](../.env.example), and [28 provider tests](../packages/core/src/provider.test.ts). The adapter allows two retries per provider and defaults to a 30-second cumulative retry-wait budget. Tests verified the four fail-fast codes, retry and fallback, cooldown, local-only refusal, and redaction using guarded loopback fixtures with synthetic data. `pnpm lint` and `pnpm test` passed, with 73 Vitest tests and one pytest test. The checks used no external provider or Neon credentials.
 - Commits / PR: `feat(core): add LLM provider switch` on `codex/engram-provider` · [PR #12](https://github.com/Ath-12/engram/pull/12)
-- My judgement:
+- My judgement: I approved the plan with a fail-fast rule for bad requests and credentials and a cap on total retry waiting, so a wrong key stops at once.
 - Screenshot: [Provider smoke screenshot 1](screenshots/2026-12-08_build_provider-smoke-1.png) · [Provider smoke screenshot 2](screenshots/2026-12-08_build_provider-smoke-2.png)
 
 ## 2026-12-09 — Run the LLM provider smoke check
@@ -210,7 +210,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [PR #12](https://github.com/Ath-12/engram/pull/12), head `d8407b4`, compared with `main` at `cdfe86e`. [Hosted CI](https://github.com/Ath-12/engram/actions/runs/48141138495)
 - Fixed: Kept bearer tokens out of Node HTTP diagnostics, required HTTPS for remote providers, counted queue waits against the retry budget, validated and capped `Retry-After` for `429` and `503`, isolated observer errors, capped successful response bodies, added an IPv6 loopback test, and refreshed the handover baseline.
 - Reconciliation follow-up (2026-12-20): The credential exposure was reproduced with a synthetic authorization key in guarded tests. The evidence demonstrates the vulnerability. No real provider key exposure is shown.
-- My judgement: Tested the switch against real Groq (760 ms) and my local mistral:instruct (2.2 s warm), not only fakes. A wrong key fails fast with "auth" in 248 ms instead of silently falling back; I asked for that so config bugs are loud. Found a 115 s Ollama cold start that would hit the 60 s deadline; logged it for T08.
+- My judgement: I approved a real smoke check that Codex ran against Groq and my local Mistral. A wrong key failed fast instead of silently falling back.
   The review thread found my API key leaking through Node's HTTP debug logs and a plaintext-HTTP path for remote providers; I had both fixed with regression tests before merging.
 - Screenshot: [Provider key leak review](screenshots/2026-12-09_review_provider-key-leak.png)
 
@@ -282,7 +282,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Review acceptance, lease expiry and renewal, concurrent workers, atomic publication, error handling, input security, grants, and CI hygiene.
 - What was produced: All T08 scenarios passed the committed synthetic storage suite. Separate checks reproduced expired renewals and checkpoints after row-lock waits and an embedding insert failure when pgvector is outside public. The storage suite still passed with the renewal timer delayed past the lease and the library revision increment disabled. Local lint, general tests, storage tests, and hosted CI passed on the reviewed code. The review pass made no implementation changes. The approved follow-up locked each claimed row before testing expiry, removed the explicit pgvector cast, verified the opened file handle, preserved the original error when releasing a lease failed, and narrowed the app grants. The new lease regression first reported [true, true] for expired checkpoint and renewal attempts. The pgvector regression first failed with SQLSTATE 42704. Both passed after the fixes. The suite now exercises the automatic heartbeat and the library revision change.
 - Commits / PR: [PR #16](https://github.com/Ath-12/engram/pull/16), [reviewed head](https://github.com/Ath-12/engram/commit/9b4341ebbf6246c739a2e628520b759f71905937), [CI](https://github.com/Ath-12/engram/actions/runs/48597689186)
-- My judgement:
+- My judgement: The review found a lease race and a search-path problem. After both were fixed I applied migration 0003 to Neon and ran my first real ingest.
 - Screenshot: [Ingest lease race review](screenshots/2026-12-11_review_ingest-lease-race.png)
 
 ## 2026-12-11 — Windows PowerShell file verification fallback
@@ -458,7 +458,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Fix verification: Local `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. An overlapping Windows test run reported an MCP package failure. `pnpm test` passed on its own with workspace concurrency set to one and junction access. Caches and disposable Postgres used E:.
 - Real-library check: Migration `0007` was applied to Neon from this branch. Atharva imported a throwaway file, published a correction that retired its predecessor in the same database commit, and then retired the corrected version. Searches through the Codex MCP server returned the first version, then only the corrected version with its new citation, then no results.
 - Commits / PR: [PR #22](https://github.com/Ath-12/engram/pull/22), reviewed at [d5a3d60](https://github.com/Ath-12/engram/commit/d5a3d60f5263f21c28bb2522fbfa415c3fe2e74b) against b4c1229. [CI on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48883989473).
-- My judgement:
+- My judgement: The review found that a failed replacement could still retire the old version. After the fix I applied 0007 to Neon and tested correction and retirement on a throwaway source.
 - Screenshot: [Correction data-loss reproduction](screenshots/2026-12-12_review_correction-data-loss.png) · [Real-library correction](screenshots/2026-12-12_test_real-library-correction.png)
 
 ## 2026-12-12 — T13 nightly Python dream runner
@@ -494,7 +494,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed on Windows with the venv, temporary files, caches and Docker disk on E:. The exact `pnpm dream` command with child-process debugging emitted only its fixed diagnostic for a synthetic connection failure.
 - Real-library check: Atharva reran bootstrap as the database owner, applied migration `0008` to Neon from this branch, and ran `pnpm dream` twice. Both runs read, staged and published 215 notes and produced distinct run records.
 - Commits / PR: [Draft PR #23](https://github.com/Ath-12/engram/pull/23), reviewed at [a1b6de8](https://github.com/Ath-12/engram/commit/a1b6de837c089e3b878cb0745d21bc7e27e24b09) against `ba9a584`. [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48897053477).
-- My judgement:
+- My judgement: The review found a Windows path leak and a missing role check. After the fixes I reran bootstrap, applied 0008 and ran the dream twice on my real library: 215 notes each time.
 - Screenshot: [Windows dream path leak](screenshots/2026-12-12_review_dream-path-leak.png) · [Real-library dream runs](screenshots/2026-12-12_test_real-library-dream.png)
 
 ## 2026-12-12 — T14 duplicate merges and lineage
@@ -536,7 +536,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Before the `0012` production rollout (2026-12-12): Read-only inspection found that the verdict table did not yet exist. The updated worker was expected to recheck the two active merges under the new policy: “The video is in English” (`bbdf0490`) and “The curriculum covers more than ten AI tools” (`ef585038`). Rejected groups restore their eligible originals while preserving merge history. At this point the migration had been tested in disposable PostgreSQL. A production verdict count was not recorded.
 - Idempotence fix verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed with caches on E:, including 42 dream database tests. The storage suite verified that staged verdicts stay invisible and an expired or rolled-back publication leaves no cache rows. The cosine threshold remains 0.90.
 - Commits / PR: [Draft PR #24](https://github.com/Ath-12/engram/pull/24), reviewed at [92cc1ed](https://github.com/Ath-12/engram/commit/92cc1edd7eec21188610d9c0fd02ede73e1b9be9) against `1ed9989`. [CI passed on the reviewed head](https://github.com/Ath-12/engram/actions/runs/48930280170).
-- My judgement:
+- My judgement: On my real library the first dreams wrongly merged notes from different videos and the count changed between runs. After the fixes and migrations my runs stayed at 215.
 - Subsequent human verification (2026-12-12): Atharva applied migrations `0009` through `0012` to Neon from this branch. The first real dream merged two pairs. Reading the merged notes beside their originals showed one pair described two different videos in the same words and the other discussed an unnamed curriculum. Consecutive runs published 214 and then 213 notes. After the entity-grounding rule, cached verdicts and repeat check, two consecutive real runs each published 215 notes.
 - Screenshot: [Superseded merge flag review](screenshots/2026-12-12_review_merge-flag-lost.png) · [Real-library search check](screenshots/2026-12-12_test_real-library-merges.png) · [Real dream runs before and after the fix](screenshots/2026-12-12_test_real-library-merges-after-fix.png)
 
@@ -610,7 +610,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Record Atharva's reported real-library results.
 - What was produced: Atharva applied migrations `0013` and `0014` to Neon from this branch and ran `pnpm dream` four times. Run 1 failed after 20 attempts. The cause was not investigated. Run 2 published 215 notes with 29 attempts and 0 deferred. Runs 3 and 4 were stable with 0 attempts. `pnpm contradictions:list` showed no open contradictions.
 - Commits / PR: [PR #25](https://github.com/Ath-12/engram/pull/25).
-- My judgement:
+- My judgement: I applied 0013 and 0014. The first dream failed, the next three published 215 notes, and the contradiction list was empty.
 - Screenshot: [Real-library contradictions test](screenshots/2026-12-12_test_real-library-contradictions.png)
 
 ## 2026-12-13 — Getting started and schema documentation
@@ -778,7 +778,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Limits: Synthetic data, fake providers and disposable Postgres only. No Neon apply, private corpus access, real provider calls or new private P4 recall score. Clustering thresholds remain provisional.
 - Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR at the time of the local Build entry · [PR #31](https://github.com/Ath-12/engram/pull/31)
 - Reconciliation follow-up (2026-12-20): The named-brain implementation and review fixes merged in [PR #31](https://github.com/Ath-12/engram/pull/31) on December 13.
-- My judgement:
+- My judgement: I accepted this after checking it on my real library; see the real-library entry.
 - Screenshot:
 
 ## 2026-12-13 — T16 named brains review
@@ -845,7 +845,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Mutation checks: Removing the previous-publication guard let an older run replace the winning snapshot. Removing live eligibility from the coordinate view left a retired point visible. Each isolated mutation failed its targeted storage assertion. Both assertions passed with the original SQL.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The 70 dream storage cases covered a populated upgrade from `0017`, read-only grants, complete finite layout coverage, merge and retirement behavior, rollback and expiry, and an unchanged named-brain rerun with identical coordinates and zero provider calls. Tests used synthetic data, disposable Postgres and fake providers.
 - Commits / PR: Local Build commit on `codex/engram-coordinates` · [PR #33](https://github.com/Ath-12/engram/pull/33)
-- My judgement:
+- My judgement: I accepted this after checking it on my real library; see the real-library entry.
 - Screenshot:
 
 ## 2026-12-14 — T17 deterministic 3D coordinates review
@@ -890,7 +890,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Record Atharva's Neon migration and dream runs, verify the supplied screenshot, and update PR #33.
 - What was produced: Atharva reported applying migration `0018` to Neon from `codex/engram-coordinates` and running `pnpm dream` successfully twice. The Neon SQL editor screenshot shows `engram.current_note_layout` returned 215 points for his 215 searchable notes.
 - Commits / PR: [Reviewed fix](https://github.com/Ath-12/engram/commit/c1290497504d9cae832c498e7e8d6ed0a2dbbaf4) · [PR #33](https://github.com/Ath-12/engram/pull/33).
-- My judgement:
+- My judgement: I applied 0018 and ran the dream on my real library. It gave 215 coordinate points, matching my 215 searchable notes.
 - Screenshot: [Real-library coordinate count](screenshots/2026-12-13_test_real-library-coordinates.png)
 
 ## 2026-12-14 — T19 dashboard search and token proof
@@ -922,7 +922,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Fix follow-up: The stalled-stream regression received 400 after closing the test stream before the fix. With the fix it receives the fixed 408 error at five seconds and verifies cancellation. The production server also returned 408 on an unfinished chunked POST. The 4 KiB cap still returns 413 for oversized input.
 - Nit: None.
 - Commits / PR: Reviewed `ab7d2b7` on [draft PR #34](https://github.com/Ath-12/engram/pull/34).
-- My judgement:
+- My judgement: The review found that a half-sent request could hold the server. I merged after that was fixed and CI was green.
 - Screenshot:
 
 ## 2026-12-14 — T20 interactive 3D brain map
@@ -940,7 +940,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Design-pass performance: At 215 synthetic notes, desktop Chromium p95 frame interval fell from 133.4 ms to 33.4 ms as quality moved from tier 3 to tier 0. Mobile emulation measured 33.4 ms initially and 33.3 ms after settling at tier 2. All effects remained enabled. Desktop missed the 22 ms adaptation target and was slower than the first T20 baseline of 16.7 ms p95. Renderer and effects transferred 137,961 bytes gzip against the 200 KiB budget.
 - Design-pass verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` all passed. Storage and browser checks used synthetic data and disposable pgvector.
 - Commits / PR: `771d2ac` and `feat(web): deepen the interactive galaxy` on `codex/engram-map` · [PR #35](https://github.com/Ath-12/engram/pull/35)
-- My judgement:
+- My judgement: I wanted a 3D galaxy, not a plain dashboard. I described the concept to ChatGPT, which generated a prototype HTML file, and gave it to Codex as a visual reference. Codex wrote the application code.
 - Screenshot:
 
 ## 2026-12-14 — T20 brain map review
@@ -974,7 +974,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Record Atharva's private-mode test and verify the Close button at desktop and mobile widths.
 - What was produced: Atharva reported running the map locally in private mode against his real library of 6 brains and 215 notes. Clicking a source and then a note opened the real note text, its transcript source, and its passage location. The only console warning or error he reported was the pg `sslmode` warning. The inspector now gives Close a minimum width and keeps its label on one line. The Chromium check covers both desktop and mobile widths using synthetic data.
 - Commits / PR: [PR #35](https://github.com/Ath-12/engram/pull/35).
-- My judgement:
+- My judgement: I ran the map locally on my real library and opened real notes with their source and location. The Close button needed a fix.
 - Screenshot: [Real-library note inspection before the Close button fix](screenshots/2026-12-14_test_real-library-map.png) · [Additional real-library map screenshot](screenshots/2026-12-14_test_real-library-map_2.png)
 
 ## 2026-12-14 — T22 public synthetic demo
@@ -990,7 +990,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Verification: `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The smoke verified rerun-safe seed and role setup, credential-free provisioning output, denied writes, zero retrieval history, application rate limits, source IDs against the fixtures, and the signed-out galaxy, search, token proof, and note citation. The demo build traces excluded the local embedding runtime. All database checks ran against disposable Postgres.
 - Commits / PR: Local Build commit on `codex/engram-demo`, based on `a0d7b97`. Deployment and a public URL check are pending the manual runbook · [PR #36](https://github.com/Ath-12/engram/pull/36)
 - Reconciliation follow-up (2026-12-20): The synthetic demo was published; see the [December 15 Ship entry](#2026-12-15--public-engram-demo) and the public URL checks recorded in [PR #42](https://github.com/Ath-12/engram/pull/42). Managed-host provisioning was handled in [PR #37](https://github.com/Ath-12/engram/pull/37).
-- My judgement:
+- My judgement: I chose a separate database with only synthetic data and a read-only login, so the public demo never touches my library.
 - Screenshot:
 
 ## 2026-12-14 — T22 public demo review
@@ -1041,7 +1041,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Failing-first evidence: With large-object grants still present, strict provisioning refused the non-superuser fixture and left no reader role behind. Before the implementation, the explicit opt-in also exited with the large-object revocation error, failing the new success assertion.
 - Verification: `pnpm lint`, `pnpm test`, and the focused public demo storage fixture passed. Managed provisioning succeeded and warned once while large-object grants remained. A fresh reader login and its search transaction were read-only by default. Invalid connections, owner and reader roles, unsafe grants, and a conflicting reader override were refused. Strict provisioning still required the revocations. The signed-out production build and browser smoke served 121 searchable notes from 12 fictional sources. Neon TLS and managed-host behavior on Neon were outside this local verification.
 - Commits / PR: [Managed-host provisioning](https://github.com/Ath-12/engram/commit/2cfa308) · [PR #37](https://github.com/Ath-12/engram/pull/37).
-- My judgement:
+- My judgement: Neon does not give the superuser rights the strict setup needs. I chose to keep Neon and add an opt-in mode, accepting the documented storage risk.
 - Screenshot:
 
 ## 2026-12-15 — Public Engram demo
@@ -1056,7 +1056,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Link Atharva's supplied screenshot of the live demo.
 - What was produced: This Ship evidence entry and screenshot link.
 - Commits / PR: [Public demo PR #36](https://github.com/Ath-12/engram/pull/36) · [Managed-host provisioning PR #37](https://github.com/Ath-12/engram/pull/37) · [PR #39](https://github.com/Ath-12/engram/pull/39)
-- My judgement:
+- My judgement: I created the Neon demo project, ran the migrate, seed and provision steps, and set up Vercel, the firewall rule and the domain. I checked the live galaxy and search myself.
 - Screenshot: [Public demo](screenshots/2026-12-15_ship_public-demo.png)
 
 ## 2026-12-18 — Nightly synthetic demo dream
@@ -1097,7 +1097,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Review follow-up: The captures above record the Build implementation at `0bcfe26`, before the P2 static-motion quality fix. See [P2 review and verification](#2026-12-18--p2-static-motion-render-quality) for the revised reduced-motion drawing-buffer limits.
 - Evaluation: The private P4 recall set, Neon, real sources and real providers were outside this synthetic-only UI verification.
 - Commits / PR: [Initial implementation](https://github.com/Ath-12/engram/commit/08ddbda60ef97d179c03490d4615f6b08cd2f919) · [PR #39](https://github.com/Ath-12/engram/pull/39)
-- My judgement:
+- My judgement: On the live demo the brains looked too bright, blurry and badly framed, so I asked for this change and checked the preview before merging. On my laptop, clicking a star still jumps without a visible animation. I left that open.
 - Screenshot: 1920 × 1080 viewport — [Galaxy](screenshots/2026-12-18_build_brain-map-galaxy-1920x1080.png) · [Brain](screenshots/2026-12-18_build_brain-map-brain-1920x1080.png) · [Source](screenshots/2026-12-18_build_brain-map-source-1920x1080.png) · [Note](screenshots/2026-12-18_build_brain-map-note-1920x1080.png)
   2560 × 1440 viewport — [Galaxy](screenshots/2026-12-18_build_brain-map-galaxy-2560x1440.png) · [Brain](screenshots/2026-12-18_build_brain-map-brain-2560x1440.png) · [Source](screenshots/2026-12-18_build_brain-map-source-2560x1440.png) · [Note](screenshots/2026-12-18_build_brain-map-note-2560x1440.png)
 
@@ -1187,4 +1187,25 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Verification: `pnpm lint`, serial workspace tests and the root demo configuration tests (354 total), the tracked-path check and `git diff --check` passed. Tests used the existing synthetic fixtures. The judgement and reference checks verified all 65 preceding entries. No private source, database or real provider was accessed, and no application code, dependency or migration changed.
 - Commits / PR: [Reconciliation commit](https://github.com/Ath-12/engram/commit/e7023f274c7c5f504dda64a58780fa4a81e57c8a) · [Draft PR #43](https://github.com/Ath-12/engram/pull/43), based on merged main at `9243f9c`.
 - My judgement: I checked that the reconcile changes only docs and keeps my earlier judgements. Attribution wording and blank judgements are a separate PR.
+- Screenshot:
+
+## 2026-12-22 — Judgement attribution and screenshot redaction
+
+- Date: 2026-12-22
+- Stage: Document
+- Title: Record maintainer judgements and redact screenshot identifiers
+- Model / effort: gpt-6.2-sol / medium
+- Why: Accurately attribute historical work and remove private database hostnames and source filenames from the current evidence screenshots.
+- Codex features used: Git worktrees, GitHub pull request and Actions inspection, workspace editing, image inspection, and opaque pixel redaction.
+- What was asked: Add dictated judgements to blank fields when consistent with PR history, correct three existing attributions, inspect all screenshots, and redact database hostnames and private source filenames in place.
+- What was produced: Filled 16 of 17 supplied judgements verbatim and corrected the P4, P7 and P8 attributions. The T16 real-library judgement remains blank because the screenshot and PR #31 evidence show five topic-style names plus Inbox. Its six raw membership counts total 221, and the reported searchable publication was 215.
+- Screenshot redaction (2026-12-22): Inspected all 52 existing PNGs. The following four were redacted with solid black pixel rectangles at their original dimensions and filenames.
+  - [P14 dogfood](screenshots/2026-12-11_build_codex-uses-engram.png) — source filenames in citations.
+  - [First real ingest](screenshots/2026-12-11_build_first-real-ingest.png) — database hostname and source filename, including wrapped command output.
+  - [Real-library correction](screenshots/2026-12-12_test_real-library-correction.png) — local throwaway source filename in the citation and terminal.
+  - [Real-library map](screenshots/2026-12-14_test_real-library-map.png) — source filename in the breadcrumb, inspector title and citation.
+- Other potentially private details observed: Real-library note excerpts and names of people mentioned in them, brain topic names, search prompts, source keys, source and dream-run IDs, local directory paths, account display name, private project/database/branch labels, and citation locations remain visible. No plaintext passwords or API keys were observed. The previous image versions remain in Git history.
+- Verification: Compared judgements with merged PR descriptions, commits and recorded outcomes, checked the image masks and original dimensions, and reviewed the evidence-only diff. Local tests and P4 evaluation were skipped for this documentation task, with verification delegated to hosted CI.
+- Commits / PR: [Evidence judgement branch comparison](https://github.com/Ath-12/engram/compare/main...codex/evidence-judgements), based on fresh merged main at `8d6a47d`.
+- My judgement:
 - Screenshot:
