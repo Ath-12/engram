@@ -303,10 +303,11 @@ async function runSourceImport(
     ),
   );
   let provider: ImportProvider | undefined;
+  let flaggedChunks = 0;
   try {
     const initial = await readImportResult(pool, id);
     if (initial.status === 'complete')
-      return { ...initial, reused: true, providerCalls: 0 };
+      return { ...initial, reused: true, providerCalls: 0, flaggedChunks };
     for (;;) {
       const claim = await claimNextChunk(pool, id);
       if (!claim) break;
@@ -333,6 +334,7 @@ async function runSourceImport(
         const retry =
           !!correction && output.notes.length === 0 && output.flags.length > 0;
         await checkpointChunk(pool, id, claim, output, retry);
+        if (output.flags.length > 0) flaggedChunks++;
         if (retry)
           throw new IngestError(
             id,
@@ -351,6 +353,7 @@ async function runSourceImport(
         ...(await readImportResult(db, id)),
         reused: false,
         providerCalls: provider?.attempts ?? 0,
+        flaggedChunks,
       };
     });
   } catch (error) {

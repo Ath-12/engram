@@ -202,6 +202,7 @@ test.each([false, true])(
           noteCount: 3,
           originalTokens: 500,
           providerCalls: 7,
+          flaggedChunks: local ? 0 : 2,
           reused: false,
         };
       },
@@ -212,7 +213,11 @@ test.each([false, true])(
     expect(events.join(' ')).not.toContain('fixture-secret');
     expect(events[1]).toBe('import');
     expect(events[2]).toContain(
-      'chunks 4 | notes 3 | original tokens 500 | provider calls this run 7',
+      'chunks 4 | notes 3 | original tokens 500 | provider calls this run 7 | flagged chunks ' +
+        (local ? 0 : 2),
+    );
+    expect(events.slice(3)).toEqual(
+      local ? [] : ['Flagged passages were not retried after checkpointing.'],
     );
   },
 );
