@@ -2,7 +2,7 @@
 
 ## Per-build evaluation
 
-The build and merge commits identify the changes. A measured commit is listed only when the record ties an evaluation to it. Synthetic results describe their own fixtures.
+The build and merge commits identify the changes. A measured commit is listed only when the record ties an evaluation to it. Synthetic results describe their own fixtures. Expected-source hit@5 was not measured for these earlier builds.
 
 | PR or change | Merge commit | Private P4 status | Recorded synthetic result |
 | --- | --- | --- | --- |
@@ -18,18 +18,18 @@ The build and merge commits identify the changes. A measured commit is listed on
 
 On December 18, Atharva reported two back-to-back runs with unchanged library inputs, one on the base and one on the PR head. The exact measured commit hashes and covered-query recall were not separately recorded. These results cover only two frozen files and cannot establish improvement across the full corpus. [PR #40](https://github.com/Ath-12/engram/pull/40) · [Evidence](../evidence/EVIDENCE.md#2026-12-18--hybrid-candidate-selection)
 
-| Report date | Comparison position | Scorer | Frozen files in scope | Queries covered | Cited phrase recall@5 | Empty passes |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Base (exact measured SHA unrecorded) | v2 | 2/16 | 2/30 | 0.00% | 0/3 |
-| 2026-12-18 | PR head (exact measured SHA unrecorded) | v2 | 2/16 | 2/30 | 0.00% | 0/3 |
+| Report date | Comparison position | Scorer | Frozen files in scope | Queries covered | Cited phrase recall@5 | Empty passes | Expected-source hit@5 | Covered expected-source hit@5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Base (exact measured SHA unrecorded) | v2 | 2/16 | 2/30 | 0.00% | 0/3 | not measured | not measured |
+| 2026-12-18 | PR head (exact measured SHA unrecorded) | v2 | 2/16 | 2/30 | 0.00% | 0/3 | not measured | not measured |
 
 The earlier v1 aggregates below remain historical measurements under a different scorer. The full frozen-corpus v2 evaluation remains a maintainer TODO.
 
 ## Private P4 aggregates
 
-The all-30 average also scores the three empty cases. Covered cited phrase recall@5 includes every expected claim of each query with an expected source in scope. T12 excludes retired versions from that scope. Legacy v1 dropped unit symbols and could credit explicitly negated phrases. V2 preserves unit symbols and checks negation. See [metric definitions](README.md).
+The all-30 average also scores the three empty cases. Covered cited phrase recall@5 includes every expected claim of each query with an expected source in scope. T12 excludes retired versions from that scope. Legacy v1 dropped unit symbols and could credit explicitly negated phrases. V2 preserves unit symbols and checks negation. Expected-source hit@5 is the share of answerable queries with at least one accepted source in the top five, reported for all answerable queries and for covered queries. It measures source retrieval, and factual accuracy requires a separate answer check. Older rows retain their recorded values. See [metric definitions](README.md).
 
-| Date (UTC) | Measured commit | Scorer | Frozen files in scope | Queries covered | Cited phrase recall@5 | Empty passes | All-30 average | Covered cited phrase recall@5 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 | `1aedbbcaae8f4bd0c99ea5a9b1dc82ec27e39101` | legacy v1 | 2/16 | 2/30 | 0.00% | 1/3 | 3.33% | 0.00% |
-| 2026-12-11 | `520116861bc39a5a22c09836d0d5cb8789ff9512` | legacy v1 | 2/16 | 2/30 | 0.00% | 1/3 | 3.33% | 0.00% |
+| Date (UTC) | Measured commit | Scorer | Frozen files in scope | Queries covered | Cited phrase recall@5 | Empty passes | All-30 average | Covered cited phrase recall@5 | Expected-source hit@5 | Covered expected-source hit@5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 | `1aedbbcaae8f4bd0c99ea5a9b1dc82ec27e39101` | legacy v1 | 2/16 | 2/30 | 0.00% | 1/3 | 3.33% | 0.00% | not measured | not measured |
+| 2026-12-11 | `520116861bc39a5a22c09836d0d5cb8789ff9512` | legacy v1 | 2/16 | 2/30 | 0.00% | 1/3 | 3.33% | 0.00% | not measured | not measured |
