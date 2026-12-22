@@ -1209,3 +1209,19 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [Evidence commit](https://github.com/Ath-12/engram/commit/e050e251e9b892e6c6297898aa3a538c7c228ff5) · [Draft PR #44](https://github.com/Ath-12/engram/pull/44), based on fresh merged main at `8d6a47d`.
 - My judgement: I reviewed the judgement lines before they were added and opened the four redacted screenshots. The older images stay in Git history, and I accepted that.
 - Screenshot:
+
+## 2026-12-22 — Small release fixes and handover
+
+- Date: 2026-12-22
+- Stage: Build
+- Title: Report flagged imports and improve map rendering, redaction and inspector limits
+- Model / effort: gpt-6.2-sol / high
+- Why: Make incompletely distilled imports visible to the maintainer, keep a growing galaxy legible, preserve ordinary slash-word text, and prevent malformed inspection requests from consuming the shared quota.
+- Codex features used: Separate E: Git worktree, failing-first Vitest checks, disposable PostgreSQL, Chromium screenshot-pixel analysis, repository engram-ui skill, offline Next.js builds, Git and GitHub.
+- What was asked: Make four small code fixes and a documentation-only update as separate commits. Count flagged chunks in-memory, scale overview glow above twelve brains, retain lone slash words without extensions, charge only validated note and label requests with a 120/minute shared allowance, and update release documentation and handover.
+- What was produced: Four focused fixes and tests, followed by a fifth documentation commit. The CLI reports this invocation's flagged chunks and warns that flagged passages were not retried after checkpointing. The MCP tool and correction CLI outputs retain their existing contract. The overview uses count-based core size, opacity and nebula intensity scaling; small libraries and all close-ups retain their previous values. The map redactor preserves slash commands and units while redacting paths. Note and label routes share 120 valid requests per process per minute, and preset search retains 30. The README documents Windows/Linux file-import support and macOS's current limitation. The architecture reflects the built dashboard and the frozen 303,623-token P4 baseline.
+- Failing-first evidence: Both flagged-count CLI cases failed on the missing count. The glow unit test failed before the scale existed, and the actual 40-brain Chromium viewport measured 5.177% pure-white pixels, exceeding the 2% threshold. The slash-word test failed because commands and units were redacted. Both new inspection quota tests failed with premature 429 responses. All affected tests passed after their respective fixes (34 ingest/correction tests, the glow test, both path checks, and 16 web map/search tests).
+- Verification: Local pnpm lint, pnpm test, offline web build, and pnpm test:storage with ENGRAM_WEB_E2E=1 passed. The final public-demo smoke assertion was also checked with targeted ESLint and formatting. The 40-brain focused browser check at 1366 × 768, DPR 1 improved from 5.177% to 1.169% pure-white pixels; the integrated browser fixture measured 1.255%. The integrated 215-note SwiftShader p95 frame intervals were 583.3/350.0 ms desktop and 100.1/33.4 ms mobile (initial/settled), with final quality tier 0 and DPR 0.75 in both cases. The storage check included 71 dream database tests, flagged-checkpoint/replay assertions and MCP contract checks. The last commit is documentation-only and is covered by hosted CI. No private eval, Neon, real provider or live demo was used.
+- Commits / PR: [Flagged chunks](https://github.com/Ath-12/engram/commit/39e1021) · [Dense galaxy](https://github.com/Ath-12/engram/commit/8648558) · [Slash-word redaction](https://github.com/Ath-12/engram/commit/bd51adc) · [Inspector quota](https://github.com/Ath-12/engram/commit/5b3caa1) · [Branch comparison](https://github.com/Ath-12/engram/compare/main...codex/release-fixes).
+- My judgement:
+- Screenshot:
