@@ -11,7 +11,19 @@ The build and merge commits identify the changes. A measured commit is listed on
 | #23 · Dream runner | `1ed9989` | Not run. Disposable fixtures only. | Build `5b83cee`, v1, one mapped source, 1/3 queries covered, 50% cited phrase recall@5, empty cases 1/1. |
 | #24 · Duplicate merges | `4f8c2bb` | Not run for the build check. Disposable fixtures only. | Build `52180ae`, v1, one mapped source, 1/3 queries covered, 50% cited phrase recall@5, empty cases 1/1. |
 | #25 · Contradictions | `df4a019` | No run recorded | Storage passed. No evaluation measurement recorded in the contradiction evidence. |
-| Eval honesty · this commit | Pending | Not run. Disposable fixtures only. | V2 with 6/6 sources mapped, 2/3 queries covered, 50% cited phrase recall@5, 50% covered, empty cases 1/1. [Miss trace](../docs/EVAL-MISS.md) |
+| #29 · Eval honesty | `f10b0cb` | Not run. Disposable fixtures only. | V2 with 6/6 sources mapped, 2/3 queries covered, 50% cited phrase recall@5, 50% covered, empty cases 1/1. [Miss trace](../docs/EVAL-MISS.md) |
+| #40 · Hybrid candidate selection | `15919b7` | Maintainer-reported partial v2 comparison (below). | Synthetic v2 comparison across three fixtures covered 5/9 queries. Recall@5 improved from 50% to 66.67%, covered recall from 60% to 80%, MRR from 0.50 to 0.67, and empty passes remained 3/3. [Synthetic comparison](../docs/EVAL-MISS.md#synthetic-v2-comparison) |
+
+## Maintainer-reported partial v2 comparison
+
+On December 18, Atharva reported two back-to-back runs with unchanged library inputs, one on the base and one on the PR head. The exact measured commit hashes and covered-query recall were not separately recorded. These results cover only two frozen files and cannot establish improvement across the full corpus. [PR #40](https://github.com/Ath-12/engram/pull/40) · [Evidence](../evidence/EVIDENCE.md#2026-12-18--hybrid-candidate-selection)
+
+| Report date | Comparison position | Scorer | Frozen files in scope | Queries covered | Cited phrase recall@5 | Empty passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | Base (exact measured SHA unrecorded) | v2 | 2/16 | 2/30 | 0.00% | 0/3 |
+| 2026-12-18 | PR head (exact measured SHA unrecorded) | v2 | 2/16 | 2/30 | 0.00% | 0/3 |
+
+The earlier v1 aggregates below remain historical measurements under a different scorer. The full frozen-corpus v2 evaluation remains a maintainer TODO.
 
 ## Private P4 aggregates
 

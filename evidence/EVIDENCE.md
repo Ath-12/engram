@@ -2,6 +2,10 @@
 
 Use this log to record how Codex was used at each stage of the Engram build challenge. Atharva supplies the judgement and screenshots.
 
+## Historical trailer reconciliation
+
+The corrected historical credits are retained. [PR #9](https://github.com/Ath-12/engram/pull/9) recorded five maintainer-confirmed credit corrections and [PR #32](https://github.com/Ath-12/engram/pull/32) normalized five model credits and recorded seven supplied judgements. Where original trailers were generic or unavailable, the affected entries identify the original values separately. The following trailer-less commits are manual maintainer evidence edits, as confirmed for this reconciliation: [c3472c2](https://github.com/Ath-12/engram/commit/c3472c2) ([PR #36](https://github.com/Ath-12/engram/pull/36)) · [fdde58f](https://github.com/Ath-12/engram/commit/fdde58f) ([PR #38](https://github.com/Ath-12/engram/pull/38)) · [4d64ecb](https://github.com/Ath-12/engram/commit/4d64ecb) ([PR #39](https://github.com/Ath-12/engram/pull/39)) · [b311796](https://github.com/Ath-12/engram/commit/b311796) ([PR #40](https://github.com/Ath-12/engram/pull/40)) · [675815e](https://github.com/Ath-12/engram/commit/675815e) ([PR #41](https://github.com/Ath-12/engram/pull/41)) · [74ef693](https://github.com/Ath-12/engram/commit/74ef693) ([PR #42](https://github.com/Ath-12/engram/pull/42)).
+
 ## Entry template
 
 - Date:
@@ -26,7 +30,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Workspace file editing, PowerShell and Git commands, and the GitHub connector for repository metadata.
 - What was asked: Initialize the public repository, create and publish the scaffold, record Atharva’s exact judgement and screenshot, and close the session with an updated handover and decisions log.
 - What was produced: The repository scaffold, contribution templates, setup screenshot and judgement, decisions log, and a handover pointing to P1. Checked Git ignore behavior, staged whitespace, and the evidence link. The pnpm test and lint commands had no project scripts to run.
-- Commits / PR: [Initial setup commit](https://github.com/Ath-12/engram/commit/4bdfc6d6cd0af4e00f3b2f7bfd1b9af93bfdd5ac), [judgement and screenshot commit](https://github.com/Ath-12/engram/commit/051eafaea08a97400a83514f5860e7c15083c554), [merged PR #1](https://github.com/Ath-12/engram/pull/1), and [closeout branch commits](https://github.com/Ath-12/engram/commits/docs/setup-evidence).
+- Commits / PR: [Initial setup commit](https://github.com/Ath-12/engram/commit/4bdfc6d6cd0af4e00f3b2f7bfd1b9af93bfdd5ac), [judgement and screenshot commit](https://github.com/Ath-12/engram/commit/051eafaea08a97400a83514f5860e7c15083c554), [PR #1](https://github.com/Ath-12/engram/pull/1), and [session closeout](https://github.com/Ath-12/engram/commit/8f254e3); [PR #2](https://github.com/Ath-12/engram/pull/2).
 - My judgement: Checked the file tree on GitHub; every item from the prompt is there and the commit has its trailers. Changed nothing.
 - Screenshot: [Repository setup screenshot](screenshots/2026-12-04_plan_repo-setup.png)
 
@@ -36,11 +40,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Understand
 - Title: Define Engram's problem, user stories, and glossary
 - Model / effort: gpt-6.2-sol / high
+- Original trailer record: `dba18e6` recorded gpt-6 / unavailable; PR #9 later recorded the confirmed credit above.
 - Why: the user stories define the requirements for the whole project, so a wrong story would cost days.
 - Codex features used: Workspace editing, primary-source web research, PowerShell document checks, Git commands, and the GitHub connector for branch and PR metadata.
 - What was asked: Describe the first user's problem and Engram's overlap with existing tools, write testable user stories and a glossary, document hosted and local-only configurations, and update the PR judgement rule.
 - What was produced: Three documents with ten user stories, 31 acceptance criteria, and 70 glossary definitions. The documents explain hosted data flow and mark local-only as a configuration to test later. AGENTS.md now requires copying Atharva's thread judgement word for word into the PR and evidence. Checked the story format, glossary sentences, and local links. No test/lint configured yet.
-- Commits / PR: `docs: define Engram's problem and user stories` on `codex/engram-understand`.
+- Commits / PR: `docs: define Engram's problem and user stories` on `codex/engram-understand` · [PR #3](https://github.com/Ath-12/engram/pull/3)
 - My judgement: The problem is framed narrowly around my real workflow (re-explaining context across Claude Projects and agents), and the competitor comparison is honest. I asked for two changes: token savings now report two baselines (whole library and the searched brain's sources), so the number can't be called rigged, and every build reports recall@5 so savings are checked against answer quality. I also added stories 11 and 12 (retire sources without deleting them, and explain why each note was returned) because stale and silently deleted memories are the top complaints about agent memory. I dropped the AutoDream claim because I couldn't find a primary source for it.
 - Screenshot: [Understand clarifying questions](screenshots/2026-12-04_understand_clarifying-questions.png)
 
@@ -50,11 +55,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Understand
 - Title: Refine token comparisons, retrieval checks, and source retirement
 - Model / effort: gpt-6.2-sol / high
+- Original trailer record: `5f51e0b` recorded gpt-6 / unavailable; PR #9 later recorded the confirmed credit above.
 - Why: The pre-PR review asked for clearer comparisons, a build-level retrieval quality measure, and visibility into source retirement and retrieval decisions.
 - Codex features used: Workspace editing, PowerShell document checks, and Git commands.
 - What was asked: Add two token baselines, report recall@5 against the P4 golden evaluation set on every build, add source retirement and result explanation stories, verify or remove the AutoDream claim, and update the glossary in a new commit.
 - What was produced: The revised documentation has 12 stories, 39 acceptance criteria, and 76 glossary definitions. The token example compares the same retrieval against both baselines. Removed the AutoDream claim and kept the linked Claude Managed Agents example. Checked story structure, glossary definitions, and both token calculations. No test/lint configured yet.
-- Commits / PR: `docs: refine Engram retrieval requirements` on `codex/engram-understand`.
+- Commits / PR: `docs: refine Engram retrieval requirements` on `codex/engram-understand` · [PR #3](https://github.com/Ath-12/engram/pull/3)
 - My judgement: No separate human check recorded; the requirements were later tested by the golden evaluation set and the search review.
 - Screenshot:
 
@@ -64,11 +70,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Understand
 - Title: Measure the sample corpus and recommend a starting chunk size
 - Model / effort: gpt-6.2-sol / medium
+- Original trailer record: `4d1a8b9` recorded gpt-6 / unavailable; PR #9 and the inventory screenshot support the corrected credit above.
 - Why: analysis with a clear, checkable output.
 - Codex features used: Workspace editing, local Node and PowerShell checks, and Git commands.
 - What was asked: Inventory the private sample directory locally, report sizes and topic guesses with neutral IDs, set the whole-library baseline, and update the handover.
 - What was produced: A local inventory script and public report for 16 files totaling 297,521 tokens using `o200k_base`, plus a chunk-size recommendation and P2 handover. Verified recursion, Unicode counting, tokenizer output, and the topic sampling rule on synthetic files. Reconciled all public rows and verified that the report contains no real filenames. No project test/lint configured yet.
-- Commits / PR: `docs: inventory Engram sample data` on `codex/engram-data-inventory`.
+- Commits / PR: `docs: inventory Engram sample data` on `codex/engram-data-inventory` · [PR #4](https://github.com/Ath-12/engram/pull/4)
 - My judgement: The baseline is real: 16 of my own files come to 297,521 tokens, more than many models' context windows, so dumping everything isn't just expensive, it's impossible. This number is the denominator for Engram's token meter. I asked for neutral file ids because the repo is public. The 600-token chunks with an 800 cap are a starting point that the P4 golden set will confirm or change.
 - Screenshot: [Understand token baseline](screenshots/2026-12-05_understand_token-baseline.png)
 
@@ -78,11 +85,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Plan
 - Title: Design Engram architecture and milestones
 - Model / effort: gpt-6.2-astra / xhigh for architecture design, gpt-6.2-sol / high for the approved write-up
+- Original trailer record: `ffffb11` recorded gpt-6.2-sol / unavailable; `ef9ccda` recorded gpt-6.2-sol / high for closeout. PR #5 describes the Astra design and Sol write-up separately.
 - Why: Agree on how Engram will ingest, maintain, and retrieve source-linked notes, and define the Core and Signature releases before implementation.
 - Codex features used: Plan Mode, structured design questions, source verification, workspace editing, local documentation checks, and Git.
 - What was asked: Record the approved architecture, three ADRs, milestone backlog and cut lines, and decisions on the private dashboard, public demo data, and source retirement. Make one local commit.
 - What was produced: [Architecture](../docs/ARCHITECTURE.md), [backlog](../docs/BACKLOG.md), three ADRs, and three dated [decisions](../docs/DECISIONS.md). Parsed the Mermaid flowchart, checked relative links and anchors, traced all 12 stories to the design and backlog, verified all five MCP contracts, and checked both proof examples plus zero and negative savings cases. `pnpm test` reported `ERR_PNPM_NO_IMPORTER_MANIFEST_FOUND`. `pnpm lint` reported `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` because `lint` was unavailable. The scaffold task adds both project commands.
-- Commits / PR: [Architecture commit](https://github.com/Ath-12/engram/commit/ffffb118b76c2f39b8a7e54ad7dadff4cbf06ce1) · [P3 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-architecture)
+- Commits / PR: [Architecture commit](https://github.com/Ath-12/engram/commit/ffffb118b76c2f39b8a7e54ad7dadff4cbf06ce1) · [closeout](https://github.com/Ath-12/engram/commit/ef9ccda) · [PR #5](https://github.com/Ath-12/engram/pull/5).
 - My judgement: Astra at xhigh designed the architecture because the schema and MCP contract are expensive to change later. I challenged the first plan: 23 PRs had no milestone cut lines, no public demo, and duplicated my P4/P5 tasks, so Codex added Core/Signature/Stretch tags, a drop order, and a synthetic-only judge demo. I chose to keep independently supported originals when a source is retired, and a local-first dashboard for privacy. I switched to Sol high to write the approved plan up, since that was transcription, not design.
 - Screenshot: [Architecture plan](screenshots/2026-12-05_plan_architecture.png) · [Milestone backlog revision](screenshots/2026-12-05_plan_backlog-revision.png)
 
@@ -92,11 +100,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Plan
 - Title: Freeze the P4 corpus and record the golden retrieval queries
 - Model / effort: gpt-6.2-sol / high
+- Original trailer record: `713443c` recorded gpt-6.2-sol / unavailable; PR #9 later recorded the confirmed credit above.
 - Why: a sloppy golden set gives a misleading score all month.
 - Codex features used: Local source verification, workspace editing, Node tests, and Git.
 - What was asked: Verify and revise 30 queries against private local sources, include three on-topic empty cases, freeze the inventory by neutral ID, explain recall@5 and MRR, add a loader stub, update the handover and decisions, then finish the pure scorer and open the P4 PR.
 - What was produced: [Golden set](../eval/golden.yaml), [evaluation guide](../eval/README.md), [runner stub](../eval/run.ts), [standalone scorer](../eval/score.ts), and [P4 snapshot](../docs/DATA.md). The snapshot records 16 SHA-256 digests and 303,623 `o200k_base` tokens. The four Node tests passed. The fake result lists give mean recall@5 of 0.5 and MRR of 5/12. The negative passes with zero results and fails if a note is returned. Project `pnpm test` and `pnpm lint` remain unavailable until P5 adds the workspace manifest and lint command.
-- Commits / PR: `test(eval): add the P4 golden retrieval set` on `codex/engram-golden-set`.
+- Commits / PR: `test(eval): add the P4 golden retrieval set` on `codex/engram-golden-set` · [PR #6](https://github.com/Ath-12/engram/pull/6)
 - My judgement: Codex first proposed facts guessed from topic labels, so I had it check every one against my real files: of 27 positives, 22 were replaced, 4 corrected, 1 confirmed. I replaced fake negatives with on-topic questions my corpus can't answer, so they test the cutoff. My files had grown since P2, so I froze the corpus with hashes: the baseline is now 303,623 tokens, and scores and savings describe the same bytes.
 - Screenshot:
 
@@ -106,6 +115,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Build
 - Title: Scaffold the Engram monorepo (P5 / T01)
 - Model / effort: gpt-6.2-sol / high
+- Original trailer record: `744e942` recorded GPT-6 / unavailable; `4465d75` recorded gpt-6.2-sol / high for judgement evidence. The PR description records the build model and effort above.
 - Why: Establish reproducible local setup and pull-request checks for the TypeScript packages, dashboard, evaluation, and Python worker.
 - Codex features used: Plan approval, workspace editing, PowerShell and Git, primary documentation lookup, and clean-checkout verification.
 - What was asked: Scaffold the architecture's workspaces, pin Node, pnpm, and Python, commit the lockfile, add the root commands and PR CI, and verify that local environment files, virtual environments, and private source paths stay untracked.
@@ -120,11 +130,13 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Build
 - Title: Add portable Postgres storage (P6 / T03)
 - Model / effort: gpt-6.2-sol / xhigh for the plan, gpt-6.2-sol / high for the build
+- Original trailer record: `20b7257` recorded GPT-6 / unavailable; PR #9 later recorded the confirmed plan and build credits above.
 - Why: the schema is expensive to change later, so the plan got extra reasoning and the approved build didn't need it.
 - Codex features used: Plan approval, workspace editing, PowerShell and Git, primary documentation lookup, and disposable Docker integration tests.
 - What was asked: Build committed Postgres and pgvector migrations with least-privilege app grants and an owner-only checksum ledger. Verify active-vector updates and migration behavior with synthetic data, keep CI secret-free, and show the local commit before pushing.
 - What was produced: [Storage schema, grants, and setup guide](../db/README.md), a transactional migration runner, and the PR CI storage step. Confirmed Docker Desktop's data image on E: before running the disposable PostgreSQL 17 fixture. `pnpm test:storage` passed concurrent and repeat apply, checksum drift and missing-file rejection, rollback, exact cosine search, provenance and dimension checks, and app role permissions including atomic active-vector switches. `pnpm lint`, `pnpm test`, and the Git ignore check passed. The fixture was removed after testing. Hosted CI and Neon apply are pending.
-- Commits / PR: `feat(storage): add portable Postgres migrations` on `codex/engram-storage`. Planned PR title `P6 · Storage`.
+- Commits / PR: `feat(storage): add portable Postgres migrations` on `codex/engram-storage`. Planned PR title `P6 · Storage` · [PR #8](https://github.com/Ath-12/engram/pull/8)
+- Reconciliation follow-up (2026-12-20): PR #8 merged on December 7 (India time) and its final-head [CI run #3](https://github.com/Ath-12/engram/actions/runs/47709101326) passed. The subsequent [hosted storage migrations entry](#2026-12-09--hosted-storage-migrations) records application of 0001 and 0002 to Neon.
 - My judgement: I approved the storage plan but added four guardrails: a least-privilege UPDATE on embeddings.is_active so re-embedding works without letting the app edit vectors, a checksummed migration ledger so no file is applied twice or silently edited, Docker kept on E:, and no Neon access in this task. Tests use only a disposable Postgres 17 + pgvector fixture with synthetic data.
 - Screenshot:
 
@@ -138,7 +150,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Plan approval, GitHub metadata verification, workspace editing, local tests, and an aggregate corpus check of the separate T04 commit.
 - What was asked: Refresh the handover after P6, record missing decisions, correct five evidence entries from Atharva's values, and verify T04 corpus totals and CI coverage before publication.
 - What was produced: An updated [handover](../docs/HANDOVER.md), [decision log](../docs/DECISIONS.md), and corrected evidence. The separate T04 check reproduced the frozen 303,623-token baseline. The dense emoji spot check ran locally outside Vitest.
-- Commits / PR: Handover commit on [codex/handover-p6](https://github.com/Ath-12/engram/commits/codex/handover-p6).
+- Commits / PR: [Handover commit](https://github.com/Ath-12/engram/commit/f468e5c88e9bc16e128526999e7295f513dbd71d) · [PR #9](https://github.com/Ath-12/engram/pull/9).
 - My judgement: Documentation-only refresh. No separate human check recorded.
 - Screenshot:
 
@@ -152,7 +164,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Plan approval, local aggregate timestamp inspection, workspace editing, PowerShell and Git, synthetic tests, and diff review.
 - What was asked: Prepare UTF-8 Markdown and text with exact original token counts, bounded chunks, reproducible source versions, byte locators, and fingerprints. Cover every observed timestamp format with a synthetic test and distinguish Setext headings from horizontal rules.
 - What was produced: [File and byte ingest](../packages/core/src/source.ts), [chunking](../packages/core/src/chunk.ts), and [synthetic tests](../packages/core/src/source.test.ts). The local corpus scan produced timestamp pattern counts. All test fixtures were synthetic. Diff review removed redundant whole-source encodes and tuned boundary probes for dense Unicode. Lint and tests passed, increasing the suite from 7 Vitest tests and 1 pytest test to 45 Vitest tests and 1 pytest test.
-- Commits / PR: `feat(core): add corpus ingest and chunking` on [codex/engram-chunking](https://github.com/Ath-12/engram/commits/codex/engram-chunking).
+- Commits / PR: [Corpus ingest and chunking](https://github.com/Ath-12/engram/commit/7598cb4) · [PR #10](https://github.com/Ath-12/engram/pull/10) · [PR #11](https://github.com/Ath-12/engram/pull/11) (judgement and screenshot).
 - My judgement: Ran the chunker on my 16 real files: 303,623 tokens, an exact match to the frozen baseline, 601 chunks, median 575 and max 770 tokens. I added a scan of my real transcript timestamp formats (7 patterns, 7,055 markers) so the parser fits my data, not a guess. I asked for the full-corpus timing check before pushing: 26 s total.
 - Screenshot: [Chunker corpus check](screenshots/2026-12-08_build_chunker-corpus-check.png)
 
@@ -166,7 +178,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Plan approval, GitHub main verification, workspace editing, PowerShell and Git, and guarded loopback HTTP tests.
 - What was asked: Configure OpenAI-compatible providers and their order from the environment. Serialize Groq requests, honor `Retry-After`, bound retries and waiting, and use fallback for transient failures. Fail fast on HTTP 400, 401, 403, and 404. Block external endpoints in local-only mode and log only provider, status, and timing. Show the local commit before pushing.
 - What was produced: [Provider interface](../packages/core/src/provider.ts), [environment template](../.env.example), and [28 provider tests](../packages/core/src/provider.test.ts). The adapter allows two retries per provider and defaults to a 30-second cumulative retry-wait budget. Tests verified the four fail-fast codes, retry and fallback, cooldown, local-only refusal, and redaction using guarded loopback fixtures with synthetic data. `pnpm lint` and `pnpm test` passed, with 73 Vitest tests and one pytest test. The checks used no external provider or Neon credentials.
-- Commits / PR: `feat(core): add LLM provider switch` on `codex/engram-provider`.
+- Commits / PR: `feat(core): add LLM provider switch` on `codex/engram-provider` · [PR #12](https://github.com/Ath-12/engram/pull/12)
 - My judgement:
 - Screenshot: [Provider smoke screenshot 1](screenshots/2026-12-08_build_provider-smoke-1.png) · [Provider smoke screenshot 2](screenshots/2026-12-08_build_provider-smoke-2.png)
 
@@ -180,7 +192,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Plan approval, workspace editing, PowerShell and Git, a guarded loopback test, and three local smoke scenarios.
 - What was asked: Add `pnpm llm:smoke`, load `.env.local` with per-run overrides, refuse CI, and report only provider, model, status, timing, and validation. Assert the observer's exact five fields. Check normal Groq, Ollama alone, and a one-run invalid Groq key with Ollama configured as fallback.
 - What was produced: [Local smoke command](../scripts/llm-smoke.mts) and an exact-field observer test. Groq returned HTTP 200 with validation passing in 760 ms. Ollama returned HTTP 200 with validation passing in 2,225 ms on the recheck after the local daemon was ready. The invalid key returned `auth` from Groq in 248 ms with exit code 1 and no fallback. The Ollama daemon used the existing E: cache with cloud disabled. The CI guard refused execution. `pnpm lint` and `pnpm test` passed with 74 Vitest tests and one pytest test.
-- Commits / PR: Amended `feat(core): add LLM provider switch` on `codex/engram-provider`.
+- Commits / PR: Amended `feat(core): add LLM provider switch` on `codex/engram-provider` · [PR #12](https://github.com/Ath-12/engram/pull/12)
 - My judgement: No separate human check recorded; the provider switch was reviewed in the next entry.
 - Screenshot:
 
@@ -190,12 +202,14 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Review
 - Title: Review the LLM provider switch (P8 / T05)
 - Model / effort: GPT-6.2 Sol / effort not recorded
+- Original trailer record: The review screenshot displays GPT-6.2 Sol High; `567cb1e` records gpt-6.2-sol / high for the fix, and `dc63acb` records gpt-6.2-sol / low for the screenshot attachment. The review credit above is retained.
 - Why: Check that provider fallback preserves retry limits and the local-only profile before distillation depends on the adapter.
 - Codex features used: Git and GitHub Actions inspection, synthetic IPv4 and IPv6 loopback checks, and in-memory Vitest mutations.
 - What was asked: Review PR #12 against main. Verify every T05 acceptance check, retry behavior, concurrency, loopback routing, diagnostics, configuration, CI, and Windows paths. Leave the implementation untouched.
 - What was produced: Verified all 29 provider tests, all 74 workspace Vitest tests, one pytest test, lint, the private-path check, and hosted CI on the reviewed head. Five in-memory mutations triggered their corresponding test failures. Found that Node HTTP diagnostics expose the authorization header, configuration permits cleartext remote endpoints, queued cooldown can exceed a generation's retry budget, and the adapter ignores `Retry-After` on HTTP 503. Reported these and the remaining edge cases in the review.
 - Commits / PR: [PR #12](https://github.com/Ath-12/engram/pull/12), head `d8407b4`, compared with `main` at `cdfe86e`. [Hosted CI](https://github.com/Ath-12/engram/actions/runs/48141138495)
 - Fixed: Kept bearer tokens out of Node HTTP diagnostics, required HTTPS for remote providers, counted queue waits against the retry budget, validated and capped `Retry-After` for `429` and `503`, isolated observer errors, capped successful response bodies, added an IPv6 loopback test, and refreshed the handover baseline.
+- Reconciliation follow-up (2026-12-20): The credential exposure was reproduced with a synthetic authorization key in guarded tests. The evidence demonstrates the vulnerability. No real provider key exposure is shown.
 - My judgement: Tested the switch against real Groq (760 ms) and my local mistral:instruct (2.2 s warm), not only fakes. A wrong key fails fast with "auth" in 248 ms instead of silently falling back; I asked for that so config bugs are loud. Found a 115 s Ollama cold start that would hit the 60 s deadline; logged it for T08.
   The review thread found my API key leaking through Node's HTTP debug logs and a plaintext-HTTP path for remote providers; I had both fixed with regression tests before merging.
 - Screenshot: [Provider key leak review](screenshots/2026-12-09_review_provider-key-leak.png)
@@ -210,7 +224,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Plan approval and revision, GitHub main verification, workspace editing, PowerShell and Git, fake-provider tests, and a live synthetic smoke run.
 - What was asked: Distil chunks through T05 using a versioned prompt. Validate quotes and derive citations from trusted metadata. Keep valid notes in mixed responses, flag dropped entries with reasons, and tolerate abbreviations in the sentence count. Add a manual synthetic smoke command with Ollama timeout guidance and show the local commit before pushing.
 - What was produced: [Core distillation](../packages/core/src/distil.ts), [fake-provider tests](../packages/core/src/distil.test.ts), and a [manual smoke command](../scripts/distil-smoke.mts) for the [synthetic sales call](../eval/fixtures/synthetic-sales-call.txt). Lint and tests passed with 123 Vitest tests and one pytest test. The live run returned two cited notes from Groq and retained the first-time outreach qualification and the caveat about existing accounts. A fake Ollama timeout verified the warm-up hint. The new automated tests used no network, credentials, or Neon.
-- Commits / PR: [T06 build](https://github.com/Ath-12/engram/commit/2d4d5e5e8d67da4ab27b25211b877e3094313ef1), [judgement](https://github.com/Ath-12/engram/commit/f7124cae9d8a3acce4045d0b6eb0b4b97db3ba6c), [screenshot](https://github.com/Ath-12/engram/commit/b4b1ad06905c18fe51a3edc7dcbf5d945f978463), [merged PR #13](https://github.com/Ath-12/engram/pull/13), and [passing CI on the final head](https://github.com/Ath-12/engram/actions/runs/48227222638).
+- Commits / PR: [T06 build](https://github.com/Ath-12/engram/commit/2d4d5e5e8d67da4ab27b25211b877e3094313ef1), [judgement](https://github.com/Ath-12/engram/commit/f7124cae9d8a3acce4045d0b6eb0b4b97db3ba6c), [screenshot](https://github.com/Ath-12/engram/commit/b4b1ad06905c18fe51a3edc7dcbf5d945f978463), [merged PR #13](https://github.com/Ath-12/engram/pull/13), and [passing CI on the final head](https://github.com/Ath-12/engram/actions/runs/48227222638) · [PR #14](https://github.com/Ath-12/engram/pull/14)
 - My judgement: Checked: ran `pnpm distil:smoke` on the synthetic sales call. Groq returned 2 notes, each with a word-for-word source quote and prompt version distillation-v1, and the "first-time outreach" condition survived. I changed Codex's plan to keep valid notes and flag only the bad ones, because rejecting a whole response for one bad quote wastes Groq's 200k-token daily limit. Still open: tested on one synthetic transcript only, so quality on real calls is unknown until T08.
 - Screenshot: [P9 distillation smoke](screenshots/2026-12-09%20codex-engram-distillation.png)
 
@@ -220,11 +234,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Build
 - Title: Apply and verify Engram storage migrations
 - Model / effort: GPT-6.2 Sol / effort not recorded
+- Original trailer record: The evidence-recording commit `a85f203` has GPT-6 / not reported. PR #32 subsequently normalized the model credit.
 - Why: Apply the committed storage schema to the configured database using the documented bootstrap and owner migration path.
 - Codex features used: PowerShell prerequisite checks, the pnpm migration runner, and read-only PostgreSQL checks.
 - What was asked: Bootstrap as required, apply migrations using the direct URL from .env.local, and verify the schema and filename/hash ledger without exposing credentials or caching on C:.
 - What was produced: After Atharva configured the app credential, ran pnpm db:migrate against the direct owner connection. Applied 0001_storage.sql and 0002_app_grants.sql. Verified the engram schema and both SHA-256 ledger rows. A read-only check on the pooled app connection confirmed engram_app could log in and lacked schema CREATE and database CREATE and TEMP privileges.
-- Commits / PR:
+- Commits / PR: [PR #8](https://github.com/Ath-12/engram/pull/8) (migration implementation) · [evidence recording commit](https://github.com/Ath-12/engram/commit/a85f203) · [PR #17](https://github.com/Ath-12/engram/pull/17).
 - My judgement: I created the Neon project and applied db/bootstrap.sql as the owner myself; the migrations were then applied through pnpm db:migrate.
 - Screenshot:
 
@@ -238,7 +253,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: GitHub metadata verification, workspace editing, fake-provider and fake-runtime tests, and local tokenizer and ONNX verification.
 - What was asked: Pin quantized MiniLM, limit caches to E:, enforce the 256-piece budget including special tokens, and re-distil oversized generated notes once with their evidence and qualifications preserved.
 - What was produced: The Node embedder and T06 rewrite adapter passed lint, 144 Vitest tests, and one pytest test. The separate test:embeddings command downloaded the pinned public model without a token and verified the 256/257-piece boundary, both qualifier-loss cases, and repeatable normalized 384-component vectors. CI runs the unit tests. The real-model test runs locally. No Neon access was needed.
-- Commits / PR: T07 build commit on codex/engram-embeddings.
+- Commits / PR: T07 build commit on codex/engram-embeddings · [PR #15](https://github.com/Ath-12/engram/pull/15)
 - My judgement: Checked: I ran pnpm test:embeddings myself. It first failed because MODEL_CACHE_DIR was not set, which showed the guard refuses to fall back to C: instead of silently downloading there; after I set an E: folder it passed in 6.8 s. I asked Codex to make the 257-piece test prove the final qualifier sits beyond token 256, so truncation would really have lost it, and to point every Hugging Face cache variable at E:. Still open: the real-model test reads the shell environment, not .env.local; CI runs only the fake-based tests; and repeat-vector equality is verified on this CPU only.
 - Screenshot: [Local model test](screenshots/test%20embeddings.png)
 
@@ -290,11 +305,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Build
 - Title: First real ingest
 - Model / effort: GPT-6.2 Sol (evidence logging only; the ingest was run manually) / effort not recorded
+- Original trailer record: The evidence-recording commit `a85f203` has GPT-6 / not reported. PR #32 subsequently normalized the model credit.
 - Why: Verify that the merged ingest pipeline can complete on a real transcript with the configured providers.
 - Codex features used: Workspace evidence logging and screenshot linking. Atharva ran the ingest CLI.
 - What was asked: Record the first real ingest and its provider outcomes.
 - What was produced: Source `9e2dc791` completed with 11 chunks, 44 notes, and 4,082 original tokens. The CLI reported 20 provider calls, including one skipped Ollama warm-up, eleven Groq HTTP 200s, and eight Groq HTTP 429s handled by automatic retries.
-- Commits / PR: [P11 ingest PR](https://github.com/Ath-12/engram/pull/16) · [P11 close-out branch](https://github.com/Ath-12/engram/tree/codex/p11-closeout)
+- Commits / PR: [P11 ingest PR](https://github.com/Ath-12/engram/pull/16) · [P11 closeout and first real-ingest evidence](https://github.com/Ath-12/engram/commit/a85f203) · [PR #17](https://github.com/Ath-12/engram/pull/17).
 - My judgement: Checked: I ran pnpm ingest myself on one real transcript, about 4,000 tokens, and got 11 chunks and 44 notes; the Ollama warm-up was skipped and reported, and Groq rate limits were retried without my help. Still open: 44 notes from 4,000 tokens may be too fine-grained, and I haven't read the notes for quality yet.
 - Screenshot: [First real ingest](screenshots/2026-12-11_build_first-real-ingest.png)
 
@@ -308,7 +324,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Source inspection on main, approved implementation plan, TypeScript and SQL editing, Vitest, and disposable PostgreSQL integration tests.
 - What was asked: Route a locally embedded query, rerank within one brain, expose each note's scores and evidence, and run the 30-query evaluation locally with aggregate-only reporting.
 - What was produced: Core search with deterministic routing and ranking, read-only contradiction lookup, and a local eval runner with frozen fact matching. Lint, 164 Vitest tests, one pytest test, and the storage suite including synthetic evaluation passed. Migration 0004 was tested on disposable PostgreSQL. The Neon apply and first real evaluation await post-merge execution by Atharva.
-- Commits / PR: Local branch `codex/engram-search`, commit `feat(core): add brain-scoped search and retrieval evaluation`.
+- Commits / PR: Local branch `codex/engram-search`, commit `feat(core): add brain-scoped search and retrieval evaluation` · [PR #18](https://github.com/Ath-12/engram/pull/18)
 - My judgement: Checked: I ran pnpm test:storage myself and it passed, including the cold-email routing, the explicit empty brain, and the check that retrieval never crosses into another brain. I made three calls: report recall over the 27 answerable queries and the three empty cases separately, plus a labelled all-30 figure; score support with a frozen text rule instead of LLM judging, so the eval costs no Groq quota and gives the same answer every run; and apply migration 0004 to Neon only after review and merge, by hand. Still open: the first real eval has not run, and with 1 of 16 corpus files ingested the score will be low; the text rule also misses paraphrases.
 - Screenshot: [Storage test](screenshots/2026-12-11_build_search-storage.png)
 
@@ -318,6 +334,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Review
 - Title: Review P12 brain-scoped search
 - Model / effort: GPT-6.2 Sol / effort not recorded
+- Original trailer record: The review screenshot displays GPT-6.2 Sol High; the subsequent `1aedbbc` fix and `390b555` evaluation recording have gpt-6 / not exposed. The review credit above is retained.
 - Why: Verify retrieval scope, ranking, database permissions, and private eval reporting before merge.
 - Codex features used: Source and diff inspection, GitHub Actions verification, disposable PostgreSQL, local embedding checks, and in-memory regression probes.
 - What was asked: Review PR #18 against main, verify each T09 acceptance check, and report findings by severity with file and line references.
@@ -336,7 +353,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Source inspection, approved implementation plan, TypeScript and SQL editing, Vitest, and disposable Postgres integration checks.
 - What was asked: Count a deterministic memory projection with pinned o200k_base, compare it with distinct original source totals from the same database snapshot, and log both baselines with ranks and scores.
 - What was produced: A controlled 400-token projection gave exactly 19,600 saved (98%) and 3,600 saved (90%). Tests covered unrounded percentages, zero baselines, increases, overlapping chunks, unmatched notes, concurrent eligibility changes, history rollback, and query privacy. Lint, 167 Vitest tests, one pytest test, and the disposable storage suite passed. The synthetic eval measured 50% overall recall@5 and 100% on the covered query. The private P4 eval was not rerun. Migration 0005 was verified on disposable Postgres only.
-- Commits / PR: Local T10 build commit on `codex/engram-proof-meter`.
+- Commits / PR: Local T10 build commit on `codex/engram-proof-meter` · [PR #19](https://github.com/Ath-12/engram/pull/19)
 - My judgement: Checked: I ran pnpm test:storage myself and worked out the two headline sums by hand: 400 returned against 20,000 saves 19,600 tokens (98%), and against 4,000 saves 3,600 (90%); both match the tests. I made two calls: Engram stores no query text at all, because queries can contain secrets and the proof only needs counts, ranks and scores; and percentages are computed from exact counts and rounded only for display. Still open: the baselines come from only two ingested files, so real savings numbers are not meaningful yet, and migration 0005 is not yet applied to Neon.
 - Screenshot: [Token proof meter](screenshots/2026-12-11_build_token-proof.png)
 
@@ -346,6 +363,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Review
 - Title: Review P13 token proof meter
 - Model / effort: GPT-6.2 Sol / effort not recorded
+- Original trailer record: The review screenshot displays GPT-6.2 Sol High; `5201168` and `53920f5` record gpt-6.2-sol / medium for the fix and evidence. The review credit above is retained.
 - Why: Verify the token accounting, query privacy, and database behavior before merge.
 - Codex features used: Git and source inspection, GitHub Actions verification, disposable PostgreSQL, and in-memory regression probes.
 - What was asked: Review PR #19 against main. Verify the T10 acceptance checks, snapshot and rollback behavior, grants, query privacy, project rules, and CI.
@@ -364,7 +382,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Source and contract inspection, an approved plan, the npm registry `dist-tag latest` metadata check that returned `@modelcontextprotocol/sdk` version `1.32.2`, and local verification with MCP clients and disposable Postgres.
 - What was asked: Implement all five ADR 0003 tools, validate input and startup configuration, keep protocol traffic and operational diagnostics on their designated streams, test two-client retrieval and interrupted import replay, and document the Codex setup.
 - What was produced: The stdio server, paged core brain reads, and a Codex configuration example with a 900-second tool timeout. Two independent stdio clients used a synthetic transcript to verify a timestamped citation, route explanation, and both savings calculations. The storage fixture also verified explicit empty search, cursor scope, manual replay, rejected path escapes, and reuse of a committed chunk after process loss. The startup suite covered missing and invalid settings. `pnpm lint`, `pnpm test` (181 Vitest tests and one pytest test), and `pnpm test:storage` passed locally. The first storage attempt stopped because Docker was off, and the rerun used the existing E: disk image. Local verification used no external providers, private corpus, or Neon. The build uses the existing migrations through `0006`.
-- Commits / PR: Local Build commit on `codex/engram-mcp` based on `578db96`.
+- Commits / PR: Local Build commit on `codex/engram-mcp` based on `578db96` · [PR #20](https://github.com/Ath-12/engram/pull/20)
 - My judgement: Codex's first plan did not say how a long import behaves against the client's tool timeout or which environment variables the server needs. I required a long timeout in the README, a clear startup failure when MODEL_CACHE_DIR or ENGRAM_IMPORT_ROOT is missing, and a test that a repeated ingest resumes from the committed chunks. I have not yet registered the server in my own Codex; that dogfood check comes after merge.
 - Screenshot:
 
@@ -381,6 +399,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Review fixes: A real Windows stdio import with Node child-process debugging detected four synthetic credential markers before the fix. With the PowerShell environment limited to `SystemRoot`, `PATH`, and two PowerShell settings, the import completed with no markers on stderr. A live handle check also passed with `pwsh.exe` off `PATH`, exercising the Windows PowerShell fallback. The injected uncaught exception test initially received the exception text and an absolute path. It now checks for exactly `Engram MCP runtime failed.` on stderr, empty stdout, and exit code 1. Forcing the first query made the second client query fail its brain assertion. Removing the explicit absolute-path guard accepted a valid in-root absolute path. Removing the opened-handle check let a simulated swap read a synthetic out-of-root file. Both guards and normal query handling were restored.
 - Fix verification: `pnpm lint`, `pnpm test` (184 Vitest tests and one pytest test), and `pnpm test:storage` passed with caches and Docker storage on E:. The first workspace run timed out in an existing MCP startup test while the other checks ran. The standalone rerun passed.
 - Commits / PR: [PR #20](https://github.com/Ath-12/engram/pull/20) at `82b310de7abdf76babd587cbf2f640f5b4943c56` against `578db968527317f10f5b0bf55583bc8b5fce2458`.
+- Reconciliation follow-up (2026-12-20): The stderr leak was reproduced using synthetic database and provider credential markers. The evidence demonstrates the vulnerability. No real runtime credential exposure is shown.
 - My judgement: The review thread reproduced a real leak: with Node child-process debugging on, the Windows import helper printed the server's DATABASE_URL and a provider key to stderr. I required a failing-first test, then a minimal environment for the helper, and I had the weak tests on queries and path checks tightened before merge.
 - Screenshot: [Windows MCP stderr review](screenshots/2026-12-11_review_mcp-stderr-leak.png)
 
@@ -402,7 +421,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
   4. “The model’s 256‑word‑piece budget fits short notes; length is checked with its own tokenizer, including special tokens.” `engram-architecture.md`, Ingest, distil, and embed, chunk 2, UTF-8 bytes `4082–4196`, source `d5bdd941-f7b3-4848-81c3-ea7b75b9d4c8`, chunk ID `b8c6d338-3350-4ff1-b09b-7e2a4d9f98cf`.
   5. “Passage offsets are defined as zero-based, end‑exclusive UTF‑8 byte positions into the original source.” `engram-decisions.md`, Decisions, chunk 3, UTF-8 bytes `5264–5362`, source `0144d672-701c-463e-b062-ba0515978ca2`, chunk ID `9c5737aa-32be-4dc7-ab68-e689ba76389f`.
 - Verification: `pnpm lint` passed. `pnpm test` passed with 184 Vitest tests and one pytest test after rerunning with Windows junction permissions.
-- Commits / PR: Local evidence commit on `codex/p14-dogfood` based on `1ea979b`.
+- Commits / PR: Local evidence commit on `codex/p14-dogfood` based on `1ea979b` · [PR #21](https://github.com/Ath-12/engram/pull/21)
 - My judgement: Engram worked end to end inside my own Codex: two imports, a cited search and both savings figures. I read the five returned notes and none explained why we use two baselines, and an unrelated video note ranked third because everything is in Inbox. I recorded that as a retrieval-quality finding for P26 and did not tune ranking in this change.
 - Screenshot: [Codex search through Engram MCP](screenshots/2026-12-11_build_codex-uses-engram.png)
 
@@ -418,7 +437,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: Migration 0007, core retirement and history operations, resumable correction, retirement-aware retrieval, local commands, and regression tests. A failed publication leaves the old version searchable. The existing five MCP tools use committed lifecycle state. The workspace pnpm reporter suppresses command banners that would echo retirement reasons.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The unit suite required Windows junction permission on rerun. The disposable storage suite verified snapshots, both baselines, centroid changes, rollback, replay, grants, and two-client MCP visibility. The existing synthetic scorer asserted recall@5 of 0.50 for its fixture. No private P4 corpus evaluation or Neon migration was run.
 - CI follow-up: A clean Linux checkout reproduced both CLI stderr failures. Node printed a startup notice when the optional `.env.local` file was absent. The lifecycle commands now load the file when present and keep a clean checkout's error output to the fixed usage line.
-- Commits / PR: [T12 Build commit](https://github.com/Ath-12/engram/commit/e2694da6e6d9c3b88c15bd9072b0af0a138b49ba) on `codex/engram-retirement`.
+- Commits / PR: [T12 Build commit](https://github.com/Ath-12/engram/commit/e2694da6e6d9c3b88c15bd9072b0af0a138b49ba) on `codex/engram-retirement` · [PR #22](https://github.com/Ath-12/engram/pull/22)
 - My judgement: Codex asked when a corrected version should become searchable. I chose the atomic switch, so a search can never see both the old and the new version, and a failed publication leaves the old one in place. I also required local retire and correct commands, because core functions alone could not be run on my real library. I have not yet run them against my real library; that check comes after review. On my real Neon library I imported a throwaway file, corrected it, then retired it, and searching through Codex returned the old text, then only the corrected text with its new citation, then nothing. The review thread found that a correction whose replacement failed distillation retired the old version and left nothing searchable; I required a failing-first test and a fix before merge.
 - Screenshot:
 
@@ -455,7 +474,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Before editing search: On base `ba9a584`, the existing cold-email fixture routed automatically to Marketing / Cold Email with 2 notes and centroid similarity 0.9486832854847513. Ranks 1 and 2 had cosine scores 1 and 0.800000011920929 and rerank scores 1 and 0.6800000101327895. Whole-library and brain baselines were 19 and 9. Explicit Operations had 1 searchable note, 0 hits and baselines 19 and 4. The retirement fixture changed baselines from 24 and 20 to 10 and 6, left 1 searchable note in each brain and routed to Retirement comparison. The overlap test counted 4,000 brain tokens and a 6,000-token whole-library increase.
 - Search proof: Captured the [fixed-ID fixture](../scripts/storage/fixtures/search-before-dream.json) before changing search. Exact comparison passed before and after the change, including rank ties, notes, flags, citations, route, scores, brain counts and both token comparisons. The routing and candidate plans retained the same operation sequences. In 301 alternating warm samples per version, median execution times in milliseconds were 0.266 to 0.267 for routing and 0.227 to 0.216 for candidates. These measurements describe only the synthetic fixture.
 - Verification: Local `pnpm lint`, `pnpm test` and `pnpm test:storage` passed. The worker had 12 unit tests and 15 database-backed tests. The disposable suite verified upgrade from 0007, role denials, fixed function search paths, provider round trips with a fake, interruption, rollback, stale publication, retirement and recovery. Synthetic recall@5 remained 0.5 with 1/1 empty cases passing. The private P4 evaluation was not run. Earlier migrations were unchanged.
-- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/5b83ceed239b6c14bfe757184241763ccdbe0f87) · [T13 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-dream-runner)
+- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/5b83ceed239b6c14bfe757184241763ccdbe0f87) · [PR #23](https://github.com/Ath-12/engram/pull/23).
 - My judgement: Codex asked what T13 should publish and which database role the worker should use. I chose a versioned snapshot that leaves live memberships untouched, and a restricted engram_dream role switched on inside each transaction. I also required proof that moving eligibility into shared database objects left search results, scores and baselines identical. I have not yet run the runner on my real library; that check comes after review. On my real Neon library I reran the bootstrap, applied migration 0008 and ran the dream cycle twice; both runs read, staged and published 215 notes. The review thread found that a Python crash leaked absolute paths under Node child-process debugging and that bootstrap accepted unexpected holders of the runtime roles; I required failing-first tests and fixes before merge.
 - Screenshot:
 
@@ -491,7 +510,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Calibration: The 0.90 cosine similarity threshold is provisional and untested on real notes. The worker defines it once as `MERGE_COSINE_THRESHOLD`.
 - Regression evidence: Before implementation, the fixture published both duplicates, skipped the qualifier check and reported success in the timeout and invalid-verdict cases. The updated tests verify that either provider failure preserves the previous publication and all previously searchable originals with their citations. Further failing tests exposed lost manual locators, missing flags, inflated import counts and reuse of an inactive result. The final suite covers those cases, later group extensions, competing runs, rollback, expiry, unchanged retrieval logs and retirement of either contributor.
 - Verification: Local `pnpm lint`, `pnpm test` and `pnpm test:storage` passed, including 22 worker unit tests and 31 dream storage tests. Fresh migrations, the populated `0008` upgrade without another bootstrap, role checks and frozen search parity passed. Synthetic recall@5 was 0.5 with 1/1 empty cases passing. No private P4 evaluation, real provider calls or Neon operations. The venv, caches and Docker disk were on E:.
-- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/52180aea0641254e094b2a6279c5b9de03e42da4) · [P17 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-merges)
+- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/52180aea0641254e094b2a6279c5b9de03e42da4) · [PR #24](https://github.com/Ath-12/engram/pull/24).
 - My judgement: Codex asked three scope questions about merging. I chose same-brain merges only, kept T13's rule that a mixed-support original stays hidden, and let a later duplicate extend an existing group instead of freezing it. I also required a test that a provider timeout leaves the previous publication and every original searchable. The 0.90 similarity threshold is a provisional guess that I have not yet tested on my real library. On my real library the first dream merged two pairs, and reading them next to their originals showed one joined the same sentence from two different videos, because the notes name no subject; a rerun also changed the count between runs. I required entity grounding, cached pair verdicts and a repeat check, each with a failing-first test, and consecutive real runs then published 215 notes every time.
 - Screenshot:
 
@@ -527,13 +546,14 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Build
 - Title: Detect contradictory claims and preserve human resolutions
 - Model / effort: Planned and implemented on gpt-6.3-astra / high. The push and PR step was started on gpt-6.2-astra by a model-picker mistake, hit the session limit, and finished on gpt-6.2 at low effort.
+- Original trailer record: `d4ea767` records gpt-6.3-astra / high for implementation and `121edc6` records gpt-6.2-astra / low for judgement publication. The model-picker and session details above are historical account details unverified by the trailers.
 - Why: Keep incompatible advice inspectable with both sets of citations and let a human settle a disagreement once. Bound the number of new pairs sent for provider checks each night.
 - Codex features used: Repository inspection, PowerShell, Git, workspace editing, Vitest, pytest, MCP stdio and disposable PostgreSQL 17 with pgvector.
 - What was asked: Extend the merged dream runner using stored vectors, conservative provider checks, a 40-pair budget, inline MCP evidence and token accounting. Preserve flags through merges and support changes. Add safe local listing and resolution commands. Leave dashboard presentation for T19 and T21.
 - What was produced: Policy 3 checks eligible same-brain pairs in descending cosine order with ordered note IDs breaking ties. An incompatible result needs two agreeing checks with matching conditions, qualifications and entity names quoted verbatim from each note. The provisional contradiction cutoff is 0.75. The merge cutoff remains 0.90. Migration `0013` publishes flags and cached decisions with the snapshot, preserves resolutions and records the deferred count. The app can resolve an open flag through a restricted function. No bootstrap rerun is required from `0012`. The commands are `pnpm contradictions:list` and `pnpm contradictions:resolve`.
 - Regression evidence: The original worker checked all 45 pairs and returned no flag for the planted conflict. The updated worker checked 40, deferred five and checked only those five on the next run. A 55-pair fixture deferred 15 without creating any flags or merges, then produced both on the next run. Tests also covered an unnamed cross-source subject, different qualifications, flipping verdicts, rollback, expiry, stale publication, resolution during a fresh check, merge extension, retirement and restored support. A real stdio fixture compared both directions of `search_memory` with core. An independent compact JSON count matched the proof and retrieval log. The frozen search JSON stayed unchanged, with a separate assertion for the retired opponent's hidden flag.
 - Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed on Windows, including 48 worker unit tests and 51 dream storage tests. The migration upgrade from `0012` passed without rerunning bootstrap. Used fake providers, synthetic data and disposable local Postgres with the venv, caches and Docker disk on E:. No Neon changes, real provider requests or private corpus evaluation.
-- Commits / PR: [Implementation](https://github.com/Ath-12/engram/commit/d4ea7673cc9f397c1138f515f01a4665b658a0ae) · [P18 branch comparison](https://github.com/Ath-12/engram/compare/main...codex/engram-contradictions)
+- Commits / PR: [Implementation](https://github.com/Ath-12/engram/commit/d4ea7673cc9f397c1138f515f01a4665b658a0ae) · [PR #25](https://github.com/Ath-12/engram/pull/25).
 - My judgement: Codex's plan proposed a throwaway dashboard search page and had no cap on provider calls. I took the dashboard page out of scope, because MCP search already covers the acceptance check, and I required a per-run budget of new claim checks, because one real dream on my 215 notes could have used up Groq's daily token limit. The 0.75 contradiction threshold is a provisional guess, and I have not yet run the new step on my real library.
 - Screenshot:
 
@@ -569,7 +589,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Repository inspection, GitHub connector, PowerShell, in-memory synthetic Python and TypeScript probes, Git and workspace editing.
 - What was asked: Review main through #24, use #25 only as context and record prioritized findings without changing implementation or tests.
 - What was produced: [Review and coverage](../docs/REVIEW-2026-12-12.md) with reproduced false merges, provider call counts, evaluation counterexamples and release follow-ups.
-- Commits / PR: [Review branch against main](https://github.com/Ath-12/engram/compare/4f8c2bb...codex/project-review) · Whole-project review (Astra 6.3 High)
+- Commits / PR: [Whole-project review](https://github.com/Ath-12/engram/commit/e6967c3) · [resolution status](https://github.com/Ath-12/engram/commit/78951ac) · [PR #26](https://github.com/Ath-12/engram/pull/26).
 - Resolution follow-up (gpt-6.2-sol / low): [Resolution status](../docs/REVIEW-2026-12-12.md#resolution-status) records all 17 findings against merged changes through PR #35, including the three intentionally deferred follow-ups.
 
 **Reviewed.** Main at `4f8c2bb`. Targeted source and documentation review of AGENTS, handover, architecture, decisions, backlog, data, problem, all three ADRs, READMEs, environment example, package and workspace configuration, CI, bootstrap and migrations 0001–0012, core, MCP, dream, scripts, eval, web entry point, evidence and screenshot inventory. Checked descriptions and inline thread listings for merged PRs #1–24 (zero inline threads returned), commit messages and trailers, and open #25 for context only. Ran local synthetic merge and scoring probes plus the ignore check.
@@ -604,7 +624,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Address review findings S1, S7, S12, N1 and N2 with documentation and comments only. Correct the stage list, verify all three checks, and create a local commit.
 - What was produced: Linked setup guides to the migration ledger through `0014`, documented the synthetic quickstart, updated handover and current design decisions, dated T14 synthetic and human verification, and corrected the stage list. The T14 judgement text was preserved.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The storage suite exercised a populated dream upgrade, 51 dream storage tests, synthetic evaluation, nonempty and empty MCP search, citations and token proof, and source retirement.
-- Commits / PR: Local documentation commit on `codex/docs-fixes`, based on `df4a019`.
+- Commits / PR: Local documentation commit on `codex/docs-fixes`, based on `df4a019` · [PR #28](https://github.com/Ath-12/engram/pull/28)
 - My judgement: I asked for this after the whole-project review found stale migration numbers and no quickstart. Codex made the changes. I have not yet followed the quickstart myself on a clean checkout.
 - Screenshot:
 
@@ -619,7 +639,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Address S2, S3, and S10 with synthetic data, keep the frozen set, report cited phrase recall, trace an actual synthetic miss without note text, and add recent build records.
 - What was produced: Scorer v2 rejects the tested negation and wrong-unit cases. Historical scores retain their v1 label. The PR template and build ledger record available measurements or why they are missing. The [miss trace](../docs/EVAL-MISS.md) follows the source citation and distilled claim through automatic routing, the shortlist, and final rank. It records only the published legacy aggregates and unknowns for G21.
 - Verification: On the old scorer, all four negative regression cases incorrectly earned full credit. On v2, all 16 eval unit tests passed, including exact, wrong-citation, and paraphrase controls. `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The synthetic miss was sixth in the shortlist and sixth after reranking. The fixture covered 2/3 queries with 50% cited phrase recall@5 and 1/1 empty check passing.
-- Commits / PR: Local test commit on `codex/eval-honesty`, based on `df4a019`.
+- Commits / PR: Local test commit on `codex/eval-honesty`, based on `df4a019` · [PR #29](https://github.com/Ath-12/engram/pull/29)
 - My judgement: The whole-project review showed the eval gave full credit to a negated claim and mixed up percentages with dollars. All four cases earned credit before the fix and zero after. The rank-six miss is synthetic. The real G21 miss is still unexplained, and my real recall is unchanged until I rerun on real data.
 
 ## 2026-12-13 — Grounded merge subjects and scope
@@ -635,7 +655,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Regression evidence: The verdict-only unit test failed on the old worker. With an always-equivalent fake, both the same-source Acorn/Birch pair and the cross-source new-orders/renewals pair published one searchable result each. Both now keep two searchable originals with their citations. Grounded paraphrases still merge. A cached policy-4 acceptance was retained as history and the worker rechecked and rejected the pair under policy 5.
 - Shared attempt budget: A 28-pair mixed fixture hit exactly 120 outbound attempts during confirmation. The run published 20 completed decisions with both merges and contradiction flags. The interrupted pair and seven unchecked pairs had no stored decision. The next run used 16 attempts for those eight pairs alone and finished with 14 merges and 14 flags.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The worker passed 54 unit and 54 storage tests, including populated `0014` → `0015` upgrade, role grants, and search parity. Verification used disposable Postgres and fake providers.
-- Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019`.
+- Commits / PR: Local build commit on `codex/merge-scope`, based on `df4a019` · [PR #27](https://github.com/Ath-12/engram/pull/27)
 - My judgement: The judgement for this change is in the P19 grounded merge review entry, because the review changed the design.
 - Screenshot:
 
@@ -709,7 +729,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Prove the S4 regression failing first, protect correction publication without a migration, disclose hosted label sharing, and add an off-by-default neutral-label option with tests.
 - What was produced: Before the fix, `pnpm test:storage` failed with `Missing expected rejection` when a resumed correction had an active vector from an old revision. After the fix, it rejected publication without exposing vector values, preserved predecessor search and both token baselines, and published once after the fixture restored the matching vector. A loopback fake provider received the imported filename and manual label with default settings, then received pair-local aliases with neutral labels enabled. The worker tests covered shared aliases, confirmation payloads, and verdict cache separation. Updated the privacy disclosure and `.env.example`.
 - Verification: `pnpm test`, `pnpm lint`, and `pnpm test:storage` passed. The unit check needed permission to create its Windows junction fixture. Storage used synthetic data, fake providers, and disposable PostgreSQL on E:.
-- Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels`.
+- Commits / PR: Local `codex/revision-and-privacy` commit `fix: guard correction publication and add neutral claim labels` · [PR #30](https://github.com/Ath-12/engram/pull/30)
 - My judgement: The whole-project review found that a resumed correction could retire its predecessor while the replacement was invisible to search, and that hosted claim checks send source labels and file names. I approved a guard inside the publication transaction and an opt-in neutral-label setting, off by default. Review found no must-fix issue and one unclear CLI message, which is fixed. I did not run this against my real library: it needs a mismatched embedding that my data does not have, so it is covered by synthetic tests only.
 - Screenshot:
 
@@ -756,7 +776,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Publication mutation: Removing the previous-publication comparison from an isolated migration copy let an older run succeed instead of becoming stale. After isolating generated brain names between fixtures, exactly two competing-run tests failed and 58 passed. With the guard restored, all 60 storage pytest cases passed.
 - Verification: `pnpm lint`, `pnpm test` and `pnpm test:storage` passed. The Windows junction fixture needed a run outside the sandbox. Two synthetic topics and a 215-vector synthetic library exercised clustering. The mixed budget fixture used 120, then 3, then 0 attempts. MCP stdio verified names, counts, metadata privacy, intact citation labels and explicit search. Frozen routing and token parity passed across publication and retirement with library/brain totals of 12,000/6,000 and 8,000/2,000. The frozen fixture was unchanged.
 - Limits: Synthetic data, fake providers and disposable Postgres only. No Neon apply, private corpus access, real provider calls or new private P4 recall score. Clustering thresholds remain provisional.
-- Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR.
+- Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR at the time of the local Build entry · [PR #31](https://github.com/Ath-12/engram/pull/31)
+- Reconciliation follow-up (2026-12-20): The named-brain implementation and review fixes merged in [PR #31](https://github.com/Ath-12/engram/pull/31) on December 13.
 - My judgement:
 - Screenshot:
 
@@ -791,6 +812,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Privacy regression: Both naming modes retried echoed synthetic source labels, CSV filenames, source UUIDs, and paths. Poisoned cache entries caused fresh naming requests. The captured HTTP requests omitted those identifiers, and MCP `list_brains` and `get_brain` returned safe names. A worker test also proved that name disambiguation avoids adding an identifier in a suffix.
 - Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed, as did all 69 focused Python unit tests. The Windows workspace rerun used one Vitest worker. A temporary local launcher option extended the storage worker watchdog after it timed out under host load. All 61 worker storage cases and the remaining storage and stdio checks finished. Tracked timeouts were unchanged. All database and provider verification used synthetic fixtures, disposable Postgres, and fake providers.
 - Commits / PR: [Reviewed commit](https://github.com/Ath-12/engram/commit/db414dc76568c3237a1cc2916d8ceba92535adbb) · [Draft PR #31](https://github.com/Ath-12/engram/pull/31) · [Passing reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49081868552).
+- Reconciliation follow-up (2026-12-20): The linked Neon screenshot groups raw note_brain_memberships rows (156, 20, 18, 15, 7 and 5 = 221). Current searchable eligibility is filtered separately, and the raw membership count is larger than the reported publication count. The reported dream published 215 searchable notes. The screenshot does not establish an Inbox count among those 215.
 - My judgement: Review found that source labels, file names or ids inside a note excerpt could become brain names, and that three-way splits lost brain ids. Both were fixed failing-first. I applied 0016 and 0017 to my real library and ran dream. The six brains I read in the Neon console have sensible topic names and none shows a file name or id. 156 of my 215 notes still sit in Inbox because the clustering settings are provisional, so I do not yet know whether they are too strict. Unchanged reruns make zero provider calls.
 - Screenshot:
 
@@ -803,8 +825,9 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Why: Verify named brain publication, visible labels, and provider reuse on the real library.
 - Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
 - What was asked: Record Atharva's reported Neon migration and dream run, verify the supplied screenshot, and update PR #31.
-- What was produced: Atharva applied migrations `0016` and `0017` to Neon from `codex/engram-named-brains`. He reported that `pnpm dream` succeeded with 215 notes read, 215 staged, 215 published, and zero provider attempts. The Neon SQL editor screenshot shows six brains: Inbox with 156 notes and five topic-style names with 20, 18, 15, 7, and 5 notes. The visible brain names show no file names or IDs.
+- What was produced: Atharva applied migrations `0016` and `0017` to Neon from `codex/engram-named-brains`. He reported that `pnpm dream` succeeded with 215 notes read, 215 staged, 215 published, and zero provider attempts. The Neon SQL editor screenshot groups raw membership rows by brain: Inbox with 156 rows and five topic-style names with 20, 18, 15, 7, and 5 rows. The visible brain names show no file names or IDs.
 - Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
+- Reconciliation follow-up (2026-12-20): The screenshot shows six raw membership counts (156, 20, 18, 15, 7 and 5 = 221), rather than current searchable-note counts. The reported successful dream published 215 searchable notes.
 - My judgement:
 - Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
 
@@ -821,7 +844,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Failing-first evidence: Seven layout tests failed on the missing layout module and four storage cases failed on the missing coordinate view. The Windows Python 3.13.6 preflight installed `umap-learn==0.5.12` in a disposable E: venv. Package inspection found zero Torch or GPU packages, and two fresh processes returned identical finite XYZ values.
 - Mutation checks: Removing the previous-publication guard let an older run replace the winning snapshot. Removing live eligibility from the coordinate view left a retired point visible. Each isolated mutation failed its targeted storage assertion. Both assertions passed with the original SQL.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The 70 dream storage cases covered a populated upgrade from `0017`, read-only grants, complete finite layout coverage, merge and retirement behavior, rollback and expiry, and an unchanged named-brain rerun with identical coordinates and zero provider calls. Tests used synthetic data, disposable Postgres and fake providers.
-- Commits / PR: Local Build commit on `codex/engram-coordinates`.
+- Commits / PR: Local Build commit on `codex/engram-coordinates` · [PR #33](https://github.com/Ath-12/engram/pull/33)
 - My judgement:
 - Screenshot:
 
@@ -861,6 +884,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Test
 - Title: Record the real-library coordinate count
 - Model / effort: gpt-6.2-sol / medium for evidence recording. Atharva ran the real-library checks.
+- Original trailer record: `5881d3d` records Stage: Document, gpt-6.2-sol / medium for evidence recording; the real-library activity is recorded as Test.
 - Why: Verify that the published layout includes a point for every searchable note in the real library.
 - Codex features used: Screenshot inspection, evidence editing, and GitHub PR and CI tools.
 - What was asked: Record Atharva's Neon migration and dream runs, verify the supplied screenshot, and update PR #33.
@@ -879,7 +903,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Codex features used: Plan Mode, workspace editing, the GitHub connector, offline production build, disposable pgvector, Playwright Chromium, and MCP stdio.
 - What was asked: Implement the approved dashboard search and brain counts, an isolated read-only demo, and a map route backed by T17 coordinates. Keep ingest on the CLI and MCP. Capture synthetic desktop and mobile screenshots.
 - What was produced: The dashboard displays routed and ranked results, citations, disagreements, and token proof. `/map` reads the published point count through core. Lint, unit tests, storage checks, and the offline production build passed. Chromium matched the dashboard search payload to MCP on disposable Postgres, verified that demo search added no history, and captured both screenshots. Synthetic cited phrase recall@5 was 50% on a fixture with one intentional miss. The private P4 evaluation remains unrun.
-- Commits / PR: `feat(web): add memory search and token proof dashboard` on `codex/engram-web`.
+- Commits / PR: `feat(web): add memory search and token proof dashboard` on `codex/engram-web` · [PR #34](https://github.com/Ath-12/engram/pull/34)
 - My judgement: The first version Codex built was a conventional search dashboard with the token proof, not the 3D brain map I had in mind. I decided to keep it as the secondary page and make the 3D map the landing page in the next task. Review found no must-fix issue and one slow-request weakness on the search endpoint, which is fixed. I have only seen the demo on synthetic data in screenshots; I have not yet run it against my real library.
 - Screenshot:
 
@@ -915,7 +939,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Design pass: The full-bleed galaxy adds floating glass panels, collision-aware labels, and navigation from brains through source satellites to notes. Notes keep one primary placement, and the inspector links to other active sources. Protected close-up excerpts and node labels redact paths as `(local file)`. Chromium verified desktop and touch navigation, secondary-source jumps, reduced motion, and source visibility after publication. [Desktop overview](screenshots/2026-12-14_build_t20-design-desktop-galaxy.png) · [Focused brain](screenshots/2026-12-14_build_t20-design-focused-brain.png) · [Mobile note](screenshots/2026-12-14_build_t20-design-mobile-note.png)
 - Design-pass performance: At 215 synthetic notes, desktop Chromium p95 frame interval fell from 133.4 ms to 33.4 ms as quality moved from tier 3 to tier 0. Mobile emulation measured 33.4 ms initially and 33.3 ms after settling at tier 2. All effects remained enabled. Desktop missed the 22 ms adaptation target and was slower than the first T20 baseline of 16.7 ms p95. Renderer and effects transferred 137,961 bytes gzip against the 200 KiB budget.
 - Design-pass verification: `pnpm lint`, `pnpm test`, `pnpm --filter @engram/web build:offline`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` all passed. Storage and browser checks used synthetic data and disposable pgvector.
-- Commits / PR: `771d2ac` and `feat(web): deepen the interactive galaxy` on `codex/engram-map`.
+- Commits / PR: `771d2ac` and `feat(web): deepen the interactive galaxy` on `codex/engram-map` · [PR #35](https://github.com/Ath-12/engram/pull/35)
 - My judgement:
 - Screenshot:
 
@@ -935,6 +959,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Fix follow-up (gpt-6.2-sol / medium): All three regressions failed first on `a518482`. Both note endpoints exposed unspaced inline paths, aborting only the renderer chunk removed the list, and a real 404 left the withdrawn source visible. After the fixes, both endpoints passed all ten quoted and bare Windows drive, POSIX, UNC, and file URL cases. The excerpt retained the expected text after redacting before its 60-character cap. Chromium verified that the renderer failure leaves search, list navigation, and note inspection usable. It also verified that a 404 removes the withdrawn source and a surviving note still opens in the same document. `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` passed. Database checks used synthetic data and disposable loopback Postgres.
 - Nit: None.
 - Commits / PR: Reviewed [`321308f`](https://github.com/Ath-12/engram/commit/321308f4160999126d2fd3e170d49b8e050f0c54) on [draft PR #35](https://github.com/Ath-12/engram/pull/35). Verdict is hold for path redaction.
+- Reconciliation follow-up (2026-12-20): The path redaction and the two accompanying regressions were fixed by [cbbe7cd](https://github.com/Ath-12/engram/commit/cbbe7cd); the Close-button fix followed in [b776550](https://github.com/Ath-12/engram/commit/b776550). [PR #35](https://github.com/Ath-12/engram/pull/35) merged on December 14 after passing final CI.
 - My judgement: I wanted a 3D galaxy of brains. The first version Codex built was a plain dashboard, so I gave it a prototype I had ChatGPT generate as a visual reference, and Codex rebuilt the landing page as the map with brains, source files and notes. Review found an absolute file path that could leak into a note excerpt, a list view that disappeared if the renderer failed to load, and a stale source that stayed after a note was withdrawn. All three were fixed failing-first. I then ran the map against my real library on my own machine: it opens real notes with their transcript and passage, and it looks the way I imagined. A Close button wrapped onto two lines and was fixed. The 3D labels and links are still plain and could be polished later.
 - Screenshot:
 
@@ -963,7 +988,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was asked: Seed a deterministic synthetic demo through Engram’s pipelines, ship server-only preset vectors, enforce read-only access, document exact Neon and Vercel setup, and verify the production browser flow. Provisioning must be safe to rerun and keep credentials out of output. Commit locally before any push.
 - What was produced: The fixture seed published six named brains, 121 searchable notes from 12 fictional sources, one active merge with two source citations, one open disagreement, and finite map coordinates. Six presets use bundled server-side vectors. The demo login uses read-only transactions and search skips retrieval history. The Vercel runbook specifies `engram_demo`, `engram_demo_owner`, `engram_demo_web`, and the manual ingress rule. The existing migrations cover the schema.
 - Verification: `pnpm lint`, `pnpm test`, the offline production build, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The smoke verified rerun-safe seed and role setup, credential-free provisioning output, denied writes, zero retrieval history, application rate limits, source IDs against the fixtures, and the signed-out galaxy, search, token proof, and note citation. The demo build traces excluded the local embedding runtime. All database checks ran against disposable Postgres.
-- Commits / PR: Local Build commit on `codex/engram-demo`, based on `a0d7b97`. Deployment and a public URL check are pending the manual runbook.
+- Commits / PR: Local Build commit on `codex/engram-demo`, based on `a0d7b97`. Deployment and a public URL check are pending the manual runbook · [PR #36](https://github.com/Ath-12/engram/pull/36)
+- Reconciliation follow-up (2026-12-20): The synthetic demo was published; see the [December 15 Ship entry](#2026-12-15--public-engram-demo) and the public URL checks recorded in [PR #42](https://github.com/Ath-12/engram/pull/42). Managed-host provisioning was handled in [PR #37](https://github.com/Ath-12/engram/pull/37).
 - My judgement:
 - Screenshot:
 
@@ -998,6 +1024,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Fix follow-up (2026-12-15, gpt-6.2-sol / medium): The regression tests first accepted the `host` and `hostaddr` overrides, found the database reader and its search role could create and write synthetic large objects, and found the synthetic banner missing from the map error screen. The connection guard now compares the destination parsed by `pg` before connecting, rejects unapproved connection parameters, and preserves the post-connect database, owner, and login checks. The administrator script revokes large-object function grants in `engram_demo`. Owner provisioning remains idempotent and refuses effective write privileges. The disposable replay confirmed both roles received `42501` for create and write operations after the revocations and the reader still returned 121 notes. The unavailable demo map now renders the banner.
 - Deployment constraint: The revised runbook requires a PostgreSQL superuser for the database-scoped revocations. Standard Neon disallows these revocations, so provisioning fails the read-only check there. Verification used synthetic data and disposable loopback PostgreSQL. [Neon built-in function privileges](https://neon.com/docs/manage/database-access#built-in-function-privileges)
 - Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` with `ENGRAM_WEB_E2E=1` and `ENGRAM_DEMO_E2E=1` passed. The production smoke covered the unavailable map, successful preset search, throttling, and zero retrieval history. The demo published six brains and 121 notes from 12 synthetic sources. No managed database or hosted deployment was used.
+- Reconciliation follow-up (2026-12-20): The demo was subsequently published; see the [December 15 Ship entry](#2026-12-15--public-engram-demo). The signed-out public URL and preset search were exercised in PR #42. This establishes public availability, while the exact hosted TLS, pooling and firewall settings were outside this review.
 - My judgement: I wanted a public demo that cannot expose any of my own notes, so the plan uses a separate synthetic database, fictional fixtures, a read-only login, preset queries with server-held vectors and rate limits. Review found two must-fix problems: the seed's host check could be fooled by connection options, and the read-only login could still create large objects. Both were fixed failing-first, and the banner now stays on the map's error screen. I have not deployed it yet, so Neon TLS, pooling and the Vercel firewall rule are unverified; that is recorded separately once I do it.
 - Screenshot:
 
@@ -1013,7 +1040,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: `ENGRAM_DEMO_MANAGED_HOST=1` for `pnpm demo:provision`, a single warning about the remaining grants, a catalog check that rejects a conflicting database-specific reader override, the managed-host runbook, and a decision entry. Existing demo data came from the checked-in fictional fixtures.
 - Failing-first evidence: With large-object grants still present, strict provisioning refused the non-superuser fixture and left no reader role behind. Before the implementation, the explicit opt-in also exited with the large-object revocation error, failing the new success assertion.
 - Verification: `pnpm lint`, `pnpm test`, and the focused public demo storage fixture passed. Managed provisioning succeeded and warned once while large-object grants remained. A fresh reader login and its search transaction were read-only by default. Invalid connections, owner and reader roles, unsafe grants, and a conflicting reader override were refused. Strict provisioning still required the revocations. The signed-out production build and browser smoke served 121 searchable notes from 12 fictional sources. Neon TLS and managed-host behavior on Neon were outside this local verification.
-- Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/demo-managed-host) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fdemo-managed-host)
+- Commits / PR: [Managed-host provisioning](https://github.com/Ath-12/engram/commit/2cfa308) · [PR #37](https://github.com/Ath-12/engram/pull/37).
 - My judgement:
 - Screenshot:
 
@@ -1023,11 +1050,12 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Stage: Ship
 - Title: Publish the synthetic demo at [engram.builtbyatharva.com](https://engram.builtbyatharva.com)
 - Model / effort: gpt-6.2-sol / high for recording Atharva's supplied evidence.
+- Original trailer record: The Ship entry and screenshot were first recorded by `08ddbda` (Stage: Build, gpt-6.2-sol / high) in PR #39; the deployment activity is recorded as Ship.
 - Why: Make the synthetic demo publicly accessible.
 - Codex features used: Evidence editing.
 - What was asked: Link Atharva's supplied screenshot of the live demo.
 - What was produced: This Ship evidence entry and screenshot link.
-- Commits / PR: [Public demo PR #36](https://github.com/Ath-12/engram/pull/36) · [Managed-host provisioning PR #37](https://github.com/Ath-12/engram/pull/37).
+- Commits / PR: [Public demo PR #36](https://github.com/Ath-12/engram/pull/36) · [Managed-host provisioning PR #37](https://github.com/Ath-12/engram/pull/37) · [PR #39](https://github.com/Ath-12/engram/pull/39)
 - My judgement:
 - Screenshot: [Public demo](screenshots/2026-12-15_ship_public-demo.png)
 
@@ -1044,7 +1072,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Failing-first evidence: Eight negative cases failed against the initial unguarded path, including the private database name, private host, and private fallback URL. All 17 demo connection tests passed after the guard was added.
 - Verification: Lint, workflow formatting, and serial workspace tests passed. The nightly command refused a private database name, a private host, and a private fallback URL with a fixed status message. Disposable PostgreSQL published a fresh dream snapshot from 12 fictional sources, refused a run during demo setup, and refused a changed source hash without replacing the published snapshot. The signed-out demo smoke still passed. The nightly GitHub workflow was left undispatched.
 - Prior Automate material: `engram-ui` is a repo skill for brain-map and note UI work. The preceding demo PR has a recorded `@codex review` request and response. [Prior review request](https://github.com/Ath-12/engram/pull/37#issuecomment-7711251885)
-- Commits / PR: [Feature branch](https://github.com/Ath-12/engram/tree/codex/nightly-demo-dream) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fnightly-demo-dream)
+- Commits / PR: [Nightly workflow implementation](https://github.com/Ath-12/engram/commit/c115225) · [PR #38](https://github.com/Ath-12/engram/pull/38).
+- Reconciliation follow-up (2026-12-20): After merge, [manual run #1](https://github.com/Ath-12/engram/actions/runs/50137848914) and [scheduled run #2](https://github.com/Ath-12/engram/actions/runs/50187425653) both completed successfully on `ab17fb0` (December 18 India time). The screenshot below records manual run #1.
 - My judgement:I created the two repository secrets myself, pointing at the separate synthetic demo database and its exact pooled host, and never pasted their values anywhere. I asked Codex to review the PR, focusing on whether the job can reach any other database, leak a secret or be triggered from a fork, and it came back with a thumbs-up and no findings. The first live run happens after the merge, because the workflow is restricted to main. Its result goes into the Ship evidence.
 - Screenshot: [Nightly demo dream](screenshots/2026-12-17_automate_nightly-demo-dream.png)
 
@@ -1104,6 +1133,7 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Cost: The maintenance query fetched 20 candidates before and 21 after. A temporary local comparison alternated versions on the same synthetic database with five warm-ups and 101 measured read-only searches each. Median latency was 58.41 ms before and 57.96 ms after. This small fixture cannot establish a speedup. Dense brains may require fetching all qualifying notes.
 - Verification: `pnpm lint`, `pnpm test`, `pnpm test:storage` and `node scripts/check-gitignore.mjs` passed. The initial sandboxed unit run failed to create a Windows junction. The full suite passed with junction permission. No private Neon, real library, real provider calls, new dependencies or schema changes. The private v2 before and after runs remain with Atharva.
 - Commits / PR: [6db2cf3](https://github.com/Ath-12/engram/commit/6db2cf3095be6961bddad3507ea8d456cbe0e68e) · [Draft PR #40](https://github.com/Ath-12/engram/pull/40)
+- Reconciliation follow-up (2026-12-20): The maintainer subsequently reported v2 runs on the base and PR head with unchanged library inputs, both covering 2/16 frozen files and 2/30 queries, with 0.00% cited phrase recall@5 and 0/3 empty checks passing. Exact measured commit hashes were not recorded in that report. These are partial-coverage private measurements; the full frozen-corpus evaluation remains pending. [Evaluation ledger](../eval/RESULTS.md).
 - My judgement: I ran the v2 eval on my real library at the base and at the PR head, back to back with no library changes. Both show 2/16 frozen sources and 2/30 queries covered, 0.00% recall and 0/3 correct empty results, because only 2 of the 16 golden-set files are ingested. The real library can't show the improvement yet. On synthetic fixtures recall@5 rose from 50% to 66.67%, and notes previously cut off at ranks 9 and 21 now rank first. The Codex review found no issues. I'm merging on the synthetic proof and the exhaustive-ranking check, and the next step is to ingest the remaining frozen files for a real measurement.
 - Screenshot:
 
@@ -1122,7 +1152,8 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - Measured token proof: A second disposable database was bootstrapped and populated with `pnpm demo:migrate`, `pnpm demo:seed` and `pnpm demo:provision`. The seed verified six named brains, 121 searchable notes and 12 fictional sources. Started the demo with `pnpm --filter @engram/web exec next dev --hostname 127.0.0.1` using the provisioned demo reader. Submitted a JSON POST to `/api/search` with `{"query":"How are ceramic glazes tested in the fictional pottery studio?"}`. The response returned 695 tokens with `o200k_base`; whole-library baseline 5,765, saved 5,070 (87.94449262792715%, displayed as 87.9%); searched-brain baseline 1,006, saved 311 (30.91451292246521%, displayed as 30.9%). All six presets retrieved notes in their expected brains. The README uses this local measurement; a live-demo result was outside the test.
 - Verification: `pnpm lint`, `pnpm test` (serial workspace execution), `pnpm test:storage` with `ENGRAM_WEB_E2E=1`, README/guide formatting, relative documentation links, `git diff --check` and `node scripts/check-gitignore.mjs` passed. The synthetic browser suite confirmed dashboard search, MCP parity, map boundaries and demo controls. Hosted CI is tracked on the release PR. The real-library evaluation was outside this task and has an explicit maintainer TODO. No Neon access, private sources, real provider calls, new dependencies or schema changes.
 - Fresh-eyes check: The README now distinguishes the installed pnpm fallback, Windows cache paths, private scheduling and the measured demo-fixture result. The reader still needs to provision their own database and provider and supply configuration values locally. Host `psql` prompting and the Linux/macOS walkthrough were outside the Windows smoke; the exact bootstrap SQL and CLI workflow were exercised in disposable infrastructure. GitHub CLI release syntax was checked against its official manual; release publication remains with Atharva. The real-provider and Linux/macOS walkthrough and real-library v2 evaluation remain explicit TODOs.
-- Commits / PR: [Release branch](https://github.com/Ath-12/engram/tree/codex/release-v0.1.0) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Frelease-v0.1.0)
+- Commits / PR: [Release preparation](https://github.com/Ath-12/engram/commit/db2f3ec) · [PR #41](https://github.com/Ath-12/engram/pull/41).
+- Reconciliation follow-up (2026-12-20): PR #41 merged on December 18. Its final evidence head [675815e](https://github.com/Ath-12/engram/commit/675815e) passed [CI run #96](https://github.com/Ath-12/engram/actions/runs/50267291552). The source release itself was still a maintainer publication step at the reconciliation date.
 - My judgement: I asked for every claim to be verified against the repo, with no invented numbers. Codex ran the quickstart from a clean clone on disposable infrastructure and found three real setup problems (pnpm via Corepack, the Windows model-cache path, the Node 22.17 dev script), which it fixed or documented. It reproduced the demo token proof locally (695 tokens, 87.9% saved against the whole library). I read the README and confirmed that the real-library evaluation is left as a visible TODO until I measure it.
 - Screenshot:
 
@@ -1138,6 +1169,22 @@ Use this log to record how Codex was used at each stage of the Engram build chal
 - What was produced: [Showcase README](../README.md), [original constellation logo](../docs/assets/logo.svg), [14-second live synthetic demo walkthrough](../docs/assets/demo.gif) (six captured screens, 1200 × 800, 1,492,071 bytes) and [social preview](../docs/assets/social-preview.png) (1280 × 640). The hero and social preview use the December 18 synthetic fixture galaxy capture. All existing README content and commands from merged release PR #41 were preserved, including the two maintainer TODOs and both locally measured token comparisons. Unsupported Codex and pgvector Shields logo slugs use text badges.
 - Verification: The public demo returned HTTP 200 and showed its synthetic read-only banner. The browser opened the Ceramic Glazes brain, a fictional source and a cited note, then ran the pottery preset and displayed both token baselines. Its live proof showed 690 returned tokens, distinct from the release-preparation local example of 695. All 45 unique local link and asset targets resolved, and all 36 unique external targets returned HTTP 200, including both workflow badges and the final Codex text badge. Verified SVG rendering at 96 px against light and dark GitHub background colors, GIF frame count, timing and dimensions, and social preview dimensions. README formatting, `pnpm lint`, all 354 synthetic/unit tests (serial workspace tests and root demo configuration tests), `node scripts/check-gitignore.mjs` and `git diff --check` passed. The initial sandboxed unit run failed on a temporary junction with `EPERM`; the full rerun passed with the filesystem restriction lifted. GitHub branch rendering and hosted CI are tracked on the PR.
 - Evaluation: No new retrieval evaluation run for this documentation-only change. The existing release measurement and real-library v2 TODO remain visible. No private database, real source or real LLM provider was used. No application code, dependencies or migrations were changed.
-- Commits / PR: [Showcase branch](https://github.com/Ath-12/engram/tree/codex/readme-showcase) · [Pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Freadme-showcase)
+- Commits / PR: [Showcase implementation](https://github.com/Ath-12/engram/commit/12d8489) · [maintainer judgement follow-up](https://github.com/Ath-12/engram/commit/74ef693) · [PR #42](https://github.com/Ath-12/engram/pull/42).
+- Reconciliation follow-up (2026-12-20): PR #42 merged on December 18. The final evidence head [74ef693](https://github.com/Ath-12/engram/commit/74ef693) passed [CI run #98](https://github.com/Ath-12/engram/actions/runs/50291866054). The implementation-head [CI run #97](https://github.com/Ath-12/engram/actions/runs/50290205772) also passed. The supplied dark-theme README screenshot is linked below.
 - My judgement: I asked for a showcase-quality README in the style of my TubeText repo and a popular trending repo, with the rule that every claim stays verifiable. I opened the rendered README in light and dark mode, checked the logo, badges and demo GIF, and confirmed the roadmap marks unbuilt features and the real-library evaluation is still a visible TODO. I'm merging it before the final evaluation numbers so that the repo looks right while I finish ingesting.
+- Screenshot: [Rendered README showcase](screenshots/2026-12-18_document_readme-showcase.png)
+
+## 2026-12-20 — Evidence reconciliation
+
+- Date: 2026-12-20
+- Stage: Document
+- Title: Reconcile evidence against merged PR history and refresh the handover
+- Model / effort: gpt-6.2-sol / medium
+- Why: Resolve the approved factual and reference gaps from the read-only audit while retaining the historical record and maintainer judgements.
+- Codex features used: Repository and GitHub history inspection, structured text reconciliation, exact judgement comparison, link checks, synthetic workspace tests, Git and GitHub draft PR and CI monitoring.
+- What was asked: Clarify the synthetic credential regressions and raw brain-membership counts, add dated outcome follow-ups, replace deleted-branch and search links, record original trailer values and manual maintainer edits, attach the supplied showcase screenshot, and refresh the evaluation ledger, decision supersession label and handover.
+- What was produced: Reconciled the [evidence log](EVIDENCE.md), [evaluation ledger](../eval/RESULTS.md), [decisions](../docs/DECISIONS.md) and [handover](../docs/HANDOVER.md). All 42 previously merged PRs now have direct references. The two reported private v2 results retain their partial coverage and missing exact measured SHA qualification. The existing supplied showcase screenshot is attached to its own entry. All historical judgement fields, including blanks, remain verbatim.
+- Verification: `pnpm lint`, serial workspace tests and the root demo configuration tests (354 total), the tracked-path check and `git diff --check` passed. Tests used the existing synthetic fixtures. The judgement and reference checks verified all 65 preceding entries. No private source, database or real provider was accessed, and no application code, dependency or migration changed.
+- Commits / PR: [Reconciliation commit](https://github.com/Ath-12/engram/commit/e7023f274c7c5f504dda64a58780fa4a81e57c8a) · [Draft PR #43](https://github.com/Ath-12/engram/pull/43), based on merged main at `9243f9c`.
+- My judgement: I checked that the reconcile changes only docs and keeps my earlier judgements. Attribution wording and blank judgements are a separate PR.
 - Screenshot:
