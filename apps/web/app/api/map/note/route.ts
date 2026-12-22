@@ -14,15 +14,6 @@ const invalidNote = 'Provide one valid note ID.';
 export async function POST(request: Request) {
   try {
     rejectCrossOrigin(request, 'note request');
-    if (process.env.ENGRAM_WEB_MODE !== 'private') {
-      const wait = chargeDemoNote();
-      if (wait)
-        return response(
-          { message: 'The demo is busy. Try again in a minute.' },
-          429,
-          wait,
-        );
-    }
     const payload = await readDashboardJson(request, 'note', invalidNote);
     if (
       !payload ||
@@ -32,6 +23,15 @@ export async function POST(request: Request) {
       !isMapUuid(payload.noteId)
     ) {
       return response({ message: invalidNote }, 400);
+    }
+    if (process.env.ENGRAM_WEB_MODE !== 'private') {
+      const wait = chargeDemoNote();
+      if (wait)
+        return response(
+          { message: 'The demo is busy. Try again in a minute.' },
+          429,
+          wait,
+        );
     }
     const note = await inspectMapNote(
       payload.noteId,

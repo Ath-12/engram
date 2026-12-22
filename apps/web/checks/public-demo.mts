@@ -355,23 +355,49 @@ export async function verifyPublicDemo(
     const note = await post('/api/map/note', { noteId: point.note_id });
     assert.equal(note.status, 200);
     checkEvidence(await note.json());
-    for (const [path, body] of [
-      ['/api/search', { query: '' }],
-      ['/api/map/note', {}],
-    ] as const) {
-      let limited = false;
-      for (let attempt = 0; attempt <= 30; attempt++) {
-        const response = await post(path, body);
-        if (response.status === 429) {
-          assert.ok(Number(response.headers.get('retry-after')) > 0);
-          limited = true;
-          break;
-        }
-        assert.equal(response.status, 400);
+    let searchLimited = false;
+    for (let attempt = 0; attempt <= 30; attempt++) {
+      const response = await post('/api/search', { query: '' });
+      await response.arrayBuffer();
+      if (response.status === 429) {
+        assert.ok(Number(response.headers.get('retry-after')) > 0);
+        searchLimited = true;
+        break;
       }
-      assert.ok(limited, `${path} did not rate-limit.`);
+      assert.equal(response.status, 400);
     }
-    assert.equal((await post('/api/map/source-labels', {})).status, 429);
+    assert.ok(searchLimited, 'Search did not rate-limit.');
+    for (let attempt = 0; attempt <= 30; attempt++) {
+      for (const path of ['/api/map/note', '/api/map/source-labels']) {
+        const invalid = await post(path, {});
+        assert.equal(invalid.status, 400);
+        await invalid.arrayBuffer();
+      }
+    }
+    let inspectorLimited = false;
+    // The viewer may have used part of this window during the browser smoke.
+    for (let attempt = 0; attempt <= 120; attempt++) {
+      const response = await post('/api/map/note', { noteId: point.note_id });
+      await response.arrayBuffer();
+      if (response.status === 429) {
+        assert.ok(Number(response.headers.get('retry-after')) > 0);
+        inspectorLimited = true;
+        break;
+      }
+      assert.equal(response.status, 200);
+    }
+    assert.ok(inspectorLimited, 'Inspector did not rate-limit.');
+    assert.equal(
+      (
+        await post('/api/map/source-labels', {
+          brainId: point.brain_id,
+          sourceId: point.primary_source_id,
+          noteIds: [point.note_id],
+        })
+      ).status,
+      429,
+    );
+    assert.equal((await post('/api/map/source-labels', {})).status, 400);
     const assets = join(appRoot, '.next', 'static');
     for (const file of await readdir(assets, { recursive: true })) {
       if (file.endsWith('.js'))

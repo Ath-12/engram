@@ -225,11 +225,21 @@ test('close-up label route rejects cross-origin, oversize, and duplicate ID requ
     [noteId],
     '127.0.0.1',
   );
-  for (let index = 0; index < 27; index++)
-    expect((await detail(request('{}'))).status).toBe(400);
+  mocks.mapSourceLabels.mockResolvedValue([]);
+  mocks.inspectMapNote.mockResolvedValue(null);
+  for (let index = 0; index < 119; index++) {
+    if (index % 2 === 0)
+      expect((await detail(request(JSON.stringify({ noteId })))).status).toBe(
+        404,
+      );
+    else expect((await POST(request(JSON.stringify(body)))).status).toBe(200);
+  }
   const limited = await POST(request(JSON.stringify(body)));
   expect(limited.status).toBe(429);
   expect(limited.headers.get('Retry-After')).toBe('60');
+  expect((await detail(request(JSON.stringify({ noteId })))).status).toBe(429);
+  expect((await POST(request('{}'))).status).toBe(400);
+  expect((await detail(request('{}'))).status).toBe(400);
 });
 
 test('note route rejects malformed, oversized, cross-origin and stalled requests before lookup', async () => {
@@ -302,7 +312,7 @@ test('note route rejects malformed, oversized, cross-origin and stalled requests
   expect(mocks.inspectMapNote).not.toHaveBeenCalled();
 });
 
-test('note route uses a separate 30-per-minute demo budget and fixed public failures', async () => {
+test('note route uses a separate 120-per-minute valid-request demo budget and fixed public failures', async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-12-14T00:00:00Z'));
   vi.stubEnv('ENGRAM_WEB_MODE', 'demo');
@@ -310,17 +320,24 @@ test('note route uses a separate 30-per-minute demo budget and fixed public fail
   const { POST: search } = await import('./api/search/route');
   const valid = () =>
     request(JSON.stringify({ noteId }), { Origin: 'http://127.0.0.1' });
-  for (let index = 0; index < 30; index++) {
+  for (let index = 0; index < 125; index++) {
     expect((await POST(request('{}'))).status).toBe(400);
   }
+  expect(mocks.inspectMapNote).not.toHaveBeenCalled();
+  mocks.inspectMapNote.mockResolvedValue(null);
+  for (let index = 0; index < 120; index++)
+    expect((await POST(valid())).status).toBe(404);
   const limited = await POST(valid());
   expect(limited.status).toBe(429);
   expect(limited.headers.get('Retry-After')).toBe('60');
   expect(await limited.json()).toEqual({
     message: 'The demo is busy. Try again in a minute.',
   });
-  expect((await search(request('{}'))).status).toBe(400);
-  expect(mocks.inspectMapNote).not.toHaveBeenCalled();
+  for (let index = 0; index < 30; index++)
+    expect((await search(request('{}'))).status).toBe(400);
+  expect((await search(request('{}'))).status).toBe(429);
+  expect(mocks.inspectMapNote).toHaveBeenCalledTimes(120);
+  mocks.inspectMapNote.mockClear();
   vi.setSystemTime(new Date('2026-12-14T00:01:00Z'));
   mocks.inspectMapNote
     .mockResolvedValueOnce(null)

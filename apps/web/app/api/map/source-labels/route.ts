@@ -36,6 +36,8 @@ function isSelection(
 export async function POST(request: Request) {
   try {
     rejectCrossOrigin(request, 'note label request');
+    const payload = await readDashboardJson(request, 'note label', invalid);
+    if (!isSelection(payload)) return response({ message: invalid }, 400);
     if (process.env.ENGRAM_WEB_MODE !== 'private') {
       const wait = chargeDemoNote();
       if (wait)
@@ -45,8 +47,6 @@ export async function POST(request: Request) {
           wait,
         );
     }
-    const payload = await readDashboardJson(request, 'note label', invalid);
-    if (!isSelection(payload)) return response({ message: invalid }, 400);
     const labels = await mapSourceLabels(
       payload.brainId,
       payload.sourceId,
