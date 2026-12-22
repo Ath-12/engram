@@ -179,6 +179,8 @@ Wait for the migrations to complete. See the [storage guide](db/README.md#curren
 
 ### 4. Import and maintain a sample
 
+File import currently supports Windows and Linux. macOS file import is unsupported because opened-file handle verification is implemented only on Windows and Linux. [File verification](packages/core/src/open-file-path.ts)
+
 With `ENGRAM_IMPORT_ROOT` pointing to the checked-in fictional fixture directory and the provider configured, run these commands from the repository root.
 
 ```sh
@@ -256,9 +258,9 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 </details>
 
-**Verification.** A fresh Windows clone completed this workflow on disposable PostgreSQL using local embeddings and the repository's synthetic fixture provider. The real-provider setup and the Linux/macOS walkthrough remain unverified here.
+**Verification.** A fresh Windows clone completed this workflow on disposable PostgreSQL using local embeddings and the repository's synthetic fixture provider. The real-provider setup and the Linux walkthrough remain unverified here.
 
-**TODO (maintainer)** — Repeat the quickstart with your chosen real provider and verify the Linux/macOS instructions on a clean checkout.
+**TODO (maintainer)** — Repeat the quickstart with your chosen real provider and verify the Linux instructions on a clean checkout.
 
 ## Token proof
 

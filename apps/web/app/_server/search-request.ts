@@ -13,7 +13,7 @@ export class SearchRequestError extends Error {
   }
 }
 
-export function createSearchLimiter(now = Date.now) {
+export function createSearchLimiter(now = Date.now, allowance = 30) {
   let expiresAt = 0;
   let used = 0;
   return () => {
@@ -22,13 +22,13 @@ export function createSearchLimiter(now = Date.now) {
       expiresAt = time + windowMs;
       used = 0;
     }
-    if (used >= 30) return Math.ceil((expiresAt - time) / 1000);
+    if (used >= allowance) return Math.ceil((expiresAt - time) / 1000);
     used++;
     return 0;
   };
 }
 
-export const chargeDemoNote = createSearchLimiter();
+export const chargeDemoNote = createSearchLimiter(Date.now, 120);
 
 export function isMapUuid(value: unknown): value is string {
   return (

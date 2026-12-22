@@ -23,6 +23,7 @@ import { fitSphere, freeFrame } from './galaxy-framing';
 import { makeLinks, type Link } from './galaxy-links';
 import {
   createQualityController,
+  galaxyGlowScale,
   galaxyQuality,
   placeLabel,
   sceneLabelWidth,
@@ -504,6 +505,7 @@ function mountGalaxy(
           );
       }
     }
+    const glow = galaxyGlowScale(brains.length, focused >= 0);
     stars.forEach((star, index) => {
       const match = star.note
         ? next.matches.has(star.note)
@@ -537,41 +539,39 @@ function mountGalaxy(
                 ? 0.18
                 : 0.45
             : 0.15;
-      points.opacity.setX(
-        index,
+      const strength =
         star.note && star.note === next.selected
           ? 1.25
           : match
             ? active
               ? 1.5
               : 0.55
-            : opacity,
-      );
-      points.size.setX(
-        index,
-        star.note
-          ? match
-            ? 33
-            : next.source
-              ? 29
-              : 21
-          : star.source
-            ? active
-              ? focused === -1
-                ? 48
-                : 36
-              : 17
-            : active
-              ? focused === -1
-                ? 103
-                : 62
-              : 17,
-      );
+            : opacity;
+      const diameter = star.note
+        ? match
+          ? 33
+          : next.source
+            ? 29
+            : 21
+        : star.source
+          ? active
+            ? focused === -1
+              ? 48
+              : 36
+            : 17
+          : active
+            ? focused === -1
+              ? 103
+              : 62
+            : 17;
+      const core = star.kind === 1;
+      points.opacity.setX(index, strength * (core ? glow : 1));
+      points.size.setX(index, diameter * (core ? Math.sqrt(glow) : 1));
     });
     constellation.setFocus(focused, next.source);
     starMaterial.uniforms.closeup.value = focused < 0 ? 0 : 1;
     clouds.material.uniforms.intensity.value =
-      focused < 0 ? 0.23 : next.source ? 0.032 : 0.065;
+      focused < 0 ? 0.23 * glow : next.source ? 0.032 : 0.065;
     bloom.setFocus(focused >= 0, !!next.source);
     points.opacity.needsUpdate = points.size.needsUpdate = true;
     bloomInvalid = true;

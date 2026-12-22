@@ -491,6 +491,12 @@ async function verifyReviewFlags(pool: Pool, owner: Client, root: string) {
       notes: 1,
       flags: 1,
     },
+    {
+      key: 'multiple-drops',
+      answer: [...note('Independent advice.'), {}, {}],
+      notes: 1,
+      flags: 2,
+    },
     { key: 'empty', answer: [], notes: 0, flags: 0 },
     { key: 'invalid', answer: [{}], notes: 0, flags: 1 },
     { key: 'rewrite', answer: note('Independent advice.'), notes: 0, flags: 1 },
@@ -511,6 +517,16 @@ async function verifyReviewFlags(pool: Pool, owner: Client, root: string) {
     );
     assert.equal(result.status, 'complete');
     assert.equal(result.noteCount, c.notes);
+    assert.equal(result.flaggedChunks, c.flags ? 1 : 0);
+    const replay = await ingestSource(
+      { sourceKey: c.key, relativePath: 'second.txt', importRoot: root },
+      {
+        pool,
+        embed: async () => assert.fail('Unexpected replay embedding'),
+        createProvider: () => assert.fail('Unexpected replay provider'),
+      },
+    );
+    assert.equal(replay.flaggedChunks, 0);
     if (c.key === 'rewrite') assert.equal(result.providerCalls, 3);
     const flags = await owner.query(
       'SELECT reason FROM engram.chunk_reviews r JOIN engram.chunks c ON r.chunk_id=c.id WHERE source_id=$1',

@@ -9,6 +9,7 @@ import { BrainMap, MapList } from './brain-map';
 import { groupPoints } from './map-model';
 import {
   createQualityController,
+  galaxyGlowScale,
   galaxyQuality,
   placeLabel,
   sceneLabelWidth,
@@ -106,6 +107,18 @@ test('redacts local path forms while retaining a source label and a web link', (
   ).toBe('Check (local file) ' + '🌌'.repeat(40) + '…');
 });
 
+test('preserves lone slash commands and units while redacting file paths', () => {
+  const text = 'Use /compact, rate it 3 /5, pay $5 /month. Then use "/help".';
+  expect(redactLocalPaths(text)).toBe(text);
+  expect(
+    redactLocalPaths(
+      'See /note.md, /home/user, "/private notes" and "/home/user".',
+    ),
+  ).toBe('See (local file), (local file), (local file) and (local file).');
+  expect(safeMapSourceLabel('/compact')).toBe('/compact');
+  expect(safeMapSourceLabel('/private.txt')).toBe('(local file)');
+});
+
 test('keeps a single spatial placement and centers each source on all its citing notes', () => {
   const first = {
     ...points[0],
@@ -159,6 +172,14 @@ test('places labels around panels and adapts effects without eliminating bloom o
   expect(quality.tier).toBe(1);
 });
 
+test('scales glow only in galaxies with more than twelve brains', () => {
+  for (const count of [0, 6, 12]) expect(galaxyGlowScale(count, false)).toBe(1);
+  expect(galaxyGlowScale(13, false)).toBeLessThan(1);
+  expect(galaxyGlowScale(40, false)).toBeCloseTo(0.3);
+  expect(galaxyGlowScale(80, false)).toBeLessThan(galaxyGlowScale(40, false));
+  expect(galaxyGlowScale(40, true)).toBe(1);
+});
+
 test('reserves the excerpt width before a source note title arrives', () => {
   expect(sceneLabelWidth(6, true, true)).toBe(144);
   expect(sceneLabelWidth(38, true, false)).toBe(144);
@@ -204,11 +225,21 @@ test('close-up label route rejects cross-origin, oversize, and duplicate ID requ
     [noteId],
     '127.0.0.1',
   );
-  for (let index = 0; index < 27; index++)
-    expect((await detail(request('{}'))).status).toBe(400);
+  mocks.mapSourceLabels.mockResolvedValue([]);
+  mocks.inspectMapNote.mockResolvedValue(null);
+  for (let index = 0; index < 119; index++) {
+    if (index % 2 === 0)
+      expect((await detail(request(JSON.stringify({ noteId })))).status).toBe(
+        404,
+      );
+    else expect((await POST(request(JSON.stringify(body)))).status).toBe(200);
+  }
   const limited = await POST(request(JSON.stringify(body)));
   expect(limited.status).toBe(429);
   expect(limited.headers.get('Retry-After')).toBe('60');
+  expect((await detail(request(JSON.stringify({ noteId })))).status).toBe(429);
+  expect((await POST(request('{}'))).status).toBe(400);
+  expect((await detail(request('{}'))).status).toBe(400);
 });
 
 test('note route rejects malformed, oversized, cross-origin and stalled requests before lookup', async () => {
@@ -281,7 +312,7 @@ test('note route rejects malformed, oversized, cross-origin and stalled requests
   expect(mocks.inspectMapNote).not.toHaveBeenCalled();
 });
 
-test('note route uses a separate 30-per-minute demo budget and fixed public failures', async () => {
+test('note route uses a separate 120-per-minute valid-request demo budget and fixed public failures', async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-12-14T00:00:00Z'));
   vi.stubEnv('ENGRAM_WEB_MODE', 'demo');
@@ -289,17 +320,24 @@ test('note route uses a separate 30-per-minute demo budget and fixed public fail
   const { POST: search } = await import('./api/search/route');
   const valid = () =>
     request(JSON.stringify({ noteId }), { Origin: 'http://127.0.0.1' });
-  for (let index = 0; index < 30; index++) {
+  for (let index = 0; index < 125; index++) {
     expect((await POST(request('{}'))).status).toBe(400);
   }
+  expect(mocks.inspectMapNote).not.toHaveBeenCalled();
+  mocks.inspectMapNote.mockResolvedValue(null);
+  for (let index = 0; index < 120; index++)
+    expect((await POST(valid())).status).toBe(404);
   const limited = await POST(valid());
   expect(limited.status).toBe(429);
   expect(limited.headers.get('Retry-After')).toBe('60');
   expect(await limited.json()).toEqual({
     message: 'The demo is busy. Try again in a minute.',
   });
-  expect((await search(request('{}'))).status).toBe(400);
-  expect(mocks.inspectMapNote).not.toHaveBeenCalled();
+  for (let index = 0; index < 30; index++)
+    expect((await search(request('{}'))).status).toBe(400);
+  expect((await search(request('{}'))).status).toBe(429);
+  expect(mocks.inspectMapNote).toHaveBeenCalledTimes(120);
+  mocks.inspectMapNote.mockClear();
   vi.setSystemTime(new Date('2026-12-14T00:01:00Z'));
   mocks.inspectMapNote
     .mockResolvedValueOnce(null)

@@ -111,6 +111,7 @@ test.each(['complete', 'processing'] as const)(
           noteCount: 3,
           reused: false,
           providerCalls: 2,
+          flaggedChunks: 0,
           retiredAt: status === 'complete' ? retiredAt : null,
         };
       },

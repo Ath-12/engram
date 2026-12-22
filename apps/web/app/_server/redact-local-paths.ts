@@ -10,10 +10,20 @@ const barePath = new RegExp(
   'gi',
 );
 
+function loneSlashWord(path: string) {
+  return /^\/[^/\\\s]+$/u.test(path) && !/\.[\p{L}\p{N}]/u.test(path);
+}
+
 export function redactLocalPaths(text: string) {
   return text
-    .replace(quotedPath, '(local file)')
-    .replace(barePath, '$1(local file)');
+    .replace(quotedPath, (match) =>
+      loneSlashWord(match.slice(1, -1)) ? match : '(local file)',
+    )
+    .replace(barePath, (match, prefix: string) =>
+      loneSlashWord(match.slice(prefix.length))
+        ? match
+        : prefix + '(local file)',
+    );
 }
 
 export function safeMapSourceLabel(label: string) {

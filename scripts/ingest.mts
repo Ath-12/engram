@@ -60,7 +60,11 @@ export async function runIngestCli(
       { sourceKey, relativePath, importRoot: env.ENGRAM_IMPORT_ROOT },
       { pool, embed: createLocalEmbedder(), createProvider: () => provider },
     );
-    write(formatImportCounts(result));
+    write(
+      formatImportCounts(result) + ' | flagged chunks ' + result.flaggedChunks,
+    );
+    if (result.flaggedChunks > 0)
+      write('Flagged passages were not retried after checkpointing.');
   } finally {
     await pool.end();
   }
