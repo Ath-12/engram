@@ -1206,6 +1206,6 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
   - [Real-library map](screenshots/2026-12-14_test_real-library-map.png) — source filename in the breadcrumb, inspector title and citation.
 - Other potentially private details observed: Real-library note excerpts and names of people mentioned in them, brain topic names, search prompts, source keys, source and dream-run IDs, local directory paths, account display name, private project/database/branch labels, and citation locations remain visible. No plaintext passwords or API keys were observed. The previous image versions remain in Git history.
 - Verification: Compared judgements with merged PR descriptions, commits and recorded outcomes, checked the image masks and original dimensions, and reviewed the evidence-only diff. Local tests and P4 evaluation were skipped for this documentation task, with verification delegated to hosted CI.
-- Commits / PR: [Evidence judgement branch comparison](https://github.com/Ath-12/engram/compare/main...codex/evidence-judgements), based on fresh merged main at `8d6a47d`.
+- Commits / PR: [Evidence commit](https://github.com/Ath-12/engram/commit/e050e251e9b892e6c6297898aa3a538c7c228ff5) · [Draft PR #44](https://github.com/Ath-12/engram/pull/44), based on fresh merged main at `8d6a47d`.
 - My judgement:
 - Screenshot:
