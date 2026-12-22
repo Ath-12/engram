@@ -606,6 +606,8 @@ async function verifySyntheticEval(pool: Pool, source: string) {
     emptyTotal: 1,
     all: 2 / 3,
     coveredCitedPhraseRecallAt5: 1,
+    expectedSourceHitAt5: 0.5,
+    coveredExpectedSourceHitAt5: 1,
   });
 }
 
@@ -725,6 +727,8 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
     all: 2 / 3,
     citedPhraseRecallAt5: 0.5,
     coveredCitedPhraseRecallAt5: 0.5,
+    expectedSourceHitAt5: 0.5,
+    coveredExpectedSourceHitAt5: 0.5,
     emptyPassed: 1,
     emptyTotal: 1,
   });

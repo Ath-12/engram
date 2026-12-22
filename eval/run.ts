@@ -1,13 +1,19 @@
 import { execFileSync } from 'node:child_process';
-import { appendFile, readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import type { Pool } from 'pg';
 import { parse } from 'yaml';
 import { createIngestPool } from '../packages/core/src/ingest-store.ts';
 import { searchMemory } from '../packages/core/src/search.ts';
-import { scoreRetrieval, type RetrievalCase } from './score.ts';
+import {
+  scoreExpectedSourceHits,
+  scoreRetrieval,
+  type RetrievalCase,
+} from './score.ts';
 
 type GoldenEntry = {
+  id?: string;
   query: string;
   expected: { fact: string; sources: string[] }[];
 };
@@ -65,12 +71,15 @@ export async function evaluateQueries(
   entries: GoldenEntry[],
   sources: Map<string, string>,
   search: (query: string) => Promise<{ notes: EvalNote[] }>,
+  record?: (entry: GoldenEntry, notes: EvalNote[]) => Promise<void>,
 ) {
   const ingested = new Set(sources.values());
   const cases: RetrievalCase[] = [];
   const covered: RetrievalCase[] = [];
-  for (const { query, expected } of entries) {
+  for (const entry of entries) {
+    const { query, expected } = entry;
     const { notes } = await search(query);
+    await record?.(entry, notes);
     const phrases = expected.map(({ fact }) =>
       phraseTokens(fact.normalize('NFKC')),
     );
@@ -109,6 +118,8 @@ export async function evaluateQueries(
     emptyPassed,
     emptyTotal,
     coveredCitedPhraseRecallAt5: scoreRetrieval(covered).recallAt5,
+    expectedSourceHitAt5: scoreExpectedSourceHits(cases),
+    coveredExpectedSourceHitAt5: scoreExpectedSourceHits(covered),
   };
 }
 export function formatResultsRow(
@@ -119,7 +130,7 @@ export function formatResultsRow(
 ) {
   const percent = (n: number | null) =>
     n === null ? 'N/A' : (100 * n).toFixed(2) + '%';
-  return `| ${date} | \`${commit}\` | v2 | ${m.files}/${files} | ${m.covered}/${m.total} | ${percent(m.citedPhraseRecallAt5)} | ${m.emptyPassed}/${m.emptyTotal} | ${percent(m.all)} | ${percent(m.coveredCitedPhraseRecallAt5)} |`;
+  return `| ${date} | \`${commit}\` | v2 | ${m.files}/${files} | ${m.covered}/${m.total} | ${percent(m.citedPhraseRecallAt5)} | ${m.emptyPassed}/${m.emptyTotal} | ${percent(m.all)} | ${percent(m.coveredCitedPhraseRecallAt5)} | ${percent(m.expectedSourceHitAt5)} | ${percent(m.coveredExpectedSourceHitAt5)} |`;
 }
 
 export async function loadEvalCoverageSources(
@@ -136,6 +147,41 @@ export async function loadEvalCoverageSources(
   return new Map(rows.map(({ id, hash }) => [id, hashes.get(hash)!]));
 }
 
+export async function createPrivateWorksheet(
+  directory = new URL('.cache/eval/', root),
+) {
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const file = new URL('worksheet-' + randomUUID() + '.md', directory);
+  await writeFile(file, '# Private evaluation worksheet\n\n', {
+    flag: 'wx',
+    mode: 0o600,
+  });
+  return {
+    file,
+    async record(entry: GoldenEntry, notes: EvalNote[]) {
+      if (!entry.id) throw new Error('Missing golden query ID.');
+      const content = [
+        '## ' + entry.id,
+        '',
+        'Query: ' + entry.query,
+        '',
+        'Expected facts:',
+        ...entry.expected.map(({ fact }) => '- ' + fact),
+        ...(entry.expected.length ? [] : ['(none)']),
+        '',
+        'Returned notes:',
+        ...notes.map(({ text }, i) => `${i + 1}. ${text}`),
+        ...(notes.length ? [] : ['(none)']),
+        '',
+        'Answered? yes/no:',
+        '',
+        '',
+      ].join('\n');
+      await appendFile(file, content);
+    },
+  };
+}
+
 export async function runEvalCli() {
   if (process.env.CI) throw new Error('Private evaluation is disabled in CI.');
   const entries = await loadGoldenSet();
@@ -144,11 +190,15 @@ export async function runEvalCli() {
     cwd: root,
     encoding: 'utf8',
   }).trim();
+  const worksheet = await createPrivateWorksheet();
   const pool = createIngestPool();
   try {
     const sources = await loadEvalCoverageSources(pool, hashes);
-    const metrics = await evaluateQueries(entries, sources, (query) =>
-      searchMemory({ query, k: 5 }, { pool }),
+    const metrics = await evaluateQueries(
+      entries,
+      sources,
+      (query) => searchMemory({ query, k: 5 }, { pool }),
+      worksheet.record,
     );
     const row = formatResultsRow(
       new Date().toISOString().slice(0, 10),
@@ -158,7 +208,7 @@ export async function runEvalCli() {
     );
     await appendFile(new URL('eval/RESULTS.md', root), row + '\n');
     console.log(
-      'UTC date | commit | scorer | active frozen files | covered queries | cited phrase recall@5 | empty passes | all-query average | covered cited phrase recall@5',
+      'UTC date | commit | scorer | active frozen files | covered queries | cited phrase recall@5 | empty passes | all-query average | covered cited phrase recall@5 | expected-source hit@5 | covered expected-source hit@5',
     );
     console.log(row);
     if (metrics.files === 1)
@@ -177,7 +227,7 @@ if (
     console.error(
       process.env.CI
         ? 'Private evaluation is disabled in CI.'
-        : 'Evaluation failed. Check the local model cache, app connection, migration 0007 and frozen snapshot.',
+        : 'Evaluation failed. Check the local model cache, app connection, current schema and frozen snapshot.',
     );
     process.exitCode = 1;
   });

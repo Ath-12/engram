@@ -45,3 +45,21 @@ export function scoreRetrieval(cases: readonly RetrievalCase[]) {
     emptyTotal,
   };
 }
+
+export function scoreExpectedSourceHits(cases: readonly RetrievalCase[]) {
+  let answerable = 0;
+  let hits = 0;
+  for (const { expected, results } of cases) {
+    if (!expected.length) continue;
+    answerable++;
+    const accepted = new Set(expected.flatMap((claim) => claim.sources));
+    if (
+      results.slice(0, RESULT_LIMIT).some((result) =>
+        result.sourceIds.some((source) => accepted.has(source)),
+      )
+    ) {
+      hits++;
+    }
+  }
+  return answerable === 0 ? null : hits / answerable;
+}

@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  createPrivateWorksheet,
   evaluateQueries,
   formatResultsRow,
   loadGoldenSet,
   loadSnapshotSources,
 } from './run.ts';
 import { readFileSync } from 'node:fs';
+import { readFile, unlink } from 'node:fs/promises';
 import { test } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -137,9 +139,11 @@ test('frozen matching, coverage denominators and aggregate-only output', async (
   assert.equal(m.coveredCitedPhraseRecallAt5, 0.5 / 3);
   assert.equal(m.citedPhraseRecallAt5, 0.5 / 4);
   assert.equal(m.all, 1.5 / 5);
+  assert.equal(m.expectedSourceHitAt5, 3 / 4);
+  assert.equal(m.coveredExpectedSourceHitAt5, 1);
   assert.equal(
     formatResultsRow('2026-12-11', 'abc', m, 16),
-    '| 2026-12-11 | `abc` | v2 | 1/16 | 3/5 | 12.50% | 1/1 | 30.00% | 16.67% |',
+    '| 2026-12-11 | `abc` | v2 | 1/16 | 3/5 | 12.50% | 1/1 | 30.00% | 16.67% | 75.00% | 100.00% |',
   );
   const missing = await evaluateQueries(entries, new Map(), search);
   assert.equal(missing.coveredCitedPhraseRecallAt5, null);
@@ -152,4 +156,99 @@ test('frozen matching, coverage denominators and aggregate-only output', async (
   );
   assert.equal(full.covered, 4);
   assert.equal(full.coveredCitedPhraseRecallAt5, full.citedPhraseRecallAt5);
+});
+
+test('expected-source hits credit paraphrases but require an accepted top-five citation', async () => {
+  const sources = new Map([
+    ['right-id', 'A'],
+    ['wrong-id', 'B'],
+  ]);
+  const entry = {
+    id: 'synthetic',
+    query: 'synthetic',
+    expected: [{ fact: 'Acorn permits returns.', sources: ['A'] }],
+  };
+  const note = (text: string, source_id: string) => ({
+    text,
+    source_references: [{ source_id }],
+  });
+  for (const [text, source, expectedHit] of [
+    ['Returns are allowed by Acorn.', 'right-id', 1],
+    ['Acorn permits returns.', 'wrong-id', 0],
+  ] as const) {
+    const result = await evaluateQueries([entry], sources, async () => ({
+      notes: [note(text, source)],
+    }));
+    assert.equal(result.citedPhraseRecallAt5, 0);
+    assert.equal(result.expectedSourceHitAt5, expectedHit);
+    assert.equal(result.coveredExpectedSourceHitAt5, expectedHit);
+  }
+  const beyondFive = await evaluateQueries([entry], sources, async () => ({
+    notes: [
+      ...Array.from({ length: 5 }, () => note('Unrelated', 'wrong-id')),
+      note('Acorn permits returns.', 'right-id'),
+    ],
+  }));
+  assert.equal(beyondFive.expectedSourceHitAt5, 0);
+  const uncovered = await evaluateQueries(
+    [entry, { id: 'empty', query: 'empty', expected: [] }],
+    new Map(),
+    async () => ({ notes: [] }),
+  );
+  assert.equal(uncovered.expectedSourceHitAt5, 0);
+  assert.equal(uncovered.coveredExpectedSourceHitAt5, null);
+});
+
+test('private worksheet records query IDs, facts and returned notes in Git-ignored files', async () => {
+  const directory = new URL('../.cache/eval/', import.meta.url);
+  const first = await createPrivateWorksheet(directory);
+  const second = await createPrivateWorksheet(directory);
+  try {
+    assert.notEqual(first.file.href, second.file.href);
+    const entries = [
+      {
+        id: 'G01',
+        query: 'synthetic private question',
+        expected: [{ fact: 'Synthetic expected fact.', sources: ['A'] }],
+      },
+      { id: 'G28', query: 'synthetic empty question', expected: [] },
+    ];
+    await evaluateQueries(
+      entries,
+      new Map([['fixture', 'A']]),
+      async (query) => ({
+        notes:
+          query === entries[0].query
+            ? [
+                {
+                  text: 'Synthetic retrieved note.',
+                  source_references: [{ source_id: 'fixture' }],
+                },
+              ]
+            : [],
+      }),
+      first.record,
+    );
+    const contents = await readFile(first.file, 'utf8');
+    for (const line of [
+      'G01',
+      'synthetic private question',
+      'Synthetic expected fact.',
+      'Synthetic retrieved note.',
+      'G28',
+      'synthetic empty question',
+    ])
+      assert.ok(contents.includes(line));
+    assert.equal(contents.match(/Answered\? yes\/no:[ \t]*$/gm)?.length, 2);
+    const ignored = spawnSync(
+      'git',
+      ['check-ignore', '--quiet', '--', fileURLToPath(first.file)],
+      {
+        cwd: new URL('../', import.meta.url),
+      },
+    );
+    assert.equal(ignored.status, 0);
+  } finally {
+    await Promise.all([unlink(first.file), unlink(second.file)]);
+  }
 });
