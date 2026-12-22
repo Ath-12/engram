@@ -9,6 +9,7 @@ import { BrainMap, MapList } from './brain-map';
 import { groupPoints } from './map-model';
 import {
   createQualityController,
+  galaxyGlowScale,
   galaxyQuality,
   placeLabel,
   sceneLabelWidth,
@@ -157,6 +158,14 @@ test('places labels around panels and adapts effects without eliminating bloom o
   expect(quality.tier).toBe(0);
   for (let index = 0; index < 1000; index++) quality.sample(12);
   expect(quality.tier).toBe(1);
+});
+
+test('scales glow only in galaxies with more than twelve brains', () => {
+  for (const count of [0, 6, 12]) expect(galaxyGlowScale(count, false)).toBe(1);
+  expect(galaxyGlowScale(13, false)).toBeLessThan(1);
+  expect(galaxyGlowScale(40, false)).toBeCloseTo(0.3);
+  expect(galaxyGlowScale(80, false)).toBeLessThan(galaxyGlowScale(40, false));
+  expect(galaxyGlowScale(40, true)).toBe(1);
 });
 
 test('reserves the excerpt width before a source note title arrives', () => {

@@ -25,6 +25,10 @@ export const galaxyQuality = [
   },
 ] as const;
 
+export function galaxyGlowScale(brainCount: number, closeup: boolean) {
+  return closeup || brainCount <= 12 ? 1 : 12 / brainCount;
+}
+
 export function createQualityController(maximum: number, target: number) {
   let tier = maximum;
   let elapsed = 0;

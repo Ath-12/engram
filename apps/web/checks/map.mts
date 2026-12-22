@@ -16,6 +16,7 @@ import {
   alternateSource,
   fixtureId,
   pathCanary,
+  publishDenseMapFixture,
   publishMapFixture,
   scaleNote,
   scaleNoteText,
@@ -337,6 +338,67 @@ async function verifyWithdrawnSource(
     await page.evaluate(() => performance.timeOrigin),
     documentTimeOrigin,
   );
+}
+
+export async function verifyDenseGalaxy(
+  browser: Browser,
+  owner: Client,
+  base: string,
+) {
+  await publishDenseMapFixture(owner);
+  const page = await browser.newPage({
+    viewport: { width: 1366, height: 768 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(base);
+    await expect(
+      page.getByText('40 constellations', { exact: true }),
+    ).toBeVisible();
+    await sceneReady(page, 1.25);
+    const png = await page.screenshot({ scale: 'css' });
+    const ratio = await page.evaluate(async (base64) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + base64;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      ).data;
+      let white = 0;
+      for (let index = 0; index < pixels.length; index += 4)
+        if (
+          pixels[index] === 255 &&
+          pixels[index + 1] === 255 &&
+          pixels[index + 2] === 255
+        )
+          white++;
+      return {
+        width: canvas.width,
+        height: canvas.height,
+        whiteShare: white / (canvas.width * canvas.height),
+      };
+    }, png.toString('base64'));
+    assert.deepEqual([ratio.width, ratio.height], [1366, 768]);
+    console.log(
+      '40-brain galaxy pure-white pixels:',
+      (ratio.whiteShare * 100).toFixed(3) + '%',
+    );
+    assert.ok(
+      ratio.whiteShare < 0.02,
+      'Dense galaxy has at least 2% pure-white pixels.',
+    );
+  } finally {
+    await page.close();
+  }
 }
 
 export async function verifyMap(
@@ -777,4 +839,7 @@ export async function verifyMap(
     if (failures.length)
       throw new AggregateError(failures, 'Map regressions failed.');
   });
+  await withFreshApp((denseBase) =>
+    verifyDenseGalaxy(browser, owner, denseBase),
+  );
 }
