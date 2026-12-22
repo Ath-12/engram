@@ -400,8 +400,7 @@ def ids(result):
     return sorted(n["id"] for n in result["notes"])
 
 
-@pytest.mark.parametrize("mode", ["timeout", "invalid"])
-def test_provider_failure_preserves_previous_publication(db, mode):
+def test_provider_failure_preserves_previous_publication(db):
     a, b = seed("a", "b")
     fixture_client("mode", "reject")
     assert run_dream(db, 384).published_count == 2
@@ -409,13 +408,23 @@ def test_provider_failure_preserves_previous_publication(db, mode):
     before = fixture_client("search")
     fixture_client("clearVerdicts")
     assert ids(before) == sorted([a["noteId"], b["noteId"]])
-    fixture_client("mode", mode)
+    fixture_client("mode", "timeout")
     failed = run_dream(db, 384)
     assert failed.status == "failed" and failed.published_count == 0
     assert fixture_client("calls") == 1
     assert read_publication(db) == published
     assert fixture_client("search") == before
     assert fixture_client("history") == []
+
+
+def test_invalid_provider_output_publishes_without_caching(db):
+    seed("a", "b")
+    fixture_client("mode", "invalid")
+    for expected_calls in (1, 2):
+        run = run_dream(db, 384)
+        assert (run.status, run.published_count, run.deferred_count) == ("succeeded", 2, 1)
+        assert fixture_client("calls") == expected_calls
+        assert fixture_client("verdictCounts") == {"accepted": 0, "rejected": 0}
 
 
 def test_merge_twice(db):

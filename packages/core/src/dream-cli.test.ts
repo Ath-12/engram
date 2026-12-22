@@ -3,7 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
-import type { GenerateRequest, LlmProvider } from './provider.ts';
+import {
+  LlmProviderError,
+  type GenerateRequest,
+  type LlmProvider,
+} from './provider.ts';
 import {
   formatDreamError,
   formatDreamSummary,
@@ -56,7 +60,7 @@ test.each([
     error: marker,
   });
   expect(result).toEqual({
-    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0 | deferred 5 | attempts 42`,
+    line: `Dream ${status} | run ${id} | read 1 | staged 1 | published 0 | deferred 5 | attempts 42${status === 'failed' ? ' | reason run_failed' : ''}`,
     code,
   });
   for (const field of [
@@ -301,4 +305,64 @@ test('incompatible responses require entity fields and a bounded rationale', asy
       error: 'provider_failed',
     });
   }
+});
+
+test('bridge distinguishes exhausted invalid output from provider failures', async () => {
+  for (const invalidResponse of [true, false]) {
+    const result = await handleProviderRequest(
+      { operation: 'claim_check', prompt: 'synthetic' },
+      () => ({
+        async generate() {
+          throw new LlmProviderError(
+            'providers_exhausted',
+            marker,
+            invalidResponse,
+          );
+        },
+      }),
+    );
+    expect(result).toEqual({
+      error: invalidResponse ? 'invalid_output' : 'provider_failed',
+    });
+  }
+});
+
+test('summary only prints an allowlisted early-stop reason', () => {
+  const frame = {
+    id,
+    status: 'succeeded',
+    read: 7,
+    staged: 7,
+    published: 7,
+    deferred: 1,
+    attempts: 23,
+  };
+  expect(
+    formatDreamSummary({ ...frame, reason: 'provider_failed' }).line,
+  ).toMatch(/reason provider_failed$/);
+  expect(formatDreamSummary({ ...frame, reason: marker }).line).not.toContain(
+    marker,
+  );
+});
+
+test('brain names match short source labels at whole-word boundaries', async () => {
+  const check = (blocked: string) =>
+    handleProviderRequest(
+      {
+        operation: 'label',
+        prompt: 'synthetic',
+        blocked_identifiers: [blocked],
+      },
+      () => ({
+        async generate({ validate }) {
+          return {
+            provider: 'fake',
+            model: 'fake',
+            value: validate({ label: 'Email Outreach' }),
+          };
+        },
+      }),
+    );
+  expect(await check('AI')).toEqual({ value: { label: 'Email Outreach' } });
+  expect(await check('Email')).toEqual({ error: 'provider_failed' });
 });

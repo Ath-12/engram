@@ -30,6 +30,7 @@ import {
 } from '../../packages/mcp/test/stdio-checks.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
+import { LlmProviderError } from '../../packages/core/src/provider.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
 import {
   handleProviderRequest,
@@ -753,7 +754,17 @@ async function runDreamPytest(pool: Pool, owner: Client, url: string) {
               return {
                 provider: 'fixture',
                 model: 'fixture',
-                value: validate(value),
+                value: (() => {
+                  try {
+                    return validate(value);
+                  } catch {
+                    throw new LlmProviderError(
+                      'providers_exhausted',
+                      'Synthetic invalid output',
+                      true,
+                    );
+                  }
+                })(),
               };
             },
           })),
@@ -871,7 +882,7 @@ async function verifyDreamAttemptBudget(
     assert.ok(accepted.length > 0 && flagged.length > 0);
     assert.ok(
       first.line.endsWith(
-        `published ${pairs.length * 2 - accepted.length} | deferred ${deferred} | attempts 120`,
+        `published ${pairs.length * 2 - accepted.length} | deferred ${deferred} | attempts 120 | reason attempt_budget_exhausted`,
       ),
       first.line,
     );
@@ -973,6 +984,195 @@ async function verifyDreamAttemptBudget(
   }
 }
 
+async function verifyPartialProviderFailures(
+  pool: Pool,
+  owner: Client,
+  url: string,
+) {
+  let mode = 'invalid';
+  let successes = 0;
+  const requests: string[] = [];
+  const server = createServer(async (req, res) => {
+    const [system, user] = JSON.parse(await text(req)).messages;
+    const { claims } = JSON.parse(user.content) as {
+      claims: { source_labels: string[] }[];
+    };
+    const pair = claims
+      .flatMap((claim) => claim.source_labels)
+      .sort()
+      .join(',');
+    requests.push(pair);
+    if (mode === 'outage' || (mode === 'rate-limit' && successes >= 20)) {
+      res.writeHead(429, { 'Retry-After': '0' }).end();
+      return;
+    }
+    const value =
+      mode === 'invalid' && pair === 'a-0,a-1'
+        ? {
+            ...fakeClaimVerdict(user.content, system.content, 'force-conflict'),
+            rationale: 'x'.repeat(450),
+          }
+        : { verdict: 'unrelated' };
+    successes++;
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+    const {
+      rows: [inbox],
+    } = await owner.query<{ id: string }>(
+      "SELECT id FROM engram.brains WHERE name='Inbox'",
+    );
+    for (let index = 0; index < 7; index++) {
+      await seedMergeFixture(pool, owner, 'a', { index, brainId: inbox.id });
+    }
+    const counts = () =>
+      handleFixtureRequest({ action: 'verdictCounts', id: '' }, pool, owner);
+    const first = await runDreamCli([], env);
+    assert.equal(first.code, 0, first.line);
+    assert.match(first.line, /published 7 \| deferred 1/);
+    assert.deepEqual(await counts(), { accepted: 0, rejected: 20 });
+    requests.length = 0;
+    const second = await runDreamCli([], env);
+    assert.equal(second.code, 0, second.line);
+    assert.match(second.line, /published 7 \| deferred 1/);
+    assert.deepEqual([...new Set(requests)], ['a-0,a-1']);
+
+    await handleFixtureRequest(
+      { action: 'clearVerdicts', id: '' },
+      pool,
+      owner,
+    );
+    mode = 'rate-limit';
+    successes = 0;
+    requests.length = 0;
+    const partial = await runDreamCli([], env);
+    assert.equal(partial.code, 0, partial.line);
+    assert.match(
+      partial.line,
+      /published 7 \| deferred 1 .*reason provider_failed$/,
+    );
+    assert.deepEqual(await counts(), { accepted: 0, rejected: 20 });
+    const remaining = requests[20];
+    assert.equal(new Set(requests.slice(20)).size, 1);
+    mode = 'healthy';
+    requests.length = 0;
+    const resumed = await runDreamCli([], env);
+    assert.equal(resumed.code, 0, resumed.line);
+    assert.match(resumed.line, /published 7 \| deferred 0/);
+    assert.deepEqual(requests, [remaining]);
+    assert.deepEqual(await counts(), { accepted: 0, rejected: 21 });
+
+    const pointer = async () =>
+      (
+        await owner.query(
+          'SELECT published_dream_run_id FROM engram.library_state',
+        )
+      ).rows[0];
+    const previous = await pointer();
+    await handleFixtureRequest(
+      { action: 'clearVerdicts', id: '' },
+      pool,
+      owner,
+    );
+    mode = 'outage';
+    const failed = await runDreamCli([], env);
+    assert.equal(failed.code, 1, failed.line);
+    assert.match(failed.line, /reason provider_failed$/);
+    assert.deepEqual(await pointer(), previous);
+    assert.deepEqual(await counts(), { accepted: 0, rejected: 0 });
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+async function verifyShortSourceLabels(pool: Pool, owner: Client, url: string) {
+  const server = createServer(async (req, res) => {
+    const [, user] = JSON.parse(await text(req)).messages;
+    const { excerpts } = JSON.parse(user.content);
+    const value = excerpts
+      ? {
+          label: user.content.includes('Outreach')
+            ? 'Email Outreach'
+            : 'Plants',
+        }
+      : { verdict: 'unrelated' };
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(value) } }],
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const env = {
+      ...workerEnvironment(process.env),
+      DATABASE_URL: url,
+      LLM_PROVIDERS: 'fixture',
+      FIXTURE_BASE_URL: 'http://127.0.0.1:' + address.port,
+      FIXTURE_MODEL: 'fixture',
+    };
+    for (const label of ['AI', 'Email']) {
+      await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+      for (const topic of ['Email Outreach', 'Gardening']) {
+        for (let i = 1; i <= 8; i++) {
+          const angle = i / 100;
+          await addManualNote(
+            {
+              text: topic + ' lesson ' + i,
+              sourceLabel: label,
+              requestId: randomUUID(),
+            },
+            {
+              pool,
+              embed: async () =>
+                topic === 'Email Outreach'
+                  ? vector(Math.cos(angle), Math.sin(angle))
+                  : vector(Math.sin(angle), Math.cos(angle)),
+            },
+          );
+        }
+      }
+      const result = await runDreamCli([], env);
+      assert.equal(result.code, 0, result.line);
+      assert.match(result.line, /published 16/);
+      const { rows } = await owner.query(
+        'SELECT name,label_key FROM engram.dream_brains WHERE run_id=(SELECT published_dream_run_id FROM engram.library_state)',
+      );
+      assert.equal(rows.length, 2);
+      assert.ok(rows.some((row) => row.name === 'Plants' && row.label_key));
+      if (label === 'AI')
+        assert.ok(
+          rows.some((row) => row.name === 'Email Outreach' && row.label_key),
+        );
+      else
+        assert.ok(
+          rows.some(
+            (row) => row.name.startsWith('Brain ') && row.label_key === null,
+          ),
+        );
+    }
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
 async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
   await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
   await handleFixtureRequest({ action: 'topics', id: 'budget' }, pool, owner);
@@ -1013,7 +1213,10 @@ async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
       FIXTURE_MODEL: 'fixture',
     };
     const first = await runDreamCli([], env);
-    assert.match(first.line, /published 14 \| deferred 2 \| attempts 120$/);
+    assert.match(
+      first.line,
+      /published 14 \| deferred 2 \| attempts 120 \| reason attempt_budget_exhausted$/,
+    );
     assert.deepEqual([attempts, labels], [120, 1]);
     const current = async () =>
       (
@@ -1244,6 +1447,8 @@ export async function verifyDreamRunner(
   await verifyDreamSourceLabels(pool, owner, url);
   await verifyDreamAttemptBudget(pool, owner, url);
   await verifyMixedBudget(pool, owner, url);
+  await verifyPartialProviderFailures(pool, owner, url);
+  await verifyShortSourceLabels(pool, owner, url);
   await verifyNamingPrivacy(pool, owner, url);
   console.log(
     'Dream grants, CLI, attempt budget and PostgreSQL checks passed.',

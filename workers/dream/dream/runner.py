@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import math
 
+from .bridge import ProviderSession
 from .clustering import plan_brains
 from .contradictions import CONTRADICTION_COSINE_THRESHOLD, classify_candidates
 from .layout import LayoutSettings, plan_layout
@@ -22,13 +23,14 @@ class Snapshot:
 
 def build_snapshot(rows: list[Input], dimensions: int,
                    cached: dict[PairKey, PairVerdict] | None = None, *,
-                   neutral_source_labels: bool = False) -> Snapshot:
+                   neutral_source_labels: bool = False,
+                   provider: ProviderSession | None = None) -> Snapshot:
     for row in rows:
         validate_vector(row.vector, dimensions)
     candidates = scored_candidates(rows, CONTRADICTION_COSINE_THRESHOLD)
     equivalent, decisions, deferred = classify_candidates(
         ((a, b) for _, a, b in candidates), {r.note_id: r for r in rows}, cached or {},
-        neutral_source_labels=neutral_source_labels)
+        neutral_source_labels=neutral_source_labels, provider=provider)
     merge_pairs = [(a, b) for score, a, b in candidates
                    if score >= MERGE_COSINE_THRESHOLD and (a, b) in equivalent]
     representatives = build_merge_groups(rows, merge_pairs)
@@ -43,11 +45,13 @@ def run_dream(store: Store, dimensions: int, *, neutral_source_labels: bool = Fa
     try:
         inputs = store.read_vectors(run.id)
         cached = store.read_pair_verdicts(inputs, CLAIM_POLICY_VERSION)
-        snapshot = build_snapshot(inputs, dimensions, cached, neutral_source_labels=neutral_source_labels)
+        provider = ProviderSession()
+        snapshot = build_snapshot(inputs, dimensions, cached, neutral_source_labels=neutral_source_labels,
+                                  provider=provider)
         catalog, labels = store.read_brains()
         representatives = {m.note_id: m.representative_id for m in snapshot.memberships}
         targets, proposed = plan_brains(
-            inputs, representatives, catalog, labels, store.model, neutral_source_labels)
+            inputs, representatives, catalog, labels, store.model, neutral_source_labels, provider)
         previous = store.read_previous_layout(run.id, LayoutSettings.VERSION)
         layout = plan_layout(inputs, representatives, previous)
         store.stage_memberships(run.id, snapshot.memberships, snapshot.decisions, snapshot.deferred_count,

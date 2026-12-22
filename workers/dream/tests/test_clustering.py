@@ -102,7 +102,7 @@ def test_label_cache_privacy_and_budget(monkeypatch):
     assert len(calls) == 5
 
 
-def test_provider_failure_propagates(monkeypatch):
+def test_unexpected_provider_failure_propagates(monkeypatch):
     from dream.clustering import plan_brains
     def fail(*args, **kwargs):
         raise RuntimeError("provider failed")
@@ -116,3 +116,28 @@ def test_provider_failure_propagates(monkeypatch):
 def test_name_disambiguation_avoids_identifiers_in_the_suffix():
     from dream.clustering import identifier_pattern, unique_name
     assert unique_name("Topic", uid(2), {"topic": uid(1)}, identifier_pattern(("(",))) == "Topic 2"
+
+
+@pytest.mark.parametrize("code", ["invalid_output", "provider_failed"])
+def test_provider_failure_propagates_only_without_success(monkeypatch, code):
+    from io import StringIO
+    from dream.clustering import plan_brains
+    rows = topics()
+    original = bridge.generate
+    calls = []
+    def fake(operation, prompt, *, blocked_identifiers):
+        calls.append(prompt)
+        reply = {"value": {"label": "Outreach"}} if len(calls) == 1 else {"error": code}
+        return original(operation, prompt, StringIO(json.dumps(reply)), StringIO(),
+                        blocked_identifiers=blocked_identifiers)
+    monkeypatch.setattr(bridge, "generate", fake)
+    _, labels = plan_brains(rows, {r.note_id: r.note_id for r in rows},
+                            {uid(1): ("Inbox", False)}, {}, {}, False)
+    assert len(calls) == len(labels) == 2
+    assert sorted(label.key is None for label in labels) == [False, True]
+
+
+def test_short_source_labels_do_not_mangle_outreach_excerpts():
+    from dream.clustering import identifier_pattern
+    assert identifier_pattern(("AI",)).sub(" ", "AI improves Email Outreach.") == "  improves Email Outreach."
+    assert identifier_pattern(("Email",)).search("Email Outreach")
