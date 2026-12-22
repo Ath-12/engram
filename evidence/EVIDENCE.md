@@ -828,7 +828,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was produced: Atharva applied migrations `0016` and `0017` to Neon from `codex/engram-named-brains`. He reported that `pnpm dream` succeeded with 215 notes read, 215 staged, 215 published, and zero provider attempts. The Neon SQL editor screenshot groups raw membership rows by brain: Inbox with 156 rows and five topic-style names with 20, 18, 15, 7, and 5 rows. The visible brain names show no file names or IDs.
 - Commits / PR: [Reviewed fixes](https://github.com/Ath-12/engram/commit/cdbafb49cbfac98292cf21b18a32743d91dbad7d) · [PR #31](https://github.com/Ath-12/engram/pull/31).
 - Reconciliation follow-up (2026-12-20): The screenshot shows six raw membership counts (156, 20, 18, 15, 7 and 5 = 221), rather than current searchable-note counts. The reported successful dream published 215 searchable notes.
-- My judgement:
+- My judgement: I applied the migrations, ran the dream and queried the brains: Inbox plus five topic-style names. The counts in my screenshot are raw memberships (221), not the 215 searchable notes.
 - Screenshot: [Real-library named brains](screenshots/2026-12-13_test_real-library-named-brains.png)
 
 ## 2026-12-13 — T17 deterministic 3D coordinates
@@ -1207,5 +1207,5 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Other potentially private details observed: Real-library note excerpts and names of people mentioned in them, brain topic names, search prompts, source keys, source and dream-run IDs, local directory paths, account display name, private project/database/branch labels, and citation locations remain visible. No plaintext passwords or API keys were observed. The previous image versions remain in Git history.
 - Verification: Compared judgements with merged PR descriptions, commits and recorded outcomes, checked the image masks and original dimensions, and reviewed the evidence-only diff. Local tests and P4 evaluation were skipped for this documentation task, with verification delegated to hosted CI.
 - Commits / PR: [Evidence commit](https://github.com/Ath-12/engram/commit/e050e251e9b892e6c6297898aa3a538c7c228ff5) · [Draft PR #44](https://github.com/Ath-12/engram/pull/44), based on fresh merged main at `8d6a47d`.
-- My judgement:
+- My judgement: I reviewed the judgement lines before they were added and opened the four redacted screenshots. The older images stay in Git history, and I accepted that.
 - Screenshot:
