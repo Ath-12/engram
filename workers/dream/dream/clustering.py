@@ -89,8 +89,9 @@ def identifier_pattern(identifiers: tuple[str, ...]) -> re.Pattern:
     alternatives = []
     for value in identifiers:
         literal = re.escape(value)
-        # A one-character label identifies a token, not letters within a topic.
-        alternatives.append(r"(?<!\w)" + literal + r"(?!\w)" if re.fullmatch(r"\w", value) else literal)
+        before = r"(?<!\w)" if re.match(r"\w", value) else ""
+        after = r"(?!\w)" if re.search(r"\w$", value) else ""
+        alternatives.append(before + literal + after)
     return re.compile("|".join(alternatives) or r"(?!)", re.IGNORECASE)
 
 
@@ -118,7 +119,9 @@ def unique_name(name: str, brain: UUID, reserved: dict[str, UUID], blocked: re.P
 
 def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
                 catalog: dict[UUID, tuple[str, bool]], cache: dict[str, str],
-                model: dict, neutral: bool) -> tuple[dict[UUID, UUID], list[BrainLabel]]:
+                model: dict, neutral: bool,
+                provider: bridge.ProviderSession | None = None) -> tuple[dict[UUID, UUID], list[BrainLabel]]:
+    provider = provider or bridge.ProviderSession()
     inbox = next(brain for brain, (name, _) in catalog.items() if name == "Inbox")
     previous = {}
     targets = {}
@@ -144,7 +147,6 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
     blocked = identifier_pattern(identifiers)
     reserved = {name.casefold(): brain for brain, (name, _) in catalog.items()}
     labels = []
-    exhausted = False
     for members, brain in sorted(matches.items(), key=lambda item: item[1]):
         group = groups[members]
         targets.update(dict.fromkeys(group, brain))
@@ -154,13 +156,16 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
         name = cache.get(key)
         if name and blocked.search(name):
             name = None
-        if not name and not exhausted:
+        if not name and not provider.stopped:
             try:
-                name = bridge.generate("label", prompt, blocked_identifiers=identifiers)["label"]
+                name = provider.generate("label", prompt, blocked_identifiers=identifiers)["label"]
                 if blocked.search(name):
-                    raise ValueError("Provider returned a source identifier as a brain name")
-            except bridge.AttemptBudgetExhausted:
-                exhausted = True
+                    name = None
+            except bridge.InvalidOutput:
+                name = None
+            except (bridge.ProviderFailed, bridge.AttemptBudgetExhausted):
+                if not provider.stopped:
+                    raise
         if not name:
             temporary_names = (f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
             name = next((candidate for candidate in temporary_names if not blocked.search(candidate)), None)
