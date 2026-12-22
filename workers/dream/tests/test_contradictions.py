@@ -177,3 +177,41 @@ def test_budget_interruption_during_confirmation_defers_pair(monkeypatch):
     resumed = build_snapshot([LEFT, RIGHT], 2, partial.decisions)
     assert resumed.deferred_count == 0
     assert resumed.decisions[pair_key(LEFT, RIGHT)].verdict == "incompatible"
+
+
+def test_invalid_output_defers_only_one_pair(monkeypatch):
+    from io import StringIO
+    import json
+    from dream import bridge
+    rows = [replace(LEFT, note_id=UUID(int=i + 10), text=f"Synthetic claim {i}.") for i in range(7)]
+    original = bridge.generate
+    calls = []
+    def fake(operation, prompt):
+        calls.append(prompt)
+        pair = {claim["text"] for claim in json.loads(prompt)["claims"]}
+        error = pair == {rows[0].text, rows[1].text}
+        reply = {"error": "invalid_output"} if error else {"value": {"verdict": "unrelated"}}
+        return original(operation, prompt, StringIO(json.dumps(reply)), StringIO())
+    monkeypatch.setattr(bridge, "generate", fake)
+    first = build_snapshot(rows, len(rows[0].vector))
+    assert (len(first.memberships), first.deferred_count, len(first.decisions), len(calls)) == (7, 1, 20, 21)
+    second = build_snapshot(rows, len(rows[0].vector), first.decisions)
+    assert (len(second.memberships), second.deferred_count, len(second.decisions), len(calls)) == (7, 1, 0, 22)
+
+
+def test_outage_keeps_finished_pairs_and_retries_only_deferred(monkeypatch):
+    from io import StringIO
+    import json
+    from dream import bridge
+    rows = [replace(LEFT, note_id=UUID(int=i + 20), text=f"Synthetic claim {i}.") for i in range(7)]
+    original = bridge.generate
+    calls = []
+    def fake(operation, prompt):
+        calls.append(prompt)
+        reply = {"error": "provider_failed"} if len(calls) == 21 else {"value": {"verdict": "unrelated"}}
+        return original(operation, prompt, StringIO(json.dumps(reply)), StringIO())
+    monkeypatch.setattr(bridge, "generate", fake)
+    first = build_snapshot(rows, len(rows[0].vector))
+    assert (first.deferred_count, len(first.decisions), len(calls)) == (1, 20, 21)
+    second = build_snapshot(rows, len(rows[0].vector), first.decisions)
+    assert (second.deferred_count, len(second.decisions), len(calls)) == (0, 1, 22)

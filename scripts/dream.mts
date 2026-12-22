@@ -11,6 +11,7 @@ import {
 import { embeddingModel } from '../packages/core/src/embed.node.ts';
 import {
   createLlmProvider,
+  LlmProviderError,
   type LlmProvider,
 } from '../packages/core/src/provider.ts';
 import { sourceIdPattern } from '../packages/core/src/source-lifecycle.ts';
@@ -48,14 +49,13 @@ export function workerEnvironment(env: NodeJS.ProcessEnv) {
 }
 
 function namingIdentifierPattern(identifiers: string[]) {
-  const singleWordCharacter = /^[\p{L}\p{N}_]$/u;
   const alternatives = identifiers
     .filter((id) => id.length > 0 && id.length <= 80)
     .map((id) => {
       const literal = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return singleWordCharacter.test(id)
-        ? '(?<![\\p{L}\\p{N}_])' + literal + '(?![\\p{L}\\p{N}_])'
-        : literal;
+      const before = /^[\p{L}\p{N}_]/u.test(id) ? '(?<![\\p{L}\\p{N}_])' : '';
+      const after = /[\p{L}\p{N}_]$/u.test(id) ? '(?![\\p{L}\\p{N}_])' : '';
+      return before + literal + after;
     });
   return alternatives.length ? new RegExp(alternatives.join('|'), 'iu') : null;
 }
@@ -176,14 +176,16 @@ export async function handleProviderRequest(
       error:
         error instanceof DreamProviderBudgetExhausted
           ? 'attempt_budget_exhausted'
-          : 'provider_failed',
+          : error instanceof LlmProviderError && error.invalidResponse
+            ? 'invalid_output'
+            : 'provider_failed',
     };
   }
 }
 
 export function formatDreamSummary(message: unknown, countsOnly = false) {
   if (!message || typeof message !== 'object') throw new Error();
-  const { id, status, read, staged, published, deferred, attempts } =
+  const { id, status, read, staged, published, deferred, attempts, reason } =
     message as Record<string, unknown>;
   if (
     typeof id !== 'string' ||
@@ -196,8 +198,15 @@ export function formatDreamSummary(message: unknown, countsOnly = false) {
   )
     throw new Error();
   const run = countsOnly ? '' : ` | run ${id}`;
+  const fixedReason =
+    reason === 'provider_failed' || reason === 'attempt_budget_exhausted'
+      ? reason
+      : status === 'failed'
+        ? 'run_failed'
+        : '';
+  const suffix = fixedReason ? ` | reason ${fixedReason}` : '';
   return {
-    line: `Dream ${status}${run} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred} | attempts ${attempts}`,
+    line: `Dream ${status}${run} | read ${read} | staged ${staged} | published ${published} | deferred ${deferred} | attempts ${attempts}${suffix}`,
     code: status === 'succeeded' ? 0 : status === 'stale' ? 2 : 1,
   };
 }
@@ -229,6 +238,7 @@ async function runPython(env: NodeJS.ProcessEnv) {
   child.stdin.on('error', () => child.kill());
   const budget = dreamProviderBudget();
   let provider: LlmProvider | undefined;
+  let reason: string | undefined;
   let result;
   try {
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
@@ -252,10 +262,15 @@ async function runPython(env: NodeJS.ProcessEnv) {
               maxProviders: DREAM_PROVIDER_LIMIT,
             })),
         );
+        if (
+          response.error === 'provider_failed' ||
+          response.error === 'attempt_budget_exhausted'
+        )
+          reason = response.error;
         child.stdin.write(JSON.stringify(response) + '\n');
       } else if (frame.type === 'summary') {
         result = formatDreamSummary(
-          { ...frame, attempts: budget.attempts },
+          { ...frame, attempts: budget.attempts, reason },
           env.ENGRAM_DREAM_COUNTS_ONLY === '1',
         );
       } else throw new Error();

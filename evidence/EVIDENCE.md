@@ -1211,6 +1211,22 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Screenshot:
 
 
+## 2026-12-22 — Dream partial provider failures and naming
+
+- Date: 2026-12-22
+- Stage: Build
+- Title: Publish completed dream work despite partial provider failures
+- Model / effort: gpt-6.2-sol / high
+- Why: A malformed reply or service failure previously discarded all new pair checks, and short source labels could prevent valid topic names.
+- Codex features used: Separate E: Git worktree, failing-first Vitest and pytest checks, disposable PostgreSQL, loopback fake HTTP providers, Git and GitHub pull requests.
+- What was asked: Defer individual invalid outputs, stop provider requests on outages, publish completed work when a request succeeded, preserve the prior publication on an initial outage, report a fixed reason, and match source identifiers at word boundaries.
+- What was produced: The bridge distinguishes invalid_output and provider_failed. The worker shares per-run provider state across pair classification and naming, caches completed pairs, uses unnamed temporary brains when necessary, and retains the original failure behavior when no provider request succeeded. A provider failure or exhausted attempt budget has a fixed CLI summary reason. The naming validator and excerpt redactor match identifier word boundaries while still covering filenames, paths, labels and IDs.
+- Failing-first evidence: Three focused bridge tests failed on response classification, summary reason and AI matching inside Email. Five worker tests failed on invalid-pair recovery, outage recovery, invalid/failed labels and redacted Email excerpts. The corrected 25 bridge tests and 73 affected Python tests passed.
+- Verification: Local pnpm lint, pnpm test, pnpm test:storage and git diff --check passed. The storage suite included 71 dream database tests and loopback cases for a 450-character rationale, a 429 after 20 successful requests, retrying only the uncached pair, an initial outage, and 16 notes with AI or Email source labels. Fixtures, dependencies, caches and Docker used E:. No Neon, real provider or private evaluation ran.
+- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/b14af9424a3efa17e063d16ee3a93cea1f542f33) · [PR #45](https://github.com/Ath-12/engram/pull/45).
+- My judgement: I asked for this because one bad provider reply could throw away a whole night's dream work. Codex showed the failure with fake providers before fixing it. I have not run it on my real library yet; the final dream will be that check.
+- Screenshot:
+
 ## 2026-12-22 — Expected-source retrieval evaluation
 
 - Date: 2026-12-22
