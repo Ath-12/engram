@@ -85,7 +85,7 @@ note IDs. The contradiction cutoff is provisional at 0.75. Both
 Each pair may need multiple provider requests for confirmation, grounding
 or retries. The bridge permits 120 outbound attempts per run across the first two eligible configured providers. The summary reports `attempts`. Cached pairs stay usable after the budget is spent.
 
-The summary's `deferred` count covers eligible pairs left unchecked or interrupted by the attempt limit. They
+The summary's `deferred` count covers eligible pairs left unchecked, interrupted by the attempt limit or a provider outage, or given invalid output. They
 cannot create flags or merges. No rejection is stored for them. Run
 `pnpm dream` again to continue. A successful run publishes the completed decisions even if the attempt budget runs out. It caches those decisions by
 policy version, ordered note IDs and the digest of note text and source
@@ -119,8 +119,7 @@ sentence and lists every qualifying phrase. The worker checks the subject's role
 in the claim and checks explicit scope against the original notes. Ambiguous
 subjects or scope keep the originals separate.
 Grounded paraphrases are eligible for merging. A group can
-grow only when every new pair meets both checks. Unchanged cached decisions need no repeat checks. A provider failure after retries
-and fallback fails the run and preserves the previous publication.
+grow only when every new pair meets both checks. Unchanged cached decisions need no repeat checks. An invalid response after retries and fallback defers only that pair or assigns a temporary brain name without caching it. Other provider failures stop further requests for the run. If a provider request has already succeeded, completed decisions and available names are published, and deferred pairs and unnamed brains can be retried later. If no provider request succeeded, the run fails and preserves the previous publication.
 
 The lowest original UUID supplies the exact wording and stored vector.
 Publication copies each distinct citation once, preserves the original
@@ -133,7 +132,7 @@ searchable notes published. Two duplicates can therefore produce
 `read 2 | staged 2 | published 1 | deferred 0 | attempts 0`.
 Exit code 0 indicates success, 2 a stale snapshot and 1 a failure. A stale run
 can be retried as a new invocation. A failure before the database accepts a
-start record can only report a fixed diagnostic.
+start record can only report a fixed diagnostic. Failed runs and early provider stops append a fixed reason to the summary, such as `reason provider_failed` or `reason attempt_budget_exhausted`.
 
 ## Publication and recovery
 
@@ -178,7 +177,7 @@ waits for its reply before another request starts. For example:
 `claim_check` returns a `verdict` of `equivalent`, `incompatible` or
 `unrelated`. TypeScript validates the reply inside the core provider's
 `generate` call so its retry and fallback policy applies. A bridge error
-returns `{"error":"provider_failed"}`. Claim prompts carry `same_sources` and two claims
+returns `{"error":"invalid_output"}` when the chain ends on invalid output, or `{"error":"provider_failed"}` for other provider failures. Claim prompts carry `same_sources` and two claims
 with text and source labels. Equivalent and incompatible replies include `left`,
 `right`, `left_claim`, `right_claim`, and the arrays `left_qualifiers` and
 `right_qualifiers`. Incompatible replies also include

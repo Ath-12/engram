@@ -73,22 +73,24 @@ def grounded_claim_evidence(reply: dict, left: Input, right: Input) -> tuple[str
     return None
 
 
-def confirm_claim(prompt: str) -> dict:
-    reply = bridge.generate("claim_check", prompt)
+def confirm_claim(prompt: str, provider: bridge.ProviderSession) -> dict:
+    reply = provider.generate("claim_check", prompt)
     if reply.get("verdict") not in ("equivalent", "incompatible", "unrelated"):
         raise RuntimeError("Invalid claim verdict")
     return reply
 
 
-def classify_pair(left: Input, right: Input, *, neutral_source_labels: bool = False) -> PairVerdict:
+def classify_pair(left: Input, right: Input, *, neutral_source_labels: bool = False,
+                  provider: bridge.ProviderSession | None = None) -> PairVerdict:
+    provider = provider or bridge.ProviderSession()
     prompt = claim_check_prompt(left, right, neutral_source_labels=neutral_source_labels)
-    reply = confirm_claim(prompt)
+    reply = confirm_claim(prompt, provider)
     verdict = reply["verdict"]
     if verdict == "unrelated":
         return REJECTED
     evidence = grounded_claim_evidence(reply, left, right)
     if evidence is not None:
-        confirmation = confirm_claim(prompt)
+        confirmation = confirm_claim(prompt, provider)
         if confirmation["verdict"] != verdict or grounded_claim_evidence(confirmation, left, right) != evidence:
             return REJECTED
         if verdict == "incompatible":
@@ -103,24 +105,31 @@ def classify_candidates(
     cached: dict[PairKey, PairVerdict],
     *,
     neutral_source_labels: bool = False,
+    provider: bridge.ProviderSession | None = None,
 ) -> tuple[set[tuple[UUID, UUID]], dict[PairKey, PairVerdict], int]:
+    provider = provider or bridge.ProviderSession()
     decisions: dict[PairKey, PairVerdict] = {}
     equivalent = set()
     deferred = 0
-    attempt_budget_exhausted = False
+    checked = 0
     for a, b in pairs:
         left, right = notes[a], notes[b]
         key = pair_key(left, right, neutral_source_labels=neutral_source_labels)
         verdict = cached.get(key)
         if verdict is None:
-            if attempt_budget_exhausted or len(decisions) >= NEW_PAIR_BUDGET:
+            if provider.stopped or checked >= NEW_PAIR_BUDGET:
                 deferred += 1
                 continue
+            checked += 1
             try:
                 verdict = decisions[key] = classify_pair(
-                    left, right, neutral_source_labels=neutral_source_labels)
-            except bridge.AttemptBudgetExhausted:
-                attempt_budget_exhausted = True
+                    left, right, neutral_source_labels=neutral_source_labels, provider=provider)
+            except bridge.InvalidOutput:
+                deferred += 1
+                continue
+            except (bridge.ProviderFailed, bridge.AttemptBudgetExhausted):
+                if not provider.stopped:
+                    raise
                 deferred += 1
                 continue
         if verdict.verdict == "equivalent":

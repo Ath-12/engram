@@ -277,7 +277,7 @@ These are demo-fixture measurements from one run. The source reference IDs are i
 
 ## Retrieval evaluation
 
-The frozen golden set has 27 answerable queries and three expected-empty queries. Source hashes identify the frozen evaluation inputs. The v2 scorer checks cited phrase recall@5 by matching phrases with accepted source citations, tracks coverage and evaluates empty results separately. Its conservative lexical matching can miss valid paraphrases. [Evaluation methodology](eval/README.md)
+The frozen golden set has 27 answerable queries and three expected-empty queries. Source hashes identify the frozen evaluation inputs. The v2 scorer checks cited phrase recall@5 by matching phrases with accepted source citations, tracks coverage and evaluates empty results separately. V2 needs the exact golden sentence and will be near zero for paraphrased notes. Expected-source hit@5 shows how often a top-five note cites an accepted source. It does not establish that the answer is correct. The private worksheet lets a human check the returned notes. [Evaluation methodology](eval/README.md)
 
 **TODO (maintainer)** — Add the real-library v2 cited phrase recall@5 result with its measured commit, coverage and empty-result outcomes.
 

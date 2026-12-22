@@ -1210,6 +1210,39 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - My judgement: I reviewed the judgement lines before they were added and opened the four redacted screenshots. The older images stay in Git history, and I accepted that.
 - Screenshot:
 
+
+## 2026-12-22 — Dream partial provider failures and naming
+
+- Date: 2026-12-22
+- Stage: Build
+- Title: Publish completed dream work despite partial provider failures
+- Model / effort: gpt-6.2-sol / high
+- Why: A malformed reply or service failure previously discarded all new pair checks, and short source labels could prevent valid topic names.
+- Codex features used: Separate E: Git worktree, failing-first Vitest and pytest checks, disposable PostgreSQL, loopback fake HTTP providers, Git and GitHub pull requests.
+- What was asked: Defer individual invalid outputs, stop provider requests on outages, publish completed work when a request succeeded, preserve the prior publication on an initial outage, report a fixed reason, and match source identifiers at word boundaries.
+- What was produced: The bridge distinguishes invalid_output and provider_failed. The worker shares per-run provider state across pair classification and naming, caches completed pairs, uses unnamed temporary brains when necessary, and retains the original failure behavior when no provider request succeeded. A provider failure or exhausted attempt budget has a fixed CLI summary reason. The naming validator and excerpt redactor match identifier word boundaries while still covering filenames, paths, labels and IDs.
+- Failing-first evidence: Three focused bridge tests failed on response classification, summary reason and AI matching inside Email. Five worker tests failed on invalid-pair recovery, outage recovery, invalid/failed labels and redacted Email excerpts. The corrected 25 bridge tests and 73 affected Python tests passed.
+- Verification: Local pnpm lint, pnpm test, pnpm test:storage and git diff --check passed. The storage suite included 71 dream database tests and loopback cases for a 450-character rationale, a 429 after 20 successful requests, retrying only the uncached pair, an initial outage, and 16 notes with AI or Email source labels. Fixtures, dependencies, caches and Docker used E:. No Neon, real provider or private evaluation ran.
+- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/b14af9424a3efa17e063d16ee3a93cea1f542f33) · [PR #45](https://github.com/Ath-12/engram/pull/45).
+- My judgement: I asked for this because one bad provider reply could throw away a whole night's dream work. Codex showed the failure with fake providers before fixing it. I have not run it on my real library yet; the final dream will be that check.
+- Screenshot:
+
+## 2026-12-22 — Expected-source retrieval evaluation
+
+- Date: 2026-12-22
+- Stage: Build
+- Title: Measure cited source hits and provide a private answer worksheet
+- Model / effort: gpt-6.2-sol / high
+- Why: V2 requires exact lexical matches within a sentence or clause. Distillation paraphrases facts, so a correct retrieval can receive zero credit.
+- Codex features used: Separate E: Git worktree, failing-first synthetic Vitest tests, source inspection, documentation and Git/GitHub.
+- What was asked: Keep v2, the frozen queries and historical scores intact; report expected-source hit@5 for all answerable and covered queries; create a private worksheet per evaluation; explain limitations and update the migration diagnostic.
+- What was produced: The new measure counts a query once if any top-five note cites an accepted source. The local CLI writes query IDs, queries, expected facts, note texts and blank answer checks to uniquely named ignored files in .cache/eval. Aggregate output and the ledger include the two new columns; older rows are marked not measured. The decision was recorded before the first full-corpus run, and the README retains the maintainer TODO.
+- Failing-first evidence: The synthetic paraphrase test received undefined instead of source hit 1, and the private worksheet test failed because its writer did not exist. Both passed after implementation, along with all 18 evaluation tests. A wrong source and an accepted citation at rank six score zero; the existing v2 score remains zero for the paraphrase.
+- Verification: Local pnpm lint, pnpm test, git diff --check and the Git-ignore probe passed. The CI-refusal test remained green; eval/golden.yaml and the v2 phrase-matching rule were unchanged. The synthetic storage expectations were updated for the new metrics and are covered by hosted CI. No private eval, Neon, real provider or local storage suite ran.
+- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/0789bd535005592ae803c69c81c1c7a89d7b7ffe) · [PR #46](https://github.com/Ath-12/engram/pull/46).
+- My judgement: The old score needs the exact golden sentence, so good paraphrased notes score near zero. I approved adding source hits and a worksheet I mark by hand before my first full run, and kept the old score and golden set unchanged.
+- Screenshot:
+
 ## 2026-12-22 — Small release fixes and handover
 
 - Date: 2026-12-22
