@@ -1186,5 +1186,5 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was produced: Reconciled the [evidence log](EVIDENCE.md), [evaluation ledger](../eval/RESULTS.md), [decisions](../docs/DECISIONS.md) and [handover](../docs/HANDOVER.md). All 42 previously merged PRs now have direct references. The two reported private v2 results retain their partial coverage and missing exact measured SHA qualification. The existing supplied showcase screenshot is attached to its own entry. All historical judgement fields, including blanks, remain verbatim.
 - Verification: `pnpm lint`, serial workspace tests and the root demo configuration tests (354 total), the tracked-path check and `git diff --check` passed. Tests used the existing synthetic fixtures. The judgement and reference checks verified all 65 preceding entries. No private source, database or real provider was accessed, and no application code, dependency or migration changed.
 - Commits / PR: [Reconciliation commit](https://github.com/Ath-12/engram/commit/e7023f274c7c5f504dda64a58780fa4a81e57c8a) · [Draft PR #43](https://github.com/Ath-12/engram/pull/43), based on merged main at `9243f9c`.
-- My judgement:
+- My judgement: I checked that the reconcile changes only docs and keeps my earlier judgements. Attribution wording and blank judgements are a separate PR.
 - Screenshot:
