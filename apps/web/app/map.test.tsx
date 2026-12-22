@@ -107,6 +107,18 @@ test('redacts local path forms while retaining a source label and a web link', (
   ).toBe('Check (local file) ' + '🌌'.repeat(40) + '…');
 });
 
+test('preserves lone slash commands and units while redacting file paths', () => {
+  const text = 'Use /compact, rate it 3 /5, pay $5 /month. Then use "/help".';
+  expect(redactLocalPaths(text)).toBe(text);
+  expect(
+    redactLocalPaths(
+      'See /note.md, /home/user, "/private notes" and "/home/user".',
+    ),
+  ).toBe('See (local file), (local file), (local file) and (local file).');
+  expect(safeMapSourceLabel('/compact')).toBe('/compact');
+  expect(safeMapSourceLabel('/private.txt')).toBe('(local file)');
+});
+
 test('keeps a single spatial placement and centers each source on all its citing notes', () => {
   const first = {
     ...points[0],
