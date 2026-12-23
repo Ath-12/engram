@@ -1258,3 +1258,19 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [Flagged chunks](https://github.com/Ath-12/engram/commit/39e1021) · [Dense galaxy](https://github.com/Ath-12/engram/commit/8648558) · [Slash-word redaction](https://github.com/Ath-12/engram/commit/bd51adc) · [Inspector quota](https://github.com/Ath-12/engram/commit/5b3caa1) · [PR #47](https://github.com/Ath-12/engram/pull/47).
 - My judgement: I approved these small fixes before sharing the demo publicly. Maps with 12 or fewer brains keep their look, and the README now says plainly that file import does not work on macOS.
 - Screenshot:
+
+## 2026-12-23 — Mobile demo galaxy framing
+
+- Date: 2026-12-23
+- Stage: Build
+- Title: Make the mobile demo galaxy visible on arrival and add a social preview
+- Model / effort: gpt-6.2-sol / medium
+- Why: The six sample questions filled the search panel on small screens, obscuring the demo's brain map. Shared links also needed a social preview.
+- Codex features used: Repository engram-ui skill, failing-first Chromium checks, disposable synthetic PostgreSQL, offline E: model cache, screenshot capture, Git and GitHub.
+- What was asked: At widths up to 700px, collapse the sample queries by default, keep search and token proof readable and scrollable, compact the header and Galaxy status with 44px touch targets, reframe the six brains when samples open or close unless the visitor moved the camera, and keep Clear search reachable. Add Open Graph and Twitter metadata using the existing preview asset and preserve the desktop layout.
+- What was produced: An accessible sample toggle with aria-expanded and aria-controls, compact mobile panels, panel-aware overview framing, persistent manual-camera handling until reset, and mobile label placement that avoids brain cores. The existing 1280×640 preview is served at /social-preview.png with metadataBase set to https://engram.builtbyatharva.com.
+- Failing-first evidence: At 390×740 and 360×640 only one of the six projected cores was in the unobstructed canvas and the sample toggle was absent. The final checks passed at both sizes with six unobstructed cores, no horizontal scroll, 44px touch targets, open/close reframing, preserved manual zoom, selected sample results, token proof and reachable Clear search.
+- Verification: pnpm lint, all 20 web unit tests, the complete synthetic public-demo browser smoke (including desktop and served metadata/image checks), the Git-ignore check and staged diff check passed. The fixture had 6 brains, 121 searchable notes and 12 synthetic sources. Both screenshots used the 390×740 CSS viewport and WebGL drawing buffer, DPR 1, with reduced motion. The fixture was reseeded between captures, so the coordinates and colors may differ. No private evaluation, Neon or live provider was used. eval/RESULTS.md SHA-256 remained BBD232DDA6EA7EB8AE69E48171ED3DA34C9B9449909B509DD82FB8772F3C7B0E; untracked test screenshots were excluded.
+- Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/97e2cb8984f7c6a13554257fa2842aef89e59646) · [Draft PR #48](https://github.com/Ath-12/engram/pull/48).
+- My judgement: I opened the live demo on my phone after sharing it and saw that the sample questions covered the brain map. I asked for the samples to start collapsed so visitors see the galaxy first.
+- Screenshot: [Before, 390×740](screenshots/2026-12-23_build_mobile-demo-before-390x740.png) · [After, 390×740](screenshots/2026-12-23_build_mobile-demo-after-390x740.png).
