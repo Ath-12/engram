@@ -15,6 +15,186 @@ const appRoot = fileURLToPath(new URL('../', import.meta.url));
 const next = fileURLToPath(import.meta.resolve('next/dist/bin/next'));
 const banner = 'Synthetic demo · Read-only sample library';
 
+async function verifyMobileDemo(
+  browser: Browser,
+  base: string,
+  sample: string,
+) {
+  const failures: string[] = [];
+  for (const [width, height] of [
+    [390, 740],
+    [360, 640],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+    });
+    const check = async (name: string, verify: () => Promise<void>) => {
+      try {
+        await verify();
+      } catch (error) {
+        failures.push(`${width}x${height} ${name}: ${error}`);
+      }
+    };
+    try {
+      await page.goto(base);
+      const galaxy = page.getByRole('region', { name: '3D galaxy' });
+      await expect(galaxy).toHaveAttribute('data-ready', 'true');
+      const cores = galaxy.locator('[data-core]');
+      await expect(cores).toHaveCount(6);
+      const toggle = page.getByRole('button', {
+        name: 'Try a sample question',
+      });
+      const question = page.getByRole('button', { name: sample, exact: true });
+      const search = page.locator('.map-search');
+      const positions = () =>
+        cores.evaluateAll((labels) =>
+          labels.map((label) => {
+            const [x, y] = JSON.parse(label.getAttribute('data-core')!);
+            return [Math.round(x * 10), Math.round(y * 10)];
+          }),
+        );
+      const visibleCores = () =>
+        cores.evaluateAll((labels) => {
+          const panels = [...document.querySelectorAll('[data-occlusion]')].map(
+            (panel) => panel.getBoundingClientRect(),
+          );
+          const visibleLabels = [
+            ...document.querySelectorAll('.map-node-label:not([hidden])'),
+          ].map((label) => label.getBoundingClientRect());
+          return labels.filter((label) => {
+            const [x, y, depth] = JSON.parse(label.getAttribute('data-core')!);
+            return (
+              Math.abs(depth) <= 1 &&
+              x >= 12 &&
+              x <= innerWidth - 12 &&
+              y >= 12 &&
+              y <= innerHeight - 12 &&
+              panels.every(
+                (panel) =>
+                  x < panel.left - 12 ||
+                  x > panel.right + 12 ||
+                  y < panel.top - 12 ||
+                  y > panel.bottom + 12,
+              ) &&
+              visibleLabels.every(
+                (label) =>
+                  x < label.left ||
+                  x > label.right ||
+                  y < label.top ||
+                  y > label.bottom,
+              )
+            );
+          }).length;
+        });
+      const phase = process.env.ENGRAM_MOBILE_EVIDENCE;
+      if (width === 390 && (phase === 'before' || phase === 'after')) {
+        const path = fileURLToPath(
+          new URL(
+            `../../../evidence/screenshots/2026-12-23_build_mobile-demo-${phase}-390x740.png`,
+            import.meta.url,
+          ),
+        );
+        await page.screenshot({ path, scale: 'css' });
+        console.log(
+          'Mobile capture',
+          phase,
+          await galaxy
+            .locator('canvas')
+            .evaluate((canvas: HTMLCanvasElement) => ({
+              viewport: [canvas.clientWidth, canvas.clientHeight],
+              buffer: [canvas.width, canvas.height],
+              dpr: devicePixelRatio,
+            })),
+        );
+      }
+      await check('collapsed samples', async () => {
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false', {
+          timeout: 2000,
+        });
+        await expect(question).toBeHidden();
+        assert.ok((await search.boundingBox())!.height <= 115);
+        const touchTargets = page.locator(
+          '.map-heading nav a, .map-heading nav button, .map-breadcrumb button, .map-controls button, .map-search-input input, .map-search-input button, .map-samples-toggle',
+        );
+        for (const target of await touchTargets.all()) {
+          const bounds = (await target.boundingBox())!;
+          assert.ok(
+            bounds.width >= 44 && bounds.height >= 44,
+            'Mobile touch target is too small',
+          );
+        }
+      });
+      await check('all six cores in free area', async () => {
+        await expect.poll(visibleCores, { timeout: 3000 }).toBe(6);
+      });
+      await check('no horizontal scrolling', async () => {
+        assert.ok(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth === innerWidth &&
+              document.body.scrollWidth === innerWidth,
+          ),
+        );
+      });
+      await check('sample toggle and search', async () => {
+        const initial = await positions();
+        await toggle.click({ timeout: 2000 });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(question).toBeVisible();
+        await expect.poll(positions).not.toEqual(initial);
+        await expect.poll(visibleCores).toBe(6);
+        await toggle.click();
+        await expect.poll(positions).toEqual(initial);
+        await page.getByRole('button', { name: 'Zoom in' }).click();
+        await expect.poll(positions).not.toEqual(initial);
+        const moved = await positions();
+        await toggle.click();
+        await expect(question).toBeVisible();
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve()),
+              ),
+            ),
+        );
+        await expect.poll(positions).toEqual(moved);
+        await page.getByRole('button', { name: 'Reset galaxy' }).click();
+        await expect.poll(visibleCores).toBe(6);
+        await question.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(question).toBeHidden();
+        await expect(page.getByText('Whole-library baseline')).toBeVisible();
+        await expect(page.getByText('Searched-brain baseline')).toBeVisible();
+        await expect(
+          page.getByText(/\d+ of \d+ matches on the map/),
+        ).toBeVisible();
+        assert.ok((await search.boundingBox())!.height <= height * 0.42 + 1);
+        for (const label of [
+          'Whole-library baseline',
+          'Searched-brain baseline',
+        ]) {
+          const proof = page.getByText(label);
+          await proof.scrollIntoViewIfNeeded();
+          await expect(proof).toBeInViewport();
+        }
+        const clear = page.getByRole('button', { name: 'Clear search' });
+        await clear.scrollIntoViewIfNeeded();
+        await clear.click();
+        await expect(clear).toBeHidden();
+      });
+    } finally {
+      await page.close();
+    }
+  }
+  assert.deepEqual(failures, [], 'Mobile demo checks failed');
+  console.log('Mobile demo passed at 390x740 and 360x640.');
+}
+
 async function captureMapEvidence(
   browser: Browser,
   base: string,
@@ -250,6 +430,7 @@ export async function verifyPublicDemo(
       args: ['--enable-unsafe-swiftshader'],
     });
     try {
+      await verifyMobileDemo(browser, base, presets[0].query);
       const phase = process.env.ENGRAM_MAP_EVIDENCE;
       if (phase === 'baseline' || phase === 'final')
         await captureMapEvidence(browser, base, phase);
@@ -262,6 +443,34 @@ export async function verifyPublicDemo(
         page.getByText(`${points.length} published notes`, { exact: true }),
       ).toBeVisible();
       await expect(page.locator('.map-galaxy canvas')).toBeVisible();
+      await expect(page.locator('.map-samples button')).toHaveCount(6);
+      await expect(page.locator('.map-samples button').last()).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Try a sample question' }),
+      ).toBeHidden();
+      const preview = 'https://engram.builtbyatharva.com/social-preview.png';
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        preview,
+      );
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+        'content',
+        preview,
+      );
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+        'content',
+        'summary_large_image',
+      );
+      const previewResponse = await page.request.get(
+        base + '/social-preview.png',
+      );
+      assert.equal(previewResponse.status(), 200);
+      assert.deepEqual(
+        await previewResponse.body(),
+        await readFile(
+          new URL('../../../docs/assets/social-preview.png', import.meta.url),
+        ),
+      );
       await expect(page.locator('.map-axis')).toHaveAttribute(
         'data-zoom',
         '1.0',

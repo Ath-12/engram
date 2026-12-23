@@ -1,10 +1,28 @@
 import type { ReactNode } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
 
-export const metadata = {
-  title: 'Engram',
-  description: 'Explore and search source-linked memory.',
+const title = 'Engram';
+const description = 'Explore and search source-linked memory.';
+const image = '/social-preview.png';
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://engram.builtbyatharva.com'),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    type: 'website',
+    images: [{ url: image, width: 1280, height: 640, alt: 'Engram brain map' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [image],
+  },
 };
 
 export default function RootLayout({

@@ -71,6 +71,8 @@ function MapSearch({
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [samplesOpen, setSamplesOpen] = useState(false);
+  const samplesToggle = useRef<HTMLButtonElement>(null);
 
   async function search(value: string) {
     if (busy) return;
@@ -120,21 +122,41 @@ function MapSearch({
           </button>
         </div>
         {demo && samples.length > 0 && (
-          <div className="map-samples" aria-label="Demo queries">
-            {samples.map((sample) => (
-              <button
-                type="button"
-                key={sample}
-                disabled={busy}
-                onClick={() => {
-                  setQuery(sample);
-                  void search(sample);
-                }}
-              >
-                {sample}
-              </button>
-            ))}
-          </div>
+          <>
+            <button
+              ref={samplesToggle}
+              type="button"
+              className="map-samples-toggle"
+              aria-expanded={samplesOpen}
+              aria-controls="map-samples"
+              onClick={() => setSamplesOpen(!samplesOpen)}
+            >
+              Try a sample question
+            </button>
+            <div
+              id="map-samples"
+              className="map-samples"
+              aria-label="Demo queries"
+              data-expanded={samplesOpen}
+            >
+              {samples.map((sample) => (
+                <button
+                  type="button"
+                  key={sample}
+                  disabled={busy}
+                  onClick={() => {
+                    setSamplesOpen(false);
+                    if (samplesToggle.current?.getClientRects().length)
+                      samplesToggle.current.focus();
+                    setQuery(sample);
+                    void search(sample);
+                  }}
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </form>
       {error && (

@@ -357,6 +357,8 @@ function mountGalaxy(
   let focusDistance = 1;
   let focusBounds: LabelBox | undefined;
   let manual = false;
+  let overviewMoved = false;
+  let overviewFrameDistance = 0;
   let first = true;
   let dirty = true;
   let labelDirty = true;
@@ -414,8 +416,11 @@ function mountGalaxy(
   function focusScene(reset: boolean, intro = false) {
     const source = sourceTarget();
     const target = source ?? clusters[focused] ?? overview;
+    const mobileOverview = focused === -1 && width <= 700;
     focusBounds =
-      focused === -1 ? undefined : freeFrame(width, height, panelBoxes());
+      focused === -1 && !mobileOverview
+        ? undefined
+        : freeFrame(width, height, panelBoxes());
     const fit = focusBounds
       ? fitSphere(
           target.radius,
@@ -428,6 +433,11 @@ function mountGalaxy(
         )
       : { distance: overviewDistance(), offsetX: 0, offsetY: 0 };
     focusDistance = Math.max(controls.minDistance, fit.distance);
+    controls.maxDistance = mobileOverview
+      ? Math.max(span * 12, focusDistance * 1.65)
+      : span * 12;
+    if (mobileOverview) overviewFrameDistance = focusDistance;
+    camera.far = Math.max(span * 40, 10, controls.maxDistance * 2);
     const direction = reset
       ? cameraDirection
       : vector.copy(camera.position).sub(controls.target).normalize();
@@ -454,7 +464,7 @@ function mountGalaxy(
   }
 
   function panelChanged() {
-    if (focused !== -1 && !manual) {
+    if (!manual && (focused !== -1 || (width <= 700 && !overviewMoved))) {
       const bounds = freeFrame(width, height, panelBoxes());
       if (
         !focusBounds ||
@@ -479,6 +489,7 @@ function mountGalaxy(
     const nextFocus = brains.findIndex(({ id }) => id === next.focused);
     const changed = focused !== nextFocus || previous.source !== next.source;
     focused = nextFocus;
+    if (changed) overviewMoved = false;
     syncPanels();
     if (
       changed ||
@@ -488,8 +499,11 @@ function mountGalaxy(
       focusScene(false);
     else panelChanged();
     if (next.command !== previous.command) {
-      if (next.command.action === 'reset') focusScene(true);
-      else {
+      if (next.command.action === 'reset') {
+        overviewMoved = false;
+        focusScene(true);
+      } else {
+        if (focused === -1) overviewMoved = true;
         flight = null;
         vector.copy(camera.position).sub(controls.target);
         const factor = next.command.action === 'in' ? 1 / 1.35 : 1.35;
@@ -636,6 +650,23 @@ function mountGalaxy(
 
   function placeSceneLabels(near: boolean) {
     const occupied = panelBoxes();
+    // Keep mobile overview cores visible even when their labels collide.
+    for (const star of stars) {
+      if (width > 700 || focused !== -1 || star.source) continue;
+      const label = labels.get(star.key);
+      if (label) {
+        const { x, y, depth } = project(star);
+        label.dataset.core = JSON.stringify([x, y, depth]);
+        if (Math.abs(depth) <= 1) {
+          occupied.push({
+            left: x - 12,
+            top: y - 12,
+            right: x + 12,
+            bottom: y + 12,
+          });
+        }
+      }
+    }
     const candidates = stars
       .filter((star) => eligible(star, near))
       .map((star) => ({ star, ...project(star) }))
@@ -781,6 +812,7 @@ function mountGalaxy(
   }
   function start() {
     manual = true;
+    if (focused === -1) overviewMoved = true;
     flight = null;
     latest().onIntro();
   }
@@ -852,7 +884,10 @@ function mountGalaxy(
       introStarted = true;
       camera.position
         .copy(overview.center)
-        .addScaledVector(cameraDirection, overviewDistance() * 1.65);
+        .addScaledVector(
+          cameraDirection,
+          (width <= 700 ? focusDistance : overviewDistance()) * 1.65,
+        );
       focusScene(true, true);
       latest().onIntro();
     }
@@ -898,7 +933,11 @@ function mountGalaxy(
       labelDirty = false;
       lastLabelTime = time;
     }
-    const ratio = (overviewDistance() / depth.value).toFixed(1);
+    const ratio = (
+      (width <= 700 && overviewFrameDistance
+        ? overviewFrameDistance
+        : overviewDistance()) / depth.value
+    ).toFixed(1);
     if (zoom && zoom.dataset.zoom !== ratio) {
       zoom.dataset.zoom = ratio;
       zoom.textContent = 'X / Y / Z    ' + ratio + '×';
