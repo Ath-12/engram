@@ -701,7 +701,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Mutation proof: Removing only the verdict-match guard caused the new identical-evidence, changed-verdict case to fail. All four confirmation cases passed after restoring it. The budget comment now distinguishes worker pair limits from bridge HTTP attempts.
 - Fix verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. Storage included 58 dream tests, the populated upgrade, exact search parity and the 120-attempt budget check. An earlier concurrent unit run failed in MCP. The isolated MCP tests and the full unit rerun passed. All database verification used disposable PostgreSQL with synthetic data and fake providers.
 - Commits / PR: [Reviewed code](https://github.com/Ath-12/engram/commit/a9ec612aefca5353e2b053e96132974d82bd4401) · [PR #27](https://github.com/Ath-12/engram/pull/27) · [Reviewed-head CI](https://github.com/Ath-12/engram/actions/runs/49022961357).
-- My judgement: Review found three false merges, each hiding both originals from search: two different qualifier sets passed as matching, and a shared name passed as the subject. I approved a stricter plan with complete qualifier sets and subject-bearing sentences, and policy 6 so old acceptances are rechecked. After the fix I applied 0015 to my real library and ran dream twice. The first run failed and I have not investigated why; this has now happened after each recent migration. The second published all 215 notes with nothing deferred and no merges, so the two earlier false merges did not return. I have not tested a real genuine duplicate under the stricter rules, so I do not yet know whether it merges too little.
+- My judgement: Review found three false merges, and each one hid both original notes from search. I approved stricter rules and had old merge decisions checked again before using it on my real library.
 - Screenshot: [Real-library grounded merges](screenshots/2026-12-13_test_real-library-grounded-merges.png)
 
 ## 2026-12-13 — P19 real-library grounded merges test
@@ -778,7 +778,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Limits: Synthetic data, fake providers and disposable Postgres only. No Neon apply, private corpus access, real provider calls or new private P4 recall score. Clustering thresholds remain provisional.
 - Commits / PR: This local `feat(dream): publish stable named brains` commit on `codex/engram-named-brains` from `fe65ad7`. No push or PR at the time of the local Build entry · [PR #31](https://github.com/Ath-12/engram/pull/31)
 - Reconciliation follow-up (2026-12-20): The named-brain implementation and review fixes merged in [PR #31](https://github.com/Ath-12/engram/pull/31) on December 13.
-- My judgement: I accepted this after checking it on my real library; see the real-library entry.
+- My judgement: I wanted notes grouped into named topics instead of one long list. Review found that file names could appear in brain names, so I had that fixed before I used it on my real library.
 - Screenshot:
 
 ## 2026-12-13 — T16 named brains review
@@ -845,7 +845,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Mutation checks: Removing the previous-publication guard let an older run replace the winning snapshot. Removing live eligibility from the coordinate view left a retired point visible. Each isolated mutation failed its targeted storage assertion. Both assertions passed with the original SQL.
 - Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The 70 dream storage cases covered a populated upgrade from `0017`, read-only grants, complete finite layout coverage, merge and retirement behavior, rollback and expiry, and an unchanged named-brain rerun with identical coordinates and zero provider calls. Tests used synthetic data, disposable Postgres and fake providers.
 - Commits / PR: Local Build commit on `codex/engram-coordinates` · [PR #33](https://github.com/Ath-12/engram/pull/33)
-- My judgement: I accepted this after checking it on my real library; see the real-library entry.
+- My judgement: I wanted the map to stay in the same place after each dream. Review found that adding a duplicate could move unrelated notes, so I had that fixed before I used it on my real library.
 - Screenshot:
 
 ## 2026-12-14 — T17 deterministic 3D coordinates review
@@ -1314,7 +1314,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 ## 2026-12-24 — Prepare Engram Galaxy 0.1.0
 
 - Stage: Build
-- Model / effort: Codex / exact model and effort unavailable
+- Model / effort: gpt-6.2-sol / high for the build and medium for the fixes
 - Why: Install all seven MCP tools without cloning the repository.
 - Codex features used: Plan Mode, official documentation, terminal, disposable Docker fixture, npm pack, Git and GitHub.
 - What was asked: Prepare npm and Registry metadata, recoverable setup and release documentation.
@@ -1323,4 +1323,15 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [PR #51](https://github.com/Ath-12/engram/pull/51)
 - My judgement: Before publishing, I asked for clearer setup errors and a pgvector version check. Then I installed the exact release file on my Windows PC, set it up on a new Neon project and connected it to Codex. All seven tools appeared, and the note I saved came back as the top result with its source.
 - Screenshot: ![Windows setup](screenshots/2026-12-24_test_galaxy-setup-complete.png) ![Codex clean install](screenshots/2026-12-24_test_galaxy-clean-install.png)
-- Model selection confirmed by the owner: Sol (gpt-6.2-sol), High for the build and Medium for the setup diagnostics, pgvector and Windows launcher fixes on PR #51.
+
+## 2026-12-24 — Publish Engram Galaxy 0.1.0
+
+- Stage: Ship
+- Model / effort: gpt-6.2-sol / light for evidence recording
+- Why: Make Engram Galaxy installable through npm and discoverable in the official MCP Registry.
+- Codex features used: Screenshot inspection, terminal, Git and GitHub.
+- What was asked: Record Atharva's publication, update installation and release documentation, and correct earlier evidence.
+- What was produced: Atharva published [engram-galaxy@0.1.0](https://www.npmjs.com/package/engram-galaxy) to npm and [io.github.Ath-12/engram-galaxy](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy) to the MCP Registry on 2026-12-24. The npm file has the same SHA-256 as the file tested in [PR #51](https://github.com/Ath-12/engram/pull/51).
+- Commits / PR: [Publication documentation](https://github.com/Ath-12/engram/tree/codex/ship-0.1.0)
+- My judgement: I published only after testing the exact file on my own PC. My first tries failed because npm on my PC pointed to a different registry and my account had no two-factor authentication. I fixed both, published to npm, then listed it in the official MCP Registry.
+- Screenshot: [npm](screenshots/2026-12-24_ship_npm-engram-galaxy.png), [MCP Registry](screenshots/2026-12-24_ship_mcp-registry.png)

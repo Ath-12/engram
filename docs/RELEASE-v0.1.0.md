@@ -6,7 +6,7 @@ Try the [live demo](https://engram.builtbyatharva.com) with synthetic demo data,
 
 ## Install the MCP server
 
-Use Node.js 22.17+.
+Find Engram Galaxy on [npm](https://www.npmjs.com/package/engram-galaxy) and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy). Use Node.js 22.17+.
 
 ```sh
 npm install -g engram-galaxy@0.1.0
@@ -14,7 +14,7 @@ engram-galaxy setup
 engram-galaxy
 ```
 
-Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
+Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector 0.7.0 or newer. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
 
 ## Highlights
 
@@ -27,9 +27,9 @@ Run setup in a terminal with the direct, non-pooled administrator URL for a dedi
 
 ## Measured synthetic demo result
 
-One local search of the checked-in pottery fixtures after `pnpm demo:seed` returned 695 tokens against a 5,765-token whole-library baseline (87.9% saved) and a 1,006-token searched-brain baseline (30.9% saved). This measurement includes returned citation content and can vary across fresh seeds.
+One local search of the checked-in pottery fixtures after `pnpm demo:seed` returned 695 tokens against a 5,765-token whole-library baseline (87.9% saved) and a 1,006-token contributing-brains baseline (30.9% saved). This measurement includes returned citation content and can vary across fresh seeds.
 
-Both runs used the same library. It covered 22 questions using 14 of 16 frozen files. Two files changed after the freeze and were excluded.
+The table below compares two runs on my real library, separate from the synthetic pottery demo. It covered 22 questions using 14 of 16 frozen files. Two files changed after the freeze and were excluded.
 
 | Right source in the top 5 | Before (`3dad6c3`) | Library-wide search (`f4030c7`) |
 | ------------------------- | -----------------: | ------------------------------: |

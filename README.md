@@ -105,6 +105,10 @@ Engram exposes seven MCP tools. Search ranks notes across the whole library unle
 
 ### Install the MCP server with npm
 
+[![npm version](https://img.shields.io/npm/v/engram-galaxy)](https://www.npmjs.com/package/engram-galaxy)
+
+Find Engram Galaxy on [npm](https://www.npmjs.com/package/engram-galaxy) and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy).
+
 Use Node.js 22.17+ to run the stdio server without cloning Engram.
 
 ```sh
@@ -113,7 +117,7 @@ engram-galaxy setup
 engram-galaxy
 ```
 
-Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
+Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector 0.7.0 or newer. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
 
 Agent-authored imports need no LLM key. File import is unsupported on macOS. The dream cycle, dashboard and 3D map require the full repository.
 
@@ -383,24 +387,7 @@ The storage check needs a running Linux Docker engine. It uses a disposable Post
 
 ## Release
 
-See [CHANGELOG.md](CHANGELOG.md) and the [v0.1.0 draft release notes](docs/RELEASE-v0.1.0.md). After the release preparation PR is merged, the maintainer can use Git and an authenticated GitHub CLI to publish the source release. Confirm the working tree and merged release commit before tagging.
-
-```sh
-git switch main
-git pull --ff-only origin main
-git status --short
-git log -1 --oneline
-```
-
-Create the tag and publish the release when ready.
-
-```sh
-git tag -a v0.1.0 -m "Engram v0.1.0"
-git push origin refs/tags/v0.1.0
-gh release create v0.1.0 --verify-tag --title "Engram v0.1.0" --notes-file docs/RELEASE-v0.1.0.md
-```
-
-[GitHub CLI release command](https://cli.github.com/manual/gh_release_create)
+See [GitHub Releases](https://github.com/Ath-12/engram/releases), the [v0.1.0 release notes](docs/RELEASE-v0.1.0.md) and the [changelog](CHANGELOG.md).
 
 ## License
 
