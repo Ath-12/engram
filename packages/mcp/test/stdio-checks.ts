@@ -10,6 +10,7 @@ import { EmptyResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import type { Client as DbClient, Pool } from 'pg';
 import {
   correctSource,
+  ingestSource,
   retireSource,
   searchMemory,
 } from '../../core/src/index.ts';
@@ -106,6 +107,428 @@ export async function searchFixtureMcp(
   }
 }
 
+const digestPassages = [
+  'Keep the clay covered between pottery sessions.',
+  'Let glazed pieces dry completely before firing.',
+];
+
+export async function verifyAgentFileImport(
+  pool: Pool,
+  owner: DbClient,
+  url: string,
+) {
+  const root = await mkdtemp(
+    fileURLToPath(new URL('.cache/mcp-digest-', repo)),
+  );
+  const client = await connectClient(url, root, 'agent-only');
+  const failures: Error[] = [];
+  const makeNote = (text: string) => ({ text, supportingQuote: text });
+  const notes = digestPassages.map(makeNote);
+  async function check(
+    name: string,
+    verify: (args: {
+      source_key: string;
+      relative_path: string;
+    }) => Promise<void>,
+    content = digestPassages
+      .map((text, index) => `# Passage é ${index}\n${text}\n`)
+      .join('\n'),
+  ) {
+    const args = { source_key: `digest-${name}`, relative_path: `${name}.md` };
+    await writeFile(join(root, args.relative_path), content);
+    try {
+      await verify(args);
+    } catch (cause) {
+      failures.push(new Error(name, { cause }));
+    }
+  }
+  async function prepare(
+    args: { source_key: string; relative_path: string },
+    connection = client.client,
+  ) {
+    const result = await call(connection, 'prepare_source', args);
+    return schemas.prepare_source.output.parse(result);
+  }
+  function submission(
+    prepared: Awaited<ReturnType<typeof prepare>>,
+    path: string,
+    ordinal: number,
+    entries: typeof notes,
+  ) {
+    const chunk = prepared.chunks.find(
+      (candidate) => candidate.ordinal === ordinal,
+    );
+    assert.ok(chunk, `Expected chunk ${ordinal}`);
+    return {
+      source_id: prepared.source_id,
+      chunk_id: chunk.chunk_id,
+      relative_path: path,
+      notes: entries,
+    };
+  }
+  async function submit(
+    args: ReturnType<typeof submission>,
+    connection = client.client,
+  ) {
+    return schemas.submit_notes.output.parse(
+      await call(connection, 'submit_notes', args),
+    );
+  }
+  async function state(sourceId: string, db: DbClient | Pool = owner) {
+    return (
+      await db.query<{
+        ordinal: number;
+        processing_state: string;
+        provider: string | null;
+        model: string | null;
+        claimed: boolean;
+        note_id: string | null;
+        brain_id: string | null;
+      }>(
+        `SELECT c.ordinal,c.processing_state,c.provider,c.model,c.claim_token IS NOT NULL AS claimed,
+        p.note_id,m.brain_id FROM engram.chunks c
+      LEFT JOIN engram.note_provenance p ON p.chunk_id=c.id
+      LEFT JOIN engram.note_brain_memberships m ON m.note_id=p.note_id
+      WHERE c.source_id=$1 ORDER BY c.ordinal`,
+        [sourceId],
+      )
+    ).rows;
+  }
+  const revision = async () =>
+    (
+      await owner.query<{ revision: string }>(
+        'SELECT revision FROM engram.library_state',
+      )
+    ).rows[0].revision;
+  try {
+    await check('wrong-quote', async (args) => {
+      const prepared = await prepare(args);
+      const input = submission(prepared, args.relative_path, 0, [
+        notes[0],
+        { text: 'Use red clay.', supportingQuote: 'synthetic-private-marker' },
+      ]);
+      const error = await assertToolError(
+        client.client,
+        'submit_notes',
+        input,
+        'invalid_notes',
+      );
+      assert.deepEqual(error.issues, [{ index: 1, reason: 'quote_not_found' }]);
+      assert.ok(!JSON.stringify(error).includes('synthetic-private-marker'));
+      const [first] = await state(prepared.source_id);
+      assert.equal(first.processing_state, 'pending');
+      assert.equal(first.note_id, null);
+      assert.equal(first.claimed, false);
+      assert.equal(
+        (await submit({ ...input, notes: [notes[0]] })).chunk_status,
+        'completed',
+      );
+    });
+    await check('resume', async (args) => {
+      const before = await connectClient(url, root, 'agent-only');
+      let sourceId: string;
+      let firstNoteId: string | null;
+      try {
+        const prepared = await prepare(args, before.client);
+        sourceId = prepared.source_id;
+        assert.equal(
+          (
+            await submit(
+              submission(prepared, args.relative_path, 0, [notes[0]]),
+              before.client,
+            )
+          ).completed_chunks,
+          1,
+        );
+        const [first, second] = await state(sourceId);
+        firstNoteId = first.note_id;
+        assert.ok(firstNoteId);
+        assert.equal(
+          second.claimed,
+          false,
+          'preview must not reserve the next chunk',
+        );
+        const pid = before.transport.pid;
+        assert.ok(pid);
+        process.kill(pid, 'SIGKILL');
+      } finally {
+        await before.client.close();
+      }
+      const resumed = await prepare(args);
+      assert.equal(resumed.source_id, sourceId);
+      assert.deepEqual(
+        resumed.chunks.map(({ ordinal }) => ordinal),
+        [1],
+      );
+      assert.equal(
+        (await submit(submission(resumed, args.relative_path, 1, [notes[1]])))
+          .status,
+        'complete',
+      );
+      assert.equal((await state(sourceId))[0].note_id, firstNoteId);
+    });
+    await check('competing-claim', async (args) => {
+      const prepared = await prepare(args);
+      let markStarted!: () => void;
+      let resumeIngest!: () => void;
+      const started = new Promise<void>((resolve) => {
+        markStarted = resolve;
+      });
+      const release = new Promise<void>((resolve) => {
+        resumeIngest = resolve;
+      });
+      const provider = fixtureProvider();
+      const ingest = ingestSource(
+        {
+          sourceKey: args.source_key,
+          relativePath: args.relative_path,
+          importRoot: root,
+        },
+        {
+          pool,
+          embed: fixtureEmbed,
+          createProvider: () => ({
+            ...provider,
+            async generate(request) {
+              markStarted();
+              await release;
+              return provider.generate(request);
+            },
+          }),
+        },
+      );
+      const first = submission(prepared, args.relative_path, 0, [notes[0]]);
+      try {
+        await Promise.race([started, ingest]);
+        assert.equal((await prepare(args)).status, 'busy');
+        assert.equal((await submit(first)).chunk_status, 'retry_prepare');
+        const [claimed] = await state(prepared.source_id);
+        assert.equal(claimed.claimed, true);
+        assert.equal(claimed.note_id, null);
+      } finally {
+        resumeIngest();
+        await ingest;
+      }
+      assert.equal((await submit(first)).chunk_status, 'already_complete');
+      const rows = await state(prepared.source_id);
+      assert.equal(rows.length, 2);
+      assert.ok(
+        rows.every((row) => row.note_id && row.provider === 'synthetic'),
+      );
+    });
+    await check('agent-holds-claim', async (args) => {
+      const prepared = await prepare(args);
+      const first = submission(prepared, args.relative_path, 0, [notes[0]]);
+      const agent = await connectClient(url, root, 'agent-hold');
+      let stopped = false;
+      const pending = submit(first, agent.client).then(
+        () => 'returned',
+        () => 'disconnected',
+      );
+      async function waitForClaim() {
+        const deadline = performance.now() + 8000;
+        while (!stopped && performance.now() < deadline) {
+          if ((await state(prepared.source_id))[0].claimed) return 'claimed';
+          await delay(40);
+        }
+        return 'no claim';
+      }
+      const claim = waitForClaim();
+      try {
+        assert.equal(await Promise.race([pending, claim]), 'claimed');
+        const result = await ingestSource(
+          {
+            sourceKey: args.source_key,
+            relativePath: args.relative_path,
+            importRoot: root,
+          },
+          {
+            pool,
+            embed: fixtureEmbed,
+            createProvider: () => {
+              throw new Error('CLI attempted a claimed chunk.');
+            },
+          },
+        );
+        assert.equal(result.status, 'processing');
+        assert.equal(result.completedChunks, 0);
+        const pid = agent.transport.pid;
+        assert.ok(pid);
+        process.kill(pid, 'SIGKILL');
+        assert.equal(await pending, 'disconnected');
+      } finally {
+        stopped = true;
+        await agent.client.close();
+        await claim;
+      }
+      await owner.query(
+        "UPDATE engram.chunks SET claim_expires_at=clock_timestamp()-interval '1 second' WHERE id=$1",
+        [first.chunk_id],
+      );
+      assert.equal((await submit(first)).chunk_status, 'completed');
+    });
+    await check('publication', async (args) => {
+      const beforeRevision = await revision();
+      const prepared = await prepare(args);
+      assert.match(prepared.distillation_rules, /one idea per note/i);
+      assert.ok(prepared.chunks[0].text.includes(digestPassages[0]));
+      const first = submission(prepared, args.relative_path, 0, [notes[0]]);
+      const final = submission(prepared, args.relative_path, 1, [notes[1]]);
+      assert.equal((await submit(final)).chunk_status, 'retry_prepare');
+      assert.equal((await submit(first)).status, 'processing');
+      const [checkpoint] = await state(prepared.source_id);
+      assert.ok(checkpoint.note_id);
+      assert.equal(checkpoint.brain_id, null);
+      assert.equal(await revision(), beforeRevision);
+      const searchArgs = { query: digestPassages[0], k: 20 };
+      const partial = schemas.search_memory.output.parse(
+        await call(client.client, 'search_memory', searchArgs),
+      );
+      assert.ok(!partial.notes.some((note) => note.id === checkpoint.note_id));
+      assert.equal((await submit(final)).status, 'complete');
+      const publishedRevision = await revision();
+      assert.equal(BigInt(publishedRevision), BigInt(beforeRevision) + 1n);
+      assert.equal((await submit(final)).chunk_status, 'already_complete');
+      assert.equal(await revision(), publishedRevision);
+      const published = await state(prepared.source_id);
+      assert.equal(published.length, 2);
+      assert.ok(
+        published.every(
+          (row) =>
+            row.brain_id &&
+            row.provider === 'connected-agent' &&
+            row.model === 'unknown',
+        ),
+      );
+      const result = schemas.search_memory.output.parse(
+        await call(client.client, 'search_memory', searchArgs),
+      );
+      const original = result.notes.find(
+        (note) => note.id === checkpoint.note_id,
+      );
+      assert.ok(original);
+      const [ref] = original.source_references;
+      assert.equal(ref.source_id, prepared.source_id);
+      assert.equal(
+        ref.locator.start_byte,
+        Buffer.byteLength('# Passage é 0\n'),
+      );
+      assert.equal(
+        ref.locator.end_byte - ref.locator.start_byte,
+        Buffer.byteLength(digestPassages[0]),
+      );
+    });
+    await check(
+      'publication-recovery',
+      async (args) => {
+        const prepared = await prepare(args);
+        const last = submission(prepared, args.relative_path, 0, []);
+        const writer = await connectClient(url, root, 'agent-only');
+        try {
+          await owner.query('BEGIN');
+          // Hold publication at the source row after the final chunk commits.
+          await owner.query(
+            'SELECT id FROM engram.sources WHERE id=$1 FOR UPDATE',
+            [prepared.source_id],
+          );
+          const pending = submit(last, writer.client).then(
+            () => 'returned',
+            () => 'disconnected',
+          );
+          const deadline = performance.now() + 8000;
+          while (performance.now() < deadline) {
+            if (
+              (await state(prepared.source_id, pool))[0].processing_state ===
+              'complete'
+            )
+              break;
+            await delay(40);
+          }
+          assert.equal(
+            (await state(prepared.source_id, pool))[0].processing_state,
+            'complete',
+          );
+          const pid = writer.transport.pid;
+          assert.ok(pid);
+          process.kill(pid, 'SIGKILL');
+          assert.equal(await pending, 'disconnected');
+        } finally {
+          await writer.client.close();
+          await owner.query('ROLLBACK');
+        }
+        const result = await submit(last);
+        assert.equal(result.chunk_status, 'already_complete');
+        assert.equal(result.status, 'complete');
+      },
+      'The meeting began.\n',
+    );
+    await check(
+      'empty-notes',
+      async (args) => {
+        const prepared = await prepare(args);
+        const result = await submit(
+          submission(prepared, args.relative_path, 0, []),
+        );
+        assert.equal(result.chunk_status, 'completed');
+        assert.equal(result.status, 'complete');
+        assert.equal(result.completed_chunks, 1);
+        assert.equal(result.note_count, 0);
+        const [row] = await state(prepared.source_id);
+        assert.equal(row.processing_state, 'complete');
+        assert.equal(row.note_id, null);
+      },
+      'Welcome, everyone.\n',
+    );
+    await check('file-binding', async (args) => {
+      const prepared = await prepare(args);
+      const first = submission(prepared, args.relative_path, 0, [notes[0]]);
+      for (const relative_path of [
+        join(root, args.relative_path),
+        '../synthetic-outside.md',
+      ]) {
+        await assertToolError(
+          client.client,
+          'prepare_source',
+          { ...args, relative_path },
+          'invalid_input',
+        );
+        const error = await assertToolError(
+          client.client,
+          'submit_notes',
+          { ...first, relative_path },
+          'invalid_input',
+        );
+        assert.ok(!JSON.stringify(error).includes(relative_path));
+      }
+      await assertToolError(
+        client.client,
+        'submit_notes',
+        { ...first, source_id: randomUUID() },
+        'unknown_id',
+      );
+      await writeFile(
+        join(root, args.relative_path),
+        'Synthetic replacement.\n',
+      );
+      await assertToolError(
+        client.client,
+        'submit_notes',
+        first,
+        'source_changed',
+      );
+      const [row] = await state(prepared.source_id);
+      assert.equal(row.processing_state, 'pending');
+      assert.equal(row.claimed, false);
+      assert.equal(row.note_id, null);
+    });
+    if (failures.length)
+      throw new AggregateError(failures, 'Agent file import checks failed.');
+  } finally {
+    await client.client.close();
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
 async function assertToolError(
   client: Client,
   name: keyof typeof schemas,
@@ -116,7 +539,11 @@ async function assertToolError(
   assert.equal(response.isError, true);
   assert.ok(Array.isArray(response.content));
   const [{ text }] = response.content as { text: string }[];
-  const error = JSON.parse(text) as { code: string; retryable?: boolean };
+  const error = JSON.parse(text) as {
+    code: string;
+    retryable?: boolean;
+    issues?: unknown;
+  };
   assert.ok(error.code === code, `${name} should return ${code}`);
   return error;
 }
@@ -455,7 +882,9 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       'get_brain',
       'ingest_source',
       'list_brains',
+      'prepare_source',
       'search_memory',
+      'submit_notes',
     ];
     for (const client of [a, b])
       assert.deepEqual(
@@ -762,6 +1191,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       );
     }
     await verifyInterruptedImport(owner, url, root);
+    await verifyAgentFileImport(pool, owner, url);
   } finally {
     try {
       await Promise.all(connections.map(({ client }) => client.close()));

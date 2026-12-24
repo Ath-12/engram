@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `prepare_source` and `submit_notes` let a connected MCP agent distil a file with its own model. Engram checks quotes, resumes checkpointed chunks, and embeds notes locally. [Agent-authored file imports](packages/mcp/README.md#agent-authored-file-imports)
+
 ## v0.1.0
 
 Initial source release. The feature list follows the merged pull requests through [PR #40](https://github.com/Ath-12/engram/pull/40).
@@ -14,7 +18,7 @@ Initial source release. The feature list follows the merged pull requests throug
 ### Search and agent integration
 
 - Brain-scoped search, automatic routing, citations and token proof against the whole searchable library and searched brain. Query text is excluded from retrieval history. [#18](https://github.com/Ath-12/engram/pull/18), [#19](https://github.com/Ath-12/engram/pull/19)
-- Five stdio MCP tools for search, brain browsing, direct note creation and file ingestion. [#20](https://github.com/Ath-12/engram/pull/20)
+- Stdio MCP tools for search, brain browsing, direct note creation and file ingestion. [#20](https://github.com/Ath-12/engram/pull/20)
 - Hybrid retrieval candidate selection retains notes that could enter the requested top results after reranking. [#40](https://github.com/Ath-12/engram/pull/40)
 
 ### Dream maintenance

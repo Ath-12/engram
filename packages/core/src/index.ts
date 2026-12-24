@@ -51,6 +51,12 @@ export {
 } from './memory.ts';
 export { createLocalEmbedder, validateModelCachePath } from './embed.node.ts';
 export { ImportFileVerificationError } from './open-file-path.ts';
+export {
+  AgentImportError,
+  agentImportLimits,
+  prepareAgentSource,
+  submitAgentNotes,
+} from './ingest.ts';
 
 export {
   createImportProvider,

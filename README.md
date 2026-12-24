@@ -87,7 +87,7 @@ Growing context can make it harder for agents to find the information that matte
 
 ## MCP tools
 
-Engram exposes five MCP tools.
+Engram exposes seven MCP tools.
 
 | Tool            | Purpose                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
@@ -96,6 +96,8 @@ Engram exposes five MCP tools.
 | `get_brain`     | Inspect a brain and its notes.                                              |
 | `add_memory`    | Save a source-linked note directly.                                         |
 | `ingest_source` | Import a local document or transcript from the configured import directory. |
+| `prepare_source` | Give the connected agent the next chunks and the distillation rules. |
+| `submit_notes` | Validate, embed, and save the connected agent’s notes for a chunk. |
 
 [MCP tool contract](docs/adr/0003-mcp-contract.md)
 
@@ -202,7 +204,7 @@ Open the loopback address reported by the server. Visit `/search` and enter the 
 
 ### 6. Connect your agents over MCP
 
-Runtime requires `DATABASE_URL`, `MODEL_CACHE_DIR` and `ENGRAM_IMPORT_ROOT`, with the provider settings needed for new imports. The server reads the root `.env.local`. Use the pinned Node executable on the client's PATH.
+Runtime requires `DATABASE_URL`, `MODEL_CACHE_DIR` and `ENGRAM_IMPORT_ROOT`. Configure an LLM provider for `ingest_source`. For imports distilled by the connected agent, use `prepare_source` and `submit_notes`. The server reads the root `.env.local`. Use the pinned Node executable on the client's PATH. [Agent-authored file imports](packages/mcp/README.md#agent-authored-file-imports)
 
 **Codex** — add this entry to your `config.toml`, replacing the example `cwd` with the absolute repository path.
 
@@ -285,7 +287,7 @@ The frozen golden set has 27 answerable queries and three expected-empty queries
 
 **What leaves my machine?**
 
-Embeddings are generated locally. If you configure hosted services, the LLM provider receives source chunks during distillation and excerpts or claims during dream maintenance. Those chunks can collectively contain the entire source. Dream claim checks can include source labels such as filenames, unless neutral labels are enabled. Hosted Postgres stores notes, vectors, citations and other library metadata, and receives task embeddings for retrieval. Original files stay in your own storage. A hosted agent or its model provider may send or store the returned MCP memory content off-machine. See the [privacy model](docs/PROBLEM.md#where-the-data-goes).
+Embeddings are generated locally. A configured LLM provider receives source chunks during provider distillation and excerpts or claims during dream maintenance. For an agent-authored import, `prepare_source` returns raw chunk text to the connected MCP agent. Across calls, the chunks can contain the entire source. Dream claim checks can include source labels such as filenames, unless neutral labels are enabled. Hosted Postgres stores notes, vectors, citations and other library metadata, and receives task embeddings for retrieval. Original files stay in your own storage. A hosted agent or its model provider may send or store the returned MCP content off-machine. See the [privacy model](docs/PROBLEM.md#where-the-data-goes).
 
 **Which LLM providers can I use?**
 

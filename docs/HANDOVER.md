@@ -6,7 +6,7 @@
 
 ## Completed
 
-- Core storage, ingest, embeddings, retrieval, token proof and the five stdio MCP tools are merged. Source retirement/correction, dream snapshots, duplicate lineage and contradiction handling are merged through [PR #30](https://github.com/Ath-12/engram/pull/30).
+- Core storage, ingest, embeddings, retrieval, token proof and the original stdio MCP tools are merged. Source retirement/correction, dream snapshots, duplicate lineage and contradiction handling are merged through [PR #30](https://github.com/Ath-12/engram/pull/30).
 - Named brains and stable coordinates merged in [PR #31](https://github.com/Ath-12/engram/pull/31) and [PR #33](https://github.com/Ath-12/engram/pull/33). The committed schema runs through migration `0018`. Atharva reported applying the migrations to his library and a 215-point published layout. The named-brain screenshot counts 221 raw memberships, distinct from the 215 published searchable notes.
 - The dashboard, interactive map and synthetic public demo are merged in [PR #34](https://github.com/Ath-12/engram/pull/34) through [PR #37](https://github.com/Ath-12/engram/pull/37). The demo is available at [engram.builtbyatharva.com](https://engram.builtbyatharva.com). Managed-host provisioning retains the documented large-object storage risk in the isolated synthetic demo.
 - The scheduled synthetic dream merged in [PR #38](https://github.com/Ath-12/engram/pull/38). Both [manual run #1](https://github.com/Ath-12/engram/actions/runs/50137848914) and [scheduled run #2](https://github.com/Ath-12/engram/actions/runs/50187425653) succeeded.

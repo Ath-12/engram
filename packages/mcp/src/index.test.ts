@@ -6,6 +6,7 @@ import { getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
+  agentImportLimits,
   IngestError,
   LlmProviderError,
   ManualRequestConflictError,
@@ -83,6 +84,21 @@ const responses = {
     note_count: 1,
     reused: false,
   } as const,
+  prepare_source: {
+    source_id: reference.source_id,
+    status: 'ready',
+    completed_chunks: 0,
+    note_count: 0,
+    distillation_rules: 'Write one idea per note.',
+    chunks: [{ chunk_id: reference.chunk_id, ordinal: 0, text: 'Advice.' }],
+  } as const,
+  submit_notes: {
+    source_id: reference.source_id,
+    status: 'complete',
+    completed_chunks: 1,
+    note_count: 0,
+    chunk_status: 'completed',
+  } as const,
 };
 const goodInputs = {
   search_memory: { query: 'Advice' },
@@ -94,6 +110,13 @@ const goodInputs = {
     source_label: 'Synthetic',
   },
   ingest_source: { source_key: 'fixture', relative_path: 'advice.txt' },
+  prepare_source: { source_key: 'fixture', relative_path: 'advice.txt' },
+  submit_notes: {
+    source_id: reference.source_id,
+    chunk_id: reference.chunk_id,
+    relative_path: 'advice.txt',
+    notes: [],
+  },
 };
 const invalidInputs = {
   search_memory: { query: '   ', k: 21 },
@@ -101,6 +124,11 @@ const invalidInputs = {
   get_brain: { brain_id: 'not-an-id' },
   add_memory: { request_id: 'fixture', text: 'Advice.' },
   ingest_source: { source_key: 'fixture', relative_path: 7 },
+  prepare_source: { source_key: 'fixture', relative_path: '' },
+  submit_notes: {
+    ...goodInputs.submit_notes,
+    notes: [{ text: 'Missing quote.' }],
+  },
 };
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -114,6 +142,11 @@ async function connect(overrides: Partial<Actions> = {}) {
     get_brain: vi.fn(async () => responses.get_brain),
     add_memory: vi.fn(async () => responses.add_memory),
     ingest_source: vi.fn(async () => responses.ingest_source),
+    prepare_source: vi.fn(async () => ({
+      ...responses.prepare_source,
+      chunks: [...responses.prepare_source.chunks],
+    })),
+    submit_notes: vi.fn(async () => responses.submit_notes),
   };
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const server = createEngramServer({ ...actions, ...overrides });
@@ -127,7 +160,7 @@ async function connect(overrides: Partial<Actions> = {}) {
   return { client, actions };
 }
 
-test('discovers five tools with schemas and preserves every core result field', async () => {
+test('discovers seven tools with schemas and preserves every core result field', async () => {
   const { client } = await connect();
   const { tools } = await client.listTools();
   expect(tools.map(({ name }) => name).sort()).toEqual(
@@ -143,6 +176,48 @@ test('discovers five tools with schemas and preserves every core result field', 
       { type: 'text', text: JSON.stringify(responses[key]) },
     ]);
   }
+});
+
+test('accepts submission limits at the boundary and returns safe errors above them', async () => {
+  const { client, actions } = await connect();
+  const note = {
+    text: 'x'.repeat(agentImportLimits.text),
+    supportingQuote: 'x'.repeat(agentImportLimits.supportingQuote),
+  };
+  const send = (notes: Array<typeof note>) =>
+    client.callTool({
+      name: 'submit_notes',
+      arguments: { ...goodInputs.submit_notes, notes },
+    });
+  expect(
+    (await send(Array.from({ length: agentImportLimits.notes }, () => note)))
+      .isError,
+  ).toBeUndefined();
+  for (const [notes, field, index] of [
+    [
+      Array.from({ length: agentImportLimits.notes + 1 }, () => note),
+      'notes',
+      undefined,
+    ],
+    [[{ ...note, text: note.text + 'PRIVATE' }], 'text', 0],
+    [
+      [{ ...note, supportingQuote: note.supportingQuote + 'PRIVATE' }],
+      'supportingQuote',
+      0,
+    ],
+  ] as const) {
+    const result = await send([...notes]);
+    expect(result.isError).toBe(true);
+    const json = (result.content as { text: string }[])[0].text;
+    expect(JSON.parse(json)).toMatchObject({
+      code: 'invalid_input',
+      field,
+      limit: agentImportLimits[field],
+      ...(index !== undefined && { index }),
+    });
+    expect(json).not.toContain('PRIVATE');
+  }
+  expect(actions.submit_notes).toHaveBeenCalledTimes(1);
 });
 
 test('rejects invalid arguments for every tool before calling core and hides unexpected keys', async () => {
