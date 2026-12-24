@@ -1274,3 +1274,20 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [Implementation commit](https://github.com/Ath-12/engram/commit/97e2cb8984f7c6a13554257fa2842aef89e59646) · [Draft PR #48](https://github.com/Ath-12/engram/pull/48).
 - My judgement: I opened the live demo on my phone after sharing it and saw that the sample questions covered the brain map. I asked for the samples to start collapsed so visitors see the galaxy first.
 - Screenshot: [Before, 390×740](screenshots/2026-12-23_build_mobile-demo-before-390x740.png) · [After, 390×740](screenshots/2026-12-23_build_mobile-demo-after-390x740.png).
+
+## 2026-12-24 — Agent-authored file imports
+
+- Date: 2026-12-24
+- Stage: Build
+- Title: Let a connected agent distil source files
+- Model / effort: gpt-6.2-sol / high
+- Why: Let the connected agent handle distillation so a provider quota does not pace a file import.
+- Codex features used: Plan Mode, focused failing-first checks, synthetic stdio clients, disposable PostgreSQL, and Git and GitHub.
+- What was asked: Add MCP tools to prepare file chunks and submit agent-written notes, reuse existing ingest safeguards, cap submissions, and add an Engram memory skill. Test with synthetic data and publish a draft PR.
+- What was produced: `prepare_source` batches chunks and shares the distillation rules. `submit_notes` checks quotes against the original chunk, embeds accepted notes locally, and checkpoints under the same claim used by the CLI. Publication requires all chunks, including those with an empty note list. Engram records `connected-agent` with model `unknown`. The skill covers retrieval, citation, file digestion, and saving decisions on request.
+- Failing-first evidence: In the focused stdio fixture, the wrong quote returned a success response, the first resume checkpoint count stayed at zero, the CLI race test observed a response before an agent claim, the publication test found no checkpointed note, and an empty submission failed to complete its chunk. All five passed after implementation.
+- Verification: `pnpm lint`, `pnpm test`, and `pnpm test:storage` passed. The storage fixture confirmed both directions of CLI contention, publication recovery after the last checkpoint, citation offsets, redacted errors, and seven-tool discovery with a fixture that fails if the agent tools create a provider. Its synthetic search evaluation returned 100% cited-phrase recall@5 for two covered answerable queries and passed the empty case. The protected evaluation file’s SHA-256 matched the baseline and the three private screenshots stayed untracked.
+- Windows cache-path follow-up: `MODEL_CACHE_DIR` now accepts both `E:/model-cache` and `E:\model-cache`. The forward-slash cases failed before the fix and passed afterward. The test uses Windows path semantics on every host and checks that other drives and paths without an explicit E: root are rejected.
+- Commits / PR: [PR #49](https://github.com/Ath-12/engram/pull/49)
+- My judgement: Groq's free daily limit made importing my files take days, so I asked for a way to let my connected AI write the notes itself. I approved this plan because Engram still checks every quote and stays in control of what gets saved. I then tested it on one of my own files. Codex finished the 17 remaining chunks and added 43 notes, and a search returned one of them with its source.
+- Screenshot: [Agent-authored file import and cited search](screenshots/2026-12-24_test_agent-file-import.png)

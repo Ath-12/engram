@@ -16,6 +16,7 @@ export interface CorrectionIntent {
 
 export class EmptyCorrectionError extends Error {}
 export class CorrectionEmbeddingMismatchError extends Error {}
+export class ChunkClaimLostError extends Error {}
 
 export function createIngestPool(
   env: Record<string, string | undefined> = process.env,
@@ -158,15 +159,65 @@ async function requireActivePredecessor(
     throw new SourceLifecycleError('The predecessor is already retired.');
 }
 
-export async function claimNextChunk(pool: Pool, sourceId: string) {
+export interface StoredChunk {
+  id: string;
+  ordinal: number;
+  fingerprint: string;
+  startByte: string;
+  endByte: string;
+}
+
+export async function previewChunks(pool: Pool, sourceId: string) {
+  const { rows } = await pool.query<StoredChunk & { busy: boolean }>(
+    `SELECT id, ordinal, encode(fingerprint_sha256,'hex') AS fingerprint,
+      start_byte::text AS "startByte", end_byte::text AS "endByte",
+      COALESCE(claim_expires_at>clock_timestamp(),false) AS busy
+    FROM engram.chunks WHERE source_id=$1 AND processing_state <> 'complete'
+    ORDER BY ordinal LIMIT 3`,
+    [sourceId],
+  );
+  return rows;
+}
+
+export async function findAgentImportChunk(
+  pool: Pool,
+  sourceId: string,
+  chunkId: string,
+) {
+  const { rows } = await pool.query<
+    StoredChunk & {
+      sourceKey: string;
+      sourceFingerprint: string;
+      label: string;
+      complete: boolean;
+    }
+  >(
+    `SELECT c.id, c.ordinal, encode(c.fingerprint_sha256,'hex') AS fingerprint,
+      c.start_byte::text AS "startByte", c.end_byte::text AS "endByte",
+      s.source_key AS "sourceKey", encode(s.content_sha256,'hex') AS "sourceFingerprint",
+      s.display_label AS label, c.processing_state='complete' AS complete
+    FROM engram.sources s JOIN engram.chunks c ON c.source_id=s.id
+    WHERE s.id=$1 AND c.id=$2 AND s.correction_reason IS NULL
+      AND s.source_key NOT LIKE 'manual:%'`,
+    [sourceId, chunkId],
+  );
+  return rows[0];
+}
+
+export async function claimNextChunk(
+  pool: Pool,
+  sourceId: string,
+  expectedChunkId?: string,
+) {
   // Every caller targets the same earliest unfinished chunk, even when it is busy.
   const result = await pool.query<ChunkClaim>(
     `UPDATE engram.chunks
     SET claim_token=gen_random_uuid(), claim_expires_at=clock_timestamp()+interval '5 minutes', processing_state='processing'
     WHERE id=(SELECT id FROM engram.chunks WHERE source_id=$1 AND processing_state <> 'complete' ORDER BY ordinal LIMIT 1)
+    AND ($2::uuid IS NULL OR id=$2)
     AND processing_state <> 'complete' AND (claim_token IS NULL OR claim_expires_at <= clock_timestamp())
     RETURNING id,ordinal, claim_token AS token, encode(fingerprint_sha256,'hex') AS fingerprint`,
-    [sourceId],
+    [sourceId, expectedChunkId],
   );
   return result.rows[0];
 }
@@ -268,7 +319,7 @@ export async function checkpointChunk(
         retry ? null : output.model,
       ],
     );
-    if (!fenced.rowCount) throw new Error('Chunk claim expired.');
+    if (!fenced.rowCount) throw new ChunkClaimLostError('Chunk claim expired.');
     for (const note of output.notes)
       await storeNoteWithEmbedding(db, sourceId, claim.id, note, 'distilled');
     for (const flag of output.flags)

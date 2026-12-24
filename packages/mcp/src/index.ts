@@ -15,6 +15,8 @@ import {
 import { z } from 'zod';
 import {
   addMemory,
+  AgentImportError,
+  agentImportLimits,
   BrainInputError,
   createImportProvider,
   createIngestPool,
@@ -29,8 +31,10 @@ import {
   LlmProviderError,
   ManualNoteInputError,
   ManualRequestConflictError,
+  prepareAgentSource,
   searchMemory,
   SourceInputError,
+  submitAgentNotes,
   UnknownBrainError,
   validateModelCachePath,
   type Embedder,
@@ -58,6 +62,10 @@ function toolError(
 }
 
 function classifyToolError(error: unknown, name: string): CallToolResult {
+  if (error instanceof AgentImportError)
+    return toolError(error.code, error.message, {
+      ...(error.issues.length > 0 && { issues: error.issues }),
+    });
   if (error instanceof UnknownBrainError)
     return toolError('unknown_id', 'Unknown brain ID.');
   if (error instanceof EmbeddingLengthError)
@@ -127,12 +135,32 @@ function defineTool<I extends z.ZodObject, O extends z.ZodObject>(
     tool,
     async call(raw: unknown): Promise<CallToolResult> {
       const args = input.safeParse(raw);
-      if (!args.success)
+      if (!args.success) {
+        if (name === 'submit_notes') {
+          const limitIssue = args.error.issues.find(
+            (issue) => issue.code === 'too_big' && issue.path[0] === 'notes',
+          );
+          if (limitIssue) {
+            const [, index, field] = limitIssue.path;
+            if (field === 'text' || field === 'supportingQuote')
+              return toolError(
+                'invalid_input',
+                `${field} must fit within ${agentImportLimits[field]} UTF-16 code units.`,
+                { index, field, limit: agentImportLimits[field] },
+              );
+            return toolError(
+              'invalid_input',
+              `Submit at most ${agentImportLimits.notes} notes per chunk.`,
+              { field: 'notes', limit: agentImportLimits.notes },
+            );
+          }
+        }
         return toolError(
           'invalid_input',
           'Arguments do not match the tool schema.',
           name === 'ingest_source' ? { retryable: false } : {},
         );
+      }
       try {
         const data = await action(args.data);
         if (!output.safeParse(data).success)
@@ -201,6 +229,24 @@ export function createEngramServer(actions: Actions) {
         'Import a local document or transcript.',
         schemas.ingest_source,
         actions.ingest_source,
+      ),
+    ],
+    [
+      'prepare_source',
+      defineTool(
+        'prepare_source',
+        'Preview source chunks for distillation by the connected agent.',
+        schemas.prepare_source,
+        actions.prepare_source,
+      ),
+    ],
+    [
+      'submit_notes',
+      defineTool(
+        'submit_notes',
+        'Validate and save the connected agent’s notes for one source chunk.',
+        schemas.submit_notes,
+        actions.submit_notes,
       ),
     ],
   ]);
@@ -302,6 +348,22 @@ export async function runStdioServer({
       importMemorySource(
         { sourceKey: source_key, relativePath: relative_path, importRoot },
         { pool, embed, createProvider },
+      ),
+    prepare_source: ({ source_key, relative_path }) =>
+      prepareAgentSource(
+        { sourceKey: source_key, relativePath: relative_path, importRoot },
+        { pool },
+      ),
+    submit_notes: ({ source_id, chunk_id, relative_path, notes }) =>
+      submitAgentNotes(
+        {
+          sourceId: source_id,
+          chunkId: chunk_id,
+          relativePath: relative_path,
+          importRoot,
+          notes,
+        },
+        { pool, embed },
       ),
   });
   server.onerror = () => {

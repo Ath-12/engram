@@ -8,7 +8,7 @@ Try the [live demo](https://engram.builtbyatharva.com) with synthetic demo data,
 
 - Resumable Markdown and plain-text ingestion, evidence-linked distillation and local embeddings.
 - PostgreSQL with pgvector, brain-scoped retrieval and token comparisons against the whole searchable library and searched brain.
-- Five stdio MCP tools for connected agents.
+- Stdio MCP tools for connected agents to search and browse memory, save notes, and import files.
 - Dream maintenance that organizes memories into named brains, merges eligible duplicates with lineage and flags disagreements for human review.
 - Private search dashboard and interactive 3D brain map, plus a scheduled dream workflow for the public synthetic demo.
 - Frozen golden retrieval set and v2 cited phrase scorer with coverage reporting.

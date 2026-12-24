@@ -16,7 +16,7 @@
 | T08 | Core | **Resumable ingest and manual notes.** Connect chunking, distillation, embedding, and storage. Publish completed notes to `Inbox` immediately. Verify duplicate requests, interrupted imports, and ingesting a second file without reprocessing the first. |
 | T09 | Core | **Brain-scoped search.** Embed the query, select an explicit brain or route by centroid, then rerank within that brain. Test cold-email routing, explicit empty results, and each note’s own similarity and route explanation. Report P4 cited phrase recall@5 on every build from this PR onward. |
 | T10 | Core | **Token proof meter and retrieval logs.** Count returned memory content with citations and count each eligible original source once per baseline. Verify that 400 tokens returned saves **98%** against 20,000 and **90%** against 4,000. Cover overlap, unmatched notes in the searched brain, zero denominators, and increases. |
-| T11 | Core | **Five stdio MCP tools.** Expose `search_memory`, `list_brains`, `get_brain`, `add_memory`, and `ingest_source`. Run the two-client acceptance check above through actual MCP connections. |
+| T11 | Core | **Initial stdio MCP tools.** Expose `search_memory`, `list_brains`, `get_brain`, `add_memory`, and `ingest_source`. Run the two-client acceptance check above through actual MCP connections. |
 
 **December 14 cut line.** T01–T11 must pass end to end. Exact vector search and the `Inbox` brain are sufficient for this milestone.
 

@@ -1,5 +1,5 @@
 import { mkdir, realpath } from 'node:fs/promises';
-import { dirname, isAbsolute, parse, resolve } from 'node:path';
+import { dirname, posix, win32 } from 'node:path';
 import {
   EmbeddingLengthError,
   maxEmbeddingWordPieces,
@@ -13,10 +13,14 @@ export const embeddingModel = {
   dimensions: 384,
 } as const;
 
-const onAllowedDrive = (path: string) =>
-  process.platform !== 'win32' || parse(path).root.toUpperCase() === 'E:\\';
+const onAllowedDrive = (path: string, platform = process.platform) =>
+  platform !== 'win32' || /^E:[\\/]/i.test(path);
 
-export function validateModelCachePath(value: string | undefined): string {
+export function validateModelCachePath(
+  value: string | undefined,
+  platform = process.platform,
+): string {
+  const { isAbsolute, resolve } = platform === 'win32' ? win32 : posix;
   const directory = value?.trim();
   if (!directory || !isAbsolute(directory)) {
     throw new Error(
@@ -26,7 +30,10 @@ export function validateModelCachePath(value: string | undefined): string {
 
   const requested = resolve(directory);
   // A drive-rooted Windows path can resolve against the current drive.
-  if (!onAllowedDrive(directory) || !onAllowedDrive(requested)) {
+  if (
+    !onAllowedDrive(directory, platform) ||
+    !onAllowedDrive(requested, platform)
+  ) {
     throw new Error(
       'MODEL_CACHE_DIR must be an absolute path on E: on Windows.',
     );

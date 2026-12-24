@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { agentImportLimits } from '../../core/src/index.ts';
 
 export const id = z
   .string()
@@ -116,6 +117,47 @@ export const schemas = {
       completed_chunks: count,
       note_count: count,
       reused: z.boolean(),
+    }),
+  },
+  prepare_source: {
+    input: z.strictObject({ source_key: nonblank, relative_path: nonblank }),
+    output: z.strictObject({
+      source_id: id,
+      status: z.enum(['ready', 'busy', 'complete']),
+      completed_chunks: count,
+      note_count: count,
+      distillation_rules: nonblank,
+      chunks: z
+        .array(
+          z.strictObject({
+            chunk_id: id,
+            ordinal: count,
+            text: z.string().min(1),
+          }),
+        )
+        .max(3),
+    }),
+  },
+  submit_notes: {
+    input: z.strictObject({
+      source_id: id,
+      chunk_id: id,
+      relative_path: nonblank,
+      notes: z
+        .array(
+          z.strictObject({
+            text: nonblank.max(agentImportLimits.text),
+            supportingQuote: nonblank.max(agentImportLimits.supportingQuote),
+          }),
+        )
+        .max(agentImportLimits.notes),
+    }),
+    output: z.strictObject({
+      source_id: id,
+      status: z.enum(['processing', 'complete']),
+      completed_chunks: count,
+      note_count: count,
+      chunk_status: z.enum(['completed', 'already_complete', 'retry_prepare']),
     }),
   },
 } as const;

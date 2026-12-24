@@ -57,8 +57,19 @@ async function startFixtureServer() {
     throw new Error('External requests are disabled in the MCP fixture.');
   };
   await runStdioServer({
-    embed: fixtureEmbed,
-    createProvider: () => fixtureProvider(true),
+    async embed(text) {
+      if (process.env.ENGRAM_FIXTURE_MODE === 'agent-hold') {
+        await new Promise<void>(() => {
+          setInterval(() => {}, 1000);
+        });
+      }
+      return fixtureEmbed(text);
+    },
+    createProvider: () => {
+      if (process.env.ENGRAM_FIXTURE_MODE?.startsWith('agent-'))
+        throw new Error('Agent tools must not create a provider.');
+      return fixtureProvider(true);
+    },
   });
 }
 

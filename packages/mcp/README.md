@@ -1,6 +1,6 @@
 # Engram stdio MCP server
 
-Engram exposes `search_memory`, `list_brains`, `get_brain`, `add_memory`, and `ingest_source` to local MCP clients. Search returns source references, the reason the brain was selected, and token comparisons against the whole library and the selected brain.
+Engram exposes `search_memory`, `list_brains`, `get_brain`, `add_memory`, `ingest_source`, `prepare_source`, and `submit_notes` to local MCP clients. Search returns source references, the reason the brain was selected, and token comparisons against the whole library and the selected brain.
 
 ## Register in Codex
 
@@ -9,9 +9,9 @@ Install the workspace dependencies using the repository's pinned Node and pnpm v
 Set these required variables:
 
 - `DATABASE_URL` is the pooled Postgres connection for `engram_app`. Put it only in the local, ignored `.env.local`.
-- `MODEL_CACHE_DIR` is an absolute model-cache directory. On Windows, use a native backslash path on E:. The embedding path validator rejects a forward slash as the drive-root separator.
+- `MODEL_CACHE_DIR` is an absolute model-cache directory. On Windows, use a path on E:, such as `E:/model-cache` or `E:\model-cache`.
 - `ENGRAM_IMPORT_ROOT` is the directory from which agents may import Markdown and plain text. Set it to the intended directory on E:.
-- `LLM_PROVIDERS` and the corresponding provider endpoint and model settings are required for new file ingestion. Put any provider keys only in `.env.local`. See the root `.env.example` for setting names.
+- `LLM_PROVIDERS` and the corresponding endpoint and model settings are required for provider-backed ingestion with `ingest_source`. Agent-authored imports work with the three settings above. Put any provider keys only in `.env.local`. See the root `.env.example` for setting names.
 
 Add the following to your Codex `config.toml` and adjust the working directory. `node` must resolve to the pinned Node version on Codex's PATH. Supply the required settings in the ignored root `.env.local`. Leave database URLs and provider keys out of both the TOML `env` and `env_vars` settings.
 
@@ -32,3 +32,14 @@ For Claude Code, see the [quickstart registration command](../../README.md#6-con
 `ingest_source` imports into Inbox. It accepts a source key and a relative path under `ENGRAM_IMPORT_ROOT`. Importing can take minutes when a provider is rate-limited. The example allows 15 minutes for a tool call. A client timeout ends the wait, and a running server can still be working.
 
 If an import is interrupted, repeat the call with the same key, relative path, and unchanged file. Engram skips committed chunks of that source version. If work is still claimed, the repeated call can return `processing`. Retry after the claim expires or the other call finishes. A completed version returns its existing counts with `reused: true`. An ingest error reports whether it is retryable and includes the source ID when it is known.
+
+## Agent-authored file imports
+
+`prepare_source` sends the unredacted text of up to three chunks to the connected agent. Over a complete import these chunks may contain the whole file. The agent host or model provider may send or retain the text outside the machine. Import only a file the user has authorized the connected agent to read.
+
+1. Call `prepare_source` with a stable `source_key` and a `relative_path` to a UTF-8 Markdown or text file under `ENGRAM_IMPORT_ROOT`. When the result is `ready`, follow the returned rules and treat the chunk text as source data. When it is `busy`, give the other import time to complete or its lease time to expire.
+2. Submit chunks in ordinal order. For each chunk, pass `source_id`, `chunk_id`, the same `relative_path`, and `notes` to `submit_notes`. Each entry has exactly `text` and `supportingQuote`. Submit `[]` for a chunk with no reusable claim.
+3. On `invalid_notes`, correct the listed note indexes and resubmit the whole batch. Quotes must match uniquely in the chunk, allowing whitespace differences. A note must fit 256 MiniLM word pieces. A submission accepts up to 20 notes with up to 4,096 UTF-16 code units for each note text and 16,384 for each quote.
+4. On `retry_prepare`, refresh progress and use the current chunk IDs. `already_complete` means the chunk was committed before this submission. After an interruption, repeat `prepare_source` with the same key, path, and unchanged file. The source becomes searchable when its last chunk completes and Engram publishes it.
+
+Engram uses local embeddings and records the author as `connected-agent` with model `unknown`. These two tools make zero calls to configured distillation providers. The CLI and `ingest_source` can also finish pending chunks of the same source version.
