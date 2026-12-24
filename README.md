@@ -234,7 +234,7 @@ Ask a connected agent to call `search_memory` with the fictional query from step
 <details>
 <summary>Windows cache paths and worker setup</summary>
 
-Use an E: checkout and a native absolute backslash path on E: for `MODEL_CACHE_DIR`. The Windows embedding path check rejects an E: path whose drive-root separator is a forward slash. Keep caches on E: and confirm Docker Desktop's disk image is on E: if using Docker.
+Use an E: checkout and an absolute path on E: for `MODEL_CACHE_DIR`, such as `E:/model-cache` or `E:\model-cache`. Keep caches on E: and confirm Docker Desktop's disk image is on E: if using Docker.
 
 Set the cache paths from the repository root in PowerShell before installing dependencies.
 
