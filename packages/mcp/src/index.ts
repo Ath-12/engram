@@ -291,7 +291,7 @@ function readStartupConfig(env: NodeJS.ProcessEnv) {
   } catch {
     throw new StartupError(
       process.platform === 'win32'
-        ? 'Set MODEL_CACHE_DIR to an absolute directory on E:.'
+        ? 'Set MODEL_CACHE_DIR to an directory with an absolute local drive path.'
         : 'Set MODEL_CACHE_DIR to an absolute directory.',
     );
   }

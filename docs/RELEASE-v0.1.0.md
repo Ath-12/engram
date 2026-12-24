@@ -4,11 +4,23 @@ Engram is a shared memory layer for AI agents. Import documents once, retrieve c
 
 Try the [live demo](https://engram.builtbyatharva.com) with synthetic demo data, or follow the [quickstart](https://github.com/Ath-12/engram/blob/v0.1.0/README.md) to run your own library.
 
+## Install the MCP server
+
+Use Node.js 22.17+.
+
+```sh
+npm install -g engram-galaxy@0.1.0
+engram-galaxy setup
+engram-galaxy
+```
+
+Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
+
 ## Highlights
 
 - Resumable Markdown and plain-text ingestion, evidence-linked distillation and local embeddings.
-- PostgreSQL with pgvector, brain-scoped retrieval and token comparisons against the whole searchable library and searched brain.
-- Stdio MCP tools for connected agents to search and browse memory, save notes, and import files.
+- Library-wide search by default with citations and token comparisons. Pass `brain_id` to search one brain.
+- Seven stdio tools: `search_memory`, `list_brains`, `get_brain`, `add_memory`, `ingest_source`, `prepare_source`, `submit_notes`. The last two use the connected agent without a provider key.
 - Dream maintenance that organizes memories into named brains, merges eligible duplicates with lineage and flags disagreements for human review.
 - Private search dashboard and interactive 3D brain map, plus a scheduled dream workflow for the public synthetic demo.
 - Frozen golden retrieval set and v2 cited phrase scorer with coverage reporting.
@@ -28,7 +40,7 @@ Exact cited phrase recall@5 is still 0.00%. Both runs passed 0/3 empty queries b
 
 ## Requirements and limitations
 
-Use Node.js `22.17.0`, pnpm `12.26.0`, CPython `3.13.6`, PostgreSQL with pgvector, and a configured LLM provider. Engram currently targets one user's memory library. Importing and adding memories are explicit actions, retrieval can miss relevant claims, and hosted LLM configurations send content to the selected provider.
+File imports require Windows or Linux. For the dream cycle, dashboard and 3D map, use the full repository with Node.js `22.17.0`, pnpm `12.26.0`, CPython `3.13.6`, PostgreSQL with pgvector, and an LLM provider for server-authored imports and dream maintenance. Engram currently targets one user's memory library. Importing and adding memories are explicit actions, retrieval can miss relevant claims, and hosted LLM configurations send content to the selected provider.
 
 See the [changelog](https://github.com/Ath-12/engram/blob/v0.1.0/CHANGELOG.md) for changes and merged PR references and the [privacy model](https://github.com/Ath-12/engram/blob/v0.1.0/docs/PROBLEM.md#where-the-data-goes) for data handling details.
 

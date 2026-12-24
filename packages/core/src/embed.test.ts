@@ -116,7 +116,7 @@ test.each([
   '   ',
   'relative/cache',
   ...(process.platform === 'win32'
-    ? ['C:\\model-cache', '\\model-cache', 'E:model-cache']
+    ? ['C:model-cache', '\\model-cache', 'E:model-cache']
     : []),
 ])(
   'rejects an invalid MODEL_CACHE_DIR value (%s) before loading anything',

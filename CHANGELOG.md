@@ -1,12 +1,8 @@
 # Changelog
 
-## Unreleased
-
-- `prepare_source` and `submit_notes` let a connected MCP agent distil a file with its own model. Engram checks quotes, resumes checkpointed chunks, and embeds notes locally. [Agent-authored file imports](packages/mcp/README.md#agent-authored-file-imports)
-
 ## v0.1.0
 
-Initial source release. The feature list follows the merged pull requests through [PR #40](https://github.com/Ath-12/engram/pull/40).
+Initial release of the npm server and full repository.
 
 ### Ingest and storage
 
@@ -17,18 +13,25 @@ Initial source release. The feature list follows the merged pull requests throug
 
 ### Search and agent integration
 
-- Brain-scoped search, automatic routing, citations and token proof against the whole searchable library and searched brain. Query text is excluded from retrieval history. [#18](https://github.com/Ath-12/engram/pull/18), [#19](https://github.com/Ath-12/engram/pull/19)
+- `prepare_source` and `submit_notes` let a connected MCP agent distil a file with its own model. Engram checks quotes, resumes checkpointed chunks, and embeds notes locally. [Agent-authored file imports](packages/mcp/README.md#agent-authored-file-imports) [#49](https://github.com/Ath-12/engram/pull/49)
+- Library-wide search ranks notes across brains and reports each hit’s brain and citations. Supply `brain_id` for a scoped search. [#50](https://github.com/Ath-12/engram/pull/50)
+- `engram-galaxy@0.1.0` packages the seven stdio tools, database setup and existing migrations. The model cache accepts any absolute local drive path. [#51](https://github.com/Ath-12/engram/pull/51)
+- Citations and token comparisons against the whole searchable library and contributing brains. Query text is excluded from retrieval history. [#18](https://github.com/Ath-12/engram/pull/18), [#19](https://github.com/Ath-12/engram/pull/19)
 - Stdio MCP tools for search, brain browsing, direct note creation and file ingestion. [#20](https://github.com/Ath-12/engram/pull/20)
 - Hybrid retrieval candidate selection retains notes that could enter the requested top results after reranking. [#40](https://github.com/Ath-12/engram/pull/40)
 
 ### Dream maintenance
 
+- Keep completed work when a provider fails and validate generated brain names. [#45](https://github.com/Ath-12/engram/pull/45)
 - Atomic dream snapshots, duplicate merging with lineage, and contradiction flags for human review. [#23](https://github.com/Ath-12/engram/pull/23), [#24](https://github.com/Ath-12/engram/pull/24), [#25](https://github.com/Ath-12/engram/pull/25)
 - Grounded merge checks, embedding-revision validation and privacy safeguards for source labels. [#27](https://github.com/Ath-12/engram/pull/27), [#30](https://github.com/Ath-12/engram/pull/30)
 - Named brains, centroids and 3D note layouts. [#31](https://github.com/Ath-12/engram/pull/31), [#33](https://github.com/Ath-12/engram/pull/33)
 
 ### Dashboard and synthetic demo
 
+- Demo request accounting, dense map rendering, command handling and per-run import counts. [#47](https://github.com/Ath-12/engram/pull/47)
+
+- Mobile demo layout and map framing. [#48](https://github.com/Ath-12/engram/pull/48)
 - Local search dashboard with citations and token proof, and an interactive 3D brain map with note inspection. [#34](https://github.com/Ath-12/engram/pull/34), [#35](https://github.com/Ath-12/engram/pull/35)
 - Synthetic public demo with guarded seeding, a restricted reader role and preset searches. Managed-host provisioning supports the isolated demo. [#36](https://github.com/Ath-12/engram/pull/36), [#37](https://github.com/Ath-12/engram/pull/37)
 - Scheduled synthetic-demo dream workflow. [#38](https://github.com/Ath-12/engram/pull/38)
@@ -36,6 +39,7 @@ Initial source release. The feature list follows the merged pull requests throug
 
 ### Evaluation and developer workflow
 
+- Source hit@5 evaluation and a before/after comparison for library-wide retrieval. [#46](https://github.com/Ath-12/engram/pull/46), [#50](https://github.com/Ath-12/engram/pull/50)
 - Pinned workspace and worker setup, automated checks and disposable PostgreSQL integration tests. [#7](https://github.com/Ath-12/engram/pull/7), [#8](https://github.com/Ath-12/engram/pull/8)
 - Frozen golden retrieval set, v2 cited phrase scorer and explicit evaluation coverage reporting. [#6](https://github.com/Ath-12/engram/pull/6), [#29](https://github.com/Ath-12/engram/pull/29)
 - Database and synthetic quickstart documentation. [#28](https://github.com/Ath-12/engram/pull/28)

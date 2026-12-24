@@ -1310,3 +1310,16 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Real library (Test): With 14/16 frozen files, the right source reached the top 5 on 10/22 covered questions (45.45%) at `3dad6c3` and 14/22 (63.64%) at `f4030c7`. Across all answerable questions that was 10/27 (37.04%) and 14/27 (51.85%). Exact cited phrase recall stayed at 0.00% and empty-query passes stayed at 0/3. Two files changed after the freeze and were excluded. See [results](../eval/RESULTS.md) and [PR #50](https://github.com/Ath-12/engram/pull/50).
 - My judgement: I saw my real score drop after the first dream, so I approved searching every brain instead of guessing one. I then measured my own library before and after. The right file reached the top 5 for 14 of 22 covered questions, up from 10. Exact sentence matching is still 0%, and questions with no answer still return notes, so there is more to fix.
 - Screenshot: [Before dream (12/16 files)](screenshots/2026-12-23_test_real-library-eval-before-dream.png), [Dream cycle](screenshots/2026-12-23_test_real-library-dream.png), [After dream (12/16 files)](screenshots/2026-12-23_test_real-library-eval-after-dream.png), [Library-wide evaluation (14/16 files)](screenshots/2026-12-24_test_library-wide-search-eval.png)
+
+## 2026-12-24 — Prepare Engram Galaxy 0.1.0
+
+- Stage: Build
+- Model / effort: Codex / exact model and effort unavailable
+- Why: Install all seven MCP tools without cloning the repository.
+- Codex features used: Plan Mode, official documentation, terminal, disposable Docker fixture, npm pack, Git and GitHub.
+- What was asked: Prepare npm and Registry metadata, recoverable setup and release documentation.
+- What was produced: Compiled CLI with password rotation, verified remote TLS, private config, portable local model paths and a Linux CI package check. Publication stays with the owner.
+- Verification: Windows lint passed. The full unit command stopped on a stale invalid path. It created an empty C:\model-cache directory, verified empty and removed. The corrected file passed 16 cases. The other suites passed separately. The 46,470-byte tarball installed outside the workspace on E:. Disposable PostgreSQL setup, cancellation, failed config save, recovery, seven tools, note creation and retrieval after restart passed. Hosted Linux results are tracked in the PR. No live Neon run.
+- Commits / PR: [PR #51](https://github.com/Ath-12/engram/pull/51)
+- My judgement:
+- Screenshot:

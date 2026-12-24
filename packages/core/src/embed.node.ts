@@ -13,8 +13,7 @@ export const embeddingModel = {
   dimensions: 384,
 } as const;
 
-const onAllowedDrive = (path: string, platform = process.platform) =>
-  platform !== 'win32' || /^E:[\\/]/i.test(path);
+const localDrive = /^[a-z]:[\\/]/i;
 
 export function validateModelCachePath(
   value: string | undefined,
@@ -28,17 +27,9 @@ export function validateModelCachePath(
     );
   }
 
-  const requested = resolve(directory);
-  // A drive-rooted Windows path can resolve against the current drive.
-  if (
-    !onAllowedDrive(directory, platform) ||
-    !onAllowedDrive(requested, platform)
-  ) {
-    throw new Error(
-      'MODEL_CACHE_DIR must be an absolute path on E: on Windows.',
-    );
-  }
-  return requested;
+  if (platform === 'win32' && !localDrive.test(directory))
+    throw new Error('MODEL_CACHE_DIR requires an absolute local drive path.');
+  return resolve(directory);
 }
 
 async function resolveModelCacheDir(
@@ -59,11 +50,8 @@ async function resolveModelCacheDir(
     resolved = await realpath(requested);
   }
 
-  if (!onAllowedDrive(resolved)) {
-    throw new Error(
-      'MODEL_CACHE_DIR must resolve to a directory on E: on Windows.',
-    );
-  }
+  if (process.platform === 'win32' && !localDrive.test(resolved))
+    throw new Error('MODEL_CACHE_DIR must resolve locally.');
   return resolved;
 }
 

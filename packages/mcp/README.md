@@ -9,8 +9,8 @@ Install the workspace dependencies using the repository's pinned Node and pnpm v
 Set these required variables:
 
 - `DATABASE_URL` is the pooled Postgres connection for `engram_app`. Put it only in the local, ignored `.env.local`.
-- `MODEL_CACHE_DIR` is an absolute model-cache directory. On Windows, use a path on E:, such as `E:/model-cache` or `E:\model-cache`.
-- `ENGRAM_IMPORT_ROOT` is the directory from which agents may import Markdown and plain text. Set it to the intended directory on E:.
+- `MODEL_CACHE_DIR` is an absolute model-cache directory. On Windows, use any absolute local drive path, such as `E:/model-cache` or `E:\model-cache`.
+- `ENGRAM_IMPORT_ROOT` is the directory from which agents may import Markdown and plain text. Set it to the intended directory.
 - `LLM_PROVIDERS` and the corresponding endpoint and model settings are required for provider-backed ingestion with `ingest_source`. Agent-authored imports work with the three settings above. Put any provider keys only in `.env.local`. See the root `.env.example` for setting names.
 
 Add the following to your Codex `config.toml` and adjust the working directory. `node` must resolve to the pinned Node version on Codex's PATH. Supply the required settings in the ignored root `.env.local`. Leave database URLs and provider keys out of both the TOML `env` and `env_vars` settings.

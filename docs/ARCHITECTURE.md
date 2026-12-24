@@ -44,7 +44,7 @@ The versioned distillation prompt gives the model one delimited chunk as source 
 
 Embed note text and task queries in Node with a pinned quantized ONNX `all-MiniLM-L6-v2` model via Transformers.js. Use mean pooling and normalization to produce 384-dimensional vectors. The model's 256-word-piece budget fits short notes. Check length with its own tokenizer, including special tokens. Re-distil an oversized generated note once with instructions to preserve its qualifications and evidence. If it still exceeds the limit, flag the chunk for review. For an oversized manual note or query, return a length error so the caller can revise the input. [Model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2#intended-uses)
 
-Set `MODEL_CACHE_DIR` to an absolute directory on `E:` on Windows, such as `E:\Projects\Engram\.cache\models`, and run `pnpm test:embeddings` from the repository root. The first run can download the pinned public tokenizer and quantized ONNX model without a token. The Node loader points `HF_HOME` and the Transformers.js file cache at the same directory. CI runs the embedding unit tests through `pnpm test`. The real-model command runs locally.
+Set `MODEL_CACHE_DIR` to an absolute local directory on any Windows drive, such as `E:\Projects\Engram\.cache\models`, and run `pnpm test:embeddings` from the repository root. The first run can download the pinned public tokenizer and quantized ONNX model without a token. The Node loader points `HF_HOME` and the Transformers.js file cache at the same directory. CI runs the embedding unit tests through `pnpm test`. The real-model command runs locally.
 
 ### Nightly dream cycle
 
