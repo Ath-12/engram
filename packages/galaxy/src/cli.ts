@@ -47,7 +47,9 @@ try {
         'Config missing or invalid. Run engram-galaxy setup.',
       );
     }
-    const server = await import(new URL('./server.js', import.meta.url).href);
+    const server: typeof import('../../mcp/src/index.ts') = await import(
+      new URL('./server.js', import.meta.url).href
+    );
     try {
       await server.runStdioServer();
     } catch (error) {
