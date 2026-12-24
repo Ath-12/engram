@@ -1323,3 +1323,4 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [PR #51](https://github.com/Ath-12/engram/pull/51)
 - My judgement:
 - Screenshot:
+- Model selection confirmed by the owner: Sol (gpt-6.2-sol), High for the build and Medium for the setup diagnostics, pgvector and Windows launcher fixes on PR #51.

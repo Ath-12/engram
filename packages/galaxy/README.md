@@ -1,6 +1,8 @@
 # Engram Galaxy
 
-Save and search cited memories from a local MCP client. Requires Node.js 22.17 or later and a dedicated PostgreSQL 17 database with pgvector available. Use a dedicated cluster or Neon project because setup creates cluster-wide roles and restricts public privileges.
+**Use a new database or Neon project. Never use one already running Engram.**
+
+Save and search cited memories from a local MCP client. Requires Node.js 22.17 or later and a dedicated PostgreSQL 17 database with pgvector 0.7.0 or newer available. Use a dedicated cluster or Neon project because setup creates cluster-wide roles and restricts public privileges.
 
 ```sh
 npm install -g engram-galaxy@0.1.0
@@ -21,3 +23,24 @@ Set your MCP client's command to `engram-galaxy` with no arguments. It uses stdi
 - `ingest_source` uses a [configured LLM provider](https://github.com/Ath-12/engram/blob/main/packages/mcp/README.md). Supply provider settings through the server environment.
 
 File import works on Windows and Linux. macOS file import is unsupported. Dream maintenance, the dashboard and the 3D map require the [full repository](https://github.com/Ath-12/engram).
+
+## MCP client configuration
+
+On Windows, launch the installed command shim through cmd.exe with the npm global bin directory on PATH.
+
+```json
+{
+  "mcpServers": {
+    "engram": {
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "engram-galaxy.cmd"]
+    }
+  }
+}
+```
+
+On Linux, run the executable directly.
+
+```json
+{ "mcpServers": { "engram": { "command": "engram-galaxy", "args": [] } } }
+```

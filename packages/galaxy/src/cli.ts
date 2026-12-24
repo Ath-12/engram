@@ -2,7 +2,7 @@
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { configDirectory, loadConfig } from './config.ts';
-import { setup } from './setup.ts';
+import { setup, SetupError } from './setup.ts';
 
 async function configure() {
   let hidden = true;
@@ -40,18 +40,34 @@ process.once('uncaughtException', () => {
 });
 try {
   if (process.argv.length === 2) {
-    await loadConfig();
+    try {
+      await loadConfig();
+    } catch {
+      throw new SetupError(
+        'Config missing or invalid. Run engram-galaxy setup.',
+      );
+    }
     const server = await import(new URL('./server.js', import.meta.url).href);
-    await server.runStdioServer();
+    try {
+      await server.runStdioServer();
+    } catch (error) {
+      if (error instanceof server.StartupError)
+        throw new SetupError(error.message);
+      throw new SetupError(
+        'Server startup failed. Check the installed package and database connection.',
+      );
+    }
   } else if (process.argv.length === 3 && process.argv[2] === 'setup')
     await configure();
   else {
     process.stderr.write('Usage: engram-galaxy [setup]\n');
     process.exitCode = 1;
   }
-} catch {
+} catch (error) {
   process.stderr.write(
-    'Check the direct database connection, privileges and directories. Run engram-galaxy setup to retry.\n',
+    (error instanceof SetupError
+      ? error.message
+      : 'Startup failed. Check installation and rerun setup.') + '\n',
   );
   process.exitCode = 1;
 }

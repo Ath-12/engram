@@ -5,6 +5,7 @@ import {
   cp,
   mkdir,
   mkdtemp,
+  writeFile,
   readFile,
   readdir,
   rm,
@@ -150,11 +151,11 @@ try {
     'postgresql://postgres:' + password + '@127.0.0.1:' + port + '/postgres';
   const entry = join(moduleDir, 'dist', 'cli.js');
   const file = join(home, '.engram-galaxy', 'config.json');
-  function configure(answer = '', success = true) {
+  function configure(answer = '', success = true, database = admin) {
     const result = spawnSync(process.execPath, [entry, 'setup'], {
       cwd: install,
       env,
-      input: [admin, cache, install, answer, ''].join('\n'),
+      input: [database, cache, install, answer, ''].join('\n'),
       encoding: 'utf8',
       timeout: 60000,
     });
@@ -167,8 +168,32 @@ try {
     assert.equal(result.status, success ? 0 : 1, 'Unexpected setup status');
     return output;
   }
-  configure();
+  function startupError() {
+    return spawnSync(process.execPath, [entry], {
+      cwd: install,
+      env,
+      encoding: 'utf8',
+      timeout: 15000,
+    }).stderr;
+  }
+  assert.match(startupError(), /Config missing/);
+  assert.match(configure('', false, 'invalid'), /Invalid URL/);
+  assert.match(
+    configure(
+      '',
+      false,
+      admin.replace('127.0.0.1', 'ep-test-pooler.neon.tech'),
+    ),
+    /Pooled URL/,
+  );
+  assert.match(configure(), /Never use one already running Engram/);
   const first = await readFile(file, 'utf8');
+  await writeFile(
+    file,
+    JSON.stringify({ ...JSON.parse(first), MODEL_CACHE_DIR: 'relative' }),
+  );
+  assert.match(startupError(), /Set MODEL_CACHE_DIR/);
+  await writeFile(file, first);
   const old = new URL(JSON.parse(first).DATABASE_URL);
   assert.ok(!first.includes(password) && /^[a-z0-9]{64}$/i.test(old.password));
   assert.match(configure('no', false), /RESET engram_app/);
@@ -189,8 +214,10 @@ try {
   for (const phase of ['save', 'find']) {
     const client = new Client({ name: 'galaxy-smoke', version: '1' });
     const transport = new StdioClientTransport({
-      command: windows ? process.execPath : bin,
-      args: windows ? [entry] : [],
+      command: windows ? 'cmd.exe' : bin,
+      args: windows
+        ? ['/d', '/c', 'node_modules\\.bin\\engram-galaxy.cmd']
+        : [],
       env,
       cwd: install,
       stderr: 'pipe',

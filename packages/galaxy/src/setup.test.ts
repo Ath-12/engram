@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { directDatabase } from './setup.ts';
+import { directDatabase, requireVector } from './setup.ts';
 import { mkdir, mkdtemp, rm, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,4 +61,10 @@ test('settings survive a failed replacement and are private', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('requires pgvector 0.7.0 before migration', () => {
+  for (const value of [undefined, '0.6.9', 'invalid'])
+    expect(() => requireVector(value)).toThrow(/0.7.0/);
+  for (const value of ['0.7.0', '0.10.0', '1.0.0']) requireVector(value);
 });
