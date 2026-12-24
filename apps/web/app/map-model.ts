@@ -10,6 +10,16 @@ export type MapSearchResult = Pick<
   noteIds: string[];
 };
 
+// A search may span several groups or include notes awaiting map publication.
+export function mapMatches(points: MapPoint[], noteIds: readonly string[]) {
+  const hits = new Set(noteIds);
+  return new Set(
+    points
+      .filter((point) => hits.has(point.note_id))
+      .map((point) => point.note_id),
+  );
+}
+
 export const brainPalette = [
   '#7baaff',
   '#bc83ff',

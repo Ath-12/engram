@@ -169,15 +169,12 @@ async function verifyMobileDemo(
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(question).toBeHidden();
         await expect(page.getByText('Whole-library baseline')).toBeVisible();
-        await expect(page.getByText('Searched-brain baseline')).toBeVisible();
+        await expect(page.getByText('Contributing brains')).toBeVisible();
         await expect(
           page.getByText(/\d+ of \d+ matches on the map/),
         ).toBeVisible();
         assert.ok((await search.boundingBox())!.height <= height * 0.42 + 1);
-        for (const label of [
-          'Whole-library baseline',
-          'Searched-brain baseline',
-        ]) {
+        for (const label of ['Whole-library baseline', 'Contributing brains']) {
           const proof = page.getByText(label);
           await proof.scrollIntoViewIfNeeded();
           await expect(proof).toBeInViewport();
@@ -513,7 +510,7 @@ export async function verifyPublicDemo(
         if (!(await wholeLibrary.isVisible())) await preset.click();
         await expect(wholeLibrary).toBeVisible({ timeout: 1500 });
       }).toPass({ timeout: 15_000 });
-      await expect(page.getByText('Searched-brain baseline')).toBeVisible();
+      await expect(page.getByText('Contributing brains')).toBeVisible();
       assertServerOnly(await page.content());
     } finally {
       await browser.close();
@@ -547,11 +544,24 @@ export async function verifyPublicDemo(
       const text = await response.text();
       const body = JSON.parse(text);
       assert.ok(body.notes.length > 0);
+      assert.equal(body.brain, null);
+      assert.equal(body.route.mode, 'automatic');
+      assert.ok(
+        body.notes.every(
+          (n: { id: string; brain_id: string; brain_name: string }) =>
+            points.some(
+              (point) =>
+                point.note_id === n.id &&
+                point.brain_id === n.brain_id &&
+                point.brain_name === n.brain_name,
+            ),
+        ),
+      );
       assert.ok(
         body.proof.tokens_returned > 0 &&
-          body.proof.searched_brain_baseline.tokens > 0 &&
-          body.proof.whole_library_baseline.tokens >
-            body.proof.searched_brain_baseline.tokens,
+          body.proof.contributing_brains_baseline.tokens > 0 &&
+          body.proof.whole_library_baseline.tokens >=
+            body.proof.contributing_brains_baseline.tokens,
       );
       for (const note of body.notes) checkEvidence(note);
       assertServerOnly(text);

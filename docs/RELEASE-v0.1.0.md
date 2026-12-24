@@ -15,7 +15,16 @@ Try the [live demo](https://engram.builtbyatharva.com) with synthetic demo data,
 
 ## Measured synthetic demo result
 
-One local search of the checked-in pottery fixtures after `pnpm demo:seed` returned 695 tokens against a 5,765-token whole-library baseline (87.9% saved) and a 1,006-token searched-brain baseline (30.9% saved). This measurement includes returned citation content and can vary across fresh seeds. Real-library evaluation results are pending the maintainer's v2 measurement.
+One local search of the checked-in pottery fixtures after `pnpm demo:seed` returned 695 tokens against a 5,765-token whole-library baseline (87.9% saved) and a 1,006-token searched-brain baseline (30.9% saved). This measurement includes returned citation content and can vary across fresh seeds.
+
+Both runs used the same library. It covered 22 questions using 14 of 16 frozen files. Two files changed after the freeze and were excluded.
+
+| Right source in the top 5 | Before (`3dad6c3`) | Library-wide search (`f4030c7`) |
+| ------------------------- | -----------------: | ------------------------------: |
+| Covered questions         |     10/22 (45.45%) |                  14/22 (63.64%) |
+| All answerable questions  |     10/27 (37.04%) |                  14/27 (51.85%) |
+
+Exact cited phrase recall@5 is still 0.00%. Both runs passed 0/3 empty queries because all three returned notes.
 
 ## Requirements and limitations
 

@@ -12,6 +12,7 @@ import {
   ManualRequestConflictError,
   UnknownBrainError,
 } from '../../core/src/index.ts';
+import { schemas } from './schemas.ts';
 import { createEngramServer } from './index.ts';
 
 type Actions = Parameters<typeof createEngramServer>[0];
@@ -35,11 +36,10 @@ const note = {
 };
 const search = {
   search_id: randomUUID(),
-  brain,
+  brain: null,
   route: {
     mode: 'automatic',
-    reason: 'Highest centroid similarity.',
-    centroid_similarity: 1,
+    reason: 'Searched all brains.',
   } as const,
   notes: [
     {
@@ -49,7 +49,7 @@ const search = {
       rerank_score: 0.9,
       brain_id: brain.id,
       brain_name: brain.name,
-      route_reason: 'Highest centroid similarity.',
+      route_reason: 'Searched all brains.',
     },
   ],
   proof: {
@@ -60,7 +60,7 @@ const search = {
       tokens_saved: 900,
       percent_saved: 90,
     },
-    searched_brain_baseline: {
+    contributing_brains_baseline: {
       tokens: 400,
       tokens_saved: 300,
       percent_saved: 75,
@@ -351,4 +351,25 @@ test.each([
   expect(child.stdout).toBe('');
   expect(child.stderr).toMatch(new RegExp(`^Set ${key} [^\\r\\n]+\\r?\\n$`));
   expect(child.stderr).not.toMatch(/private-marker|synthetic-imports/);
+});
+
+test('search output requires one baseline consistent with its scope', () => {
+  const schema = schemas.search_memory.output;
+  expect(schema.safeParse(search).success).toBe(true);
+  expect(schema.safeParse({ ...search, brain }).success).toBe(false);
+  expect(
+    schema.safeParse({
+      ...search,
+      route: { ...search.route, centroid_similarity: 1 },
+    }).success,
+  ).toBe(false);
+  expect(
+    schema.safeParse({
+      ...search,
+      proof: {
+        ...search.proof,
+        searched_brain_baseline: search.proof.contributing_brains_baseline,
+      },
+    }).success,
+  ).toBe(false);
 });

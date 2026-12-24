@@ -1291,3 +1291,22 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [PR #49](https://github.com/Ath-12/engram/pull/49)
 - My judgement: Groq's free daily limit made importing my files take days, so I asked for a way to let my connected AI write the notes itself. I approved this plan because Engram still checks every quote and stays in control of what gets saved. I then tested it on one of my own files. Codex finished the 17 remaining chunks and added 43 notes, and a search returned one of them with its source.
 - Screenshot: [Agent-authored file import and cited search](screenshots/2026-12-24_test_agent-file-import.png)
+
+## 2026-12-24 — Rank automatic search across all brains
+
+- Date: 2026-12-24
+- Stage: Build
+- Title: Rank automatic search across all brains
+- Model / effort: gpt-6.2-sol / high
+- Why: A brain with the best average similarity can hide the best individual note.
+- Codex features used: Plan Mode, targeted regression tests, pgvector fixtures, Playwright, Git and GitHub.
+- What was asked: Search the whole library by default. Preserve explicit brain selection and give each hit its own scope, citations and token comparisons.
+- What was produced: Core now ranks a single pool. MCP and the dashboard show each hit’s brain, the map highlights published hits across brains, and token proof counts shared sources once. The six demo presets reuse the stored vectors. No migration or added dependency.
+- Failing-first evidence: Before the fix a searchable note in a zero-centroid brain returned zero hits. On the 2,000-note benchmark, the previous implementation missed the expected winner at k=5.
+- Verification: Lint passed. The workspace unit command stopped in core. Its serial retry passed 220 tests and timed out on the source retirement CLI case, which passed in isolation. MCP, web, evaluation, dream and demo configuration suites passed separately. Disposable storage reached the dream worker timeout. Two follow-up checks exposed outdated single-brain expectations. After updating those assertions, 71 database tests and the dream CLI and grant checks passed in a temporary runner with a longer timeout. The remaining storage checks, Chromium dashboard, map and public demo passed separately.
+- Synthetic comparison: 3dad6c36c and 7f88f1a22. On 2,000 synthetic notes in 20 brains, the answer in the second brain moved from a miss to rank 1. With k=5, 3 warm-ups and 21 measured read-only searches per revision, the reranker received 100 candidates before and 291 after. The paired run on the same disposable pgvector database measured 362.3 ms median and 473.7 ms p95 before, then 314.8 ms median and 431.0 ms p95 after. Earlier separate runs measured 443.7 ms and 502.0 ms median respectively. Host load varied enough to reverse the timing difference.
+- Preset verification: The updated search served all six preset queries on the existing 121-note synthetic database without reseeding. The pottery preset returned 695 tokens. The whole library had 5,765 tokens (5,070 saved, 87.9%). Contributing brains had 1,006 tokens (311 saved, 30.9%). Only Ceramic Glazes supplied ranked hits.
+- Commit / PR: [Implementation](https://github.com/Ath-12/engram/commit/7f88f1a22a8d98c1d131e6bd126cd05e31fd3e05)
+- Real library (Test): With 14/16 frozen files, the right source reached the top 5 on 10/22 covered questions (45.45%) at `3dad6c3` and 14/22 (63.64%) at `f4030c7`. Across all answerable questions that was 10/27 (37.04%) and 14/27 (51.85%). Exact cited phrase recall stayed at 0.00% and empty-query passes stayed at 0/3. Two files changed after the freeze and were excluded. See [results](../eval/RESULTS.md) and [PR #50](https://github.com/Ath-12/engram/pull/50).
+- My judgement: I saw my real score drop after the first dream, so I approved searching every brain instead of guessing one. I then measured my own library before and after. The right file reached the top 5 for 14 of 22 covered questions, up from 10. Exact sentence matching is still 0%, and questions with no answer still return notes, so there is more to fix.
+- Screenshot: [Before dream (12/16 files)](screenshots/2026-12-23_test_real-library-eval-before-dream.png), [Dream cycle](screenshots/2026-12-23_test_real-library-dream.png), [After dream (12/16 files)](screenshots/2026-12-23_test_real-library-eval-after-dream.png), [Library-wide evaluation (14/16 files)](screenshots/2026-12-24_test_library-wide-search-eval.png)

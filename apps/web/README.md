@@ -1,6 +1,6 @@
 # Engram dashboard
 
-Open `/` to orbit the brain map or switch to List view. Select a brain and a source, then open a note to see its citations and any open disagreements. Use **Also cited in** to jump to a note’s other sources. Search highlights published notes on the map. Open `/search` for ranked results and the full token proof. The map shows the latest published dream layout on reload.
+Open `/` to orbit the brain map or switch to List view. Select a brain and a source, then open a note to see its citations and any open disagreements. Use **Also cited in** to jump to a note’s other sources. Search highlights matching published notes across brains. Open `/search` for ranked results and the full token proof. The map shows the latest published dream layout on reload.
 
 ## Local library
 
@@ -123,7 +123,7 @@ GitHub disables scheduled workflows in public repositories after 60 days without
    In **Settings → Environments → Production → Branch Tracking**, select `codex/engram-demo` if deploying the task branch, or `main` after merge. Use **Deployments → Create Deployment** and enter that branch. Under **Deployment Protection**, confirm the Production URL permits signed-out visitors. [Vercel production branch setup](https://vercel.com/docs/git#production-branch) · [Vercel Corepack setup](https://vercel.com/docs/builds/configure-a-build#corepack)
 
 3. In **Firewall → Configure → New Rule**, select **Request Path → Matches expression** and enter `^/(search/?|api/search/?|api/map/.*)?$`. Choose **Rate Limit → Fixed Window**, key **IP**, **60 requests** per **60 seconds**, and **429 Too Many Requests**. Save and publish. This rule includes the map and search pages plus their APIs. Each server process also allows 30 search requests and 120 combined valid note and label requests per minute. [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
-4. In a signed-out browser, open the Production URL and check the synthetic banner and globe controls. Open a note on the map and verify its citation has a passage location. Run a preset on `/search` and check returned tokens, the whole-library baseline, and the searched-brain baseline. Confirm the displayed sources belong to the fixture manifest and compare the map's note count to the seed summary.
+4. In a signed-out browser, open the Production URL and check the synthetic banner and globe controls. Open a note on the map and verify its citation has a passage location. Run a preset on `/search` and check returned tokens, the whole-library baseline, and the Contributing brains total. Deploying library-wide search reuses the existing seed and preset vectors. Confirm the displayed sources belong to the fixture manifest and compare the map's note count to the seed summary.
 
 ## Checks
 

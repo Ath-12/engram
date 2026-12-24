@@ -12,10 +12,7 @@ import {
   loadMapLabelTexts,
 } from '../../packages/core/src/brains.ts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
-import {
-  fetchCandidates,
-  selectSearchBrain,
-} from '../../packages/core/src/search-store.ts';
+import { fetchCandidates } from '../../packages/core/src/search-store.ts';
 import { retireSource } from '../../packages/core/src/source-lifecycle.ts';
 import { publishMapFixture } from './map-fixture.mts';
 
@@ -107,9 +104,8 @@ async function inspectSearchPlans(pool: Pool) {
         return db.query(sql, params);
       },
     } as PoolClient;
-    await selectSearchBrain(recorder, input);
-    await fetchCandidates(recorder, input, id(2), 5);
-    assert.equal(statements.length, 2);
+    await fetchCandidates(recorder, input, null, 5);
+    assert.equal(statements.length, 1);
     for (const { sql, params } of statements) {
       const samples = [];
       for (let i = 0; i < 15; i++) {
@@ -212,7 +208,7 @@ export async function verifySearchParity(
     import.meta.url,
   );
   const frozen = JSON.parse(await readFile(expected, 'utf8'));
-  // T15's only intentional difference from T13: retirement hides the whole flag.
+  // Keep the historical flag-only expectation in the frozen fixture. Retirement now hides it.
   for (const key of ['automatic', 'explicit', 'details'] as const) {
     const note = after[key].notes[0];
     assert.deepEqual(

@@ -14,6 +14,7 @@ import {
 } from 'react';
 import {
   groupPoints,
+  mapMatches,
   type MapBrain,
   type MapNote,
   type MapPoint,
@@ -534,10 +535,11 @@ export function BrainMap({
     () => matchMedia(motionQuery).matches,
     () => true,
   );
-  const matches = useMemo(() => new Set(search?.noteIds), [search]);
-  const matchCount = points.filter(({ note_id }) =>
-    matches.has(note_id),
-  ).length;
+  const matches = useMemo(
+    () => mapMatches(points, search?.noteIds ?? []),
+    [points, search],
+  );
+  const matchCount = matches.size;
   const brain = brains.find(({ id }) => id === focusedId);
   const file = brain?.sources.find(({ id }) => id === sourceId);
   const focused = brain?.id ?? null;

@@ -173,11 +173,16 @@ export async function verifyDashboard(
         expect(web.status()).toBe(200);
         assertNoSecret(await web.text(), url);
         assert.deepEqual(await web.json(), mcp);
+        assert.ok(new Set(mcp.notes.map((n) => n.brain_id)).size > 1);
+        for (const label of new Set(mcp.notes.map((n) => n.brain_name)))
+          await expect(
+            page.locator('.score').filter({ hasText: label }).first(),
+          ).toBeVisible();
         await expect(
           page.getByRole('heading', { name: 'Token proof' }),
         ).toBeVisible();
         await expect(page.getByText('Whole-library baseline')).toBeVisible();
-        await expect(page.getByText('Searched-brain baseline')).toBeVisible();
+        await expect(page.getByText('Contributing brains')).toBeVisible();
         await expect(
           page.getByText('Synthetic reference', { exact: true }).first(),
         ).toBeVisible();

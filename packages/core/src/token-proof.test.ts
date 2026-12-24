@@ -98,6 +98,13 @@ test('keeps exact-count percentages unrounded and handles unavailable percentage
     tokens_saved: -2,
     percent_saved: null,
   });
+  const empty = buildTokenProof([], 200, 0, 'automatic');
+  expect(empty).not.toHaveProperty('searched_brain_baseline');
+  expect(empty.contributing_brains_baseline).toEqual({
+    tokens: 0,
+    tokens_saved: 0,
+    percent_saved: null,
+  });
   expect(buildTokenProof([], 0, 0)).toEqual({
     tokenizer: 'o200k_base',
     tokens_returned: 0,

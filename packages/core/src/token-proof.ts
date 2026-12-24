@@ -49,19 +49,28 @@ export function calculateBaselineSavings(tokens: number, returned: number) {
 export function buildTokenProof(
   notes: readonly MemoryContent[],
   wholeLibrary: number,
-  searchedBrain: number,
+  scopedTokens: number,
+  mode: 'automatic' | 'explicit' = 'explicit',
 ) {
   const tokens_returned = countTokens(serializeMemoryContent(notes));
-  return {
+  const secondary = calculateBaselineSavings(scopedTokens, tokens_returned);
+  const shared = {
     tokenizer: tokenizerName,
     tokens_returned,
     whole_library_baseline: calculateBaselineSavings(
       wholeLibrary,
       tokens_returned,
     ),
-    searched_brain_baseline: calculateBaselineSavings(
-      searchedBrain,
-      tokens_returned,
-    ),
   };
+  type Savings = ReturnType<typeof calculateBaselineSavings>;
+  const scoped:
+    | { contributing_brains_baseline: Savings; searched_brain_baseline?: never }
+    | {
+        searched_brain_baseline: Savings;
+        contributing_brains_baseline?: never;
+      } =
+    mode === 'automatic'
+      ? { contributing_brains_baseline: secondary }
+      : { searched_brain_baseline: secondary };
+  return { ...shared, ...scoped };
 }

@@ -5,7 +5,7 @@ import { withTransaction } from './ingest-store.ts';
 import {
   cosineWeight,
   coverageWeight,
-  selectSearchBrain,
+  loadBrainSummaries,
   fetchCandidates,
   insertRetrievalLog,
   loadResultEvidence,
@@ -39,9 +39,9 @@ export function queryTermCoverage(query: Set<string>, note: string) {
   const terms = meaningfulTerms(note);
   return [...query].filter((term) => terms.has(term)).length / query.size;
 }
-export function rerankCandidates(
+export function rerankCandidates<T extends Candidate>(
   query: string,
-  candidates: Candidate[],
+  candidates: T[],
   k: number,
 ) {
   const terms = meaningfulTerms(query);
@@ -102,42 +102,42 @@ async function runSearch(
         : 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE',
     );
     await db.query('SET LOCAL ROLE engram_search');
-    const selected = await selectSearchBrain(db, vector, brain_id);
-    if (brain_id && !selected) throw new UnknownBrainError();
-    const brain = selected
-      ? {
-          id: selected.id,
-          name: selected.name,
-          summary: selected.summary,
-          searchable_note_count: selected.searchable_note_count,
-        }
+    const brain = brain_id
+      ? (await loadBrainSummaries(db, brain_id, null, 1))[0]
       : null;
-    const mode: 'explicit' | 'automatic' = brain_id ? 'explicit' : 'automatic';
-    const reason = !brain
-      ? 'No searchable brain has a usable centroid.'
-      : brain_id
-        ? 'You selected this brain explicitly.'
-        : 'This brain had the highest centroid similarity.';
-    const route = {
-      mode,
-      reason,
-      ...(selected?.centroid_similarity != null
-        ? { centroid_similarity: selected.centroid_similarity }
-        : {}),
-    };
-    const notes = brain?.searchable_note_count
-      ? await loadRankedNotes(db, vector, brain, query, k, reason)
-      : [];
-    const { wholeLibrary, searchedBrain } = await loadTokenBaselines(
-      db,
-      brain?.id ?? null,
+    if (brain_id && !brain) throw new UnknownBrainError();
+    const route = brain
+      ? {
+          mode: 'explicit' as const,
+          reason: 'You selected this brain explicitly.',
+        }
+      : { mode: 'automatic' as const, reason: 'Searched all brains.' };
+    const notes =
+      brain && !brain.searchable_note_count
+        ? []
+        : await loadRankedNotes(
+            db,
+            vector,
+            brain?.id ?? null,
+            query,
+            k,
+            route.reason,
+          );
+    const scope = brain
+      ? [brain.id]
+      : [...new Set(notes.map((note) => note.brain_id))];
+    const { wholeLibrary, scopedTokens } = await loadTokenBaselines(db, scope);
+    const proof = buildTokenProof(
+      notes,
+      wholeLibrary,
+      scopedTokens,
+      route.mode,
     );
-    const proof = buildTokenProof(notes, wholeLibrary, searchedBrain);
     const search_id = readOnly
       ? null
       : await insertRetrievalLog(db, brain, route, proof, notes);
     const emptyReason = !brain
-      ? reason
+      ? 'No note in the library scored above the 0.30 similarity cutoff.'
       : !brain.searchable_note_count
         ? `${brain.name} contains no searchable notes.`
         : `No note in ${brain.name} scored above the 0.30 similarity cutoff.`;
@@ -154,27 +154,25 @@ async function runSearch(
 async function loadRankedNotes(
   db: PoolClient,
   vector: string,
-  brain: { id: string; name: string },
+  brainId: string | null,
   query: string,
   k: number,
   reason: string,
 ) {
   const ranked = rerankCandidates(
     query,
-    await fetchCandidates(db, vector, brain.id, k),
+    await fetchCandidates(db, vector, brainId, k),
     k,
   );
   const evidence = await loadResultEvidence(
     db,
     ranked.map((note) => note.id),
-    brain.id,
+    brainId,
   );
   return ranked.map((note, index) => ({
     ...note,
     ...evidence.get(note.id)!,
     rank: index + 1,
-    brain_id: brain.id,
-    brain_name: brain.name,
     route_reason: reason,
   }));
 }
