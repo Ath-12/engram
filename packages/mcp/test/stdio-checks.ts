@@ -708,8 +708,8 @@ async function verifyLifecycleVisibility(
   const retired = await search();
   assert.ok(retired.notes.every((n) => n.text !== correctedText));
   assert.equal(
-    active.proof.searched_brain_baseline.tokens -
-      retired.proof.searched_brain_baseline.tokens,
+    active.proof.searched_brain_baseline!.tokens -
+      retired.proof.searched_brain_baseline!.tokens,
     countTokens(correctedText),
   );
   const page = schemas.get_brain.output.parse(
@@ -804,7 +804,7 @@ export async function verifyNamedBrains(url: string) {
         assert.ok(search.notes.every((n) => n.brain_id === brain_id));
         assert.ok(
           search.proof.whole_library_baseline.tokens >
-            search.proof.searched_brain_baseline.tokens,
+            search.proof.searched_brain_baseline!.tokens,
         );
       }
     } finally {
@@ -960,12 +960,12 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     const searchArgs = { query: 'specific outreach subject lines' };
     const wire = await call(b, 'search_memory', searchArgs);
     const result = schemas.search_memory.output.parse(wire);
-    assert.equal(result.brain?.id, inbox.id);
+    assert.equal(result.brain, null);
     assert.deepEqual(result.route, {
       mode: 'automatic',
-      reason: 'This brain had the highest centroid similarity.',
-      centroid_similarity: 1,
+      reason: 'Searched all brains.',
     });
+    assert.equal(result.notes[0].brain_id, inbox.id);
     assert.equal(result.notes.length, 1);
     const [note] = result.notes;
     assert.equal(note.text, advice);
@@ -1003,7 +1003,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       tokenizer: 'o200k_base',
       tokens_returned: returned,
       whole_library_baseline: calculations(scoped + countTokens(unrelated)),
-      searched_brain_baseline: calculations(scoped),
+      contributing_brains_baseline: calculations(scoped),
     });
     const direct = await searchMemory(searchArgs, {
       pool,
@@ -1016,9 +1016,9 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       await call(b, 'search_memory', { query: 'Unrelated guidance' }),
     );
     assert.equal(
-      otherResult.brain?.id,
+      otherResult.notes[0].brain_id,
       otherBrain.id,
-      'the second query should route to Other',
+      'the second query should find the note in Other',
     );
     assert.deepEqual(
       otherResult.notes.map(({ id }) => id),

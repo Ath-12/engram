@@ -14,7 +14,8 @@ import {
   verifyVectorOutsideSearchPath,
 } from './ingest-checks.mts';
 
-import { verifyBrainScopedSearch } from './search-checks.mts';
+import { benchmarkLibrary } from './library-benchmark.mts';
+import { verifySearchScopes } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
 import { seedDreamFixture, verifyDreamRunner } from './dream-checks.mts';
 import { embeddingModel } from '../../packages/core/src/embed.node.ts';
@@ -51,6 +52,7 @@ async function runIsolatedStorageChecks(
   admin: Client,
   bootstrap: string,
   target:
+    | 'engram_library_fixture'
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
@@ -681,6 +683,12 @@ try {
   await runIsolatedStorageChecks(
     admin,
     bootstrap,
+    'engram_library_fixture',
+    benchmarkLibrary,
+  );
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
     'engram_dream_fixture',
     verifyDreamRunner,
   );
@@ -734,7 +742,7 @@ try {
     ssl: false,
   });
   try {
-    await verifyBrainScopedSearch(pool, owner);
+    await verifySearchScopes(pool, owner);
     await verifyIngestPipeline(pool, owner);
     await verifyManualNotes(pool);
     await verifyVectorOutsideSearchPath(pool, admin);

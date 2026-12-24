@@ -190,7 +190,7 @@ export function createEngramServer(actions: Actions) {
       'search_memory',
       defineTool(
         'search_memory',
-        'Find source-linked notes for a task.',
+        'Search all brains for source-linked notes, or pass brain_id to limit results to one brain.',
         schemas.search_memory,
         actions.search_memory,
       ),

@@ -110,10 +110,10 @@ async function verifySeed(
       { query },
       { pool, readOnly: true, embed: async () => vector },
     );
+    const expected = topics.find((topic) => topic.query === query)?.label;
     if (
-      !result.notes.length ||
-      result.brain?.name !==
-        topics.find((topic) => topic.query === query)?.label
+      result.brain !== null ||
+      !result.notes.some((note) => note.brain_name === expected)
     )
       throw new DemoError(
         'A preset did not retrieve notes in its expected synthetic brain.',

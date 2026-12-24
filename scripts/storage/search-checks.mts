@@ -69,6 +69,16 @@ async function verifySearchEvidence(
   }
   const insideFlag = await flag(left, right);
   const outsideFlag = await flag(left, outside.noteId);
+  const library = await searchMemory(
+    { query: 'cold email', k: 20 },
+    { pool, embed: async () => vector(1, 0) },
+  );
+  assert.ok(library.notes.every((n) => n.id !== outside.noteId));
+  const cross = library.notes
+    .find((n) => n.id === left)
+    ?.open_contradictions.find((f) => f.id === outsideFlag);
+  assert.equal(cross?.other_claim?.id, outside.noteId);
+  assert.ok(cross.other_claim.source_references.length);
   const resolved = await flag(right, outside.noteId);
   await owner.query(
     "UPDATE engram.contradictions SET status='resolved',resolution='Reviewed',resolved_at=now() WHERE id=$1",
@@ -209,7 +219,7 @@ async function verifySearchSnapshot(
       apply(target, _, args) {
         if (
           typeof args[0] === 'string' &&
-          args[0].includes('FROM stats WHERE')
+          args[0].includes('FROM engram.brains b LEFT JOIN eligible')
         ) {
           return client
             .query<{ read_only: string; isolation: string }>(
@@ -255,7 +265,7 @@ async function verifySearchSnapshot(
       'commit uses the search connection',
     );
     for (const fragment of [
-      'FROM stats WHERE',
+      'FROM engram.brains b LEFT JOIN eligible',
       'SELECT n.id,n.text,s.similarity',
       'AS open_contradictions FROM refs',
       'FROM source_scope',
@@ -279,13 +289,13 @@ async function verifySearchSnapshot(
     }
     assert.ok(
       observed,
-      'source changed after routing and before candidates were read',
+      'source changed after the explicit scope was read and before candidate ranking',
     );
     assert.deepEqual(inFlight.notes, before.notes);
     assert.deepEqual(inFlight.proof, before.proof);
     const fresh = await search();
     assert.deepEqual(fresh.notes, []);
-    assert.equal(fresh.proof.searched_brain_baseline.tokens, 2_000);
+    assert.equal(fresh.proof.searched_brain_baseline?.tokens, 2_000);
     assert.equal(
       fresh.proof.whole_library_baseline.tokens,
       before.proof.whole_library_baseline.tokens - 2_000,
@@ -316,7 +326,12 @@ async function verifyRetrievalHistory(owner: Client, result: SearchResult) {
     tokenizer: result.proof.tokenizer,
     tokens_returned: result.proof.tokens_returned,
     whole_library_tokens: String(result.proof.whole_library_baseline.tokens),
-    searched_brain_tokens: String(result.proof.searched_brain_baseline.tokens),
+    searched_brain_tokens: String(
+      (
+        result.proof.searched_brain_baseline ??
+        result.proof.contributing_brains_baseline
+      ).tokens,
+    ),
   });
   const { rows } = await owner.query(
     'SELECT note_id, rank, similarity, rerank_score FROM engram.retrieval_log_items WHERE retrieval_id=$1 ORDER BY rank',
@@ -421,7 +436,7 @@ async function verifySearchWriteBoundary(pool: Pool, brain: string) {
       apply(target, client, args) {
         if (
           typeof args[0] !== 'string' ||
-          !args[0].includes('FROM stats WHERE')
+          !args[0].includes('FROM engram.brains b LEFT JOIN eligible')
         ) {
           return Reflect.apply(target, client, args);
         }
@@ -498,7 +513,7 @@ async function verifyTokenBaselines(pool: Pool, owner: Client) {
     pool,
     owner,
     other,
-    'Another brain example.',
+    'Cold email example outside.',
     1,
     0,
   );
@@ -536,6 +551,24 @@ async function verifyTokenBaselines(pool: Pool, owner: Client) {
      WHERE p.note_id=$1`,
     [miss.noteId, [hit.noteId, outside.noteId]],
   );
+  const library = (k: number) =>
+    searchMemory(
+      { query: 'cold email example outside', k },
+      { pool, embed: async () => vector(1, 0) },
+    );
+  const automatic = await library(2);
+  assert.deepEqual(
+    automatic.notes.map((n) => n.id),
+    [outside.noteId, hit.noteId],
+  );
+  assert.equal(automatic.proof.contributing_brains_baseline?.tokens, 6000);
+  assert.equal(
+    automatic.proof.whole_library_baseline.tokens,
+    initial.proof.whole_library_baseline.tokens + 6000,
+  );
+  const one = await library(1);
+  assert.equal(one.proof.contributing_brains_baseline?.tokens, 4000);
+  await verifyRetrievalHistory(owner, one);
   const result = await run(target);
   assert.deepEqual(
     result.notes.map((note) => note.id),
@@ -555,7 +588,7 @@ async function verifyTokenBaselines(pool: Pool, owner: Client) {
     ),
     'search proof counts the citations present in its response',
   );
-  assert.equal(result.proof.searched_brain_baseline.tokens, 4_000);
+  assert.equal(result.proof.searched_brain_baseline?.tokens, 4_000);
   assert.equal(
     result.proof.whole_library_baseline.tokens,
     initial.proof.whole_library_baseline.tokens + 6_000,
@@ -563,7 +596,7 @@ async function verifyTokenBaselines(pool: Pool, owner: Client) {
   await verifyRetrievalHistory(owner, result);
   const emptyResult = await run(empty);
   assert.equal(emptyResult.proof.tokens_returned, 0);
-  assert.equal(emptyResult.proof.searched_brain_baseline.tokens, 0);
+  assert.equal(emptyResult.proof.searched_brain_baseline?.tokens, 0);
   assert.equal(
     emptyResult.proof.whole_library_baseline.tokens,
     result.proof.whole_library_baseline.tokens,
@@ -674,7 +707,7 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
       { pool, embed: async () => vector(0, query === noAnswer ? 1 : -1) },
     );
   const top = await run(miss);
-  assert.equal(top.brain?.id, brain);
+  assert.equal(top.brain, null);
   assert.equal(top.route.mode, 'automatic');
   assert.ok(top.notes.every(({ id }) => id !== distilled.id));
   const candidates = await withTransaction(pool, async (db) => {
@@ -734,7 +767,7 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
   });
   assert.equal((await run(opposite)).notes[0].id, distractors[0].noteId);
   console.log(
-    `Synthetic eval miss traced: source trace-A bytes ${start_byte}–${end_byte}, routed brain ${brainName}, rank 6 at k=6, pruned at k=5.`,
+    `Synthetic eval miss traced: source trace-A bytes ${start_byte}–${end_byte}, note brain ${brainName}, rank 6 at k=6, pruned at k=5.`,
   );
 }
 
@@ -787,7 +820,7 @@ async function verifyHybridSelection(pool: Pool, owner: Client) {
   for (let i = 0; i < 24; i++) {
     const start = performance.now();
     const result = await run(query);
-    assert.equal(result.brain?.id, brain);
+    assert.equal(result.brain, null);
     if (i >= 3) samples.push(performance.now() - start);
   }
   const candidates = await withTransaction(pool, async (db) => {
@@ -796,7 +829,7 @@ async function verifyHybridSelection(pool: Pool, owner: Client) {
   });
   const hit = await run(query);
   const stable = await run('hydraulic filters');
-  assert.equal(stable.brain?.id, brain);
+  assert.equal(stable.brain, null);
   assert.equal(stable.notes[0].id, first.noteId);
   console.log('Synthetic hybrid selection', metrics, {
     candidates: candidates.length,
@@ -834,19 +867,46 @@ async function verifyHybridSelection(pool: Pool, owner: Client) {
       );
     }
   }
-  // A better centroid can still route away from the answer. Explicit scope
-  // must stay authoritative even when that happens.
+  // The decoy has the highest centroid similarity but only one matching term.
   const decoy = await addBrain(owner, 'Other maintenance');
-  await addFixtureNote(pool, owner, decoy, 'Check the hinges.', -1, 0);
-  assert.equal((await run(query)).brain?.id, decoy);
+  await addFixtureNote(
+    pool,
+    owner,
+    decoy,
+    query.split(' ')[0] + ' fixture.',
+    -1,
+    0,
+  );
+  const libraryHit = await run(query);
+  assert.equal(libraryHit.notes[0].id, winner.noteId);
+  assert.deepEqual(
+    new Set(libraryHit.notes.map((n) => n.brain_id)),
+    new Set([brain, decoy]),
+  );
+  const allBrains = await owner.query<{
+    id: string;
+    text: string;
+    similarity: number;
+  }>(
+    `SELECT n.id,n.text,1-(e.embedding <=> $1::vector) AS similarity
+    FROM engram.eligible_note_vectors e JOIN engram.memory_notes n ON n.id=e.note_id
+    WHERE 1-(e.embedding <=> $1::vector)>0.30`,
+    [JSON.stringify(vector(-1, 0))],
+  );
+  assert.deepEqual(
+    libraryHit.notes.map((n) => n.id),
+    rerankCandidates(query, allBrains.rows, 5).map((n) => n.id),
+  );
+
   const explicit = await searchMemory(
     { query, brain_id: brain },
     { pool, readOnly: true, embed: async () => vector(-1, 0) },
   );
   assert.equal(explicit.notes[0].id, winner.noteId);
+  assert.ok(explicit.notes.every((n) => n.brain_id === brain));
 }
 
-export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
+export async function verifySearchScopes(pool: Pool, owner: Client) {
   const run = (query: string, brain_id?: string, k?: number) =>
     searchMemory(
       { query, brain_id, k },
@@ -866,13 +926,27 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   const noBrain = await run('cold email');
   assert.equal(noBrain.brain, null);
   assert.equal(noBrain.proof.tokens_returned, 0);
+  assert.deepEqual(noBrain.proof.contributing_brains_baseline, {
+    tokens: 0,
+    tokens_saved: 0,
+    percent_saved: null,
+  });
   assert.equal(noBrain.proof.whole_library_baseline.percent_saved, null);
   await verifyRetrievalHistory(owner, noBrain);
   const cancels = await addBrain(owner, 'Opposing directions');
   await addFixtureNote(pool, owner, cancels, 'Positive axis.', 1, 0);
   await addFixtureNote(pool, owner, cancels, 'Negative axis.', -1, 0);
-  assert.equal((await run('cold email')).brain, null);
+  const opposed = await run('cold email');
+  assert.equal(
+    opposed.notes.length,
+    1,
+    'zero-centroid brain remains searchable',
+  );
   assert.equal((await run('cold email', cancels)).notes.length, 1);
+  await owner.query(
+    'UPDATE engram.embeddings SET is_active=false WHERE note_id IN (SELECT note_id FROM engram.note_brain_memberships WHERE brain_id=$1)',
+    [cancels],
+  );
   const explicitEmpty = await run('cold email', empty);
   assert.equal(explicitEmpty.brain?.id, empty);
   assert.deepEqual(explicitEmpty.notes, []);
@@ -906,20 +980,17 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
     'UPDATE engram.chunks SET start_ms=1000,end_ms=2500 WHERE id=$1',
     [a.chunkId],
   );
-  const result = await run('cold email');
-  assert.equal(result.brain?.id, cold);
-  assert.ok(
-    Math.abs(result.route.centroid_similarity! - 0.9 / Math.hypot(0.9, 0.3)) <
-      0.00001,
-  );
+  const result = await run('cold email', undefined, 2);
+  assert.equal(result.brain, null);
+  assert.ok(!('centroid_similarity' in result.route));
   assert.deepEqual(
     result.notes.map((n) => n.id),
     [a.noteId, b.noteId],
   );
   assert.equal(result.notes[0].source_references[0].locator.start_ms, 1000);
   assert.equal(result.notes[0].source_references[0].locator.end_ms, 2500);
-  assert.equal((await run('  operations workflow  ')).brain?.id, ops);
-  assert.match(result.route.reason, /highest centroid similarity/);
+  assert.equal((await run('  operations workflow  ')).notes[0].brain_id, ops);
+  assert.equal(result.route.reason, 'Searched all brains.');
   await verifyRetrievalHistory(owner, result);
   for (const [i, n] of result.notes.entries()) {
     assert.equal(n.rank, i + 1);
@@ -927,7 +998,6 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
     assert.equal(n.route_reason, result.route.reason);
     assert.ok(Math.abs(n.similarity - [1, 0.8][i]) < 0.00001);
     assert.ok(Math.abs(n.rerank_score - [1, 0.68][i]) < 0.00001);
-    assert.notEqual(n.similarity, result.route.centroid_similarity);
   }
   const forced = await run('cold email', ops);
   assert.deepEqual(forced.notes, []);
@@ -939,7 +1009,9 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   const tie = await addBrain(owner, 'Tie');
   await addFixtureNote(pool, owner, tie, 'First direction.', 1, 0);
   await addFixtureNote(pool, owner, tie, 'Second direction.', 0.8, 0.6);
-  assert.equal((await run('cold email')).brain?.id, [cold, tie].sort()[0]);
+  const tied = await run('cold email');
+  assert.ok(tied.notes.some((n) => n.brain_id === tie));
+  assert.equal(new Set(tied.notes.map((n) => n.id)).size, tied.notes.length);
 
   const window = await addBrain(owner, 'Candidate window');
   for (let i = 0; i < 7; i++)
@@ -1026,6 +1098,6 @@ export async function verifyBrainScopedSearch(pool: Pool, owner: Client) {
   await verifySyntheticMiss(pool, owner);
   await verifyHybridSelection(pool, owner);
   console.log(
-    'Brain-scoped retrieval, contradiction visibility and synthetic evaluation passed.',
+    'Library-wide and explicit retrieval, contradiction visibility and synthetic evaluation passed.',
   );
 }

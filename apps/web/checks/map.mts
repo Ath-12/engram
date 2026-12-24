@@ -511,6 +511,9 @@ export async function verifyMap(
     await desktop.getByRole('button', { name: query, exact: true }).click();
     const payload = await (await result).json();
     assert.ok(payload.noteIds.length > 0 && !Object.hasOwn(payload, 'notes'));
+    assert.equal(payload.brain, null);
+    assert.equal(payload.route.mode, 'automatic');
+    assert.ok(payload.proof.contributing_brains_baseline.tokens > 0);
     assert.ok(JSON.stringify(payload).includes('whole_library_baseline'));
     assert.ok(!JSON.stringify(payload).includes('Cold email subject.'));
     await expect(gallery).toHaveAttribute(
@@ -521,6 +524,7 @@ export async function verifyMap(
       desktop.getByRole('heading', { name: 'Token proof' }),
     ).toBeVisible();
     await desktop.getByRole('button', { name: 'Clear search' }).click();
+    await expect(gallery).toHaveAttribute('data-highlighted', '0');
     await gallery
       .getByRole('button', { name: 'Product Research', exact: true })
       .click();

@@ -17,16 +17,11 @@ const citation = {
     end_ms: 9000,
   },
 };
-const response: DashboardResult = {
-  brain: {
-    id: 'example',
-    name: 'Cold email',
-    summary: null,
-    searchable_note_count: 1,
-  },
+const response = {
+  brain: null,
   route: {
     mode: 'automatic',
-    reason: 'This brain had the highest centroid similarity.',
+    reason: 'Searched all brains.',
   },
   proof: {
     tokenizer: 'o200k_base',
@@ -36,7 +31,7 @@ const response: DashboardResult = {
       tokens_saved: 19600,
       percent_saved: 98,
     },
-    searched_brain_baseline: {
+    contributing_brains_baseline: {
       tokens: 4000,
       tokens_saved: 3600,
       percent_saved: 90,
@@ -51,7 +46,7 @@ const response: DashboardResult = {
       rank: 1,
       brain_id: 'example',
       brain_name: 'Cold email',
-      route_reason: 'This brain had the highest centroid similarity.',
+      route_reason: 'Searched all brains.',
       source_references: [citation],
       open_contradictions: [
         {
@@ -67,7 +62,7 @@ const response: DashboardResult = {
       ],
     },
   ],
-};
+} satisfies DashboardResult;
 
 test('renders an accessible search form and a sample without starting a search', () => {
   const markup = renderToStaticMarkup(
@@ -83,7 +78,9 @@ test('renders an accessible search form and a sample without starting a search',
 test('renders routing, proof, timestamp citations and both disagreement shapes', () => {
   const markup = renderToStaticMarkup(<SearchResults result={response} />);
   for (const content of [
-    'highest centroid similarity',
+    'Searched all brains.',
+    'Contributing brains',
+    'Cold email',
     '20,000',
     '4,000',
     '19,600 saved (98%)',
@@ -107,7 +104,7 @@ test('renders an explained empty state, a zero denominator and a signed increase
         proof: {
           ...response.proof,
           tokens_returned: 0,
-          searched_brain_baseline: {
+          contributing_brains_baseline: {
             tokens: 0,
             tokens_saved: 0,
             percent_saved: null,
@@ -124,7 +121,7 @@ test('renders an explained empty state, a zero denominator and a signed increase
         ...response,
         proof: {
           ...response.proof,
-          searched_brain_baseline: {
+          contributing_brains_baseline: {
             tokens: 200,
             tokens_saved: -200,
             percent_saved: -100,

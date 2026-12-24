@@ -57,35 +57,51 @@ export const schemas = {
   search_memory: {
     input: z.strictObject({
       query: nonblank,
-      brain_id: id.optional(),
+      brain_id: id.optional().describe('Omit to search all brains.'),
       k: z.int().min(1).max(20).optional().describe('Defaults to 5.'),
     }),
-    output: z.strictObject({
-      search_id: id,
-      brain: brain.nullable(),
-      route: z.strictObject({
-        mode: z.enum(['explicit', 'automatic']),
-        reason: nonblank,
-        centroid_similarity: z.number().optional(),
-      }),
-      notes: z.array(
-        note.extend({
-          rank: z.int().min(1).max(20),
-          similarity: z.number(),
-          rerank_score: z.number(),
-          brain_id: id,
-          brain_name: nonblank,
-          route_reason: nonblank,
+    output: z
+      .strictObject({
+        search_id: id,
+        brain: brain.nullable(),
+        route: z.strictObject({
+          mode: z.enum(['explicit', 'automatic']),
+          reason: nonblank,
         }),
+        notes: z.array(
+          note.extend({
+            rank: z.int().min(1).max(20),
+            similarity: z.number(),
+            rerank_score: z.number(),
+            brain_id: id,
+            brain_name: nonblank,
+            route_reason: nonblank,
+          }),
+        ),
+        proof: z.strictObject({
+          tokenizer: z.string().regex(/^o200k_base$/),
+          tokens_returned: count,
+          whole_library_baseline: baseline,
+          searched_brain_baseline: baseline.optional(),
+          contributing_brains_baseline: baseline
+            .describe(
+              'Distinct sources across the brains that supplied ranked results.',
+            )
+            .optional(),
+        }),
+        empty_reason: nonblank.optional(),
+      })
+      .refine(
+        ({ brain, route, proof }) =>
+          route.mode === 'automatic'
+            ? brain === null &&
+              !!proof.contributing_brains_baseline &&
+              !proof.searched_brain_baseline
+            : brain !== null &&
+              !!proof.searched_brain_baseline &&
+              !proof.contributing_brains_baseline,
+        'Search scope and baseline must agree.',
       ),
-      proof: z.strictObject({
-        tokenizer: z.string().regex(/^o200k_base$/),
-        tokens_returned: count,
-        whole_library_baseline: baseline,
-        searched_brain_baseline: baseline,
-      }),
-      empty_reason: nonblank.optional(),
-    }),
   },
   list_brains: {
     input: z.strictObject(page),

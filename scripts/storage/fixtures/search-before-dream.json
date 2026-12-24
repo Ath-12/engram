@@ -1,22 +1,18 @@
 {
   "before": {
     "automatic": {
-      "brain": {
-        "id": "00000000-0000-4000-8000-000000000002",
-        "name": "Marketing / Cold Email",
-        "summary": null,
-        "searchable_note_count": 3
-      },
+      "brain": null,
       "route": {
         "mode": "automatic",
-        "reason": "This brain had the highest centroid similarity.",
-        "centroid_similarity": 0.9778024153973752
+        "reason": "Searched all brains."
       },
       "notes": [
         {
           "id": "00000000-0000-4000-8000-000000000031",
           "text": "Cold email subject.",
           "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000002",
+          "brain_name": "Marketing / Cold Email",
           "rerank_score": 1,
           "source_references": [
             {
@@ -53,14 +49,14 @@
             }
           ],
           "rank": 1,
-          "brain_id": "00000000-0000-4000-8000-000000000002",
-          "brain_name": "Marketing / Cold Email",
-          "route_reason": "This brain had the highest centroid similarity."
+          "route_reason": "Searched all brains."
         },
         {
           "id": "00000000-0000-4000-8000-000000000032",
           "text": "Cold email subject.",
           "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000002",
+          "brain_name": "Marketing / Cold Email",
           "rerank_score": 1,
           "source_references": [
             {
@@ -97,14 +93,60 @@
             }
           ],
           "rank": 2,
-          "brain_id": "00000000-0000-4000-8000-000000000002",
-          "brain_name": "Marketing / Cold Email",
-          "route_reason": "This brain had the highest centroid similarity."
+          "route_reason": "Searched all brains."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000034",
+          "text": "Cold email subject.",
+          "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000003",
+          "brain_name": "Tie",
+          "rerank_score": 1,
+          "source_references": [
+            {
+              "locator": {
+                "ordinal": 0,
+                "end_byte": 19,
+                "start_byte": 0
+              },
+              "chunk_id": "00000000-0000-4000-8000-000000000024",
+              "source_id": "00000000-0000-4000-8000-000000000014",
+              "source_label": "Synthetic reference"
+            }
+          ],
+          "open_contradictions": [],
+          "rank": 3,
+          "route_reason": "Searched all brains."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000035",
+          "text": "Cold email subject.",
+          "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000003",
+          "brain_name": "Tie",
+          "rerank_score": 1,
+          "source_references": [
+            {
+              "locator": {
+                "ordinal": 0,
+                "end_byte": 19,
+                "start_byte": 0
+              },
+              "chunk_id": "00000000-0000-4000-8000-000000000025",
+              "source_id": "00000000-0000-4000-8000-000000000015",
+              "source_label": "Synthetic reference"
+            }
+          ],
+          "open_contradictions": [],
+          "rank": 4,
+          "route_reason": "Searched all brains."
         },
         {
           "id": "00000000-0000-4000-8000-000000000033",
           "text": "Try a shorter subject.",
           "similarity": 0.800000011920929,
+          "brain_id": "00000000-0000-4000-8000-000000000002",
+          "brain_name": "Marketing / Cold Email",
           "rerank_score": 0.6800000101327895,
           "source_references": [
             {
@@ -129,24 +171,22 @@
             }
           ],
           "open_contradictions": [],
-          "rank": 3,
-          "brain_id": "00000000-0000-4000-8000-000000000002",
-          "brain_name": "Marketing / Cold Email",
-          "route_reason": "This brain had the highest centroid similarity."
+          "rank": 5,
+          "route_reason": "Searched all brains."
         }
       ],
       "proof": {
         "tokenizer": "o200k_base",
-        "tokens_returned": 489,
+        "tokens_returned": 653,
         "whole_library_baseline": {
           "tokens": 12000,
-          "tokens_saved": 11511,
-          "percent_saved": 95.925
+          "tokens_saved": 11347,
+          "percent_saved": 94.55833333333334
         },
-        "searched_brain_baseline": {
-          "tokens": 6000,
-          "tokens_saved": 5511,
-          "percent_saved": 91.85
+        "contributing_brains_baseline": {
+          "tokens": 12000,
+          "tokens_saved": 11347,
+          "percent_saved": 94.55833333333334
         }
       }
     },
@@ -473,22 +513,18 @@
   },
   "after": {
     "automatic": {
-      "brain": {
-        "id": "00000000-0000-4000-8000-000000000002",
-        "name": "Marketing / Cold Email",
-        "summary": null,
-        "searchable_note_count": 1
-      },
+      "brain": null,
       "route": {
         "mode": "automatic",
-        "reason": "This brain had the highest centroid similarity.",
-        "centroid_similarity": 1
+        "reason": "Searched all brains."
       },
       "notes": [
         {
           "id": "00000000-0000-4000-8000-000000000031",
           "text": "Cold email subject.",
           "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000002",
+          "brain_name": "Marketing / Cold Email",
           "rerank_score": 1,
           "source_references": [
             {
@@ -508,23 +544,90 @@
             }
           ],
           "rank": 1,
-          "brain_id": "00000000-0000-4000-8000-000000000002",
-          "brain_name": "Marketing / Cold Email",
-          "route_reason": "This brain had the highest centroid similarity."
+          "route_reason": "Searched all brains."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000034",
+          "text": "Cold email subject.",
+          "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000003",
+          "brain_name": "Tie",
+          "rerank_score": 1,
+          "source_references": [
+            {
+              "locator": {
+                "ordinal": 0,
+                "end_byte": 19,
+                "start_byte": 0
+              },
+              "chunk_id": "00000000-0000-4000-8000-000000000024",
+              "source_id": "00000000-0000-4000-8000-000000000014",
+              "source_label": "Synthetic reference"
+            }
+          ],
+          "open_contradictions": [],
+          "rank": 2,
+          "route_reason": "Searched all brains."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000035",
+          "text": "Cold email subject.",
+          "similarity": 1,
+          "brain_id": "00000000-0000-4000-8000-000000000003",
+          "brain_name": "Tie",
+          "rerank_score": 1,
+          "source_references": [
+            {
+              "locator": {
+                "ordinal": 0,
+                "end_byte": 19,
+                "start_byte": 0
+              },
+              "chunk_id": "00000000-0000-4000-8000-000000000025",
+              "source_id": "00000000-0000-4000-8000-000000000015",
+              "source_label": "Synthetic reference"
+            }
+          ],
+          "open_contradictions": [],
+          "rank": 3,
+          "route_reason": "Searched all brains."
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000036",
+          "text": "Try a shorter subject.",
+          "similarity": 0.800000011920929,
+          "brain_id": "00000000-0000-4000-8000-000000000003",
+          "brain_name": "Tie",
+          "rerank_score": 0.6800000101327895,
+          "source_references": [
+            {
+              "locator": {
+                "ordinal": 0,
+                "end_byte": 19,
+                "start_byte": 0
+              },
+              "chunk_id": "00000000-0000-4000-8000-000000000026",
+              "source_id": "00000000-0000-4000-8000-000000000016",
+              "source_label": "Synthetic reference"
+            }
+          ],
+          "open_contradictions": [],
+          "rank": 4,
+          "route_reason": "Searched all brains."
         }
       ],
       "proof": {
         "tokenizer": "o200k_base",
-        "tokens_returned": 84,
+        "tokens_returned": 331,
         "whole_library_baseline": {
           "tokens": 8000,
-          "tokens_saved": 7916,
-          "percent_saved": 98.95
+          "tokens_saved": 7669,
+          "percent_saved": 95.8625
         },
-        "searched_brain_baseline": {
-          "tokens": 2000,
-          "tokens_saved": 1916,
-          "percent_saved": 95.8
+        "contributing_brains_baseline": {
+          "tokens": 8000,
+          "tokens_saved": 7669,
+          "percent_saved": 95.8625
         }
       }
     },

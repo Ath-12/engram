@@ -9,7 +9,7 @@ const model = [
   embeddingModel.pooling,
 ];
 
-// Share searchable provenance across routing, candidates, evidence and baselines.
+// Share searchable provenance across scopes, candidates, evidence and baselines.
 const eligible = `
   active_refs AS (
     SELECT * FROM engram.note_refs_with_state WHERE searchable
@@ -24,10 +24,6 @@ export type BrainSummary = {
   summary: string | null;
   searchable_note_count: number;
 };
-type BrainRow = BrainSummary & {
-  centroid_similarity: number | null;
-};
-
 export class UnknownBrainError extends Error {
   constructor() {
     super('Unknown brain ID.');
@@ -67,27 +63,10 @@ export async function loadBrainNotes(
   return rows;
 }
 
-export async function selectSearchBrain(
-  db: PoolClient,
-  vector: string,
-  brainId?: string,
-) {
+async function configureVectorSearch(db: PoolClient) {
   // Include pgvector's trusted installation schema only for this transaction.
   await db.query(`SELECT set_config('search_path', 'pg_catalog,' || quote_ident(n.nspname), true)
     FROM pg_extension x JOIN pg_namespace n ON n.oid=x.extnamespace WHERE x.extname='vector'`);
-  const { rows } = await db.query<BrainRow>(
-    `WITH ${eligible}, stats AS (
-    SELECT b.id, b.name, count(e.note_id)::int AS searchable_note_count, avg(e.embedding) AS centroid
-    FROM engram.brains b LEFT JOIN eligible e ON b.id=e.brain_id
-    WHERE $5::uuid IS NULL OR b.id=$5 GROUP BY b.id
-  )
-  SELECT id,name,NULL::text AS summary,searchable_note_count,
-    CASE WHEN $5::uuid IS NULL THEN 1-(centroid <=> $4::vector) END AS centroid_similarity
-  FROM stats WHERE $5::uuid IS NOT NULL OR vector_norm(centroid)>0
-  ORDER BY centroid_similarity DESC NULLS LAST,id LIMIT 1`,
-    [...model, vector, brainId ?? null],
-  );
-  return rows[0];
 }
 
 export type Candidate = { id: string; text: string; similarity: number };
@@ -97,21 +76,26 @@ export const coverageWeight = 0.15;
 export async function fetchCandidates(
   db: PoolClient,
   vector: string,
-  brainId: string,
+  brainId: string | null,
   k: number,
 ) {
+  await configureVectorSearch(db);
   // The top k by cosine all score at least cosineWeight * kth similarity.
   // Keep every possible tie, even if it requires full keyword coverage.
-  const { rows } = await db.query<Candidate>(
+  const { rows } = await db.query<
+    Candidate & { brain_id: string; brain_name: string }
+  >(
     `WITH ${eligible}, scored AS (
-    SELECT note_id,1-(embedding <=> $4::vector) AS similarity FROM eligible WHERE brain_id=$5
+    SELECT brain_id,note_id,1-(embedding <=> $4::vector) AS similarity FROM eligible WHERE ($5::uuid IS NULL OR brain_id=$5)
   ), qualifying AS (
     SELECT * FROM scored WHERE similarity>0.30
   ), score_floor AS (
     SELECT similarity * $7::float8 AS score FROM qualifying
     ORDER BY similarity DESC OFFSET ($6::int - 1) LIMIT 1
   )
-  SELECT n.id,n.text,s.similarity FROM qualifying s JOIN engram.memory_notes n ON n.id=s.note_id
+  SELECT n.id,n.text,s.similarity,s.brain_id,b.name AS brain_name
+  FROM qualifying s JOIN engram.brains b ON b.id=s.brain_id
+  JOIN engram.memory_notes n ON n.id=s.note_id
   WHERE s.similarity * $7::float8 + $8::float8 >= COALESCE((SELECT score FROM score_floor), 0)
   ORDER BY s.similarity DESC,n.id`,
     [...model, vector, brainId, k, cosineWeight, coverageWeight],
@@ -183,32 +167,29 @@ export async function loadResultEvidence(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-export async function loadTokenBaselines(
-  db: PoolClient,
-  brainId: string | null,
-) {
+export async function loadTokenBaselines(db: PoolClient, brainIds: string[]) {
   const {
     rows: [totals],
-  } = await db.query<{ whole_library: string; searched_brain: string }>(
+  } = await db.query<{ whole_library: string; scoped_tokens: string }>(
     `WITH ${eligible}, source_scope AS (
       SELECT r.source_id, r.original_token_count,
-        bool_or(e.brain_id = $4::uuid) AS in_brain
+        bool_or(e.brain_id = ANY($4::uuid[])) AS in_brain
       FROM eligible e JOIN active_refs r USING (note_id)
       GROUP BY r.source_id, r.original_token_count
     )
     SELECT coalesce(sum(original_token_count), 0) AS whole_library,
-      coalesce(sum(original_token_count) FILTER (WHERE in_brain), 0) AS searched_brain
+      coalesce(sum(original_token_count) FILTER (WHERE in_brain), 0) AS scoped_tokens
     FROM source_scope`,
-    [...model, brainId],
+    [...model, brainIds],
   );
   const wholeLibrary = Number(totals.whole_library);
-  const searchedBrain = Number(totals.searched_brain);
+  const scopedTokens = Number(totals.scoped_tokens);
   if (
     !Number.isSafeInteger(wholeLibrary) ||
-    !Number.isSafeInteger(searchedBrain)
+    !Number.isSafeInteger(scopedTokens)
   )
     throw new RangeError('Token baseline exceeds the supported integer range.');
-  return { wholeLibrary, searchedBrain };
+  return { wholeLibrary, scopedTokens };
 }
 
 export async function insertRetrievalLog(
@@ -238,7 +219,8 @@ export async function insertRetrievalLog(
       proof.tokenizer,
       proof.tokens_returned,
       proof.whole_library_baseline.tokens,
-      proof.searched_brain_baseline.tokens,
+      (proof.searched_brain_baseline ?? proof.contributing_brains_baseline)
+        .tokens,
     ],
   );
   if (notes.length) {

@@ -6,7 +6,7 @@ import {
   safeMapSourceLabel,
 } from './_server/redact-local-paths';
 import { BrainMap, MapList } from './brain-map';
-import { groupPoints } from './map-model';
+import { groupPoints, mapMatches } from './map-model';
 import {
   createQualityController,
   galaxyGlowScale,
@@ -357,4 +357,36 @@ test('note route uses a separate 120-per-minute valid-request demo budget and fi
     'Engram web note detail failed.',
   );
   expect(mocks.inspectMapNote).toHaveBeenNthCalledWith(1, noteId, '127.0.0.1');
+});
+
+test('search highlights both brains by note ID and clears every match', () => {
+  const second = {
+    ...points[0],
+    brain_id: otherSource,
+    brain_name: 'Studio',
+    note_id: otherSource,
+  };
+  const library = [...points, second, { ...points[0], note_id: sourceId }];
+  const matches = mapMatches(library, [
+    noteId,
+    second.note_id,
+    second.note_id,
+    'unpublished',
+  ]);
+  expect(matches).toEqual(new Set([noteId, second.note_id]));
+  const brains = groupPoints(library);
+  for (const brain of brains) {
+    const markup = renderToStaticMarkup(
+      <MapList
+        brains={brains}
+        focus={brain.id}
+        source={sourceId}
+        matches={matches}
+        onFocus={vi.fn()}
+        onNote={vi.fn()}
+      />,
+    );
+    expect(markup.match(/Search match/g)).toHaveLength(1);
+  }
+  expect(mapMatches(library, []).size).toBe(0);
 });

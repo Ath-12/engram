@@ -644,7 +644,8 @@ def test_extend_merge(db):
 
 def assert_proof(result, library, brain):
     assert result["proof"]["whole_library_baseline"]["tokens"] == library
-    assert result["proof"]["searched_brain_baseline"]["tokens"] == brain
+    key = "searched_brain_baseline" if result["brain"] else "contributing_brains_baseline"
+    assert result["proof"][key]["tokens"] == brain
 
 
 @pytest.mark.parametrize("retire_representative", [True, False])
@@ -721,7 +722,8 @@ def test_merged_search_and_snapshot(db):
     merged_id = merge["result_note_id"]
     assert ids(after) == sorted([merged_id, opposing["noteId"]])
     assert ids(after) == [str(n) for n, _ in read_publication(db)[1]]
-    assert after["route"]["centroid_similarity"] != before["route"]["centroid_similarity"]
+    assert before["route"] == after["route"]
+    assert after["route"] == {"mode": "automatic", "reason": "Searched all brains."}
     for note in after["notes"]:
         flag, = note["open_contradictions"]
         assert flag["other_claim"]["id"] == next(i for i in ids(after) if i != note["id"])
@@ -1062,8 +1064,9 @@ def test_named_brains_mcp_merge_retirement_and_cache(db, monkeypatch):
     assert [(row[1], row[2]) for row in coordinates] == read_publication(db)[1]
     assert all(row[0] == first.id and all(map(math.isfinite, row[3:])) for row in coordinates)
     routed = fixture_client("search")
-    assert routed["brain"]["name"] == "Outreach"
-    brain = routed["brain"]["id"]
+    assert routed["brain"] is None
+    assert routed["notes"][0]["brain_name"] == "Outreach"
+    brain = routed["notes"][0]["brain_id"]
     other = next(item["id"] for item in routed["brains"] if item["name"] == "Gardening")
     assert fixture_client("named-mcp")
     total = a["tokens"] + b["tokens"] + sum(n["tokens"] for n in notes)
@@ -1073,7 +1076,13 @@ def test_named_brains_mcp_merge_retirement_and_cache(db, monkeypatch):
     assert merged == original_merge
     assert merged["result_note_id"] in ids(routed)
     visible = next(n for n in routed["notes"] if n["id"] == merged["result_note_id"])
-    assert visible["open_contradictions"] == [{"id": flag["id"]}]
+    crossing, = visible["open_contradictions"]
+    assert crossing["id"] == flag["id"]
+    assert crossing["other_claim"]["id"] == notes[-1]["noteId"]
+    assert crossing["other_claim"]["source_references"][0]["source_id"] == notes[-1]["sourceId"]
+    scoped = fixture_client("search", brain)
+    scoped_note = next(n for n in scoped["notes"] if n["id"] == merged["result_note_id"])
+    assert scoped_note["open_contradictions"] == [{"id": flag["id"]}]
     with db.transaction() as conn:
         stats = conn.execute("""
             SELECT brain_id, centroid::text FROM engram.dream_brains WHERE run_id=%s
@@ -1082,7 +1091,8 @@ def test_named_brains_mcp_merge_retirement_and_cache(db, monkeypatch):
     assert set(centroids) == {brain, other}
     for bid in centroids:
         assert math.hypot(*centroids[bid]) == pytest.approx(1)
-    assert centroids[brain][0] == pytest.approx(routed["route"]["centroid_similarity"])
+    assert centroids[brain][0] > centroids[other][0]
+    assert "centroid_similarity" not in routed["route"]
     assert centroids[other][1] == pytest.approx(math.cos(0.03))
     before = read_publication(db)[1]
     calls = fixture_client("calls")
@@ -1111,7 +1121,7 @@ def test_named_brains_mcp_merge_retirement_and_cache(db, monkeypatch):
     assert empty["brain"]["searchable_note_count"] == 0
     assert empty["notes"] == []
     assert_proof(empty, total - a["tokens"] - sum(n["tokens"] for n in garden), 0)
-    assert fixture_client("search")["brain"]["id"] == brain
+    assert {n["brain_id"] for n in fixture_client("search")["notes"]} == {brain}
     assert run_dream(db, 384).status == "succeeded"
     assert fixture_client("search", other)["brain"]["name"] == "Gardening"
 

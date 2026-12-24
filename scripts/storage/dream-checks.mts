@@ -329,8 +329,9 @@ async function captureMergeSearch(pool: Pool, brain_id?: string) {
   );
   assert.ok(search_id);
   const brains = await listBrains({}, { pool });
-  const details = result.brain
-    ? await getBrain({ brain_id: result.brain.id }, { pool })
+  const detailId = result.brain?.id ?? result.notes[0]?.brain_id;
+  const details = detailId
+    ? await getBrain({ brain_id: detailId }, { pool })
     : null;
   return { ...result, brains: brains.brains, details };
 }

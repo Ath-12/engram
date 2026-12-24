@@ -1,6 +1,6 @@
 # Engram stdio MCP server
 
-Engram exposes `search_memory`, `list_brains`, `get_brain`, `add_memory`, `ingest_source`, `prepare_source`, and `submit_notes` to local MCP clients. Search returns source references, the reason the brain was selected, and token comparisons against the whole library and the selected brain.
+Engram exposes `search_memory`, `list_brains`, `get_brain`, `add_memory`, `ingest_source`, `prepare_source`, and `submit_notes` to local MCP clients. Omit `brain_id` to rank notes across the library. Automatic search returns `brain: null` and each note names its own brain. Compare `tokens_returned` with `whole_library_baseline` first. The second field, `contributing_brains_baseline`, covers distinct sources across all brains that supplied ranked hits. Pass `brain_id` to restrict the results and keep `searched_brain_baseline` for that brain.
 
 ## Register in Codex
 

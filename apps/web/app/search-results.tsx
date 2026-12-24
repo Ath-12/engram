@@ -86,8 +86,14 @@ export function TokenProof({ proof }: { proof: Proof }) {
           baseline={proof.whole_library_baseline}
         />
         <Baseline
-          label="Searched-brain baseline"
-          baseline={proof.searched_brain_baseline}
+          label={
+            proof.contributing_brains_baseline
+              ? 'Contributing brains'
+              : 'Searched brain'
+          }
+          baseline={
+            proof.contributing_brains_baseline ?? proof.searched_brain_baseline
+          }
         />
       </dl>
     </section>
@@ -140,7 +146,9 @@ export function SearchResults({ result }: { result: DashboardResult }) {
             {notes.map((note) => (
               <li key={note.id} className="note" value={note.rank}>
                 <p>{note.text}</p>
-                <p className="score">Similarity {note.similarity.toFixed(2)}</p>
+                <p className="score">
+                  {note.brain_name} · Similarity {note.similarity.toFixed(2)}
+                </p>
                 <NoteEvidence note={note} />
               </li>
             ))}

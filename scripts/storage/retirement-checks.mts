@@ -36,7 +36,7 @@ async function revision(pool: Pool) {
 async function verifyRetirementSnapshot<T>(
   pool: Pool,
   search: () => Promise<T>,
-  afterRouting: () => Promise<unknown>,
+  afterEvidence: () => Promise<unknown>,
 ) {
   let paused = false;
   pool.once('acquire', (client: Client) => {
@@ -46,12 +46,12 @@ async function verifyRetirementSnapshot<T>(
         const result = Reflect.apply(target, client, args);
         if (
           typeof args[0] !== 'string' ||
-          !args[0].includes('FROM stats WHERE')
+          !args[0].includes('AS open_contradictions FROM refs')
         )
           return result;
         return Promise.resolve(result).then(async (rows) => {
           paused = true;
-          await afterRouting();
+          await afterEvidence();
           return rows;
         });
       },
@@ -67,7 +67,7 @@ async function verifyRetirementSnapshot<T>(
   const result = await search();
   assert.ok(
     paused,
-    'the lifecycle change committed after routing and before candidates',
+    'the lifecycle change committed after reading evidence and before token proof',
   );
   return result;
 }
@@ -141,12 +141,8 @@ async function verifySourceRetirement(
   const search = (brain_id?: string) =>
     searchMemory({ query: 'original claim', brain_id, k: 20 }, runtime);
   const automaticBefore = await search();
-  assert.equal(automaticBefore.brain?.id, inbox.id);
-  assert.ok(
-    Math.abs(
-      automaticBefore.route.centroid_similarity! - 2.6 / Math.hypot(2.6, 0.8),
-    ) < 1e-6,
-  );
+  assert.equal(automaticBefore.brain, null);
+  assert.ok(automaticBefore.notes.some((n) => n.brain_id === other.id));
   const before = await search(inbox.id);
   assert.equal(before.notes.length, 3);
   assert.ok(
@@ -180,12 +176,12 @@ async function verifySourceRetirement(
     'searched_brain_baseline',
   ] as const)
     assert.equal(
-      before.proof[key].tokens - after.proof[key].tokens,
+      before.proof[key]!.tokens - after.proof[key]!.tokens,
       countTokens(sourceText),
     );
   const automaticAfter = await search();
-  assert.equal(automaticAfter.brain?.id, other.id);
-  assert.ok(Math.abs(automaticAfter.route.centroid_similarity! - 0.8) < 1e-6);
+  assert.equal(automaticAfter.brain, null);
+  assert.ok(automaticAfter.notes.some((n) => n.brain_id === other.id));
   assert.deepEqual(
     (await getBrain({ brain_id: inbox.id }, runtime)).notes.map((n) => n.id),
     [kept.noteId],
@@ -203,7 +199,7 @@ async function verifySourceRetirement(
     {
       whole_library_tokens: String(before.proof.whole_library_baseline.tokens),
       searched_brain_tokens: String(
-        before.proof.searched_brain_baseline.tokens,
+        before.proof.searched_brain_baseline!.tokens,
       ),
     },
   ]);
@@ -227,7 +223,7 @@ async function verifySourceRetirement(
     { sourceId: otherNote.sourceId, reason: 'Empty comparison brain' },
     runtime,
   );
-  assert.equal((await search()).brain?.id, inbox.id);
+  assert.ok((await search()).notes.every((n) => n.brain_id === inbox.id));
   await retireSource(
     { sourceId: kept.sourceId, reason: 'Finish fixture' },
     runtime,
@@ -346,10 +342,10 @@ async function verifyAtomicCorrection(
   );
   for (const key of [
     'whole_library_baseline',
-    'searched_brain_baseline',
+    'contributing_brains_baseline',
   ] as const) {
-    assert.equal(during.proof[key].tokens, countTokens(oldText));
-    assert.equal(after.proof[key].tokens, countTokens(newText));
+    assert.equal(during.proof[key]!.tokens, countTokens(oldText));
+    assert.equal(after.proof[key]!.tokens, countTokens(newText));
   }
   const oldHistory = await getSourceHistory(
     { sourceId: predecessor.sourceId },
@@ -458,8 +454,8 @@ async function verifyCorrectionEmbeddingRevision(
     before.proof.whole_library_baseline,
   );
   assert.deepEqual(
-    proof.searched_brain_baseline,
-    before.proof.searched_brain_baseline,
+    proof.contributing_brains_baseline,
+    before.proof.contributing_brains_baseline,
   );
 
   await owner.query(
@@ -843,6 +839,6 @@ export async function verifySourceLifecycle(pool: Pool, owner: Client) {
     await rm(root, { recursive: true, force: true });
   }
   console.log(
-    'Source lifecycle checks passed: retirement, history, centroids, token proof, snapshots, rollback, retry, races and grants.',
+    'Source lifecycle checks passed: retirement, history, global membership, token proof, snapshots, rollback, retry, races and grants.',
   );
 }

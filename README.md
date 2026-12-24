@@ -46,7 +46,7 @@ The recording shows a live preset search. The [token proof example](#token-proof
 - **Source-linked answers.** Inspect the supporting passages behind returned notes.
 - **Local embeddings.** The self-hosted pipeline embeds notes and search queries on the machine running Engram.
 - **Dream-cycle maintenance.** Organize memory into named brains, merge eligible duplicates with provenance and flag disagreements for review.
-- **Measurable retrieval.** Compare returned memory tokens with both the whole library and the searched brain's sources.
+- **Measurable retrieval.** Compare returned memory tokens with the whole library and the brains that supplied the results.
 
 ## The problem
 
@@ -91,7 +91,7 @@ Engram exposes seven MCP tools.
 
 | Tool            | Purpose                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
-| `search_memory` | Find ranked, cited notes and see routing and token proof.                   |
+| `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
 | `list_brains`   | List brains with their searchable note counts.                              |
 | `get_brain`     | Inspect a brain and its notes.                                              |
 | `add_memory`    | Save a source-linked note directly.                                         |
@@ -266,16 +266,18 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 ## Token proof
 
-Engram counts returned memory content with `o200k_base`, including citations and inline opposing claims. It compares that count with the original-source token totals for the whole searchable library and the distinct sources behind the searched brain. Transport framing and client billing are outside this measurement. [Proof calculation](docs/ARCHITECTURE.md#retrieval-and-token-proof)
+Engram counts returned memory content with `o200k_base`, including citations and inline opposing claims. It compares that count with the original-source token totals for the whole searchable library and the distinct sources behind all searchable notes in the brains that supplied the top results. A source shared by two brains counts once. With an explicit `brain_id`, the second comparison covers that brain even when no note qualifies. Transport framing and client billing are outside this measurement. [Proof calculation](docs/ARCHITECTURE.md#retrieval-and-token-proof)
 
-The following were measured locally after running `pnpm demo:seed` and submitting the pottery preset (`How are ceramic glazes tested in the fictional pottery studio?`) to the dashboard against the checked-in synthetic demo fixtures.
+We measured automatic search locally on the disposable synthetic demo with the pottery preset (`How are ceramic glazes tested in the fictional pottery studio?`). The ranked notes came from Ceramic Glazes.
 
-| Tokens returned | Baseline       | Baseline tokens | Tokens saved | Saved |
-| --------------: | -------------- | --------------: | -----------: | ----: |
-|             695 | Whole library  |           5,765 |        5,070 | 87.9% |
-|             695 | Searched brain |           1,006 |          311 | 30.9% |
+| Tokens returned | Baseline            | Baseline tokens | Tokens saved | Saved |
+| --------------: | ------------------- | --------------: | -----------: | ----: |
+|             695 | Whole library       |           5,765 |        5,070 | 87.9% |
+|             695 | Contributing brains |           1,006 |          311 | 30.9% |
 
-These are demo-fixture measurements from one run. The source reference IDs are included in the token count and can vary between fresh database seeds. See the [Ship verification](evidence/EVIDENCE.md#2026-12-18--v010-release-preparation) for the command and measurement.
+These are demo-fixture measurements from one run. The source reference IDs are included in the token count and can vary between fresh database seeds. The demo recording predates the scope change.
+
+Automatic search scores eligible notes across all brains together. Each result identifies its own brain. When no results qualify, contributing brains have zero baseline tokens and the percentage is unavailable. The demo uses the existing database and preset vectors after deployment.
 
 ## Retrieval evaluation
 
