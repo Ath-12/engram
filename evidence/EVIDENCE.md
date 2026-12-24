@@ -1332,6 +1332,18 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Screenshot inspection, terminal, Git and GitHub.
 - What was asked: Record Atharva's publication, update installation and release documentation, and correct earlier evidence.
 - What was produced: Atharva published [engram-galaxy@0.1.0](https://www.npmjs.com/package/engram-galaxy) to npm and [io.github.Ath-12/engram-galaxy](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy) to the MCP Registry on 2026-12-24. The npm file has the same SHA-256 as the file tested in [PR #51](https://github.com/Ath-12/engram/pull/51).
-- Commits / PR: [Publication documentation](https://github.com/Ath-12/engram/tree/codex/ship-0.1.0)
+- Commits / PR: [Publication documentation](https://github.com/Ath-12/engram/pull/52)
 - My judgement: I published only after testing the exact file on my own PC. My first tries failed because npm on my PC pointed to a different registry and my account had no two-factor authentication. I fixed both, published to npm, then listed it in the official MCP Registry.
 - Screenshot: [npm](screenshots/2026-12-24_ship_npm-engram-galaxy.png), [MCP Registry](screenshots/2026-12-24_ship_mcp-registry.png)
+
+## 2026-12-24 — Repair evidence links and judgement headings
+
+- Stage: Document
+- Model / effort: gpt-6.2-sol / light
+- Why: Keep evidence accessible after branch deletion.
+- Codex features used: Git, GitHub and PowerShell.
+- What was asked: Clean up the template, evidence and merged PR descriptions.
+- What was produced: A shorter judgement heading and a permanent publication link.
+- Commits / PR: [PR #53](https://github.com/Ath-12/engram/pull/53)
+- My judgement: I noticed that old pull requests still said 'leave empty' next to judgements that were filled in. I had the template fixed, along with evidence links that broke when branches were deleted.
+- Screenshot:

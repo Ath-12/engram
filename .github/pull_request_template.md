@@ -12,4 +12,4 @@ Evaluation commit, fixture or P4 coverage, and cited phrase recall@5 result (or 
 
 ## Evidence (entry + screenshots)
 
-## My judgement (written by Atharva — leave empty)
+## My judgement
