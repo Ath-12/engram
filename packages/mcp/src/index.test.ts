@@ -327,7 +327,7 @@ test.each([
   ['DATABASE_URL', undefined],
   ['DATABASE_URL', 'malformed-private-marker'],
   ...(process.platform === 'win32'
-    ? ([['MODEL_CACHE_DIR', 'C:\\other-private-marker']] as const)
+    ? ([['MODEL_CACHE_DIR', 'C:other-private-marker']] as const)
     : []),
 ] as const)('fails safely on invalid startup setting %s (%s)', (key, value) => {
   const env: NodeJS.ProcessEnv = {

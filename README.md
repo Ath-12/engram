@@ -87,7 +87,7 @@ Growing context can make it harder for agents to find the information that matte
 
 ## MCP tools
 
-Engram exposes seven MCP tools.
+Engram exposes seven MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
 
 | Tool            | Purpose                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
@@ -103,7 +103,21 @@ Engram exposes seven MCP tools.
 
 ## Quickstart
 
-### Prerequisites
+### Install the MCP server with npm
+
+Use Node.js 22.17+ to run the stdio server without cloning Engram.
+
+```sh
+npm install -g engram-galaxy@0.1.0
+engram-galaxy setup
+engram-galaxy
+```
+
+Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
+
+Agent-authored imports need no LLM key. File import is unsupported on macOS. The dream cycle, dashboard and 3D map require the full repository.
+
+### Prerequisites for the full repository
 
 - Node.js `22.17.0` and pnpm `12.26.0` (pinned in [`.nvmrc`](.nvmrc) and [`package.json`](package.json)).
 - CPython `3.13.6` for the dream worker ([worker requirements](workers/dream/pyproject.toml)).
@@ -234,7 +248,7 @@ Ask a connected agent to call `search_memory` with the fictional query from step
 <details>
 <summary>Windows cache paths and worker setup</summary>
 
-Use an E: checkout and an absolute path on E: for `MODEL_CACHE_DIR`, such as `E:/model-cache` or `E:\model-cache`. Keep caches on E: and confirm Docker Desktop's disk image is on E: if using Docker.
+Use any absolute local drive path for `MODEL_CACHE_DIR`, such as `E:/model-cache` or `E:\model-cache`. On this development machine keep caches on E: and confirm Docker Desktop's disk image is on E: if using Docker.
 
 Set the cache paths from the repository root in PowerShell before installing dependencies.
 

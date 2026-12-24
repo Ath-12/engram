@@ -11,6 +11,7 @@ cacheDir: .cache/pnpm
 reporter: silent
 engineStrict: true
 allowBuilds:
+  esbuild@0.27.4: false
   onnxruntime-node@1.21.0: false
   protobufjs@7.6.6: false
   sharp@0.34.5: false

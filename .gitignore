@@ -42,3 +42,7 @@ Desktop.ini
 /data/
 /engram-data/
 /sources/
+
+# npm pack output
+/packages/galaxy/LICENSE
+/packages/galaxy/*.tgz
