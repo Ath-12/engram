@@ -283,7 +283,14 @@ Automatic search scores eligible notes across all brains together. Each result i
 
 The frozen golden set has 27 answerable queries and three expected-empty queries. Source hashes identify the frozen evaluation inputs. The v2 scorer checks cited phrase recall@5 by matching phrases with accepted source citations, tracks coverage and evaluates empty results separately. V2 needs the exact golden sentence and will be near zero for paraphrased notes. Expected-source hit@5 shows how often a top-five note cites an accepted source. It does not establish that the answer is correct. The private worksheet lets a human check the returned notes. [Evaluation methodology](eval/README.md)
 
-**TODO (maintainer)** — Add the real-library v2 cited phrase recall@5 result with its measured commit, coverage and empty-result outcomes.
+Both runs used the same library. It covered 22 questions using 14 of 16 frozen files. Two files changed after the freeze and were excluded.
+
+| Right source in the top 5 | Before (`3dad6c3`) | Library-wide search (`f4030c7`) |
+| ------------------------- | -----------------: | ------------------------------: |
+| Covered questions         |     10/22 (45.45%) |                  14/22 (63.64%) |
+| All answerable questions  |     10/27 (37.04%) |                  14/27 (51.85%) |
+
+Exact cited phrase recall@5 is still 0.00%. Both runs passed 0/3 empty queries because all three returned notes.
 
 ## FAQ
 
