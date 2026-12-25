@@ -1347,3 +1347,15 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [PR #53](https://github.com/Ath-12/engram/pull/53)
 - My judgement: I noticed that old pull requests still said 'leave empty' next to judgements that were filled in. I had the template fixed, along with evidence links that broke when branches were deleted.
 - Screenshot:
+
+## 2026-12-25 — Split large brains
+
+- Stage: Build
+- Model / effort: GPT-6 / unspecified
+- Why: One brain held 3,397 of 3,521 notes in the reported run.
+- Codex features used: PowerShell, pytest and Git.
+- What was asked: Split clusters above 100 while preserving ID matching and noise.
+- What was produced: Seeded KMeans targeting 40 notes per group. The synthetic regression returned two groups before and six after. All 82 worker unit tests passed. On my real library, run d38c9ac9 published all 3,521 notes, and brains holding notes went from 3 to 87, the largest with 98.
+- Commits / PR: [1aa49ee](https://github.com/Ath-12/engram/commit/1aa49ee), [PR #54](https://github.com/Ath-12/engram/pull/54)
+- My judgement: My dream run put 3,397 of 3,521 notes into one brain, and I chose to fix it before submitting. I ran the fix on my own library from this branch and got 87 brains with notes instead of 3. Many still have temporary names.
+- Screenshot: [Dream run](screenshots/2026-12-25_test_split-large-brains.png)
