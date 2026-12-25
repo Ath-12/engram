@@ -11,6 +11,8 @@ from .store import BrainLabel, Input
 # Provisional for small libraries. Calibrate only against evaluated retrieval.
 MIN_CLUSTER_SIZE = 5
 MIN_SAMPLES = 3
+SPLIT_THRESHOLD = 100
+TARGET_SIZE = 40
 BRAIN_MATCH_JACCARD_THRESHOLD = 0.50
 
 BRAIN_NAMESPACE = UUID("944ebc4a-c203-4b4a-853a-b9f045907cd1")
@@ -23,7 +25,7 @@ def cluster(rows: list[Input]) -> list[Members]:
     if len(rows) < 2 * MIN_CLUSTER_SIZE:
         return []
     # Keep tiny and empty runs independent of the numerical runtime startup.
-    from sklearn.cluster import HDBSCAN
+    from sklearn.cluster import HDBSCAN, KMeans
     from sklearn.preprocessing import normalize
 
     ordered = sorted(rows, key=lambda r: r.note_id)
@@ -33,11 +35,23 @@ def cluster(rows: list[Input]) -> list[Members]:
         metric="euclidean", algorithm="brute", n_jobs=1,
         cluster_selection_method="eom", allow_single_cluster=False,
     ).fit_predict(vectors)
-    groups = {}
-    for row, label in zip(ordered, labels, strict=True):
+    clusters = {}
+    for index, label in enumerate(labels):
         if label >= 0:
-            groups.setdefault(label, set()).add(row.note_id)
-    return [frozenset(group) for group in groups.values()] if len(groups) >= 2 else []
+            clusters.setdefault(label, []).append(index)
+
+    groups = []
+    for indices in clusters.values():
+        if len(indices) <= SPLIT_THRESHOLD:
+            groups.append(frozenset(ordered[i].note_id for i in indices))
+            continue
+        count = round(len(indices) / TARGET_SIZE)
+        parts = KMeans(n_clusters=count, random_state=42, n_init=1).fit_predict(vectors[indices])
+        children = {}
+        for index, part in zip(indices, parts, strict=True):
+            children.setdefault(part, set()).add(ordered[index].note_id)
+        groups.extend(frozenset(child) for child in children.values())
+    return groups if len(groups) >= 2 else []
 
 
 def match_brains(groups: list[Members], previous: dict[UUID, Members]) -> dict[Members, UUID]:

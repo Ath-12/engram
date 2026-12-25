@@ -29,12 +29,19 @@ def test_topics_noise_and_order():
     assert cluster([replace(row, vector=[1, 0, 0]) for row in rows]) == []
 
 
-def test_small_library_scale():
+def test_large_topics_split_deterministically():
     from dream.clustering import cluster
     rows = [Input(uid(i + 10), uid(1), [1, i / 1000, 0] if i < 107 else [0, i / 1000, 1],
                   "synthetic", None) for i in range(215)]
-    assert cluster(rows) == [frozenset(r.note_id for r in rows[:107]),
-                             frozenset(r.note_id for r in rows[107:])]
+    groups = cluster(rows)
+    assert len(groups) == 6
+    assert groups == cluster(rows[::-1])
+    for topic in (rows[:107], rows[107:]):
+        ids = {row.note_id for row in topic}
+        parts = [group for group in groups if group <= ids]
+        assert len(parts) == 3
+        assert set().union(*parts) == ids
+        assert sum(map(len, parts)) == len(ids)
 
 
 def test_identity_survives_growth_split_and_combination():
