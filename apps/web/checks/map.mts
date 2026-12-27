@@ -452,6 +452,22 @@ export async function verifyMap(
     await desktop.getByLabel('Filter brains').fill('Product Research');
     await expect(desktop.locator('.map-brains h3')).toHaveCount(1);
     await desktop.getByLabel('Filter brains').clear();
+    await desktop.getByRole('button', { name: 'Files', exact: true }).click();
+    await desktop.getByLabel('Filter files').fill('Synthetic field guide');
+    await desktop.locator('.map-brains button').first().click();
+    const inspector = desktop.locator('.file-inspector');
+    await expect(inspector.locator('time')).toBeVisible();
+    await inspector.locator('summary').first().click();
+    await expect(inspector.locator('.citations').first()).toBeVisible();
+    await expect(desktop.locator('.map-galaxy')).not.toHaveAttribute(
+      'data-highlighted',
+      '0',
+    );
+    assert.ok(!(await desktop.content()).includes(pathCanary));
+    await inspector.locator('.brain-link').first().click();
+    await expect(desktop.locator('.map-breadcrumb button')).toHaveCount(2);
+    await desktop.getByRole('button', { name: 'Reset galaxy' }).click();
+    await desktop.getByRole('button', { name: 'Brains', exact: true }).click();
     await expect(desktop.getByText('215 published notes')).toBeVisible();
     assert.ok(!(await initial!.text()).includes(scaleNoteText));
     assert.ok(!(await desktop.content()).includes(pathCanary));

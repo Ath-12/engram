@@ -49,6 +49,61 @@ export async function loadBrainSummaries(
   return rows;
 }
 
+// Count a note once per file even if several passages support it. Keep
+// published files with zero eligible notes and omit retired and manual sources.
+const importedFiles = `files AS (
+  SELECT s.id, s.display_label, s.published_at FROM engram.sources s
+  WHERE s.ingest_state='published'
+    AND NOT EXISTS (SELECT FROM engram.source_retirements r WHERE r.source_id=s.id)
+    AND NOT EXISTS (SELECT FROM engram.manual_requests m WHERE m.source_id=s.id)
+)`;
+
+export async function readLibraryFiles(db: PoolClient) {
+  const { rows } = await db.query<{
+    id: string;
+    label: string;
+    imported: string;
+    count: number;
+  }>(
+    `WITH ${eligible}, ${importedFiles}, notes AS (
+       SELECT r.source_id,e.note_id FROM active_refs r JOIN eligible e USING(note_id)
+     )
+     SELECT f.id,f.display_label AS label,
+       to_char(f.published_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS imported,
+       count(DISTINCT n.note_id)::int AS count
+     FROM files f LEFT JOIN notes n ON n.source_id=f.id
+     GROUP BY f.id,f.display_label,f.published_at ORDER BY f.published_at DESC,f.id`,
+    model,
+  );
+  return rows;
+}
+
+export async function readFileNotes(db: PoolClient, fileId: string) {
+  const { rows } = await db.query<{
+    id: string;
+    text: string;
+    brain_id: string;
+    brain_name: string;
+  }>(
+    `WITH ${eligible}, ${importedFiles}, cited AS (
+    SELECT r.note_id,min(r.ordinal) AS position FROM active_refs r
+    JOIN files f ON f.id=r.source_id WHERE f.id=$4 GROUP BY r.note_id
+   )
+   SELECT n.id,n.text,e.brain_id,b.name AS brain_name
+   FROM cited c JOIN eligible e USING(note_id)
+   JOIN engram.memory_notes n ON n.id=c.note_id JOIN engram.brains b ON b.id=e.brain_id
+   ORDER BY c.position,n.id`,
+    [...model, fileId],
+  );
+  if (!rows.length) return [];
+  const refs = await loadResultEvidence(
+    db,
+    rows.map((n) => n.id),
+    null,
+  );
+  return rows.map((note) => ({ ...note, ...refs.get(note.id)! }));
+}
+
 export async function loadBrainNotes(
   db: PoolClient,
   brainId: string,

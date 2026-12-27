@@ -459,11 +459,13 @@ body:has(.map-shell) .skip-link {
   padding-inline-start: 0.4rem;
 }
 .map-shell .file-link,
+.file-inspector article,
 .map-proof article {
   border-top: 1px solid var(--line);
   padding: 0.9rem 0.2rem;
   border-radius: 0;
 }
+.file-inspector .clear,
 .map-proof .clear {
   float: right;
   font-size: 0.76rem;
@@ -630,4 +632,23 @@ body:has(.map-shell) .skip-link {
     --map-muted: #e4edff;
     --map-outline: #9fb4d2;
   }
+}
+
+.file-inspector summary {
+  cursor: pointer;
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+.file-inspector summary::marker {
+  color: var(--map-muted);
+}
+.map-shell .brain-link {
+  color: var(--map-accent);
+  font-weight: 600;
+  background: none;
+  padding: 0.35rem 0;
+  margin-bottom: 0.3rem;
+}
+.file-inspector h2 {
+  clear: both;
 }

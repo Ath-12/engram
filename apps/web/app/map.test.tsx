@@ -6,7 +6,7 @@ import {
   safeMapSourceLabel,
 } from './_server/redact-local-paths';
 import { BrainMap, MapList } from './brain-map';
-import { groupPoints, mapMatches } from './map-model';
+import { groupPoints, mapMatches, fileMatches } from './map-model';
 import {
   createQualityController,
   galaxyGlowScale,
@@ -33,6 +33,7 @@ const points = [
 ];
 const mocks = vi.hoisted(() => ({
   inspectMapNote: vi.fn(),
+  inspectLibraryFile: vi.fn(),
   searchDashboard: vi.fn(),
   mapSourceLabels: vi.fn(),
 }));
@@ -392,4 +393,44 @@ test('search highlights both brains by note ID and clears every match', () => {
     expect(markup.match(/Search match/g)).toHaveLength(1);
   }
   expect(mapMatches(library, []).size).toBe(0);
+});
+
+test('file highlighting includes secondary citations across brains and excludes unrelated notes', () => {
+  const extra = {
+    ...points[0],
+    note_id: otherSource,
+    brain_id: otherSource,
+    primary_source_id: otherSource,
+    sources: [...points[0].sources, { id: otherSource, label: 'Second' }],
+  };
+  expect(fileMatches([...points, extra], sourceId)).toEqual(
+    new Set([noteId, otherSource]),
+  );
+  expect(fileMatches([...points, extra], otherSource)).toEqual(
+    new Set([otherSource]),
+  );
+  expect(fileMatches(points, 'empty')).toEqual(new Set());
+});
+test('file inspection rejects malformed and cross-origin selections and does not cache note text', async () => {
+  const { POST } = await import('./api/map/file/route');
+  const body = JSON.stringify({ fileId: sourceId });
+  expect(
+    (await POST(request(body, { Origin: 'https://example.org' }))).status,
+  ).toBe(403);
+  expect((await POST(request(JSON.stringify({ fileId: 'bad' })))).status).toBe(
+    400,
+  );
+  expect(
+    (await POST(request(JSON.stringify({ fileId: sourceId, extra: 0 }))))
+      .status,
+  ).toBe(400);
+  expect(mocks.inspectLibraryFile).not.toHaveBeenCalled();
+  mocks.inspectLibraryFile.mockResolvedValueOnce([]);
+  const response = await POST(request(body));
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toEqual({ notes: [] });
+  expect(mocks.inspectLibraryFile).toHaveBeenCalledExactlyOnceWith(
+    sourceId,
+    '127.0.0.1',
+  );
 });

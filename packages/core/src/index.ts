@@ -39,6 +39,8 @@ export {
   getBrain,
   listNoteCoordinates,
   loadBrainMap,
+  listLibraryFiles,
+  loadFileNotes,
   loadMapLabelTexts,
   getMapNote,
   BrainInputError,

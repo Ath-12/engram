@@ -14,6 +14,8 @@ import {
 } from 'react';
 import {
   groupPoints,
+  fileMatches,
+  type LibraryFile,
   mapMatches,
   type MapBrain,
   type MapNote,
@@ -23,6 +25,7 @@ import {
 } from './map-model';
 import { maxQueryLength } from './search-model';
 import { NoteEvidence, TokenSavings } from './search-results';
+import { FileInspector, FileInfo } from './file-inspector';
 import './map.css';
 
 type GalaxyProps = ComponentProps<typeof import('./galaxy-scene').default>;
@@ -164,6 +167,9 @@ function MapSearch({
 }
 
 export function MapList({
+  files = [],
+  onFile,
+  activeFile,
   brains,
   focus,
   source,
@@ -173,6 +179,9 @@ export function MapList({
   onClose,
   fallback = false,
 }: {
+  files?: LibraryFile[];
+  onFile?: (id: string) => void;
+  activeFile?: string;
   brains: MapBrain[];
   focus: string | null;
   source: string | null;
@@ -188,9 +197,9 @@ export function MapList({
   const visible = brains.filter((brain) =>
     brain.name.toLowerCase().includes(needle),
   );
-  const files = brains
-    .flatMap((brain) => brain.sources.map((file) => ({ brain, file })))
-    .filter(({ file }) => file.label.toLowerCase().includes(needle));
+  const visibleFiles = files.filter((file) =>
+    file.label.toLowerCase().includes(needle),
+  );
   return (
     <section
       className="map-list map-glass"
@@ -236,11 +245,16 @@ export function MapList({
       />
       {tab === 'Files' ? (
         <ul className="map-brains">
-          {files.map(({ brain, file }) => (
-            <li key={brain.id + file.id}>
-              <button type="button" onClick={() => onFocus(brain.id, file.id)}>
+          {!visibleFiles.length && <li>No matching files.</li>}
+          {visibleFiles.map((file) => (
+            <li key={file.id}>
+              <button
+                type="button"
+                aria-pressed={file.id === activeFile}
+                onClick={() => onFile?.(file.id)}
+              >
                 {file.label}
-                <span>{brain.name}</span>
+                <FileInfo file={file} />
               </button>
             </li>
           ))}
@@ -523,10 +537,12 @@ function useSourceTitles(
 }
 
 export function BrainMap({
+  files = [],
   points,
   samples,
   demo,
 }: {
+  files?: LibraryFile[];
   points: MapPoint[];
   samples: string[];
   demo: boolean;
@@ -544,6 +560,8 @@ export function BrainMap({
   const [command, setCommand] = useState<{ action: 'in' | 'out' | 'reset' }>({
     action: 'reset',
   });
+  const [fileId, setFileId] = useState<string>();
+  const activeFile = files.find((f) => f.id === fileId);
   const [search, setSearch] = useState<MapSearchResult | null>(null);
   const reduced = useSyncExternalStore(
     subscribeMotion,
@@ -551,8 +569,11 @@ export function BrainMap({
     () => true,
   );
   const matches = useMemo(
-    () => mapMatches(points, search?.notes.map((note) => note.id) ?? []),
-    [points, search],
+    () =>
+      activeFile
+        ? fileMatches(points, activeFile.id)
+        : mapMatches(points, search?.notes.map((note) => note.id) ?? []),
+    [points, search, activeFile],
   );
   const matchCount = matches.size;
   const brain = brains.find(({ id }) => id === focusedId);
@@ -569,7 +590,7 @@ export function BrainMap({
   const noteNumber = primary
     ? primary.notes.findIndex(({ note_id }) => note_id === selected) + 1
     : null;
-  const listMode = list || (unavailable && !selected);
+  const listMode = list || (unavailable && !selected && !activeFile && !search);
   const listToggle = useRef<HTMLButtonElement>(null);
   const crumb = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -578,6 +599,7 @@ export function BrainMap({
     setIntro(false);
     setSelected(null);
     setSearch(null);
+    setFileId(undefined);
     setNear(null);
     setFocused(id);
     setSource(sourceId ?? null);
@@ -617,7 +639,7 @@ export function BrainMap({
     setList(false);
     setSearch(result);
   }
-  const details = !!(search || brain || selected);
+  const details = !!(search || brain || selected || activeFile);
   return (
     <div className="map-frame" data-list={listMode} data-details={details}>
       {points.length > 0 && !unavailable && (
@@ -667,7 +689,7 @@ export function BrainMap({
           <Link href="/search" aria-label="Search dashboard">
             Search page
           </Link>
-          {!unavailable && (
+          {(!unavailable || activeFile || search) && (
             <button
               ref={listToggle}
               className="list-toggle"
@@ -766,8 +788,15 @@ export function BrainMap({
           No notes have a published layout yet.
         </p>
       )}
-      {(points.length > 0 || unavailable) && (
+      {(points.length > 0 || files.length > 0 || unavailable) && (
         <MapList
+          files={files}
+          activeFile={activeFile?.id}
+          onFile={(id) => {
+            focus(null);
+            setList(false);
+            setFileId(id);
+          }}
           brains={brains}
           focus={focused}
           source={source}
@@ -792,6 +821,15 @@ export function BrainMap({
           aria-label="Details"
           data-occlusion
         >
+          {activeFile && (
+            <FileInspector
+              key={activeFile.id}
+              file={activeFile}
+              brains={brains}
+              onBrain={focus}
+              onClose={() => focus(null)}
+            />
+          )}
           {search && (
             <div className="map-proof">
               <button
@@ -862,7 +900,7 @@ export function BrainMap({
               )}
             </>
           )}
-          {!search && !brain && (
+          {!activeFile && !search && !brain && (
             <>
               <small>{demo ? 'Sample library' : 'Overview'}</small>
               <h2>Your galaxy</h2>

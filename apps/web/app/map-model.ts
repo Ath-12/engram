@@ -1,4 +1,9 @@
-import type { getMapNote, loadBrainMap } from '@engram/core';
+import type {
+  getMapNote,
+  loadBrainMap,
+  listLibraryFiles,
+  loadFileNotes,
+} from '@engram/core';
 import type { DashboardResult } from './search-model';
 
 export type MapPoint = Awaited<ReturnType<typeof loadBrainMap>>[number];
@@ -96,3 +101,14 @@ export function groupPoints(points: MapPoint[]) {
 
 export type MapBrain = ReturnType<typeof groupPoints>[number];
 export type MapSource = MapBrain['sources'][number];
+
+export type LibraryFile = Awaited<ReturnType<typeof listLibraryFiles>>[number];
+export type FileNote = Awaited<ReturnType<typeof loadFileNotes>>[number];
+
+export function fileMatches(points: MapPoint[], fileId: string) {
+  return new Set(
+    points
+      .filter((point) => point.sources.some((source) => source.id === fileId))
+      .map((point) => point.note_id),
+  );
+}

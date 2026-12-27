@@ -2,6 +2,8 @@ import type { Pool, PoolClient } from 'pg';
 import { withTransaction } from './ingest-store.ts';
 import {
   loadBrainNotes,
+  readLibraryFiles,
+  readFileNotes,
   loadBrainSummaries,
   loadResultEvidence,
   UnknownBrainError,
@@ -66,6 +68,15 @@ const primaryMapSource = `
     WHERE r.note_id=p.note_id AND r.searchable
     ORDER BY r.ordinal,r.span_start_byte,r.source_id,r.span_end_byte,r.chunk_id
     LIMIT 1`;
+
+export function listLibraryFiles({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, readLibraryFiles);
+}
+
+export function loadFileNotes(fileId: string, { pool }: { pool: Pool }) {
+  if (!uuid.test(fileId)) throw new BrainInputError('Invalid file ID.');
+  return withBrainRead(pool, (db) => readFileNotes(db, fileId));
+}
 
 export function loadBrainMap({ pool }: { pool: Pool }) {
   return withBrainRead(pool, async (db) => {
