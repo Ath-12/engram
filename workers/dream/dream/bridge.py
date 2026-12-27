@@ -22,7 +22,7 @@ class ProviderSession:
     def __init__(self):
         self.succeeded = False
         self.stopped = False
-        self.reserve_labels = False
+        self.reserve_labels = 0
         self.pairs_exhausted = False
 
     def generate(self, operation: str, prompt: str, **kwargs) -> dict:
@@ -30,7 +30,7 @@ class ProviderSession:
         if reserved:
             if self.pairs_exhausted:
                 raise AttemptBudgetExhausted()
-            kwargs["reserve_labels"] = True
+            kwargs["reserve_labels"] = self.reserve_labels
         try:
             value = generate(operation, prompt, **kwargs)
         except AttemptBudgetExhausted:
@@ -48,10 +48,10 @@ class ProviderSession:
 
 def generate(operation: str, prompt: str, reader: TextIO = sys.stdin,
              writer: TextIO = sys.stdout, *, blocked_identifiers: tuple[str, ...] = (),
-             reserve_labels: bool = False) -> dict:
+             reserve_labels: int = 0) -> dict:
     request = {"type": "generate", "operation": operation, "prompt": prompt}
     if reserve_labels:
-        request["reserve_labels"] = True
+        request["reserve_labels"] = reserve_labels
     if blocked_identifiers:
         request["blocked_identifiers"] = blocked_identifiers
     print(json.dumps(request), file=writer, flush=True)

@@ -47,12 +47,15 @@ Known identifiers are checked again in provider responses and cached names.
 Text can still contain other identifying details. Successful names
 are cached by brain, prompt version, excerpts, embedding configuration and
 privacy mode. Duplicate names receive numeric suffixes. The shared 120-attempt
-budget includes retries and fallback. When at least ten original notes
-belong to Inbox or automatic brains, pair checks may use 96 attempts.
-The remaining 24 are reserved for names, which can also use any unused
-pair attempts. This may defer more pairs even when merging, noise or cache
-hits later reduce the need for labels. Smaller eligible sets cannot form
-two clusters, so pairs can use all 120 attempts.
+budget includes retries and fallback. Before checking pairs the worker previews clusters
+of the original Inbox and automatic notes. Each nonempty group with a new ID
+or a temporary Brain or Topic name reserves one attempt, with a floor of 24
+and a ceiling of 90. For 65 unnamed groups that leaves 55 attempts for pairs.
+Fewer than ten eligible notes cannot form two groups, so pairs keep all 120.
+
+After merges the worker recomputes groups. New and temporary names take
+priority over refreshes. Labels can use unused pair attempts. Retries,
+merges and cache hits can change how many groups get names in one run.
 
 On an unsuccessful refresh, a matched group keeps its existing name if
 it passes privacy checks. Otherwise it receives a safe temporary name.

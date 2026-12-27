@@ -370,10 +370,23 @@ test('brain names match short source labels at whole-word boundaries', async () 
 
 test('pair retries leave 24 of 120 attempts for labeling when clustering is possible', () => {
   const budget = dreamProviderBudget();
-  for (let i = 0; i < 96; i++) budget.beforeAttempt(true);
-  expect(() => budget.beforeAttempt(true)).toThrow();
+  for (let i = 0; i < 96; i++) budget.beforeAttempt(24);
+  expect(() => budget.beforeAttempt(24)).toThrow();
   expect(budget.attempts).toBe(96);
-  for (let i = 0; i < 24; i++) budget.beforeAttempt(false);
-  expect(() => budget.beforeAttempt(false)).toThrow();
+  for (let i = 0; i < 24; i++) budget.beforeAttempt(0);
+  expect(() => budget.beforeAttempt(0)).toThrow();
   expect(budget.attempts).toBe(120);
 });
+
+test.each([65, 90, 115])(
+  'protects the requested naming share for %i pending groups',
+  (missing) => {
+    const budget = dreamProviderBudget();
+    const reserve = Math.min(90, missing);
+    for (let i = 0; i < 120 - reserve; i++) budget.beforeAttempt(missing);
+    expect(() => budget.beforeAttempt(missing)).toThrow();
+    for (let i = 0; i < reserve; i++) budget.beforeAttempt();
+    expect(budget.attempts).toBe(120);
+    expect(() => budget.beforeAttempt()).toThrow();
+  },
+);

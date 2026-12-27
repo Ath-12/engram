@@ -131,6 +131,25 @@ def unique_name(name: str, brain: UUID, reserved: dict[str, UUID], blocked: re.P
     raise ValueError("No safe unique brain name")
 
 
+def needs_name(brain, catalog):
+    return brain not in catalog or bool(re.fullmatch(
+        r"(?:Brain|Topic) [0-9a-f]{8}(?: (?:\(\d+\)|\d+))?", catalog[brain][0], re.I))
+
+
+def label_reserve(rows, catalog):
+    """Estimate destinations before uncached pair checks can change membership."""
+    eligible = [row for row in rows if catalog[row.brain_id][1] or catalog[row.brain_id][0] == "Inbox"]
+    if len(eligible) < 2 * MIN_CLUSTER_SIZE:
+        return 0
+    previous = {}
+    for row in eligible:
+        if catalog[row.brain_id][1]:
+            previous.setdefault(row.brain_id, set()).add(row.note_id)
+    matches = match_brains(cluster(eligible), previous)
+    missing = sum(needs_name(brain, catalog) for brain in matches.values())
+    return min(90, max(24, missing))
+
+
 def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
                 catalog: dict[UUID, tuple[str, bool]], cache: dict[str, str],
                 model: dict, neutral: bool,
@@ -161,7 +180,8 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
     blocked = identifier_pattern(identifiers)
     reserved = {name.casefold(): brain for brain, (name, _) in catalog.items()}
     labels = []
-    for members, brain in sorted(matches.items(), key=lambda item: item[1]):
+    priority = lambda item: (not needs_name(item[1], catalog), item[1])
+    for members, brain in sorted(matches.items(), key=priority):
         group = groups[members]
         targets.update(dict.fromkeys(group, brain))
         prompt = label_prompt([canonical[rep] for rep in sorted(group)], blocked)
