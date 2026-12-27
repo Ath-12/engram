@@ -1398,7 +1398,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
 - What was asked: Reserve label attempts, keep safe names, measure grouping and hide empty automatic brains.
 - What was produced: Up to 96 of 120 attempts go to pairs when at least ten original notes are eligible for grouping. The retry fixture named 2/2 groups on the first run, previously 1/2. Deferred pairs rose from 2 to 10 and completed on the next run. Safe names survive without caching failed refreshes. Empty automatic brains remain addressable by ID. The largest groups at 20, 200 and 3,500 notes were 10, 20 and 50. No clustering change. Lint, full tests and disposable storage passed.
-- Commits / PR: [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI pending](https://github.com/Ath-12/engram/actions/runs/52085881158)
+- Commits / PR: [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085881158)
 - My judgement:
 - Screenshot:
 
@@ -1412,6 +1412,6 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
 - What was asked: Keep evidence and handover changes on a final docs-only branch.
 - What was produced: Recorded the three draft heads and CI runs, synthetic results, limitations, decisions and maintainer checks. Checked the file allowlist, links, blank judgement fields and whitespace.
-- Commits / PR: [codex/polish-evidence](https://github.com/Ath-12/engram/commits/codex/polish-evidence) (docs only, no PR requested)
+- Commits / PR: [Docs checkpoint 51ed305](https://github.com/Ath-12/engram/commit/51ed30561b5ba84592cf4ec2e3ceae26bce9b630) (docs only, no PR requested)
 - My judgement:
 - Screenshot:

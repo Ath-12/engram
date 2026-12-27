@@ -6,7 +6,7 @@ All four branches started independently from [main at e1816c7](https://github.co
 
 - A · `codex/search-quality` · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI success](https://github.com/Ath-12/engram/actions/runs/52083936147)
 - B · `codex/note-quality` · [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085124532)
-- C · `codex/dream-quality` · [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI pending](https://github.com/Ath-12/engram/actions/runs/52085881158)
+- C · `codex/dream-quality` · [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085881158)
 - D · `codex/polish-evidence` · This docs-only branch holds the [four evidence entries](../evidence/EVIDENCE.md), [decisions](DECISIONS.md) and handover. No code branch edits these logs.
 
 The original main checkout stayed in place. The separate worktree is `E:\Projects\Engram-quality`. Each code branch passed lint and the full local suite. B and C also passed disposable PostgreSQL 17 / pgvector storage checks. No migration, database grant, UI or retrieval log change was needed.
