@@ -127,7 +127,17 @@ export async function stress(page: Page, base: string) {
   await page.evaluate(() => {
     const raf = window.requestAnimationFrame;
     let t = performance.now();
-    window.requestAnimationFrame = (cb) => raf(() => cb((t += 2)));
+    window.requestAnimationFrame = (cb) =>
+      raf(() =>
+        cb(
+          (t +=
+            document
+              .querySelector('.map-galaxy')
+              ?.getAttribute('data-phase') === 'pulse'
+              ? 24
+              : 2),
+        ),
+      );
     window.addEventListener(
       'restore-clock',
       () => {
@@ -139,7 +149,8 @@ export async function stress(page: Page, base: string) {
   await search();
   // Press a real target while the camera is travelling. Check the item
   // at pointerdown rather than assuming a pre-flight screen position.
-  await expect(map).toHaveAttribute('data-flying', 'true');
+  await expect(map).toHaveAttribute('data-phase', 'pulse');
+  await expect(map).toHaveAttribute('data-phase', 'flight', { timeout: 30000 });
   await visible.first().hover({ force: true });
   await page.evaluate(() => window.dispatchEvent(new Event('restore-clock')));
   await expect(map).toHaveAttribute('data-flying', 'true');

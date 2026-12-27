@@ -945,6 +945,10 @@ export function BrainMap({
               <small>{demo ? 'Sample library' : 'Overview'}</small>
               <h2>Your galaxy</h2>
               <p>Each star is a note. Related notes form a brain.</p>
+              <ul className="map-key" aria-label="Map colours">
+                <li>Memory notes</li>
+                <li>Selected, matching or new in the last 24 hours</li>
+              </ul>
               <p>
                 Choose a brain to explore its files, then open a note to see its
                 source.

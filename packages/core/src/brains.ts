@@ -91,11 +91,13 @@ export function loadBrainMap({ pool }: { pool: Pool }) {
       x: number;
       y: number;
       z: number;
+      recent?: boolean;
       primary_source_id: string;
       sources: { id: string; label: string }[];
     }>(`SELECT p.note_id,p.brain_id,b.name AS brain_name,p.x,p.y,p.z,
-          primary_ref.source_id AS primary_source_id, refs.sources
+          n.created_at >= now() - interval '24 hours' AS recent, primary_ref.source_id AS primary_source_id, refs.sources
         FROM engram.current_note_layout p JOIN engram.brains b ON b.id=p.brain_id
+        JOIN engram.memory_notes n ON n.id=p.note_id
         JOIN LATERAL (${primaryMapSource}) primary_ref ON true
         CROSS JOIN LATERAL (
           SELECT jsonb_agg(jsonb_build_object('id',r.source_id,'label',r.display_label)

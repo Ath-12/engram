@@ -1166,7 +1166,7 @@ async function verifyShortSourceLabels(pool: Pool, owner: Client, url: string) {
         assert.ok(
           rows.some(
             (row) =>
-              row.name === 'Lesson, outreach · draft' && row.label_key === null,
+              row.name === 'Outreach, lesson · draft' && row.label_key === null,
           ),
         );
     }

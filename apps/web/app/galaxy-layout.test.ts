@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   brainDiameter,
   displayPoints,
+  shellCenters,
   labelOffsets,
   topicPairs,
 } from './galaxy-layout';
@@ -77,4 +78,13 @@ test('Inbox stays intact in data while its notes form a loose outer ring', () =>
     'Unsorted notes',
   );
   expect(dust[0].note_id).not.toBeUndefined();
+});
+
+test('the opening projection has three nested shells and real depth', () => {
+  const centers = shellCenters(88);
+  expect(
+    new Set(centers.map((p) => Math.hypot(p.x, p.y, p.z).toFixed(3))).size,
+  ).toBe(3);
+  expect(centers.some((p) => p.z > 3)).toBe(true);
+  expect(centers.some((p) => p.z < -3)).toBe(true);
 });

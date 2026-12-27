@@ -7,7 +7,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  GridHelper,
   PerspectiveCamera,
   Points,
   Scene,
@@ -26,7 +25,8 @@ import {
 } from './galaxy-layout';
 import { makeBloom, makeNebula } from './galaxy-effects';
 import { fitSphere, freeFrame } from './galaxy-framing';
-import { makeLinks, type Link } from './galaxy-links';
+import { makeOrbits } from './galaxy-orbits';
+import { curveThreads, makeLinks, type Link } from './galaxy-links';
 import {
   createQualityController,
   galaxyGlowScale,
@@ -74,6 +74,8 @@ const pointVertex = `
   attribute float diameter;
   attribute float kind;
   attribute float indexValue;
+  attribute float activeFlag;
+  uniform float arrived;
   uniform float pixelRatio;
   uniform float closeup;
   uniform float focusDepth;
@@ -98,8 +100,10 @@ const pointVertex = `
     float sparkle = 1.0 + moving * 0.22 * sin(clock * (1.1 + mod(indexValue, 11.0) * 0.13) + indexValue * 2.399);
     float hovered = 1.0 - step(0.1, abs(indexValue - hoverIndex));
     float pulse = step(0.99,kind) * moving * (0.11 + 0.11*sin(clock*1.6+indexValue)) + hovered * (0.3 + moving * (0.2 + 0.16 * sin(clock * 5.0)));
-    starColor = tint;
-    starStrength = strength * fog * sparkle * (1.0 + pulse);
+    float hot = activeFlag>1.5 ? arrived : activeFlag;
+    vec3 cool = mix(vec3(.025,.40,.85),tint,kind>.95?.64:.18);
+    starColor = kind<0. ? tint : mix(cool,vec3(1.,.38,.038),hot);
+    starStrength = strength * mix(fog,1.,hot) * sparkle * (1.0 + pulse);
     starKind = kind;
     gl_Position = projectionMatrix * positionView;
     gl_PointSize = max(1.0, diameter * pixelRatio * scale * (1.0 + pulse * 0.35));
@@ -196,7 +200,7 @@ function buildPositions(brains: MapBrain[], relationships: TopicLink[]) {
       end: clusters[b].center,
     });
   }
-  return { clusters, stars, links, sources };
+  return { clusters, stars, links: curveThreads(links), sources };
 }
 
 function makeStars(stars: Star[], colors: Color[], material: ShaderMaterial) {
@@ -230,9 +234,11 @@ function makeStars(stars: Star[], colors: Color[], material: ShaderMaterial) {
   );
   const opacity = new BufferAttribute(new Float32Array(stars.length), 1);
   const size = new BufferAttribute(new Float32Array(stars.length), 1);
+  const active = new BufferAttribute(new Float32Array(stars.length), 1);
+  geometry.setAttribute('activeFlag', active);
   geometry.setAttribute('strength', opacity);
   geometry.setAttribute('diameter', size);
-  return { mesh: new Points(geometry, material), opacity, size };
+  return { mesh: new Points(geometry, material), opacity, size, active };
 }
 
 function addBackdrop(camera: PerspectiveCamera, material: ShaderMaterial) {
@@ -288,7 +294,7 @@ function mountGalaxy(
     brains,
     initial.links,
   );
-  const overview = sphereAround(stars.map(({ position }) => position));
+  const overview = new Sphere(new Vector3(), 0);
   overview.radius = stars.reduce(
     (max, star) => Math.max(max, star.position.distanceTo(overview.center)),
     0,
@@ -298,13 +304,15 @@ function mountGalaxy(
   camera.far = Math.max(span * 40, 10);
   controls.minDistance = Math.max(span * 0.006, camera.near * 2);
   controls.maxDistance = span * 12;
-  const grid = new GridHelper(span * 3.1, 12, '#263856', '#1b2b46');
-  grid.position.copy(overview.center).add(new Vector3(0, -span * 0.8, 0));
-  grid.material.transparent = true;
-  grid.material.opacity = 0.17;
-  grid.material.depthWrite = false;
-  grid.renderOrder = -1;
-  scene.add(grid);
+  const orbits = makeOrbits(span, matchMedia('(max-width: 700px)').matches);
+  scene.add(orbits.group);
+  const recent = new Set(
+    brains.flatMap((b) =>
+      b.points.filter((p) => p.recent).map((p) => p.note_id),
+    ),
+  );
+  let destinations: Vector3[] = [];
+  let signal = 1;
 
   const clouds = makeNebula(brains, span);
   scene.add(clouds);
@@ -313,7 +321,7 @@ function mountGalaxy(
     ({ color, unsorted }) => new Color(unsorted ? '#83badc' : color),
   );
   const depth = { value: span };
-  const constellation = makeLinks(links, backdrop, depth, span);
+  const constellation = makeLinks(links, new Color('#41cbff'), depth, span);
   scene.add(constellation.mesh);
   const starMaterial = new ShaderMaterial({
     vertexShader: pointVertex,
@@ -325,6 +333,7 @@ function mountGalaxy(
       span: { value: span },
       clock: { value: 0 },
       moving: { value: 0 },
+      arrived: { value: 1 },
       hoverIndex: { value: -1 },
       closeup: { value: 0 },
     },
@@ -344,7 +353,9 @@ function mountGalaxy(
   let labels = collectLabels();
   const hint = root.querySelector<HTMLElement>('.topic-hint')!;
   let hoverBrain: number | undefined;
-  const compact = brains.length > 12;
+  const compact =
+    brains.length > 12 ||
+    (brains.length > 6 && matchMedia('(max-width:700px)').matches);
   root.dataset.compact = String(compact);
   const zoom = root.querySelector<HTMLElement>('.map-axis');
   let width = 1;
@@ -566,6 +577,27 @@ function mountGalaxy(
           );
       }
     }
+    if (changed) {
+      destinations =
+        focused < 0 && next.matches.size
+          ? clusters.flatMap((cluster, i) =>
+              brains[i].points.some((p) => next.matches.has(p.note_id))
+                ? [
+                    brains[i].unsorted
+                      ? new Vector3(
+                          brains[i].points[0].x,
+                          brains[i].points[0].y,
+                          brains[i].points[0].z,
+                        )
+                      : cluster.center,
+                  ]
+                : [],
+            )
+          : [];
+      signal = destinations.length && !next.paused && !next.reduced ? 0 : 1;
+    }
+    if (next.reduced || next.paused) signal = 1;
+    orbits.group.visible = focused < 0;
     const glow = galaxyGlowScale(brains.length, focused >= 0);
     stars.forEach((star, index) => {
       const match = star.note
@@ -577,6 +609,12 @@ function mountGalaxy(
           : brains[star.brain].points.some(({ note_id }) =>
               next.matches.has(note_id),
             );
+      const current = star.note
+        ? star.note === next.selected || recent.has(star.note)
+        : star.source
+          ? next.source === star.source && focused === star.brain
+          : focused === star.brain;
+      points.active.setX(index, match ? 2 : current ? 1 : 0);
       const active =
         focused === -1 ||
         (star.brain === focused &&
@@ -638,6 +676,22 @@ function mountGalaxy(
         points.opacity.setX(index, star.note ? (match ? 1 : 0.55) : 0);
         return;
       }
+      if (focused < 0 && star.source && !match) {
+        const density = brains[star.brain].points.length;
+        points.opacity.setX(
+          index,
+          star.note
+            ? current
+              ? Math.min(0.82, 3 / Math.sqrt(density))
+              : Math.min(0.68, 2.2 / Math.sqrt(density))
+            : 0,
+        );
+        points.size.setX(
+          index,
+          star.note ? (density > 250 ? 4 : brains.length > 30 ? 6 : 12) : 0,
+        );
+        return;
+      }
       const core = star.kind === 1;
       points.opacity.setX(index, strength * (core ? Math.max(0.78, glow) : 1));
       points.size.setX(
@@ -650,7 +704,10 @@ function mountGalaxy(
     clouds.material.uniforms.intensity.value =
       focused < 0 ? 0.23 * glow : next.source ? 0.032 : 0.065;
     bloom.setFocus(focused >= 0, !!next.source);
-    points.opacity.needsUpdate = points.size.needsUpdate = true;
+    points.active.needsUpdate =
+      points.opacity.needsUpdate =
+      points.size.needsUpdate =
+        true;
     bloomInvalid = true;
     dirty = labelDirty = true;
   }
@@ -727,7 +784,16 @@ function mountGalaxy(
     const occupied = panelBoxes();
     // Reserve a clear area around every visible core.
     const rect = root.getBoundingClientRect();
-    const clearance = brains.length > 30 ? 5 : 12;
+    const clearance = brains.length > 30 ? (small ? 2 : 5) : compact ? 7 : 12;
+    if (focused < 0) {
+      const p = project({ position: orbits.group.position });
+      occupied.push({
+        left: p.x - 12,
+        right: p.x + 12,
+        top: p.y - 12,
+        bottom: p.y + 12,
+      });
+    }
     for (const star of stars) {
       if (focused !== -1 || star.source) continue;
       const label = labels.get(star.key);
@@ -776,6 +842,7 @@ function mountGalaxy(
           a.depth - b.depth ||
           a.star.key.localeCompare(b.star.key),
       );
+    const leaders: string[] = [];
     const visible = new Set<string>();
     const needTitles: string[] = [];
     for (const { star, x, y } of candidates) {
@@ -783,7 +850,7 @@ function mountGalaxy(
       if (!label || visible.size >= budget) continue;
       const labelWidth = dense
         ? Math.min(
-            small ? 112 : 164,
+            small ? 126 : 172,
             Math.max(40, (label.textContent?.length ?? 0) * 6.15 + 8),
           )
         : sceneLabelWidth(
@@ -818,7 +885,9 @@ function mountGalaxy(
           9 + labelWidth / 2,
           Math.min(width - 9 - labelWidth / 2, x),
         );
-        for (const step of [10, 26, 44, 62, 80]) {
+        for (const step of zoomFactor > 1.1
+          ? [9, 19, 28, 40, 54, 68, 82, 96, 110]
+          : [10, 26, 44, 62, 80]) {
           placement = placeLabel(
             anchor,
             y,
@@ -831,7 +900,45 @@ function mountGalaxy(
           if (placement) break;
         }
       }
+      if (!placement && dense && (visible.size === 0 || brains.length <= 12)) {
+        for (const extra of [100, 120, 140, 160, 180]) {
+          placement = placeLabel(
+            Math.max(
+              9 + labelWidth / 2,
+              Math.min(width - 9 - labelWidth / 2, x),
+            ),
+            y,
+            labelWidth,
+            19,
+            { left: 8, top: 8, right: width - 8, bottom: height - 8 },
+            occupied,
+            extra,
+          );
+          if (placement) break;
+        }
+      }
       if (!placement) continue;
+      if (focused < 0) {
+        const tx = Math.max(
+          placement.left + 5,
+          Math.min(x, placement.right - 5),
+        );
+        const ty = Math.max(
+          placement.top + 2,
+          Math.min(y, placement.bottom - 2),
+        );
+        const length = Math.hypot(tx - x, ty - y);
+        if (length > 12) {
+          const at = (distance: number) =>
+            [
+              x + ((tx - x) * distance) / length,
+              y + ((ty - y) * distance) / length,
+            ]
+              .map(Math.round)
+              .join(',');
+          leaders.push('M' + at(6) + 'L' + at(length - 2));
+        }
+      }
       visible.add(star.key);
       occupied.push(placement);
       label.style.width = labelWidth + 'px';
@@ -853,6 +960,9 @@ function mountGalaxy(
           ?.focus();
       if (label.hidden !== hide) label.hidden = hide;
     }
+    root
+      .querySelector('.label-guides path')
+      ?.setAttribute('d', leaders.join(' '));
     const nextNear =
       near && !flight && !manual ? needTitles.sort().join(',') : '';
     const requestKey =
@@ -1115,7 +1225,10 @@ function mountGalaxy(
           root.contains(document.activeElement)));
     if ((held || view.paused) && flight?.started !== undefined)
       flight.started += interval;
-    const moving = held || view.paused ? null : flight;
+    if (!held && !view.paused && signal < 1)
+      signal = Math.min(1, signal + step / 0.65);
+    starMaterial.uniforms.arrived.value = signal === 1 ? 1 : 0;
+    const moving = held || view.paused || signal < 1 ? null : flight;
     if (moving) {
       moving.started ??= time;
       const progress = Math.min(1, (time - moving.started) / moving.duration);
@@ -1133,7 +1246,10 @@ function mountGalaxy(
         labelDirty = true;
       }
     }
-    root.dataset.flying = String(!!flight);
+    const phase = signal < 1 ? 'pulse' : flight ? 'flight' : 'settled';
+    if (root.dataset.phase !== phase) root.dataset.phase = phase;
+    if (root.dataset.flying !== String(!!flight))
+      root.dataset.flying = String(!!flight);
     const atmospheric = !view.reduced && !view.paused && !held;
 
     controls.autoRotate =
@@ -1156,6 +1272,7 @@ function mountGalaxy(
     starMaterial.uniforms.moving.value = view.reduced ? 0 : 1;
     if (atmospheric) animationClock += step;
     starMaterial.uniforms.clock.value = animationClock;
+    orbits.update(animationClock, destinations, signal);
     depth.value = camera.position.distanceTo(controls.target);
     if (
       !held &&
@@ -1175,13 +1292,14 @@ function mountGalaxy(
     ).toFixed(1);
     if (zoom && zoom.dataset.zoom !== ratio) {
       zoom.dataset.zoom = ratio;
-      zoom.textContent = 'X / Y / Z    ' + ratio + '×';
+      zoom.textContent = ratio + '×';
     }
     bloom.render(
       scene,
       camera,
       (pixels, screenHeight) => {
         starMaterial.uniforms.pixelRatio.value = pixels;
+        orbits.pixels(pixels);
         clouds.material.uniforms.screenHeight.value = screenHeight;
         clouds.material.uniforms.pixelRatio.value = pixels;
       },
@@ -1219,13 +1337,14 @@ function mountGalaxy(
       [
         points.mesh.geometry,
         background,
-        grid.geometry,
+
         starMaterial,
-        grid.material,
+
         clouds.geometry,
         clouds.material,
       ].forEach((item) => item.dispose());
       constellation.dispose();
+      orbits.dispose();
       bloom.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -1272,6 +1391,9 @@ export default function GalaxyScene(props: GalaxyProps) {
       <p className="map-loading map-scene-loading" role="status">
         Drawing galaxy…
       </p>
+      <svg className="label-guides" aria-hidden="true">
+        <path />
+      </svg>
       {brains.map((brain) => (
         <div key={brain.id}>
           <button
