@@ -74,6 +74,20 @@ export default function Guide() {
         ))}
       </ol>
       <section>
+        <h2>Hit your limit in one AI? Continue in another.</h2>
+        <p>
+          Instead of copying a chat summary between apps, connect both to the
+          same Engram library. Before you hit the limit, ask the first AI to
+          “Save a handoff for Windmill.” It saves the goal, decisions, current
+          state and next step as short notes.
+        </p>
+        <p>
+          In the second app, ask “Continue Windmill from its handoff.” The AI
+          searches for the notes it needs and can cite their sources. Engram
+          does not automatically capture chats.
+        </p>
+      </section>
+      <section>
         <h2>Connect your tools</h2>
         <p>
           Use the{' '}

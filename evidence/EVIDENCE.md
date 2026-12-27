@@ -1457,3 +1457,17 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: 0c9de25, 53053f1, 7085d8d, 81f024d and the shell renderer in [draft #58](https://github.com/Ath-12/engram/pull/58).
 - My judgement:
 - Screenshot:
+
+## 2026-12-28 — Continue a project in a second app
+
+- Date: 2026-12-28
+- Stage: Build
+- Title: Save handoff and Continue
+- Model / effort: gpt-6.3-astra / high
+- Why: Switching AI tools can mean copying a summary after context is lost.
+- Codex features used: Engram memory skill, MCP SDK clients, local synthetic fixtures, Playwright and GitHub.
+- What was asked: Test a deliberate handoff before explaining it to visitors.
+- What was produced: The first client saved five fictional Windmill notes and disconnected. A second client retrieved the goal and next step with their original note IDs and citations from disposable PostgreSQL. This test uses deterministic fixture vectors and disables provider creation. It checks persistence and retrieval across clients. After it passed, the README, intro and How it works explained saving before a limit and connecting both apps to one library. Chromium verified the story and tour at 1440, 1024 and 390 pixels.
+- Commits / PR: a63e261 and the handoff change on [draft #59](https://github.com/Ath-12/engram/pull/59).
+- My judgement:
+- Screenshot:

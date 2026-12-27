@@ -452,6 +452,14 @@ export async function verifyPublicDemo(
       );
       for (let i = 0; i < 3; i++)
         await intro.getByRole('button', { name: 'Next' }).click();
+      await expect(intro).toContainText(
+        'Hit your limit in one AI? Continue in another.',
+      );
+      await expect(intro).toContainText('Before you hit the limit');
+      await expect(intro).toContainText(
+        'Both apps need the same Engram library',
+      );
+      await expect(intro).toContainText('Chats aren’t saved automatically.');
       await intro.getByRole('button', { name: 'Take the tour' }).click();
       await expect(intro).toContainText('Start with one file');
       for (let i = 0; i < 4; i++)

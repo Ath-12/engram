@@ -20,8 +20,8 @@ const steps = [
     'Related notes form brains. Each coloured cluster is a topic you can explore.',
   ],
   [
-    'Ask from any connected AI',
-    'Your AI asks Engram a question and gets only the notes it needs, with sources.',
+    'Hit your limit in one AI? Continue in another.',
+    'Skip the copy-paste summary. Before you hit the limit, ask the first AI to save a handoff. The second AI asks Engram for just the notes it needs to continue. Both apps need the same Engram library connected. Chats aren’t saved automatically.',
   ],
 ];
 type Tour = {

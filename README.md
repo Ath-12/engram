@@ -25,6 +25,15 @@
   <br><sub>Galaxy captured with the checked-in synthetic demo fixtures.</sub>
 </p>
 
+## Hit your limit in one AI? Continue in another.
+
+When you switch apps, you might ask the first AI for a summary and paste it into the second. With both apps connected to the **same Engram library**, you can save a handoff instead.
+
+1. **Before you reach the limit**, ask the first AI to “Save a handoff for Windmill.” The [Engram memory skill](.agents/skills/engram-memory/SKILL.md) uses `add_memory` to save 5–10 short notes about the goal, decisions, current state and next step. Wait for confirmation.
+2. In the second app, ask “Continue Windmill from its handoff.” The agent uses `search_memory` to find the notes and check the next step.
+
+Engram does not automatically capture chats. Use the skill in both apps or follow its recipes with their connected MCP tools.
+
 ## Live demo
 
 [engram.builtbyatharva.com](https://engram.builtbyatharva.com) — synthetic demo data. Explore the brain map, inspect citations or try a preset search.

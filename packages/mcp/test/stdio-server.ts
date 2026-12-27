@@ -2,12 +2,16 @@ import { pathToFileURL } from 'node:url';
 import type { GenerateRequest, ImportProvider } from '../../core/src/index.ts';
 import { runStdioServer } from '../src/index.ts';
 
-const vectors = [0, 1].map((axis) =>
+const vectors = [0, 1, 2].map((axis) =>
   Array.from({ length: 384 }, (_, index) => Number(index === axis)),
 );
 
 export async function fixtureEmbed(text: string) {
-  return vectors[Number(text.startsWith('Unrelated'))];
+  return vectors[
+    text.startsWith('Windmill handoff')
+      ? 2
+      : Number(text.startsWith('Unrelated'))
+  ];
 }
 
 export function fixtureProvider(emitDiagnostic = false): ImportProvider {

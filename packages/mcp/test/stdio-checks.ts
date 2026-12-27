@@ -869,6 +869,62 @@ export async function verifyContradictionVisibility(
   }
 }
 
+// A handoff must survive closing the first client and its server process.
+// The fixture uses deterministic vectors and forbids provider creation.
+export async function verifyHandoff(url: string, root: string) {
+  const entries = [
+    'Windmill handoff goal is to publish the spring workshop calendar.',
+    'Windmill handoff decision is to show all times in India time.',
+    'Windmill handoff constraint is to include only confirmed workshops.',
+    'Windmill handoff status is that three workshop dates are confirmed.',
+    'Windmill handoff next step is to check the room booking for Friday.',
+  ];
+  const writer = await connectClient(url, root, 'agent-only');
+  const saved = new Map<string, string>();
+  try {
+    for (const [i, text] of entries.entries()) {
+      const result = schemas.add_memory.output.parse(
+        await call(writer.client, 'add_memory', {
+          text,
+          source_label: 'Windmill project handoff',
+          locator: 'Spring planning',
+          request_id: 'windmill-spring-' + i,
+        }),
+      );
+      saved.set(result.note_id, text);
+    }
+    assert.equal(saved.size, 5);
+  } finally {
+    await writer.client.close();
+  }
+  const reader = await connectClient(url, root, 'agent-only');
+  try {
+    const result = schemas.search_memory.output.parse(
+      await call(reader.client, 'search_memory', {
+        query: 'Windmill handoff',
+        k: 10,
+      }),
+    );
+    const recovered = result.notes.filter(
+      (n) =>
+        saved.get(n.id) === n.text &&
+        n.source_references.some(
+          (r) => r.source_label === 'Windmill project handoff',
+        ),
+    );
+    for (const text of [entries[0], entries[4]])
+      assert.ok(
+        recovered.some((n) => n.text === text),
+        'Expected the saved goal and next step with their citations',
+      );
+    console.log(
+      'Handoff passed: second MCP client retrieved the cited goal and next step after writer shutdown.',
+    );
+  } finally {
+    await reader.client.close();
+  }
+}
+
 export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
   const directory = await mkdtemp(fileURLToPath(new URL('.cache/mcp-', repo)));
   const root = join(directory, 'import');
@@ -1198,6 +1254,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     }
     await verifyInterruptedImport(owner, url, root);
     await verifyAgentFileImport(pool, owner, url);
+    await verifyHandoff(url, root);
   } finally {
     try {
       await Promise.all(connections.map(({ client }) => client.close()));
