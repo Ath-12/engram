@@ -34,6 +34,7 @@ const points = [
 const mocks = vi.hoisted(() => ({
   inspectMapNote: vi.fn(),
   inspectLibraryFile: vi.fn(),
+  inspectBrain: vi.fn(),
   searchDashboard: vi.fn(),
   mapSourceLabels: vi.fn(),
 }));
@@ -431,6 +432,28 @@ test('file inspection rejects malformed and cross-origin selections and does not
   expect(await response.json()).toEqual({ notes: [] });
   expect(mocks.inspectLibraryFile).toHaveBeenCalledExactlyOnceWith(
     sourceId,
+    '127.0.0.1',
+  );
+});
+
+test('brain previews validate selection and retrieve only on demand', async () => {
+  const { POST } = await import('./api/map/brain/route');
+  const body = JSON.stringify({ brainId });
+  expect(
+    (await POST(request(body, { Origin: 'https://example.org' }))).status,
+  ).toBe(403);
+  expect((await POST(request(JSON.stringify({ brainId: 42 })))).status).toBe(
+    400,
+  );
+  expect(mocks.inspectBrain).not.toHaveBeenCalled();
+  mocks.inspectBrain.mockResolvedValueOnce([{ id: noteId, text: 'Example' }]);
+  const response = await POST(request(body));
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toEqual({
+    notes: [{ id: noteId, text: 'Example' }],
+  });
+  expect(mocks.inspectBrain).toHaveBeenCalledExactlyOnceWith(
+    brainId,
     '127.0.0.1',
   );
 });

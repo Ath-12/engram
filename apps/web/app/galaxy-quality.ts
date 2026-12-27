@@ -99,6 +99,10 @@ export function placeLabel(
     [x + gap, y - height / 2],
     [x - width / 2, y + gap],
     [x - gap - width, y - height / 2],
+    [x + gap, y - gap - height],
+    [x - gap - width, y - gap - height],
+    [x + gap, y + gap],
+    [x - gap - width, y + gap],
   ];
   for (const [left, top] of positions) {
     const bounds = { left, top, right: left + width, bottom: top + height };

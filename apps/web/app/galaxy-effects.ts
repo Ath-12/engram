@@ -180,7 +180,11 @@ export function makeBloom(renderer: WebGLRenderer) {
   compositeScene.add(new Mesh(geometry, composite));
   return {
     setFocus(focused: boolean, source: boolean) {
-      composite.uniforms.intensity.value = source ? 0.12 : focused ? 0.18 : 0.5;
+      composite.uniforms.intensity.value = source
+        ? 0.09
+        : focused
+          ? 0.12
+          : 0.22;
     },
     resize(width: number, height: number, dpr: number, tier: number) {
       const quality = galaxyQuality[tier];

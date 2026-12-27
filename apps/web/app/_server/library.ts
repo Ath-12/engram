@@ -7,6 +7,8 @@ import {
   loadBrainMap,
   listLibraryFiles,
   loadFileNotes,
+  loadTopicLinks,
+  loadBrainExamples,
   loadMapLabelTexts,
   searchMemory,
 } from '@engram/core';
@@ -169,12 +171,14 @@ export async function searchDashboard(
 
 export async function loadMapDashboard(host: string | null) {
   const { pool, mode, presets } = library(host);
-  const [points, files, samples] = await Promise.all([
+  const [points, files, links, samples] = await Promise.all([
     loadBrainMap({ pool }),
     listLibraryFiles({ pool }),
+    loadTopicLinks({ pool }),
     presets(),
   ]);
   return {
+    links,
     files: files.map((file) => ({
       ...file,
       label: safeMapSourceLabel(file.label),
@@ -218,5 +222,13 @@ export async function inspectLibraryFile(fileId: string, host: string | null) {
   return notes.map((note) => ({
     ...redactNote(note),
     brain_name: redactLocalPaths(note.brain_name),
+  }));
+}
+
+export async function inspectBrain(brainId: string, host: string | null) {
+  const { pool } = library(host);
+  return (await loadBrainExamples(brainId, { pool })).map(({ id, text }) => ({
+    id,
+    text: redactLocalPaths(text),
   }));
 }

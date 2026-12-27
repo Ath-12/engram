@@ -41,6 +41,8 @@ export {
   loadBrainMap,
   listLibraryFiles,
   loadFileNotes,
+  loadTopicLinks,
+  loadBrainExamples,
   loadMapLabelTexts,
   getMapNote,
   BrainInputError,

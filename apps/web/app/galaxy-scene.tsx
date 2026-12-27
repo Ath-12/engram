@@ -18,6 +18,12 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { MapBrain } from './map-model';
+import {
+  brainDiameter,
+  labelBudget,
+  topicPairs,
+  type TopicLink,
+} from './galaxy-layout';
 import { makeBloom, makeNebula } from './galaxy-effects';
 import { fitSphere, freeFrame } from './galaxy-framing';
 import { makeLinks, type Link } from './galaxy-links';
@@ -42,6 +48,8 @@ type View = {
   command: { action: 'in' | 'out' | 'reset' };
 };
 type GalaxyProps = View & {
+  links: TopicLink[];
+  onHover: (id: string | null) => void;
   brains: MapBrain[];
   onFocus: (brainId: string, sourceId?: string) => void;
   onNote: (id: string, trigger?: HTMLElement) => void;
@@ -58,7 +66,7 @@ type Star = {
   kind: number;
 };
 const backdrop = new Color('#aaccff');
-const cameraDirection = new Vector3(0.23, 0.34, 1).normalize();
+const cameraDirection = new Vector3(0.06, 0.12, 1).normalize();
 
 const pointVertex = `
   attribute vec3 tint;
@@ -100,11 +108,10 @@ const pointFragment = `
     float distanceToCenter = length(uv) * 2.0;
     float halo = pow(max(0.0, 1.0 - distanceToCenter), 2.5);
     float focused = closeup * step(0.0, starKind);
-    float disc = 1.0 - smoothstep(mix(0.085, 0.15, focused), mix(0.20, 0.28, focused), distanceToCenter);
-    float spark = (1.0 - smoothstep(0.0, 0.14, min(abs(uv.x), abs(uv.y)) * 10.0)) * halo;
+    float disc = 1.0 - smoothstep(0.055, mix(0.15, 0.23, focused), distanceToCenter);
     float core = max(starKind, 0.0);
-    float hotCenter = (1.0 - smoothstep(0.035, 0.10, distanceToCenter)) * core;
-    gl_FragColor = vec4(mix(starColor, vec3(1.0), hotCenter), (halo * mix(0.66, 0.18, focused) + disc * 0.94 + spark * core * mix(0.49, 0.12, focused)) * starStrength);
+    float soft = halo * mix(0.32, 0.16, focused) + disc * 0.78;
+    gl_FragColor = vec4(starColor, soft * starStrength * (1.0 + 0.12 * core));
     #include <colorspace_fragment>
   }
 `;
@@ -120,7 +127,7 @@ function sourceKey(brain: string, source: string) {
   return brain + ':' + source;
 }
 
-function buildPositions(brains: MapBrain[]) {
+function buildPositions(brains: MapBrain[], relationships: TopicLink[]) {
   const stars: Star[] = [];
   const links: Link[] = [];
   const sources = new Map<string, Sphere>();
@@ -157,12 +164,6 @@ function buildPositions(brains: MapBrain[]) {
         source: source.id,
         kind: 0.58,
       });
-      links.push({
-        start: center,
-        end: position,
-        brain: index,
-        source: source.id,
-      });
       memberPositions.forEach((member, memberIndex) => {
         const note = source.notes[memberIndex].note_id;
         stars.push({
@@ -173,37 +174,16 @@ function buildPositions(brains: MapBrain[]) {
           note,
           kind: 0.14,
         });
-        links.push({
-          start: position,
-          end: member,
-          brain: index,
-          source: source.id,
-        });
-        let nearest: Vector3 | undefined;
-        let distance = Infinity;
-        // Only look backward so each additional edge is drawn once.
-        for (let candidate = 0; candidate < memberIndex; candidate++) {
-          const other = memberPositions[candidate];
-          const next = member.distanceToSquared(other);
-          if (next < distance) {
-            nearest = other;
-            distance = next;
-          }
-        }
-        if (nearest)
-          links.push({
-            start: member,
-            end: nearest,
-            brain: index,
-            source: source.id,
-          });
       });
     }
     return sphere;
   });
-  clusters.slice(1).forEach(({ center }, index) => {
-    links.push({ start: clusters[index].center, end: center, brain: null });
-  });
+  for (const [a, b] of topicPairs(brains, relationships)) {
+    links.push({
+      start: clusters[a].center,
+      end: clusters[b].center,
+    });
+  }
   return { clusters, stars, links, sources };
 }
 
@@ -287,12 +267,19 @@ function mountGalaxy(
   const camera = new PerspectiveCamera(46, 1);
   scene.add(camera);
   const controls = new OrbitControls(camera, canvas);
-  controls.autoRotateSpeed = 0.66;
+  controls.autoRotateSpeed = 0.12;
   controls.enablePan = false;
   controls.minPolarAngle = 0.15;
   controls.maxPolarAngle = Math.PI * 0.78;
-  const { clusters, stars, links, sources } = buildPositions(brains);
+  const { clusters, stars, links, sources } = buildPositions(
+    brains,
+    initial.links,
+  );
   const overview = sphereAround(stars.map(({ position }) => position));
+  overview.radius = stars.reduce(
+    (max, star) => Math.max(max, star.position.distanceTo(overview.center)),
+    0,
+  );
   const span = Math.max(overview.radius, 0.25);
   camera.near = Math.min(span / 240, 0.05);
   camera.far = Math.max(span * 40, 10);
@@ -311,7 +298,7 @@ function mountGalaxy(
   const bloom = makeBloom(renderer);
   const colors = brains.map(({ color }) => new Color(color));
   const depth = { value: span };
-  const constellation = makeLinks(links, colors, backdrop, depth, span);
+  const constellation = makeLinks(links, backdrop, depth, span);
   scene.add(constellation.mesh);
   const starMaterial = new ShaderMaterial({
     vertexShader: pointVertex,
@@ -338,6 +325,8 @@ function mountGalaxy(
       (label) => [label.dataset.nodeKey, label],
     ),
   );
+  const hint = root.querySelector<HTMLElement>('.topic-hint')!;
+  let hoverBrain: number | undefined;
   const zoom = root.querySelector<HTMLElement>('.map-axis');
   let width = 1;
   let height = 1;
@@ -378,10 +367,7 @@ function mountGalaxy(
   function overviewDistance() {
     const vertical = (camera.fov * Math.PI) / 360;
     const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
-    return (
-      (span * (camera.aspect >= 1 ? 0.76 : 0.9) * 1.1) /
-      Math.sin(Math.min(vertical, horizontal))
-    );
+    return (span * 1.06) / Math.sin(Math.min(vertical, horizontal));
   }
 
   function sourceTarget() {
@@ -507,6 +493,8 @@ function mountGalaxy(
       previous.matches !== next.matches;
     focused = nextFocus;
     if (changed) {
+      hint.hidden = true;
+      hoverBrain = undefined;
       overviewMoved = false;
       layoutChanged = true;
     }
@@ -563,7 +551,11 @@ function mountGalaxy(
         ? active
           ? next.matches.size
             ? 0.37
-            : 0.85
+            : focused < 0
+              ? brains.length > 30
+                ? 0.4
+                : 0.72
+              : 0.95
           : 0.07
         : star.source
           ? focused === star.brain && active
@@ -573,7 +565,7 @@ function mountGalaxy(
             : 0.12
           : active
             ? focused === -1
-              ? 1.18
+              ? 1.03
               : next.source
                 ? 0.18
                 : 0.45
@@ -588,26 +580,33 @@ function mountGalaxy(
             : opacity;
       const diameter = star.note
         ? match
-          ? 33
+          ? 32
           : next.source
-            ? 29
-            : 21
+            ? 28
+            : focused < 0
+              ? brains.length > 30
+                ? 7
+                : 13
+              : 18
         : star.source
           ? active
             ? focused === -1
-              ? 48
+              ? 20
               : 36
             : 17
           : active
             ? focused === -1
-              ? 103
+              ? brainDiameter(brains[star.brain].points.length)
               : 62
             : 17;
       const core = star.kind === 1;
-      points.opacity.setX(index, strength * (core ? glow : 1));
-      points.size.setX(index, diameter * (core ? Math.sqrt(glow) : 1));
+      points.opacity.setX(index, strength * (core ? Math.max(0.78, glow) : 1));
+      points.size.setX(
+        index,
+        diameter * (core ? Math.max(0.52, Math.sqrt(glow)) : 1),
+      );
     });
-    constellation.setFocus(focused, next.source);
+    constellation.setFocus(focused);
     starMaterial.uniforms.closeup.value = focused < 0 ? 0 : 1;
     clouds.material.uniforms.intensity.value =
       focused < 0 ? 0.23 * glow : next.source ? 0.032 : 0.065;
@@ -676,7 +675,7 @@ function mountGalaxy(
     return near && star.source === view.source && !!star.note;
   }
 
-  function project(star: Star) {
+  function project(star: Pick<Star, 'position'>) {
     vector.copy(star.position).project(camera);
     return {
       x: ((vector.x + 1) * width) / 2,
@@ -687,13 +686,14 @@ function mountGalaxy(
 
   function placeSceneLabels(near: boolean) {
     const occupied = panelBoxes();
-    // Keep mobile overview cores visible even when their labels collide.
+    // Reserve a clear area around every visible core.
+    const rect = root.getBoundingClientRect();
+    const clearance = brains.length > 30 ? 5 : 12;
     for (const star of stars) {
-      if (width > 700 || focused !== -1 || star.source) continue;
+      if (focused !== -1 || star.source) continue;
       const label = labels.get(star.key);
       if (label) {
         const { x, y, depth } = project(star);
-        const rect = root.getBoundingClientRect();
         label.dataset.core = JSON.stringify([
           x + rect.left,
           y + rect.top,
@@ -701,14 +701,28 @@ function mountGalaxy(
         ]);
         if (Math.abs(depth) <= 1) {
           occupied.push({
-            left: x - 12,
-            top: y - 12,
-            right: x + 12,
-            bottom: y + 12,
+            left: x - clearance,
+            top: y - clearance,
+            right: x + clearance,
+            bottom: y + clearance,
           });
         }
       }
     }
+    const zoomFactor =
+      (overviewFrameDistance || overviewDistance()) /
+      camera.position.distanceTo(controls.target);
+    const budget =
+      focused < 0
+        ? brains.length <= 6
+          ? 6
+          : labelBudget(small, zoomFactor)
+        : small
+          ? 12
+          : 20;
+    const priority = brains.map((brain) =>
+      brain.points.some((note) => view.matches.has(note.note_id)) ? 1 : 0,
+    );
     const candidates = stars
       .filter((star) => eligible(star, near))
       .map((star) => ({ star, ...project(star) }))
@@ -718,6 +732,11 @@ function mountGalaxy(
       )
       .sort(
         (a, b) =>
+          Number(b.star.brain === hoverBrain) -
+            Number(a.star.brain === hoverBrain) ||
+          priority[b.star.brain] - priority[a.star.brain] ||
+          brains[b.star.brain].points.length -
+            brains[a.star.brain].points.length ||
           Number(b.star.note === view.selected) -
             Number(a.star.note === view.selected) ||
           Number(view.matches.has(b.star.note ?? '')) -
@@ -729,21 +748,26 @@ function mountGalaxy(
     const needTitles: string[] = [];
     for (const { star, x, y } of candidates) {
       const label = labels.get(star.key);
-      if (!label || visible.size >= (small ? 12 : 20)) continue;
+      if (!label || visible.size >= budget) continue;
       const labelWidth = sceneLabelWidth(
         label.textContent?.length ?? 0,
         small,
         !!star.note && !view.titles.has(star.note),
       );
-      const placement = placeLabel(
-        x,
-        y,
-        labelWidth,
-        28,
-        { left: 8, top: 8, right: width - 8, bottom: height - 8 },
-        occupied,
-        star.note ? 12 : star.source ? 16 : 19,
-      );
+      // On crowded views, try a second offset before dropping a name.
+      const tryPlace = (gap: number) =>
+        placeLabel(
+          x,
+          y,
+          labelWidth,
+          28,
+          { left: 8, top: 8, right: width - 8, bottom: height - 8 },
+          occupied,
+          gap,
+        );
+      const placement =
+        tryPlace(star.note ? 12 : star.source ? 16 : 19) ??
+        (focused < 0 && zoomFactor > 1.1 ? tryPlace(36) : null);
       if (!placement) continue;
       visible.add(star.key);
       occupied.push(placement);
@@ -764,7 +788,7 @@ function mountGalaxy(
             '.map-breadcrumb [aria-current="location"]',
           )
           ?.focus();
-      label.hidden = hide;
+      if (label.hidden !== hide) label.hidden = hide;
     }
     const nextNear =
       near && !flight && !manual ? needTitles.sort().join(',') : '';
@@ -828,6 +852,33 @@ function mountGalaxy(
     if (!pointer && event.pointerType === 'mouse') {
       const target = hit(event);
       starMaterial.uniforms.hoverIndex.value = target;
+      previewBrain(focused === -1 ? stars[target]?.brain : undefined);
+      hint.hidden = true;
+      if (focused === -1 && target < 0 && links.length) {
+        const rect = root.getBoundingClientRect(),
+          x = event.clientX - rect.left,
+          y = event.clientY - rect.top;
+        for (const link of links) {
+          const a = project({ position: link.start }),
+            b = project({ position: link.end });
+          if (Math.abs(a.depth) > 1 || Math.abs(b.depth) > 1) continue;
+          const dx = b.x - a.x,
+            dy = b.y - a.y;
+          const fraction =
+            ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy);
+          if (
+            fraction > 0 &&
+            fraction < 1 &&
+            Math.hypot(x - a.x - dx * fraction, y - a.y - dy * fraction) < 6
+          ) {
+            hint.hidden = false;
+            hint.style.left =
+              Math.max(0, Math.min(x + 12, width - hint.offsetWidth)) + 'px';
+            hint.style.top = Math.max(0, y - 42) + 'px';
+            break;
+          }
+        }
+      }
       canvas.style.cursor = target < 0 ? 'grab' : 'pointer';
       dirty = true;
     }
@@ -835,7 +886,15 @@ function mountGalaxy(
   function clearPointer() {
     pointer = null;
   }
+  function previewBrain(index: number | undefined) {
+    if (hoverBrain === index) return;
+    hoverBrain = index;
+    latest().onHover(index === undefined ? null : brains[index].id);
+    labelDirty = true;
+  }
   function leave() {
+    hint.hidden = true;
+    previewBrain(undefined);
     starMaterial.uniforms.hoverIndex.value = -1;
     dirty = true;
   }
@@ -867,6 +926,15 @@ function mountGalaxy(
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.dataset.nodeKey) return;
     if (event.type === 'pointerdown') pressedLabel = target;
+    if (
+      event.type === 'pointerover' &&
+      event.pointerType === 'mouse' &&
+      focused === -1
+    ) {
+      const index = brains.findIndex((b) => b.id === target.dataset.nodeKey);
+      if (index >= 0) previewBrain(index);
+    }
+    if (event.type === 'pointerout') previewBrain(undefined);
     if (event.type === 'pointerover' && event.pointerType !== 'touch')
       hoveredLabel = target;
     if (event.type === 'pointerout' && hoveredLabel === target)
@@ -975,9 +1043,11 @@ function mountGalaxy(
       }
     }
     const atmospheric = !view.reduced && !view.paused;
+    controls.autoRotateSpeed = 0.12 * Math.cos(animationClock * 0.09);
     controls.autoRotate =
       focused === -1 &&
       !view.matches.size &&
+      hoverBrain === undefined &&
       atmospheric &&
       !manual &&
       !moving &&
@@ -1074,7 +1144,7 @@ export default function GalaxyScene(props: GalaxyProps) {
   const root = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   const galaxy = useRef<ReturnType<typeof mountGalaxy> | null>(null);
-  const { brains, onUnavailable } = props;
+  const { brains, links, onUnavailable } = props;
   useEffect(() => {
     latest.current = props;
     galaxy.current?.setView(props);
@@ -1094,7 +1164,7 @@ export default function GalaxyScene(props: GalaxyProps) {
     } catch {
       onUnavailable(true);
     }
-  }, [brains, onUnavailable]);
+  }, [brains, links, onUnavailable]);
 
   return (
     <div
@@ -1148,6 +1218,9 @@ export default function GalaxyScene(props: GalaxyProps) {
           ))}
         </div>
       ))}
+      <span hidden className="topic-hint">
+        These brains cover similar topics
+      </span>
       <span aria-hidden="true" className="map-axis">
         X / Y / Z
       </span>

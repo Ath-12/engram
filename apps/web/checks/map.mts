@@ -584,6 +584,7 @@ export async function verifyMap(
       name: 'Map breadcrumb',
     });
     await expect(breadcrumb).toContainText('Product Research');
+    await expect(desktop.locator('.examples li')).toHaveCount(3);
     await expect(
       gallery.getByRole('button', {
         name: 'Synthetic field guide',

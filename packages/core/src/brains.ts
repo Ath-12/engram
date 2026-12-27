@@ -4,6 +4,8 @@ import {
   loadBrainNotes,
   readLibraryFiles,
   readFileNotes,
+  readTopicLinks,
+  readBrainExamples,
   loadBrainSummaries,
   loadResultEvidence,
   UnknownBrainError,
@@ -194,4 +196,12 @@ export function getBrain(
           : null,
     };
   });
+}
+
+export function loadTopicLinks({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, readTopicLinks);
+}
+export function loadBrainExamples(id: string, { pool }: { pool: Pool }) {
+  if (!uuid.test(id)) throw new BrainInputError('Invalid brain ID.');
+  return withBrainRead(pool, (db) => readBrainExamples(db, id));
 }

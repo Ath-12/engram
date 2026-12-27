@@ -301,3 +301,35 @@ export async function insertRetrievalLog(
   }
   return id;
 }
+
+// Only use currently searchable, placed notes. Send neither centroids nor
+// embeddings to the client. Shorter cosine distance means closer topics.
+const placed = `placed AS (
+ SELECT e.* FROM eligible e JOIN engram.current_note_layout p USING(brain_id,note_id)
+)`;
+export async function readTopicLinks(db: PoolClient) {
+  await configureVectorSearch(db);
+  const { rows } = await db.query<{ from_id: string; to_id: string }>(
+    `WITH ${eligible}, ${placed}, centers AS (
+  SELECT brain_id,avg(embedding) AS center FROM placed GROUP BY brain_id
+  HAVING vector_norm(avg(embedding))>0
+ )
+ SELECT a.brain_id AS from_id,b.brain_id AS to_id FROM centers a JOIN centers b ON a.brain_id<b.brain_id
+ WHERE (a.center <=> b.center) <= 0.38
+ ORDER BY (a.center <=> b.center),a.brain_id,b.brain_id LIMIT 12`,
+    model,
+  );
+  return rows;
+}
+export async function readBrainExamples(db: PoolClient, id: string) {
+  await configureVectorSearch(db);
+  const { rows } = await db.query<{ id: string; text: string }>(
+    `WITH ${eligible}, ${placed}, members AS (
+  SELECT * FROM placed WHERE brain_id=$4
+ ), center AS (SELECT avg(embedding) AS value FROM members)
+ SELECT n.id,n.text FROM members m JOIN engram.memory_notes n ON n.id=m.note_id CROSS JOIN center
+ ORDER BY m.embedding <=> center.value,n.id LIMIT 3`,
+    [...model, id],
+  );
+  return rows;
+}

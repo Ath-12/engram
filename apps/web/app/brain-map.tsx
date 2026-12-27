@@ -26,7 +26,10 @@ import {
 import { maxQueryLength } from './search-model';
 import { NoteEvidence, TokenSavings } from './search-results';
 import { FileInspector, FileInfo } from './file-inspector';
+import { BrainExamples } from './brain-examples';
+import { displayPoints, type TopicLink } from './galaxy-layout';
 import './map.css';
+const noLinks: TopicLink[] = [];
 
 type GalaxyProps = ComponentProps<typeof import('./galaxy-scene').default>;
 
@@ -537,17 +540,21 @@ function useSourceTitles(
 }
 
 export function BrainMap({
+  links = noLinks,
   files = [],
   points,
   samples,
   demo,
 }: {
   files?: LibraryFile[];
+  links?: TopicLink[];
   points: MapPoint[];
   samples: string[];
   demo: boolean;
 }) {
-  const brains = useMemo(() => groupPoints(points), [points]);
+  const brains = useMemo(() => groupPoints(displayPoints(points)), [points]);
+  const [hover, setHover] = useState<string | null>(null);
+  const preview = brains.find((brain) => brain.id === hover);
   const [focusedId, setFocused] = useState<string | null>(null);
   const [sourceId, setSource] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -597,6 +604,7 @@ export function BrainMap({
 
   function focus(id: string | null, sourceId?: string) {
     setIntro(false);
+    setHover(null);
     setSelected(null);
     setSearch(null);
     setFileId(undefined);
@@ -644,6 +652,8 @@ export function BrainMap({
     <div className="map-frame" data-list={listMode} data-details={details}>
       {points.length > 0 && !unavailable && (
         <GalaxyScene
+          links={links}
+          onHover={setHover}
           brains={brains}
           focused={focused}
           source={source}
@@ -886,6 +896,8 @@ export function BrainMap({
                     {brain.points.length} notes across {brain.sources.length}{' '}
                     files
                   </p>
+                  <BrainExamples key={brain.id} id={brain.id} />
+                  <h3>Files</h3>
                   {brain.sources.map((item) => (
                     <button
                       type="button"
@@ -900,7 +912,14 @@ export function BrainMap({
               )}
             </>
           )}
-          {!activeFile && !search && !brain && (
+          {!activeFile && !search && !brain && preview && (
+            <>
+              <small>Brain preview</small>
+              <h2>{preview.name}</h2>
+              <BrainExamples key={preview.id} id={preview.id} />
+            </>
+          )}
+          {!activeFile && !search && !brain && !preview && (
             <>
               <small>{demo ? 'Sample library' : 'Overview'}</small>
               <h2>Your galaxy</h2>

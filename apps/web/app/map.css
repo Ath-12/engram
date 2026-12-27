@@ -652,3 +652,34 @@ body:has(.map-shell) .skip-link {
 .file-inspector h2 {
   clear: both;
 }
+
+.topic-hint {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 0.8rem;
+  padding: 0.5rem 0.7rem;
+  color: var(--ink);
+  background: #112238;
+  border-radius: 0.5rem;
+}
+.examples {
+  padding: 0;
+  list-style: none;
+  font-size: 0.89rem;
+  line-height: 1.55;
+}
+.examples li {
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 0;
+}
+.map-inspector h3 {
+  font-size: 0.84rem;
+  color: var(--map-muted);
+}
+.map-node-label:not(.source-label):not(.note-label) {
+  border-radius: 0.6rem;
+  background: #0d1628cc;
+  border-color: #889ed338;
+  font-weight: 550;
+}

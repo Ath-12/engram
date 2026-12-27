@@ -6,6 +6,8 @@ import pg, { type Client } from 'pg';
 import {
   loadBrainMap,
   listLibraryFiles,
+  loadBrainExamples,
+  loadTopicLinks,
   loadFileNotes,
 } from '../../packages/core/src/index.ts';
 import { runDemoDream } from '../demo/nightly-dream.mts';
@@ -406,6 +408,21 @@ export async function verifyDemoFixture(
     );
     const points = await loadBrainMap({ pool: readerPool });
     assert.equal(points.length, first.notes);
+    const topics = await loadTopicLinks({ pool: readerPool });
+    assert.ok(
+      topics.length <= 12 && topics.every((t) => t.from_id !== t.to_id),
+    );
+    const firstBrain = points[0].brain_id;
+    const examples = await loadBrainExamples(firstBrain, { pool: readerPool });
+    assert.equal(
+      examples.length,
+      Math.min(3, points.filter((p) => p.brain_id === firstBrain).length),
+    );
+    assert.ok(
+      examples.every((note) =>
+        points.some((p) => p.brain_id === firstBrain && p.note_id === note.id),
+      ),
+    );
     const libraryFiles = await listLibraryFiles({ pool: readerPool });
     assert.equal(libraryFiles.length, rows.length);
     for (const file of libraryFiles) {
