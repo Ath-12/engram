@@ -117,7 +117,7 @@ def classify_candidates(
         key = pair_key(left, right, neutral_source_labels=neutral_source_labels)
         verdict = cached.get(key)
         if verdict is None:
-            if provider.stopped or checked >= NEW_PAIR_BUDGET:
+            if provider.stopped or provider.pairs_exhausted or checked >= NEW_PAIR_BUDGET:
                 deferred += 1
                 continue
             checked += 1
@@ -128,7 +128,7 @@ def classify_candidates(
                 deferred += 1
                 continue
             except (bridge.ProviderFailed, bridge.AttemptBudgetExhausted):
-                if not provider.stopped:
+                if not (provider.stopped or provider.pairs_exhausted):
                     raise
                 deferred += 1
                 continue

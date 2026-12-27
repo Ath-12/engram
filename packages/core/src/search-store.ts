@@ -41,7 +41,9 @@ export async function loadBrainSummaries(
      SELECT b.id, b.name, NULL::text AS summary, count(e.note_id)::int AS searchable_note_count
      FROM engram.brains b LEFT JOIN eligible e ON b.id=e.brain_id
      WHERE ($4::uuid IS NULL OR b.id=$4) AND ($5::uuid IS NULL OR b.id>$5)
-     GROUP BY b.id ORDER BY b.id LIMIT $6`,
+     GROUP BY b.id
+     HAVING $4::uuid IS NOT NULL OR NOT b.automatic OR count(e.note_id)>0
+     ORDER BY b.id LIMIT $6`,
     [...model, brainId, after, limit],
   );
   return rows;
