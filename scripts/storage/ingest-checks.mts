@@ -87,6 +87,32 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
     fileURLToPath(new URL('../../.cache/ingest-', import.meta.url)),
   );
   try {
+    const phrase = 'Store sealed jars below 12 degrees';
+    const long =
+      '0:01 —' + ' hello'.repeat(540) + ' ' + phrase + ' hello'.repeat(370);
+    await writeFile(join(root, 'overlap.txt'), long);
+    const repeated = await ingestSource(
+      { sourceKey: 'overlap', relativePath: 'overlap.txt', importRoot: root },
+      {
+        pool,
+        embed,
+        createProvider: () =>
+          fakeProvider(async (passage) => {
+            assert.ok(passage.includes(phrase));
+            return [...note(phrase), ...note(phrase)];
+          }),
+      },
+    );
+    assert.equal(repeated.completedChunks, 2);
+    assert.equal(
+      repeated.noteCount,
+      1,
+      'One claim from one byte span repeated in overlapping chunks',
+    );
+    const refs = await snapshot(pool, repeated.sourceId);
+    assert.equal(refs.length, 2);
+    assert.equal(refs[0].note_id, refs[1].note_id);
+    assert.notEqual(refs[0].chunk, refs[1].chunk);
     const sourceKey = 'four';
     const input = { sourceKey, relativePath: 'four.md', importRoot: root };
     const parts = [1, 2, 3, 4].map(

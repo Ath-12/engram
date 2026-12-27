@@ -149,6 +149,10 @@ export const schemas = {
             chunk_id: id,
             ordinal: count,
             text: z.string().min(1),
+            context: z.strictObject({
+              title: nonblank,
+              heading: nonblank.optional(),
+            }),
           }),
         )
         .max(3),

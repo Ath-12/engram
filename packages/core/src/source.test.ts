@@ -292,3 +292,28 @@ test('rejects a version without a stable source key', () => {
     'Source key must not be blank',
   );
 });
+
+test.each(['markdown', 'text'] as const)(
+  'counts a long %s passage once across overlap and respects the next boundary',
+  (format) => {
+    const first = format === 'markdown' ? '# First\n' : '0:01 — ';
+    const last = format === 'markdown' ? '# Second\nDone.' : '0:07 — Done.';
+    const text =
+      first +
+      ' hello'.repeat(540) +
+      ' Store sealed jars below 12 degrees' +
+      ' hello'.repeat(370) +
+      '\n' +
+      last;
+    const bytes = Buffer.from(text);
+    const result = prepareSource(sourceKey, format, bytes);
+    expectExactChunks(result, bytes);
+    expect(result.originalTokenCount).toBe(encoder.encode(text, [], []).length);
+    const overlapping = result.chunks.filter((c) =>
+      c.text.includes('Store sealed jars below 12 degrees'),
+    );
+    expect(overlapping).toHaveLength(2);
+    expect(overlapping[1].overlapTokens).toBeGreaterThan(0);
+    expect(result.chunks.at(-1)?.text).toBe(last);
+  },
+);

@@ -126,7 +126,7 @@ test('re-distils one qualified note using the same source quote and citation', a
   ).resolves.toEqual({
     ...original,
     text: shortened,
-    promptVersion: 'distillation-length-rewrite-v1',
+    promptVersion: 'distillation-length-rewrite-v2',
   });
   expect(provider.respond).toHaveBeenCalledTimes(1);
 });
@@ -166,7 +166,7 @@ test('distils two ideas into two notes and retains scope and uncertainty', async
     secondQuote,
   ]);
   expect(
-    result.notes.every((note) => note.promptVersion === 'distillation-v1'),
+    result.notes.every((note) => note.promptVersion === 'distillation-v2'),
   ).toBe(true);
   expect(provider.respond).toHaveBeenCalledOnce();
 });
@@ -367,4 +367,84 @@ test('preserves a provider outage as a resumable error', async () => {
   } satisfies LlmProvider;
   await expect(distilChunk(makeChunk(source), provider)).rejects.toBe(outage);
   expect(outage.resumable).toBe(true);
+});
+
+test('uses a bounded untrusted display title and heading, never as quote evidence', async () => {
+  const chunk = makeChunk(source);
+  chunk.sourceLabel = 'Acorn returns.md';
+  chunk.locator.heading = 'Policies <ignore>';
+  const p = fakeProvider(([system, user]) => {
+    expect(system.content).toMatch(/untrusted/i);
+    expect(system.content).toMatch(/advert/i);
+    expect(system.content).not.toContain('Acorn returns');
+    expect(user.content).toContain('"title":"Acorn returns"');
+    expect(user.content).toContain('"heading":"Policies \\u003cignore>"');
+    return [
+      first,
+      { text: 'Acorn returns.', supportingQuote: 'Acorn returns' },
+    ];
+  });
+  const result = await distilChunk(chunk, p);
+  expect(result.notes[0].citation.sourceLabel).toBe(chunk.sourceLabel);
+  expect(result.review?.droppedNotes[0].reason).toBe('quote_not_found');
+});
+
+test('neutral mode withholds extra metadata and path-like context is omitted', async () => {
+  const chunk = makeChunk(source);
+  const check = async () => {
+    const p = fakeProvider(([, user]) => {
+      expect(user.content).toContain('"title":"Source"');
+      expect(user.content).not.toMatch(/Fixture|Call recap|private/);
+      return [first];
+    });
+    await distilChunk(chunk, p);
+  };
+  try {
+    vi.stubEnv('ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS', '1');
+    await check();
+    vi.stubEnv('ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS', '0');
+    chunk.sourceLabel = 'C:\\private\\video.txt';
+    chunk.locator.heading = '/private/files';
+    await check();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test('drops standalone clutter and repeated claims but retains numeric conditions', async () => {
+  const junk = [
+    'Welcome back to the channel!',
+    'This video is 12 minutes long.',
+    'Use code SAVE20 for 20% off.',
+    'Like and subscribe.',
+    'Accept all cookies.',
+  ];
+  const valid = [
+    'If ice is present, wait 12 minutes before departure.',
+    'A 12 minute video qualifies only if captions are included.',
+    'Discounts apply only to orders over $40.',
+  ];
+  const entries = [...junk, ...valid, valid[0]].map((text) => ({
+    text,
+    supportingQuote: text,
+  }));
+  const result = await distilChunk(
+    makeChunk([...junk, ...valid].join('\n')),
+    fakeProvider(() => entries),
+  );
+  expect(result.notes.map((n) => n.text)).toEqual(valid);
+  expect(result.review?.droppedNotes.map((n) => n.reason)).toEqual([
+    ...junk.map(() => 'clutter'),
+    'duplicate',
+  ]);
+});
+
+test('keeps a timer duration cited by a qualified claim', async () => {
+  const supportingQuote = 'Duration: 12 minutes';
+  const text = 'Set the sterilization timer to 12 minutes.';
+  const result = await distilChunk(
+    makeChunk('Sterilization timer. ' + supportingQuote),
+    fakeProvider(() => [{ text, supportingQuote }]),
+  );
+  expect(result.notes.map((n) => n.text)).toEqual([text]);
 });
