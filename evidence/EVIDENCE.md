@@ -1359,3 +1359,59 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [1aa49ee](https://github.com/Ath-12/engram/commit/1aa49ee), [PR #54](https://github.com/Ath-12/engram/pull/54)
 - My judgement: My dream run put 3,397 of 3,521 notes into one brain, and I chose to fix it before submitting. I ran the fix on my own library from this branch and got 87 brains with notes instead of 3. Many still have temporary names.
 - Screenshot: [Dream run](screenshots/2026-12-25_test_split-large-brains.png)
+
+## 2026-12-27 — A · Measure search quality
+
+- Date: 2026-12-27
+- Stage: Test
+- Title: Measure search quality
+- Model / effort: GPT-6 / unspecified
+- Why: Related questions can retrieve plausible notes even when no source answers them.
+- Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
+- What was asked: Freeze a synthetic benchmark before comparing simple ranking and abstention policies.
+- What was produced: 285 notes and 75 questions with local MiniLM. Tuning found 40/40 sources, 0/10 correct empty results and 0/40 false rejections. No alternative improved empties without sacrificing sources. Production search stayed unchanged. One holdout run found 18/20, 0/5 correct empties and 0/20 false rejections, averaging 3.74 ms including embedding and in-memory ranking, excluding SQL. Lint and full tests passed.
+- Commits / PR: [Baseline 0de8916](https://github.com/Ath-12/engram/commit/0de89169d86b30321df8bc0ccaaa6d178294441b) · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI success](https://github.com/Ath-12/engram/actions/runs/52083936147)
+- My judgement:
+- Screenshot:
+
+## 2026-12-27 — B · Improve distillation and preserve citations
+
+- Date: 2026-12-27
+- Stage: Build
+- Title: Improve distillation and preserve citations
+- Model / effort: GPT-6 / unspecified
+- Why: A chunk can omit its subject or repeat the same evidence across a forced split.
+- Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
+- What was asked: Give providers and connected agents safe context, suppress clutter and check boundaries, duplicates and counts.
+- What was produced: Prompt v2 uses a bounded display title and optional heading as untrusted context. Neutral mode suppresses both identifying fields. Five clutter examples and one repeat were removed while three qualified claims survived. An overlapping transcript produced four notes before, one after, with both references. Markdown and transcript byte boundaries, overlaps and source token counts passed without chunker changes. Lint, full tests, fake providers and disposable storage passed.
+- Commits / PR: [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085124532)
+- My judgement:
+- Screenshot:
+
+## 2026-12-27 — C · Protect dream naming and filter lists
+
+- Date: 2026-12-27
+- Stage: Build
+- Title: Protect dream naming and filter lists
+- Model / effort: GPT-6 / unspecified
+- Why: Retries can use the entire budget before labels run. A failed refresh can replace a useful name.
+- Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
+- What was asked: Reserve label attempts, keep safe names, measure grouping and hide empty automatic brains.
+- What was produced: Up to 96 of 120 attempts go to pairs when at least ten original notes are eligible for grouping. The retry fixture named 2/2 groups on the first run, previously 1/2. Deferred pairs rose from 2 to 10 and completed on the next run. Safe names survive without caching failed refreshes. Empty automatic brains remain addressable by ID. The largest groups at 20, 200 and 3,500 notes were 10, 20 and 50. No clustering change. Lint, full tests and disposable storage passed.
+- Commits / PR: [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI pending](https://github.com/Ath-12/engram/actions/runs/52085881158)
+- My judgement:
+- Screenshot:
+
+## 2026-12-27 — D · Consolidate quality evidence and handover
+
+- Date: 2026-12-27
+- Stage: Document
+- Title: Consolidate quality evidence and handover
+- Model / effort: GPT-6 / unspecified
+- Why: Each independently reviewed branch needs an accurate record without competing edits to shared logs.
+- Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
+- What was asked: Keep evidence and handover changes on a final docs-only branch.
+- What was produced: Recorded the three draft heads and CI runs, synthetic results, limitations, decisions and maintainer checks. Checked the file allowlist, links, blank judgement fields and whitespace.
+- Commits / PR: [codex/polish-evidence](https://github.com/Ath-12/engram/commits/codex/polish-evidence) (docs only, no PR requested)
+- My judgement:
+- Screenshot:
