@@ -16,7 +16,7 @@ Expose seven tools over stdio through `packages/mcp`. The dashboard and MCP use 
 | `get_brain` | Inspect a brain and its notes. | `brain_id`, optional `cursor`, optional `limit` | `brain`, a page of searchable `notes` with citations and open flags, and `next_cursor`. |
 | `add_memory` | Save one source-linked note. | `text`, `source_label`, `request_id`, optional `locator` | `note_id`, `source_id`, `chunk_id`, and `brain_id`. |
 | `ingest_source` | Import a local document or transcript. | `source_key`, `relative_path` | `source_id`, `status`, `completed_chunks`, `note_count`, and `reused`. The ID identifies a source version. |
-| `prepare_source` | Preview source chunks for distillation by the connected agent. | `source_key`, `relative_path` | `source_id`, `status` (`ready`, `busy`, or `complete`), `completed_chunks`, `note_count`, `distillation_rules`, and up to three `chunks` with `chunk_id`, `ordinal`, and `text`. |
+| `prepare_source` | Preview source chunks for distillation by the connected agent. | `source_key`, `relative_path` | `source_id`, `status` (`ready`, `busy`, or `complete`), `completed_chunks`, `note_count`, `distillation_rules`, and up to three `chunks` with `chunk_id`, `ordinal`, `text` and untrusted `context` (a `title` and optional `heading`). Only chunk text can support a quote. |
 | `submit_notes` | Validate and save the connected agent’s notes for one source chunk. | `source_id`, `chunk_id`, `relative_path`, and `notes` with `text` and `supportingQuote` | `source_id`, `status` (`processing` or `complete`), `completed_chunks`, `note_count`, and `chunk_status` (`completed`, `already_complete`, or `retry_prepare`). |
 
 ## Result fields and behavior

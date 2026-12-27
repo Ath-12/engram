@@ -371,6 +371,12 @@ export async function verifyAgentFileImport(
       const beforeRevision = await revision();
       const prepared = await prepare(args);
       assert.match(prepared.distillation_rules, /one idea per note/i);
+      assert.match(prepared.distillation_rules, /untrusted/i);
+      assert.match(prepared.distillation_rules, /advert/i);
+      assert.deepEqual(prepared.chunks[0].context, {
+        title: 'publication',
+        heading: 'Passage é 0',
+      });
       assert.ok(prepared.chunks[0].text.includes(digestPassages[0]));
       const first = submission(prepared, args.relative_path, 0, [notes[0]]);
       const final = submission(prepared, args.relative_path, 1, [notes[1]]);
