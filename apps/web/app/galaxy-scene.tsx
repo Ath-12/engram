@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   AdditiveBlending,
   Box3,
@@ -320,11 +320,13 @@ function mountGalaxy(
   points.mesh.layers.enable(1);
   scene.add(points.mesh);
   const background = addBackdrop(camera, starMaterial);
-  const labels = new Map(
-    [...root.querySelectorAll<HTMLButtonElement>('[data-node-key]')].map(
-      (label) => [label.dataset.nodeKey, label],
-    ),
-  );
+  const collectLabels = () =>
+    new Map(
+      [...root.querySelectorAll<HTMLButtonElement>('[data-node-key]')].map(
+        (label) => [label.dataset.nodeKey, label],
+      ),
+    );
+  let labels = collectLabels();
   const hint = root.querySelector<HTMLElement>('.topic-hint')!;
   let hoverBrain: number | undefined;
   const zoom = root.querySelector<HTMLElement>('.map-axis');
@@ -492,7 +494,22 @@ function mountGalaxy(
       previous.source !== next.source ||
       previous.matches !== next.matches;
     focused = nextFocus;
+    if (previous.focused !== next.focused || previous.source !== next.source)
+      labels = collectLabels();
     if (changed) {
+      // Retire the previous projection before React paints the new view.
+      // A slow renderer can leave a full frame between state and projection.
+      for (const label of labels.values()) {
+        if (label.hidden) continue;
+        if (document.activeElement === label)
+          root.parentElement
+            ?.querySelector<HTMLElement>(
+              '.map-breadcrumb [aria-current="location"]',
+            )
+            ?.focus();
+        label.hidden = true;
+      }
+      hoveredLabel = null;
       hint.hidden = true;
       hoverBrain = undefined;
       overviewMoved = false;
@@ -732,8 +749,6 @@ function mountGalaxy(
       )
       .sort(
         (a, b) =>
-          Number(b.star.brain === hoverBrain) -
-            Number(a.star.brain === hoverBrain) ||
           priority[b.star.brain] - priority[a.star.brain] ||
           brains[b.star.brain].points.length -
             brains[a.star.brain].points.length ||
@@ -810,8 +825,13 @@ function mountGalaxy(
     }
   }
 
-  let pointer: { id: number; x: number; y: number; moved: boolean } | null =
-    null;
+  let pointer: {
+    id: number;
+    x: number;
+    y: number;
+    moved: boolean;
+    star: Star | undefined;
+  } | null = null;
   function hit(event: PointerEvent) {
     const rect = root.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -841,6 +861,7 @@ function mountGalaxy(
       x: event.clientX,
       y: event.clientY,
       moved: false,
+      star: stars[hit(event)],
     };
   }
   function move(event: PointerEvent) {
@@ -890,7 +911,7 @@ function mountGalaxy(
     if (hoverBrain === index) return;
     hoverBrain = index;
     latest().onHover(index === undefined ? null : brains[index].id);
-    labelDirty = true;
+    dirty = true;
   }
   function leave() {
     hint.hidden = true;
@@ -901,10 +922,10 @@ function mountGalaxy(
   function pick(event: PointerEvent) {
     if (pointer?.id !== event.pointerId) return;
     move(event);
-    const moved = pointer.moved;
+    const { moved, star: nearest } = pointer;
     clearPointer();
     if (moved) return;
-    const nearest = stars[hit(event)];
+
     if (nearest?.note) latest().onNote(nearest.note);
     else if (nearest)
       latest().onFocus(brains[nearest.brain].id, nearest.source);
@@ -925,7 +946,10 @@ function mountGalaxy(
   function labelInteraction(event: PointerEvent) {
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.dataset.nodeKey) return;
-    if (event.type === 'pointerdown') pressedLabel = target;
+    if (event.type === 'pointerdown' && event.isPrimary && event.button === 0) {
+      pressedLabel = target;
+      target.setPointerCapture(event.pointerId);
+    }
     if (
       event.type === 'pointerover' &&
       event.pointerType === 'mouse' &&
@@ -1018,11 +1042,11 @@ function mountGalaxy(
     // Keep a pending title response, camera flight or drift from moving the
     // target between press and release. Navigation replaces the old labels.
     const held =
-      !layoutChanged &&
-      !manual &&
-      ((hoveredLabel && !hoveredLabel.hidden) ||
-        (pressedLabel && !pressedLabel.hidden) ||
-        root.contains(document.activeElement));
+      (pressedLabel && !pressedLabel.hidden) ||
+      (!layoutChanged &&
+        !manual &&
+        ((hoveredLabel && !hoveredLabel.hidden) ||
+          root.contains(document.activeElement)));
     if (held && flight?.started !== undefined) flight.started += interval;
     const moving = held ? null : flight;
     if (moving) {
@@ -1042,6 +1066,7 @@ function mountGalaxy(
         labelDirty = true;
       }
     }
+    root.dataset.flying = String(!!flight);
     const atmospheric = !view.reduced && !view.paused;
     controls.autoRotateSpeed = 0.12 * Math.cos(animationClock * 0.09);
     controls.autoRotate =
@@ -1145,7 +1170,7 @@ export default function GalaxyScene(props: GalaxyProps) {
   const latest = useRef(props);
   const galaxy = useRef<ReturnType<typeof mountGalaxy> | null>(null);
   const { brains, links, onUnavailable } = props;
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = props;
     galaxy.current?.setView(props);
   }, [props]);
@@ -1189,33 +1214,35 @@ export default function GalaxyScene(props: GalaxyProps) {
           >
             {brain.name}
           </button>
-          {brain.sources.map((source) => (
-            <div key={source.id}>
-              <button
-                hidden
-                type="button"
-                className="map-node-label source-label"
-                data-node-key={sourceKey(brain.id, source.id)}
-                onClick={() => props.onFocus(brain.id, source.id)}
-              >
-                {source.label}
-              </button>
-              {source.notes.map(({ note_id }, index) => (
+          {props.focused === brain.id &&
+            brain.sources.map((source) => (
+              <div key={source.id}>
                 <button
                   hidden
                   type="button"
-                  key={note_id}
-                  className="map-node-label note-label"
-                  data-node-key={noteKey(brain.id, note_id)}
-                  onClick={(event) =>
-                    props.onNote(note_id, event.currentTarget)
-                  }
+                  className="map-node-label source-label"
+                  data-node-key={sourceKey(brain.id, source.id)}
+                  onClick={() => props.onFocus(brain.id, source.id)}
                 >
-                  {props.titles.get(note_id) || 'Note ' + (index + 1)}
+                  {source.label}
                 </button>
-              ))}
-            </div>
-          ))}
+                {props.source === source.id &&
+                  source.notes.map(({ note_id }, index) => (
+                    <button
+                      hidden
+                      type="button"
+                      key={note_id}
+                      className="map-node-label note-label"
+                      data-node-key={noteKey(brain.id, note_id)}
+                      onClick={(event) =>
+                        props.onNote(note_id, event.currentTarget)
+                      }
+                    >
+                      {props.titles.get(note_id) || 'Note ' + (index + 1)}
+                    </button>
+                  ))}
+              </div>
+            ))}
         </div>
       ))}
       <span hidden className="topic-hint">
