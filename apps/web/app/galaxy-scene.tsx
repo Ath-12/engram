@@ -362,6 +362,9 @@ function mountGalaxy(
   let first = true;
   let dirty = true;
   let labelDirty = true;
+  let hoveredLabel: HTMLElement | null = null;
+  let pressedLabel: HTMLElement | null = null;
+  let layoutChanged = true;
   let lastNear = '';
   let request = 0;
   let latestFrame: number | undefined;
@@ -489,7 +492,15 @@ function mountGalaxy(
     const nextFocus = brains.findIndex(({ id }) => id === next.focused);
     const changed = focused !== nextFocus || previous.source !== next.source;
     focused = nextFocus;
-    if (changed) overviewMoved = false;
+    if (changed) {
+      overviewMoved = false;
+      layoutChanged = true;
+    }
+    if (
+      next.command !== previous.command ||
+      previous.selected !== next.selected
+    )
+      layoutChanged = true;
     syncPanels();
     if (
       changed ||
@@ -618,6 +629,7 @@ function mountGalaxy(
     if (root.clientWidth === width && root.clientHeight === height) return;
     width = root.clientWidth || 1;
     height = root.clientHeight || 1;
+    layoutChanged = true;
     camera.aspect = width / height;
     projectOffset(offset[0], offset[1]);
     resizeEffects();
@@ -676,8 +688,6 @@ function mountGalaxy(
       )
       .sort(
         (a, b) =>
-          Number(labels.get(b.star.key) === document.activeElement) -
-            Number(labels.get(a.star.key) === document.activeElement) ||
           Number(b.star.note === view.selected) -
             Number(a.star.note === view.selected) ||
           Number(view.matches.has(b.star.note ?? '')) -
@@ -823,6 +833,18 @@ function mountGalaxy(
   function change() {
     dirty = labelDirty = true;
   }
+  function labelInteraction(event: PointerEvent) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.dataset.nodeKey) return;
+    if (event.type === 'pointerdown') pressedLabel = target;
+    if (event.type === 'pointerover' && event.pointerType !== 'touch')
+      hoveredLabel = target;
+    if (event.type === 'pointerout' && hoveredLabel === target)
+      hoveredLabel = null;
+  }
+  function releaseLabel() {
+    pressedLabel = null;
+  }
   function lost() {
     latest().onUnavailable(true);
   }
@@ -855,8 +877,12 @@ function mountGalaxy(
   controls.addEventListener('start', start);
   controls.addEventListener('end', end);
   controls.addEventListener('change', change);
-  root.addEventListener('focusin', change);
-  root.addEventListener('focusout', change);
+  root.addEventListener('pointerover', labelInteraction);
+  root.addEventListener('pointerout', labelInteraction);
+  root.addEventListener('pointerdown', labelInteraction);
+  window.addEventListener('pointerup', releaseLabel);
+  window.addEventListener('pointercancel', releaseLabel);
+  window.addEventListener('blur', releaseLabel);
   resize();
   first = false;
   const observer = new ResizeObserver(resize);
@@ -891,7 +917,16 @@ function mountGalaxy(
       focusScene(true, true);
       latest().onIntro();
     }
-    const moving = flight;
+    // Keep a pending title response, camera flight or drift from moving the
+    // target between press and release. Navigation replaces the old labels.
+    const held =
+      !layoutChanged &&
+      !manual &&
+      ((hoveredLabel && !hoveredLabel.hidden) ||
+        (pressedLabel && !pressedLabel.hidden) ||
+        root.contains(document.activeElement));
+    if (held && flight?.started !== undefined) flight.started += interval;
+    const moving = held ? null : flight;
     if (moving) {
       moving.started ??= time;
       const progress = Math.min(1, (time - moving.started) / moving.duration);
@@ -911,13 +946,9 @@ function mountGalaxy(
     }
     const atmospheric = !view.reduced && !view.paused;
     controls.autoRotate =
-      focused === -1 &&
-      atmospheric &&
-      !manual &&
-      !moving &&
-      !root.contains(document.activeElement);
+      focused === -1 && atmospheric && !manual && !moving && !held;
     controls.update(step);
-    if (!dirty && !moving && !atmospheric && !labelDirty) return;
+    if (!dirty && !moving && !atmospheric && (!labelDirty || held)) return;
     if (atmospheric && !manual && !moving && interval > 0) {
       const tier = quality.tier;
       if (quality.sample(interval) !== tier) resizeEffects();
@@ -927,9 +958,14 @@ function mountGalaxy(
     if (atmospheric) animationClock += step;
     starMaterial.uniforms.clock.value = animationClock;
     depth.value = camera.position.distanceTo(controls.target);
-    if (labelDirty && (time - lastLabelTime > 35 || !controls.autoRotate)) {
+    if (
+      !held &&
+      labelDirty &&
+      (time - lastLabelTime > 35 || !controls.autoRotate)
+    ) {
       camera.updateMatrixWorld();
       placeSceneLabels(noteLabelsNear());
+      layoutChanged = false;
       labelDirty = false;
       lastLabelTime = time;
     }
@@ -968,8 +1004,12 @@ function mountGalaxy(
       observer.disconnect();
       panelObserver.disconnect();
       document.removeEventListener('visibilitychange', visibility);
-      root.removeEventListener('focusin', change);
-      root.removeEventListener('focusout', change);
+      root.removeEventListener('pointerover', labelInteraction);
+      root.removeEventListener('pointerout', labelInteraction);
+      root.removeEventListener('pointerdown', labelInteraction);
+      window.removeEventListener('pointerup', releaseLabel);
+      window.removeEventListener('pointercancel', releaseLabel);
+      window.removeEventListener('blur', releaseLabel);
       controls.dispose();
       canvas.removeEventListener('pointerdown', down);
       canvas.removeEventListener('pointermove', move);

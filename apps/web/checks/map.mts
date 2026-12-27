@@ -11,6 +11,7 @@ import {
   type Response,
 } from '@playwright/test';
 import pg, { type Client } from 'pg';
+import { pressLabel } from './label-press.mts';
 
 import {
   alternateSource,
@@ -497,6 +498,11 @@ export async function verifyMap(
     const settledDesktopTier = await gallery.getAttribute(
       'data-effect-quality',
     );
+    const rotatingLabel = gallery.locator('.map-node-label:visible').first();
+    await rotatingLabel.hover();
+    const stationary = await rotatingLabel.boundingBox();
+    await desktop.waitForTimeout(500);
+    assert.deepEqual(await rotatingLabel.boundingBox(), stationary);
     await desktop.getByRole('button', { name: 'Pause motion' }).click();
     await expect(
       desktop.getByRole('button', { name: 'Resume motion' }),
@@ -525,9 +531,10 @@ export async function verifyMap(
     ).toBeVisible();
     await desktop.getByRole('button', { name: 'Clear search' }).click();
     await expect(gallery).toHaveAttribute('data-highlighted', '0');
-    await gallery
-      .getByRole('button', { name: 'Product Research', exact: true })
-      .click();
+    await pressLabel(
+      desktop,
+      gallery.getByRole('button', { name: 'Product Research', exact: true }),
+    );
     const breadcrumb = desktop.getByRole('navigation', {
       name: 'Map breadcrumb',
     });
@@ -547,9 +554,13 @@ export async function verifyMap(
     const brainZoom = Number(
       await desktop.locator('.map-axis').getAttribute('data-zoom'),
     );
-    await gallery
-      .getByRole('button', { name: 'Synthetic field guide', exact: true })
-      .click();
+    await pressLabel(
+      desktop,
+      gallery.getByRole('button', {
+        name: 'Synthetic field guide',
+        exact: true,
+      }),
+    );
     await expect(gallery.locator('.note-label:visible').first()).toBeVisible();
     await expect
       .poll(async () =>
@@ -557,6 +568,20 @@ export async function verifyMap(
       )
       .toBeGreaterThan(brainZoom);
     await assertLabelLayout(desktop);
+    const key = await gallery
+      .locator('.note-label:visible')
+      .last()
+      .getAttribute('data-node-key');
+    assert.ok(key);
+    const [inspected] = await Promise.all([
+      desktop.waitForRequest((request) =>
+        request.url().endsWith('/api/map/note'),
+      ),
+      pressLabel(desktop, gallery.locator('[data-node-key="' + key + '"]')),
+    ]);
+    assert.equal(inspected.postDataJSON().noteId, key.split(':')[1]);
+    await expect(desktop.getByRole('dialog')).toBeVisible();
+    await desktop.keyboard.press('Escape');
     await breadcrumb.getByRole('button', { name: 'Product Research' }).click();
 
     assert.deepEqual(
