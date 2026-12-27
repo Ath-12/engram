@@ -76,3 +76,65 @@ console.log(
   report(samples.map((r) => ({ ...r, results: r.ranked }))),
   samples.reduce((s, r) => s + r.ms, 0) / samples.length,
 );
+const { score } = await import('../packages/core/test/reranker-trial.ts');
+const scored: {
+  expected: string | null;
+  results: { source: string; logit: number }[];
+  ms: number;
+}[] = [];
+for (const { query, expected, ranked } of samples) {
+  const start = performance.now();
+  const scores = await score(
+    query,
+    ranked.map((n) => n.text),
+  );
+  if (scores.length !== ranked.length || !scores.every(Number.isFinite))
+    throw Error('invalid logits');
+  const results = ranked
+    .map((n, index) => ({ ...n, logit: scores[index] }))
+    .sort((a, b) => b.logit - a.logit);
+  scored.push({ expected, results, ms: performance.now() - start });
+}
+function evaluate(cut: number) {
+  return {
+    ...report(
+      scored.map(({ expected, results }) => ({
+        expected,
+        results: results.filter((n) => n.logit >= cut),
+      })),
+    ),
+    cut,
+  };
+}
+console.log(
+  'mean added ms',
+  scored.reduce((sum, r) => sum + r.ms, 0) / scored.length,
+);
+if (split === 'tune') {
+  const options = [
+    -Infinity,
+    ...new Set(scored.map((r) => r.results[0]?.logit).filter(Number.isFinite)),
+  ].map(evaluate);
+  const winner = options
+    .filter((o) => o.hits >= 22 && o.wronglyEmpty <= 1)
+    .sort(
+      (a, b) =>
+        b.correctlyEmpty - a.correctlyEmpty ||
+        b.hits - a.hits ||
+        a.wronglyEmpty - b.wronglyEmpty ||
+        a.cut - b.cut,
+    )[0];
+  console.log('no cutoff', evaluate(-Infinity), 'winner', winner);
+  if (!winner)
+    console.log(
+      'diagnostic cutoff',
+      options
+        .filter((o) => o.wronglyEmpty <= 1)
+        .sort(
+          (a, b) =>
+            b.hits - a.hits ||
+            b.correctlyEmpty - a.correctlyEmpty ||
+            a.cut - b.cut,
+        )[0],
+    );
+} else console.log('frozen holdout', evaluate(-10.439809799194336));
