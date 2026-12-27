@@ -9,6 +9,7 @@ import {
   type LlmProvider,
 } from './provider.ts';
 import {
+  dreamProviderBudget,
   formatDreamError,
   formatDreamSummary,
   handleProviderRequest,
@@ -365,4 +366,14 @@ test('brain names match short source labels at whole-word boundaries', async () 
     );
   expect(await check('AI')).toEqual({ value: { label: 'Email Outreach' } });
   expect(await check('Email')).toEqual({ error: 'provider_failed' });
+});
+
+test('pair retries leave 24 of 120 attempts for labeling when clustering is possible', () => {
+  const budget = dreamProviderBudget();
+  for (let i = 0; i < 96; i++) budget.beforeAttempt(true);
+  expect(() => budget.beforeAttempt(true)).toThrow();
+  expect(budget.attempts).toBe(96);
+  for (let i = 0; i < 24; i++) budget.beforeAttempt(false);
+  expect(() => budget.beforeAttempt(false)).toThrow();
+  expect(budget.attempts).toBe(120);
 });

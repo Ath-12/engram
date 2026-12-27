@@ -35,8 +35,9 @@ start at a provisional 50%, highest first. A second pass matches remaining
 overlaps by the share of each previous brain's originals that went to the new
 cluster. Both passes break ties by previous brain UUID and sorted original IDs.
 This allows a child of a split or a combination of previous brains to retain
-one previous ID even if no overlap reaches 50%. Remaining unmatched groups get a deterministic UUID. Empty brains
-remain available to explicit search and are skipped by automatic routing.
+one previous ID even if no overlap reaches 50%. Remaining unmatched groups get a deterministic UUID.
+An automatic brain with no searchable notes is omitted from lists before
+pagination. It remains available by ID. Inbox and manual brains stay listed.
 
 The TypeScript provider receives up to five excerpts nearest the center,
 each capped at 400 characters after redacting known source labels, source UUIDs,
@@ -46,9 +47,17 @@ Known identifiers are checked again in provider responses and cached names.
 Text can still contain other identifying details. Successful names
 are cached by brain, prompt version, excerpts, embedding configuration and
 privacy mode. Duplicate names receive numeric suffixes. The shared 120-attempt
-budget covers pair checks first, then labels, including retries and fallback.
-If it runs out, a temporary `Brain <short-id>` name has no cache key and the
-worker retries it next run. The CLI's `deferred` count covers pairs only.
+budget includes retries and fallback. When at least ten original notes
+belong to Inbox or automatic brains, pair checks may use 96 attempts.
+The remaining 24 are reserved for names, which can also use any unused
+pair attempts. This may defer more pairs even when merging, noise or cache
+hits later reduce the need for labels. Smaller eligible sets cannot form
+two clusters, so pairs can use all 120 attempts.
+
+On an unsuccessful refresh, a matched group keeps its existing name if
+it passes privacy checks. Otherwise it receives a safe temporary name.
+Both fallbacks leave the label key empty for a later retry. The CLI's
+`deferred` count covers pairs only.
 A fully processed unchanged rerun makes zero provider attempts.
 
 ## Map coordinates
@@ -192,3 +201,30 @@ pytest suite with a fresh loopback Postgres fixture, synthetic vectors and
 an in-process fake provider. The test parent handles fixture-only requests
 for ingest and retirement using the actual TypeScript operations. The tests
 never need a hosted database, a model download or provider credentials.
+
+## Synthetic grouping check
+
+From the repository root with the pinned model in `MODEL_CACHE_DIR`, run
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+node --experimental-transform-types scripts/dream-quality.mts | workers/dream/.venv/Scripts/python.exe workers/dream/measure_grouping.py
+```
+
+TypeScript embeds templated notes about 2, 10 or 14 subjects locally. Python
+clusters the vectors, then adds 5% more notes and matches IDs by overlap.
+The comparison excludes merges, label generation and persistence.
+
+| Notes | Groups | Largest | Inbox | Outside majority topic | Prior grouped notes retaining ID |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 2 | 10 | 0 | 0 | — |
+| 21 | 2 | 11 | 0 | 0 | 20/20 |
+| 200 | 10 | 20 | 0 | 0 | — |
+| 210 | 11 | 21 | 4 | 0 | 188/200 |
+| 3,500 | 209 | 50 | 119 | 0 | — |
+| 3,675 | 213 | 53 | 118 | 0 | 3,346/3,381 |
+
+These results use the unchanged grouping algorithm from e1816c7. Repeated
+subject names make separation easier. A single broad subject can split into
+many groups and the test does not establish how useful those subgroups are.

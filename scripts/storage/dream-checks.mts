@@ -1180,8 +1180,8 @@ async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
   let attempts = 0;
   let labels = 0;
   const prompts: string[] = [];
-  // Two groups of seven yield 42 pairs. Allow 39 three-attempt checks,
-  // one two-attempt check, then exactly one label before the shared cap.
+  // Two groups of seven yield 42 pairs. After 32 three-attempt checks,
+  // the label reserve lets both labels retry twice before succeeding.
   const server = createServer(async (req, res) => {
     const [, user] = JSON.parse(await text(req)).messages;
     const prompt = JSON.parse(user.content);
@@ -1216,9 +1216,11 @@ async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
     const first = await runDreamCli([], env);
     assert.match(
       first.line,
-      /published 14 \| deferred 2 \| attempts 120 \| reason attempt_budget_exhausted$/,
+      /published 14 \| deferred 10 \| attempts 102 \| reason attempt_budget_exhausted$/,
     );
-    assert.deepEqual([attempts, labels], [120, 1]);
+    assert.deepEqual([attempts, labels], [102, 2]);
+    assert.ok(prompts.slice(0, 96).every((p) => JSON.parse(p).claims));
+    assert.ok(prompts.slice(96).every((p) => JSON.parse(p).excerpts));
     const current = async () =>
       (
         await owner.query(`SELECT brain_id,name,label_key FROM engram.dream_brains
@@ -1226,14 +1228,11 @@ async function verifyMixedBudget(pool: Pool, owner: Client, url: string) {
       ).rows;
     const initial = await current();
     assert.equal(initial.length, 2);
-    assert.equal(
-      initial.filter((b) => b.name.startsWith('Brain ') && b.label_key === null)
-        .length,
-      1,
-    );
+    assert.equal(initial.filter((b) => b.label_key !== null).length, 2);
     const resumed = await runDreamCli([], env);
-    assert.match(resumed.line, /deferred 0 \| attempts 3$/);
+    assert.match(resumed.line, /deferred 0 \| attempts 21$/);
     const complete = await current();
+    assert.deepEqual(complete, initial);
     assert.deepEqual(
       complete.map((b) => b.brain_id),
       initial.map((b) => b.brain_id),

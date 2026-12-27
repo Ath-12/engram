@@ -148,3 +148,33 @@ def test_short_source_labels_do_not_mangle_outreach_excerpts():
     from dream.clustering import identifier_pattern
     assert identifier_pattern(("AI",)).sub(" ", "AI improves Email Outreach.") == "  improves Email Outreach."
     assert identifier_pattern(("Email",)).search("Email Outreach")
+
+
+@pytest.mark.parametrize("stop", [bridge.InvalidOutput, bridge.AttemptBudgetExhausted])
+@pytest.mark.parametrize("unsafe", ["private.md", "older-name.txt", "/old/import"])
+def test_failed_refresh_preserves_only_safe_prior_names(monkeypatch, stop, unsafe):
+    from dream.clustering import plan_brains
+    rows = [replace(row, brain_id=uid(2 if i < 6 else 3)) for i, row in enumerate(topics())]
+    catalog = {uid(1): ("Inbox", False), uid(2): ("Outreach", True), uid(3): (unsafe, True)}
+    def fail(*args, **kwargs):
+        raise stop()
+    monkeypatch.setattr(bridge, "generate", fail)
+    targets, labels = plan_brains(rows, {r.note_id: r.note_id for r in rows}, catalog, {}, {}, True)
+    assert targets == {r.note_id: r.brain_id for r in rows}
+    assert all(label.key is None for label in labels)
+    assert labels[0].name == "Outreach"
+    assert labels[1].name.startswith("Brain ")
+
+
+def test_pair_budget_does_not_stop_labels(monkeypatch):
+    provider = bridge.ProviderSession()
+    provider.reserve_labels = True
+    def fake(operation, prompt, **kwargs):
+        if operation == "claim_check":
+            raise bridge.AttemptBudgetExhausted()
+        return {"label": "Mail"}
+    monkeypatch.setattr(bridge, "generate", fake)
+    with pytest.raises(bridge.AttemptBudgetExhausted):
+        provider.generate("claim_check", "test")
+    assert not provider.stopped
+    assert provider.generate("label", "test") == {"label": "Mail"}

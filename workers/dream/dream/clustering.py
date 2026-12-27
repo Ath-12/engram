@@ -181,8 +181,14 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
                 if not provider.stopped:
                     raise
         if not name:
-            temporary_names = (f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
-            name = next((candidate for candidate in temporary_names if not blocked.search(candidate)), None)
+            # A changed prompt still needs a retry. Never cache this fallback.
+            prior = catalog[brain][0] if brain in previous else None
+            # Old labels may predate today's provider-side filename checks.
+            if prior and re.search(r"[\\\x00-\x1f\x7f-\x9f\u2028\u2029]|(?:^|\s)/\S|\b\S+\.(?:md|txt|markdown)\b",
+                                   prior, re.IGNORECASE):
+                prior = None
+            options = (prior, f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
+            name = next((candidate for candidate in options if candidate and not blocked.search(candidate)), None)
             if name is None:
                 raise ValueError("No safe temporary brain name")
             key = None

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 import math
 
 from .bridge import ProviderSession
-from .clustering import plan_brains
+from .clustering import MIN_CLUSTER_SIZE, plan_brains
 from .contradictions import CONTRADICTION_COSINE_THRESHOLD, classify_candidates
 from .layout import LayoutSettings, plan_layout
 from .merges import MERGE_COSINE_THRESHOLD, build_merge_groups, scored_candidates
@@ -45,10 +45,12 @@ def run_dream(store: Store, dimensions: int, *, neutral_source_labels: bool = Fa
     try:
         inputs = store.read_vectors(run.id)
         cached = store.read_pair_verdicts(inputs, CLAIM_POLICY_VERSION)
+        catalog, labels = store.read_brains()
         provider = ProviderSession()
+        eligible = {brain for brain, (name, automatic) in catalog.items() if automatic or name == "Inbox"}
+        provider.reserve_labels = sum(row.brain_id in eligible for row in inputs) >= 2 * MIN_CLUSTER_SIZE
         snapshot = build_snapshot(inputs, dimensions, cached, neutral_source_labels=neutral_source_labels,
                                   provider=provider)
-        catalog, labels = store.read_brains()
         representatives = {m.note_id: m.representative_id for m in snapshot.memberships}
         targets, proposed = plan_brains(
             inputs, representatives, catalog, labels, store.model, neutral_source_labels, provider)

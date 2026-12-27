@@ -18,6 +18,7 @@ import { sourceIdPattern } from '../packages/core/src/source-lifecycle.ts';
 
 export const DREAM_PROVIDER_ATTEMPT_LIMIT = 120;
 export const DREAM_PROVIDER_LIMIT = 2;
+const LABEL_RESERVE = 24;
 
 class DreamProviderBudgetExhausted extends Error {}
 
@@ -34,8 +35,9 @@ export function dreamProviderBudget(limit = DREAM_PROVIDER_ATTEMPT_LIMIT) {
     get attempts() {
       return attempts;
     },
-    beforeAttempt() {
-      if (attempts >= limit) throw new DreamProviderBudgetExhausted();
+    beforeAttempt(reserveLabels = false) {
+      if (attempts >= limit - (reserveLabels ? LABEL_RESERVE : 0))
+        throw new DreamProviderBudgetExhausted();
       attempts++;
     },
   };
@@ -237,6 +239,8 @@ async function runPython(env: NodeJS.ProcessEnv) {
   });
   child.stdin.on('error', () => child.kill());
   const budget = dreamProviderBudget();
+  // Frames are processed serially. Every retry uses this frame's ceiling.
+  let reserveLabels = false;
   let provider: LlmProvider | undefined;
   let reason: string | undefined;
   let result;
@@ -253,12 +257,14 @@ async function runPython(env: NodeJS.ProcessEnv) {
       const frame = JSON.parse(line);
       if (result) throw new Error();
       if (frame.type === 'generate') {
+        reserveLabels =
+          frame.operation === 'claim_check' && frame.reserve_labels === true;
         const response = await handleProviderRequest(
           frame,
           () =>
             (provider ??= createLlmProvider(env, {
               onAttempt: () => {},
-              beforeAttempt: budget.beforeAttempt,
+              beforeAttempt: () => budget.beforeAttempt(reserveLabels),
               maxProviders: DREAM_PROVIDER_LIMIT,
             })),
         );
