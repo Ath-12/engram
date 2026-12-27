@@ -1,0 +1,5 @@
+# Synthetic search comparison
+
+Freeze the fixture before changing search. Run from the root with the pinned model already cached in MODEL_CACHE_DIR and `node --experimental-transform-types eval/search-quality.ts tune`. Use `holdout` only after locking the policy. All 285 notes compete on each query. The first ten organizations supply 50 tuning questions, the final five supply 25 held-out questions. Each group includes an undocumented question. An expected source is the fictional policy containing the answer. A hit means any of five results cites it. An empty response to an answerable question counts as a rejection.
+
+On e1816c7 search, tuning found 40/40 sources, answered 0/10 unknowns with silence and rejected 0/40 answers. Mean warm time was 3.17 ms including local query embedding, in-memory exact cosine and ranking. This excludes PostgreSQL, networking, citations and logging. Full scoring above 0.30 gives the same hybrid winners as the SQL upper bound apart from possible vector rounding. Prefer a gain in empty responses without losing source hits or increasing false rejections. Keep existing search on a tie.
