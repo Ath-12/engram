@@ -352,7 +352,7 @@ body:has(.map-shell) .skip-link {
   gap: 0.55rem;
   margin-bottom: 1rem;
 }
-.map-note header button {
+.map-frame .map-note header button {
   min-width: 5rem;
   white-space: nowrap;
 }
@@ -682,4 +682,49 @@ body:has(.map-shell) .skip-link {
   background: #0d1628cc;
   border-color: #889ed338;
   font-weight: 550;
+}
+
+.map-shell .replay-guide {
+  grid-area: 4/1;
+  align-self: end;
+  justify-self: start;
+  z-index: 1;
+  margin: 0.75rem;
+  color: var(--map-accent);
+  background: #112039;
+  font-size: 0.8rem;
+}
+@media (min-width: 851px) {
+  .map-frame:has(.replay-guide) .map-list {
+    grid-row: 2/4;
+  }
+}
+
+.map-heading nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 850px) {
+  .map-shell .replay-guide {
+    display: none;
+  }
+  .map-brand {
+    padding-right: 0;
+  }
+  .map-heading nav {
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+  .map-heading nav a {
+    white-space: nowrap;
+    font-size: 0.74rem;
+  }
+  .map-shell .list-toggle {
+    padding: 0.4rem;
+    font-size: 0.74rem;
+  }
+}
+@media (max-width: 370px) {
+  .map-brand svg {
+    display: none;
+  }
 }

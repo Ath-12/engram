@@ -295,6 +295,9 @@ async function verifyRendererFailure(
       return route.abort();
     },
   );
+  await page.addInitScript(() =>
+    localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+  );
   await page.goto(base);
   await expect.poll(() => intercepted).toBeGreaterThan(0);
   const listing = page.getByRole('region', { name: 'Brains and notes' });
@@ -317,6 +320,9 @@ async function verifyWithdrawnSource(
   base: string,
   databaseUrl: string,
 ) {
+  await page.addInitScript(() =>
+    localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+  );
   await page.goto(base);
 
   const listing = page.getByRole('region', { name: 'Brains and notes' });
@@ -371,6 +377,9 @@ export async function verifyDenseGalaxy(
     reducedMotion: 'reduce',
   });
   try {
+    await page.addInitScript(() =>
+      localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+    );
     await page.goto(base);
     await expect(
       page.getByText('40 constellations', { exact: true }),
@@ -445,6 +454,9 @@ export async function verifyMap(
     ).toBeVisible();
     const originalScripts = new Set(searchScripts.keys());
     const mapScripts = captureScripts(desktop);
+    await desktop.addInitScript(() =>
+      localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+    );
     const initial = await desktop.goto(base + '/map');
     assert.equal(new URL(desktop.url()).pathname, '/');
     await sceneReady(desktop, 1.25);
@@ -702,6 +714,9 @@ export async function verifyMap(
       reducedMotion: 'reduce',
     });
     try {
+      await mobile.addInitScript(() =>
+        localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+      );
       await mobile.goto(base);
       await sceneReady(mobile, 1);
       await assertClearScene(mobile);
@@ -794,6 +809,9 @@ export async function verifyMap(
         deviceScaleFactor: 2,
       });
       try {
+        await dense.addInitScript(() =>
+          localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+        );
         await dense.goto(base);
         const denseGallery = dense.getByRole('region', { name: '3D galaxy' });
         await expect(denseGallery).toHaveAttribute('aria-busy', 'false');
@@ -858,6 +876,9 @@ export async function verifyMap(
         },
       });
     });
+    await fallback.addInitScript(() =>
+      localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+    );
     await fallback.goto(base);
     await expect(
       fallback.getByText(

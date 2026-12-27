@@ -1415,3 +1415,17 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [Docs checkpoint 51ed305](https://github.com/Ath-12/engram/commit/51ed30561b5ba84592cf4ec2e3ceae26bce9b630) (docs only, no PR requested)
 - My judgement:
 - Screenshot:
+
+## 2026-12-27 — Galaxy v2 and the public demo tour
+
+- Date: 2026-12-27
+- Stage: Build
+- Title: Galaxy v2, parts 1–5
+- Model / effort: gpt-6.3-astra / high
+- Why: A focused label could move before mouse release. People also needed a way to trace answers back to files.
+- Codex features used: Scheduled work, local Git, Playwright, screenshot review, disposable PostgreSQL and GitHub.
+- What was asked: Stabilise clicks, organise the map around search and files, clarify dense libraries and introduce the public demo.
+- What was produced: Real 100 ms mouse checks at all three levels, a responsive map and inspector, file navigation, related brains, an optional intro, a cited tour and How it works. Two visual revisions addressed search wrapping, mobile navigation, spacing and zoom labels. Synthetic captures in evidence/screenshots/2026-12-27_galaxy-v2-* use isolated examples. At 1440×900, 1024×768 and 390×844 the overview buffers measured 878×701, 560×569 and 390×579. All 90 brain centres in the 3,600-note fixture cleared the panels. Production browser checks used a separate disposable fixture.
+- Commits / PR: e5b5920, 7822e01, 9be59c8, 6ad1d61 and the tour commit on codex/galaxy-v2
+- My judgement:
+- Screenshot:

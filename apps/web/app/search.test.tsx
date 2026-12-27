@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
+import { chooseExample } from './demo-guide';
 import { SearchPanel } from './search-panel';
 import { SearchResults } from './search-results';
 import { createSearchLimiter, readSearchQuery } from './_server/search-request';
@@ -198,4 +199,19 @@ test('admits thirty demo requests per minute across callers', () => {
   expect(charge()).toBe(1);
   now += 999;
   expect(charge()).toBe(0);
+});
+
+test('the tour follows a real result back to its imported source', () => {
+  const file = {
+    id: citation.source_id,
+    label: citation.source_label,
+    imported: '2026-12-27',
+    count: 1,
+  };
+  expect(chooseExample(response, [])).toBeNull();
+  expect(chooseExample({ ...response, notes: [] }, [file])).toBeNull();
+  expect(chooseExample(response, [file])).toEqual({
+    file,
+    answer: response.notes[0],
+  });
 });

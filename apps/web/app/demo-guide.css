@@ -1,0 +1,121 @@
+.map-shell .demo-guide {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(33rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 4vw, 1.8rem);
+  border-radius: 1.4rem;
+  border: 1px solid #3c5374;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 45% 34%, #172e4d, transparent 54%), #0b1425;
+  box-shadow: 0 24px 100px #02061590;
+  font-weight: 400;
+  white-space: normal;
+  overflow: auto;
+  text-align: left;
+}
+.demo-guide::backdrop {
+  background: #010611ba;
+  backdrop-filter: blur(5px);
+}
+.demo-guide header,
+.demo-guide footer,
+.guide-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.demo-guide header strong {
+  font-size: 0.86rem;
+  color: var(--map-accent);
+}
+.demo-guide footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.map-shell .demo-guide button {
+  min-height: 44px;
+}
+.map-shell .demo-guide .guide-next {
+  background: #7ce2cb;
+  color: #071623;
+  font-weight: 650;
+}
+.map-shell .demo-guide .guide-next:hover {
+  background: #a1f8e6;
+}
+.guide-progress {
+  margin: 1rem 0 1.5rem;
+}
+.guide-progress i {
+  flex: 1;
+  height: 3px;
+  background: #2c405f;
+}
+.guide-progress i[data-active='true'] {
+  background: #7ce2cb;
+}
+.guide-body h2 {
+  line-height: 1.17;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  letter-spacing: -0.04em;
+}
+.guide-art {
+  display: block;
+  margin: 0.7rem auto;
+  width: 95%;
+  height: clamp(6rem, 21dvh, 12rem);
+}
+.guide-body h3 {
+  font-size: 1.16rem;
+}
+.guide-body p,
+.guide-caption {
+  font-size: 0.94rem;
+  color: #bdcde6;
+  margin-top: 0.5rem;
+  line-height: 1.55;
+}
+.guide-caption {
+  font-size: 0.8rem;
+  border-top: 1px solid #2e415c;
+  padding-top: 0.9rem;
+  margin-top: 1.2rem;
+}
+.guide-body blockquote {
+  margin: 1.6rem 0 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--map-accent);
+  line-height: 1.5;
+  font-size: 1.13rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-rise {
+    animation: guide-rise 0.7s ease-out;
+  }
+  .guide-orbit {
+    animation: guide-turn 6s ease-out both;
+  }
+  @keyframes guide-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes guide-turn {
+    from {
+      opacity: 0;
+      transform: rotate(-50deg) scale(0.55);
+    }
+    25% {
+      opacity: 1;
+    }
+    to {
+      transform: rotate(20deg) scale(1);
+    }
+  }
+}

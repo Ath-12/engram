@@ -42,6 +42,7 @@ export default function RootLayout({
             <nav aria-label="Main navigation">
               <Link href="/">Brain map</Link>
               <Link href="/search">Search</Link>
+              <Link href="/how-it-works">How it works</Link>
             </nav>
           </div>
         </header>

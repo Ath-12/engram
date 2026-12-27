@@ -29,6 +29,7 @@ import { FileInspector, FileInfo } from './file-inspector';
 import { BrainExamples } from './brain-examples';
 import { displayPoints, type TopicLink } from './galaxy-layout';
 import './map.css';
+import { DemoGuide } from './demo-guide';
 const noLinks: TopicLink[] = [];
 
 type GalaxyProps = ComponentProps<typeof import('./galaxy-scene').default>;
@@ -696,8 +697,9 @@ export function BrainMap({
           Engram<h1 className="visually-hidden">Brain map</h1>
         </div>
         <nav aria-label="Dashboard navigation">
+          <Link href="/how-it-works">How it works</Link>
           <Link href="/search" aria-label="Search dashboard">
-            Search page
+            Search
           </Link>
           {(!unavailable || activeFile || search) && (
             <button
@@ -716,6 +718,17 @@ export function BrainMap({
           )}
         </nav>
       </header>
+      {demo && samples.length > 0 && (
+        <DemoGuide
+          files={files}
+          query={samples[0]}
+          reduced={reduced}
+          onExplore={(result) => {
+            setQuery(samples[0]);
+            showResults(result);
+          }}
+        />
+      )}
       <MapSearch
         samples={demo ? samples : []}
         onResult={showResults}

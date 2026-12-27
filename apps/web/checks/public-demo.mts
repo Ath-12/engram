@@ -41,6 +41,7 @@ async function verifyMobileDemo(
     };
     try {
       await page.goto(base);
+      await page.getByRole('button', { name: 'Skip intro' }).click();
       const galaxy = page.getByRole('region', { name: '3D galaxy' });
       await expect(galaxy).toHaveAttribute('data-ready', 'true');
       const cores = galaxy.locator('[data-core]');
@@ -221,6 +222,7 @@ async function captureMapEvidence(
     });
     try {
       await page.goto(base);
+      await page.getByRole('button', { name: 'Skip intro' }).click();
       await expect(page.getByText(banner)).toBeVisible();
       const gallery = page.getByRole('region', { name: '3D galaxy' });
       const canvas = gallery.locator('canvas');
@@ -441,8 +443,28 @@ export async function verifyPublicDemo(
         await captureMapEvidence(browser, base, phase);
       const page = await browser.newPage({
         viewport: { width: 1360, height: 960 },
+        reducedMotion: 'reduce',
       });
       await page.goto(base);
+      const intro = page.getByRole('dialog');
+      await expect(intro).toContainText(
+        'Engram is one shared memory for all your AI tools.',
+      );
+      for (let i = 0; i < 3; i++)
+        await intro.getByRole('button', { name: 'Next' }).click();
+      await intro.getByRole('button', { name: 'Take the tour' }).click();
+      await expect(intro).toContainText('Start with one file');
+      for (let i = 0; i < 4; i++)
+        await intro.getByRole('button', { name: 'Next' }).click();
+      await expect(intro.getByLabel('Citations').first()).toBeVisible();
+      await intro.getByRole('button', { name: 'Show on map' }).click();
+      await page.getByRole('button', { name: 'Clear search' }).click();
+      await page.reload();
+      await expect(page.locator('.map-galaxy')).toHaveAttribute(
+        'aria-busy',
+        'false',
+      );
+      await expect(intro).toHaveCount(0);
       await expect(page.getByText(banner)).toBeVisible();
       await expect(
         page.getByText(`${points.length} published notes`, { exact: true }),
