@@ -349,8 +349,8 @@ export async function verifyDemoFixture(
 
     const first = await seedDemo(env);
     assert.deepEqual(await seedDemo(env), first);
-    assert.equal(first.brains, 6);
-    assert.equal(first.sources, 12);
+    assert.equal(first.brains, 12);
+    assert.equal(first.sources, 24);
 
     const nightlyEnv = {
       ...env,

@@ -1,0 +1,13 @@
+Fictional Customer Support discussion
+
+[00:00] Guide: Lantern Support answers urgent customer tickets within one hour.
+
+[00:05] Guide: Lantern Support routes duplicate charges to the billing team.
+
+[00:10] Guide: Lantern Support keeps a single ticket for each customer issue.
+
+[00:15] Guide: Lantern Support assigns a named agent to every open ticket.
+
+[00:20] Guide: Lantern Support emails customers when their ticket changes hands.
+
+[00:25] Guide: Lantern Support reopens a closed ticket if the customer replies within a week.

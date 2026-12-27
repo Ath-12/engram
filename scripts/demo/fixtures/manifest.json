@@ -39,5 +39,41 @@
     "label": "Sourdough Baking",
     "query": "How does the fictional bakery feed sourdough starter and bake bread?",
     "subject": "Bracken Bakery"
+  },
+  {
+    "key": "support",
+    "label": "Customer Support",
+    "query": "How long does Lantern Support allow for a refund?",
+    "subject": "Lantern Support"
+  },
+  {
+    "key": "launch",
+    "label": "Product Launch",
+    "query": "Who approves the Kiteboard launch?",
+    "subject": "Kiteboard Launch"
+  },
+  {
+    "key": "agents",
+    "label": "AI Agents",
+    "query": "When does Finch Agent ask for human approval?",
+    "subject": "Finch Agent"
+  },
+  {
+    "key": "security",
+    "label": "Web Security",
+    "query": "How long can a Harbor Portal session stay idle?",
+    "subject": "Harbor Portal"
+  },
+  {
+    "key": "study",
+    "label": "Study Notes",
+    "query": "When does Cedar Study Club review new flashcards?",
+    "subject": "Cedar Study Club"
+  },
+  {
+    "key": "finance",
+    "label": "Personal Finance",
+    "query": "How much does the Maple Budget set aside for emergencies each month?",
+    "subject": "Maple Budget"
   }
 ]

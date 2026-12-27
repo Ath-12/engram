@@ -1429,3 +1429,17 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: e5b5920, 7822e01, 9be59c8, 6ad1d61 and the tour commit on codex/galaxy-v2
 - My judgement:
 - Screenshot:
+
+## 2026-12-27 — Six new demo topics
+
+- Date: 2026-12-27
+- Stage: Build
+- Title: Recognisable fictional examples for Galaxy v2
+- Model / effort: gpt-6.3-astra / high
+- Why: Visitors need familiar questions with answers they can trace to a file.
+- Codex features used: Git, scheduled work, disposable PostgreSQL, local MiniLM and Playwright.
+- What was asked: Add six fictional topics on a separate branch, verify fresh and incremental seeding and document the manual update.
+- What was produced: Twelve new files and six additional questions. The deterministic fixture now accepts the context added by #56. A fresh seed and a six-topic upgrade each returned 12 brains, 193 notes and 24 sources. Repeating both seeds preserved source IDs. Chromium checked all six new questions and the cited tour at 1440, 1024 and 390 pixels. Manual release steps are in apps/web/README.md. No live update was run.
+- Commits / PR: codex/demo-content based on fd915d3 from #58
+- My judgement:
+- Screenshot:

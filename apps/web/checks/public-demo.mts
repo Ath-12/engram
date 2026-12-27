@@ -45,7 +45,7 @@ async function verifyMobileDemo(
       const galaxy = page.getByRole('region', { name: '3D galaxy' });
       await expect(galaxy).toHaveAttribute('data-ready', 'true');
       const cores = galaxy.locator('[data-core]');
-      await expect(cores).toHaveCount(6);
+      await expect(cores).toHaveCount(12);
       const toggle = page.getByRole('button', {
         name: 'Try a sample question',
       });
@@ -129,8 +129,8 @@ async function verifyMobileDemo(
           );
         }
       });
-      await check('all six cores in free area', async () => {
-        await expect.poll(visibleCores, { timeout: 3000 }).toBe(6);
+      await check('all twelve cores in free area', async () => {
+        await expect.poll(visibleCores, { timeout: 3000 }).toBe(12);
       });
       await check('no horizontal scrolling', async () => {
         assert.ok(
@@ -147,7 +147,7 @@ async function verifyMobileDemo(
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(question).toBeVisible();
         await expect.poll(positions).not.toEqual(initial);
-        await expect.poll(visibleCores).toBe(6);
+        await expect.poll(visibleCores).toBe(12);
         await toggle.click();
         await expect.poll(positions).toEqual(initial);
         await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -168,7 +168,7 @@ async function verifyMobileDemo(
         // relative to its fitted overview, even though pixel positions change.
         await expect(zoom).toHaveAttribute('data-zoom', moved!);
         await page.getByRole('button', { name: 'Reset galaxy' }).click();
-        await expect.poll(visibleCores).toBe(6);
+        await expect.poll(visibleCores).toBe(12);
         await question.click();
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(question).toBeHidden();
@@ -470,7 +470,7 @@ export async function verifyPublicDemo(
         page.getByText(`${points.length} published notes`, { exact: true }),
       ).toBeVisible();
       await expect(page.locator('.map-galaxy canvas')).toBeVisible();
-      await expect(page.locator('.map-samples button')).toHaveCount(6);
+      await expect(page.locator('.map-samples button')).toHaveCount(12);
       await page.getByRole('button', { name: 'Try a sample question' }).click();
       await expect(page.locator('.map-samples button').last()).toBeVisible();
       await expect(

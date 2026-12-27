@@ -74,7 +74,10 @@ export function fixtureProviderEnvironment(baseUrl: string) {
 
 function fixtureReply(prompt: string) {
   if (prompt === 'Reply with the JSON number 1.') return 1;
-  const sourceJson = /^<source-json>\n(.*)\n<\/source-json>$/u.exec(prompt);
+  const sourceJson =
+    /^<source-json>\n(.*)\n<\/source-json>(?:\n<context-json>\n.*\n<\/context-json>)?$/u.exec(
+      prompt,
+    );
   if (sourceJson) {
     const source: string = JSON.parse(sourceJson[1]);
     return source.split(/\r?\n/u).flatMap((line) => {

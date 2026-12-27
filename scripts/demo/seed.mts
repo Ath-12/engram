@@ -56,7 +56,7 @@ async function verifySeed(
     topics.some(({ label }) => !labels.includes(label))
   )
     throw new DemoError(
-      `Expected the six named fixture brains. Found ${labels.length} named brains.`,
+      `Expected ${topics.length} named fixture brains. Found ${labels.length} named brains.`,
     );
   const mappedSources = new Set(
     points.flatMap(({ sources }) => sources.map(({ id }) => id)),
@@ -65,8 +65,8 @@ async function verifySeed(
     sourceIds.size !== files.length ||
     mappedSources.size !== sourceIds.size ||
     [...mappedSources].some((id) => !sourceIds.has(id)) ||
-    points.length < 100 ||
-    points.length > 150 ||
+    points.length < 180 ||
+    points.length > 210 ||
     points.length !==
       brains.reduce((total, brain) => total + brain.searchable_note_count, 0) ||
     points.some(
@@ -213,7 +213,7 @@ if (
         presetFile,
         JSON.stringify(await generatePresets(), null, 2) + '\n',
       );
-      console.log('Generated six synthetic preset vectors.');
+      console.log(`Generated ${topics.length} synthetic preset vectors.`);
     } else {
       const { brains, notes, sources } = await seedDemo(process.env);
       console.log(
