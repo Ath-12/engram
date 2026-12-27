@@ -765,3 +765,25 @@ body:has(.map-shell) .skip-link {
   width: 0;
   height: 0;
 }
+
+.map-shell
+  .map-galaxy[data-compact='true']
+  .map-node-label:not(.source-label, .note-label) {
+  height: 19px;
+  border: none;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-size: 11px;
+  background: transparent;
+  color: #c5e3fc;
+  text-shadow:
+    0 0 3px #020915,
+    0 0 6px #020915,
+    0 0 8px #020915;
+}
+.map-shell
+  .map-galaxy[data-compact='true']
+  .map-node-label:is(:hover, :focus-visible) {
+  color: white;
+  background: #153454;
+}

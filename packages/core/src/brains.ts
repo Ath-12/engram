@@ -1,3 +1,4 @@
+import { legacyName, topicWords } from './topic-words.ts';
 import type { Pool, PoolClient } from 'pg';
 import { withTransaction } from './ingest-store.ts';
 import {
@@ -5,6 +6,7 @@ import {
   readLibraryFiles,
   readFileNotes,
   readTopicLinks,
+  readTopicWords,
   readBrainExamples,
   loadBrainSummaries,
   loadResultEvidence,
@@ -204,4 +206,22 @@ export function loadTopicLinks({ pool }: { pool: Pool }) {
 export function loadBrainExamples(id: string, { pool }: { pool: Pool }) {
   if (!uuid.test(id)) throw new BrainInputError('Invalid brain ID.');
   return withBrainRead(pool, (db) => readBrainExamples(db, id));
+}
+
+// Web presentation only. Stored names and MCP responses stay unchanged.
+export async function displayBrainNames(
+  names: string[],
+  { pool }: { pool: Pool },
+) {
+  const mapping = names.some(legacyName)
+    ? await withBrainRead(pool, async (db) => {
+        const rows = await readTopicWords(db);
+        return topicWords(
+          rows,
+          rows.map((r) => r.name),
+        );
+      })
+    : new Map<string, string>();
+  return (name: string) =>
+    mapping.get(name) ?? (legacyName(name) ? 'Related notes' : name);
 }

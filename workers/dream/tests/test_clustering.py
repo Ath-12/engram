@@ -97,7 +97,7 @@ def test_label_cache_privacy_and_budget(monkeypatch):
     targets, labels = plan({})
     assert len(set(targets.values())) == 2
     assert len(calls) == 2
-    assert [b.name for b in labels if not b.key][0].startswith("Brain ")
+    assert [b.name for b in labels if not b.key] == ["Related notes · draft"]
     cache = {b.key: b.name for b in labels if b.key}
     _, complete = plan(cache)
     assert len(calls) == 3 and len({b.name for b in complete}) == 2
@@ -163,7 +163,7 @@ def test_failed_refresh_preserves_only_safe_prior_names(monkeypatch, stop, unsaf
     assert targets == {r.note_id: r.brain_id for r in rows}
     assert all(label.key is None for label in labels)
     assert labels[0].name == "Outreach"
-    assert labels[1].name.startswith("Brain ")
+    assert labels[1].name == "Related notes · draft"
 
 
 def test_pair_budget_does_not_stop_labels(monkeypatch):
@@ -203,3 +203,28 @@ def test_65_temporary_names_before_refresh(monkeypatch):
     assert sum(label.key is not None for label in labels) == 65
     assert all(label.name.startswith("Subject") for label in labels if label.brain_id.int >= 24)
     assert all(label.name.startswith("Existing") for label in labels if label.brain_id.int < 24)
+
+
+def test_distinctive_names_are_private_unique_and_retryable(monkeypatch):
+    from dream.clustering import plan_brains, needs_name
+    rows = [replace(row, text="Agents memory retrieval secret-id private.md /home/hidden.csv")
+            for row in topics()]
+    ids = {r.note_id: r.note_id for r in rows}
+    catalog = {uid(1): ("Inbox", False)}
+
+    def fail(*args, **kwargs):
+        raise bridge.InvalidOutput()
+
+    monkeypatch.setattr(bridge, "generate", fail)
+    targets, labels = plan_brains(rows, ids, catalog, {}, {}, True)
+    assert {label.name for label in labels} == {"Agents, memory, retrieval · draft",
+                                                "Agents, memory, retrieval · draft (2)"}
+    assert all(label.key is None for label in labels)
+    catalog.update({b.brain_id: (b.name, True) for b in labels})
+    assert all(needs_name(b.brain_id, catalog) for b in labels)
+    catalog[labels[1].brain_id] = ("Curated", True)
+    rows = [replace(r, brain_id=targets[r.note_id]) for r in rows]
+    monkeypatch.setattr(bridge, "generate", lambda *args, **kwargs: {"label": "Refined"})
+    _, refreshed = plan_brains(rows, ids, catalog, {}, {}, True)
+    assert {b.name for b in refreshed} == {"Curated", "Refined"}
+    assert next(b for b in refreshed if b.name == "Refined").key

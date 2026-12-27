@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import {
   createIngestPool,
   listBrains,
+  displayBrainNames,
   getMapNote,
   loadBrainMap,
   listLibraryFiles,
@@ -113,10 +114,14 @@ function library(host: string | null) {
 export async function loadDashboard(host: string | null) {
   const { mode, pool, presets } = library(host);
   const [brains, samples] = await Promise.all([loadBrains(pool), presets()]);
+  const display = await displayBrainNames(
+    brains.map((b) => b.name),
+    { pool },
+  );
   return {
     brains: brains.map((brain) => ({
       ...brain,
-      name: redactLocalPaths(brain.name),
+      name: redactLocalPaths(display(brain.name)),
     })),
     demo: mode === 'demo',
     samples: samples.map(({ query }) => query),
@@ -157,12 +162,16 @@ export async function searchDashboard(
         { pool, readOnly: true, embed: async () => preset.vector },
       )
     : await searchMemory({ query }, { pool });
+  const display = await displayBrainNames(
+    [...notes.map((n) => n.brain_name), ...(brain ? [brain.name] : [])],
+    { pool },
+  );
   return {
-    brain: brain && { ...brain, name: redactLocalPaths(brain.name) },
+    brain: brain && { ...brain, name: redactLocalPaths(display(brain.name)) },
     route,
     notes: notes.map((note) => ({
       ...redactNote(note),
-      brain_name: redactLocalPaths(note.brain_name),
+      brain_name: redactLocalPaths(display(note.brain_name)),
     })),
     proof,
     ...(empty_reason ? { empty_reason: redactLocalPaths(empty_reason) } : {}),
@@ -177,6 +186,10 @@ export async function loadMapDashboard(host: string | null) {
     loadTopicLinks({ pool }),
     presets(),
   ]);
+  const display = await displayBrainNames(
+    [...new Set(points.map((p) => p.brain_name))],
+    { pool },
+  );
   return {
     links,
     files: files.map((file) => ({
@@ -185,7 +198,7 @@ export async function loadMapDashboard(host: string | null) {
     })),
     points: points.map((point) => ({
       ...point,
-      brain_name: redactLocalPaths(point.brain_name),
+      brain_name: redactLocalPaths(display(point.brain_name)),
       sources: point.sources.map(({ id, label }) => ({
         id,
         label: safeMapSourceLabel(label),
@@ -219,9 +232,13 @@ export async function mapSourceLabels(
 export async function inspectLibraryFile(fileId: string, host: string | null) {
   const { pool } = library(host);
   const notes = await loadFileNotes(fileId, { pool });
+  const display = await displayBrainNames(
+    notes.map((n) => n.brain_name),
+    { pool },
+  );
   return notes.map((note) => ({
     ...redactNote(note),
-    brain_name: redactLocalPaths(note.brain_name),
+    brain_name: redactLocalPaths(display(note.brain_name)),
   }));
 }
 

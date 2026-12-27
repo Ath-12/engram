@@ -88,9 +88,8 @@ export function brainDiameter(count: number) {
   return 32 + Math.min(44, Math.log2(1 + count) * 5);
 }
 
-export function labelBudget(small: boolean, zoom: number) {
-  return Math.min(
-    small ? 12 : 24,
-    Math.floor((small ? 5 : 8) * Math.max(1, zoom)),
-  );
+// Nearer projections have more room for alternative label anchors.
+export function labelOffsets(small: boolean, zoom: number) {
+  const basic = small ? [9, 19, 30] : [11, 24, 38];
+  return zoom > 1.1 ? [...basic, 50, 64] : basic;
 }

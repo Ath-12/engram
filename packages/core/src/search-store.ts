@@ -333,3 +333,18 @@ export async function readBrainExamples(db: PoolClient, id: string) {
   );
   return rows;
 }
+
+export async function readTopicWords(db: PoolClient) {
+  const { rows } = await db.query<{
+    name: string;
+    text: string;
+    labels: string[];
+  }>(
+    `WITH ${eligible}
+ SELECT b.name,n.text,array_agg(DISTINCT r.display_label) AS labels
+ FROM eligible e JOIN engram.memory_notes n ON n.id=e.note_id
+ JOIN engram.brains b ON b.id=e.brain_id JOIN active_refs r USING(note_id) GROUP BY b.name,n.id`,
+    model,
+  );
+  return rows;
+}

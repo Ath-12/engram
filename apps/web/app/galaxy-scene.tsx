@@ -20,7 +20,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { MapBrain } from './map-model';
 import {
   brainDiameter,
-  labelBudget,
+  labelOffsets,
   topicPairs,
   type TopicLink,
 } from './galaxy-layout';
@@ -337,6 +337,8 @@ function mountGalaxy(
   let labels = collectLabels();
   const hint = root.querySelector<HTMLElement>('.topic-hint')!;
   let hoverBrain: number | undefined;
+  const compact = brains.length > 12;
+  root.dataset.compact = String(compact);
   const zoom = root.querySelector<HTMLElement>('.map-axis');
   let width = 1;
   let height = 1;
@@ -737,14 +739,9 @@ function mountGalaxy(
     const zoomFactor =
       (overviewFrameDistance || overviewDistance()) /
       camera.position.distanceTo(controls.target);
-    const budget =
-      focused < 0
-        ? brains.length <= 6
-          ? 6
-          : labelBudget(small, zoomFactor)
-        : small
-          ? 12
-          : 20;
+    const budget = focused < 0 ? brains.length : small ? 12 : 20;
+    const dense = compact && focused < 0;
+    const offsets = labelOffsets(small, zoomFactor);
     const priority = brains.map((brain) =>
       brain.points.some((note) => view.matches.has(note.note_id)) ? 1 : 0,
     );
@@ -772,25 +769,56 @@ function mountGalaxy(
     for (const { star, x, y } of candidates) {
       const label = labels.get(star.key);
       if (!label || visible.size >= budget) continue;
-      const labelWidth = sceneLabelWidth(
-        label.textContent?.length ?? 0,
-        small,
-        !!star.note && !view.titles.has(star.note),
-      );
+      const labelWidth = dense
+        ? Math.min(
+            small ? 112 : 164,
+            Math.max(40, (label.textContent?.length ?? 0) * 6.15 + 8),
+          )
+        : sceneLabelWidth(
+            label.textContent?.length ?? 0,
+            small,
+            !!star.note && !view.titles.has(star.note),
+          );
       // On crowded views, try a second offset before dropping a name.
       const tryPlace = (gap: number) =>
         placeLabel(
           x,
           y,
           labelWidth,
-          28,
+          dense ? 19 : 28,
           { left: 8, top: 8, right: width - 8, bottom: height - 8 },
           occupied,
           gap,
         );
-      const placement =
-        tryPlace(star.note ? 12 : star.source ? 16 : 19) ??
-        (focused < 0 && zoomFactor > 1.1 ? tryPlace(36) : null);
+      let placement = tryPlace(
+        star.note ? 12 : star.source ? 16 : dense ? offsets[0] : 19,
+      );
+      if (!placement && focused < 0) {
+        for (const gap of offsets.slice(1)) {
+          placement = tryPlace(gap);
+          if (placement) break;
+        }
+      }
+      // The highest-priority stars at the edge of a narrow viewport may
+      // have space above them, but not enough room to centre a long name.
+      if (!placement && dense) {
+        const anchor = Math.max(
+          9 + labelWidth / 2,
+          Math.min(width - 9 - labelWidth / 2, x),
+        );
+        for (const step of [10, 26, 44, 62, 80]) {
+          placement = placeLabel(
+            anchor,
+            y,
+            labelWidth,
+            19,
+            { left: 8, top: 8, right: width - 8, bottom: height - 8 },
+            occupied,
+            step,
+          );
+          if (placement) break;
+        }
+      }
       if (!placement) continue;
       visible.add(star.key);
       occupied.push(placement);
@@ -840,7 +868,7 @@ function mountGalaxy(
     moved: boolean;
     star: Star | undefined;
   } | null = null;
-  function hit(event: PointerEvent) {
+  function hit(event: PointerEvent, preview = false) {
     const rect = root.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -848,7 +876,8 @@ function mountGalaxy(
     let nearest = -1;
     let best = event.pointerType === 'touch' ? 23 : 16;
     stars.forEach((star, index) => {
-      if (!eligible(star, near)) return;
+      if (!eligible(star, near) && !(preview && focused < 0 && star.note))
+        return;
       const point = project(star);
       if (Math.abs(point.depth) > 1) return;
       const distance = Math.hypot(x - point.x, y - point.y);
@@ -879,11 +908,23 @@ function mountGalaxy(
     )
       pointer.moved = true;
     if (!pointer && event.pointerType === 'mouse') {
-      const target = hit(event);
+      const target = hit(event, true);
       starMaterial.uniforms.hoverIndex.value = target;
       previewBrain(focused === -1 ? stars[target]?.brain : undefined);
       hint.hidden = true;
+      if (focused === -1 && target >= 0) {
+        const rect = root.getBoundingClientRect();
+        hint.textContent = brains[stars[target].brain].name;
+        hint.hidden = false;
+        hint.style.left =
+          Math.max(
+            0,
+            Math.min(event.clientX - rect.left + 12, width - hint.offsetWidth),
+          ) + 'px';
+        hint.style.top = Math.max(0, event.clientY - rect.top - 42) + 'px';
+      }
       if (focused === -1 && target < 0 && links.length) {
+        hint.textContent = 'These brains cover similar topics';
         const rect = root.getBoundingClientRect(),
           x = event.clientX - rect.left,
           y = event.clientY - rect.top;

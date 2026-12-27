@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   brainDiameter,
   displayPoints,
-  labelBudget,
+  labelOffsets,
   topicPairs,
 } from './galaxy-layout';
 import { groupPoints } from './map-model';
@@ -57,5 +57,7 @@ test('limits lines to supplied relationships and reveals more names on zoom', ()
   ]);
   expect(brainDiameter(200)).toBeGreaterThan(brainDiameter(20));
   for (const small of [true, false])
-    expect(labelBudget(small, 2)).toBeGreaterThan(labelBudget(small, 1));
+    expect(labelOffsets(small, 2).length).toBeGreaterThan(
+      labelOffsets(small, 1).length,
+    );
 });
