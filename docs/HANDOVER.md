@@ -1,39 +1,47 @@
-# Handover
-
-## Date
-
-2026-12-22
-
-## Completed
-
-- Core storage, ingest, embeddings, retrieval, token proof and the original stdio MCP tools are merged. Source retirement/correction, dream snapshots, duplicate lineage and contradiction handling are merged through [PR #30](https://github.com/Ath-12/engram/pull/30).
-- Named brains and stable coordinates merged in [PR #31](https://github.com/Ath-12/engram/pull/31) and [PR #33](https://github.com/Ath-12/engram/pull/33). The committed schema runs through migration `0018`. Atharva reported applying the migrations to his library and a 215-point published layout. The named-brain screenshot counts 221 raw memberships, distinct from the 215 published searchable notes.
-- The dashboard, interactive map and synthetic public demo are merged in [PR #34](https://github.com/Ath-12/engram/pull/34) through [PR #37](https://github.com/Ath-12/engram/pull/37). The demo is available at [engram.builtbyatharva.com](https://engram.builtbyatharva.com). Managed-host provisioning retains the documented large-object storage risk in the isolated synthetic demo.
-- The scheduled synthetic dream merged in [PR #38](https://github.com/Ath-12/engram/pull/38). Both [manual run #1](https://github.com/Ath-12/engram/actions/runs/50137848914) and [scheduled run #2](https://github.com/Ath-12/engram/actions/runs/50187425653) succeeded.
-- Map polish and the reduced/paused-motion rendering fix merged in [PR #39](https://github.com/Ath-12/engram/pull/39). The eight Build captures represent the implementation before the static-motion fix.
-- [PR #40](https://github.com/Ath-12/engram/pull/40) replaced the fixed cosine shortlist with a score bound that retains possible hybrid winners. The synthetic v2 comparison improved cited phrase recall@5 from 50% to 66.67% over the three fixtures. Atharva reported unchanged private v2 results at the base and PR head with only 2/16 frozen files and 2/30 queries covered, 0.00% recall and 0/3 empty passes. Exact measured commit hashes were not recorded in the report. [Evaluation ledger](../eval/RESULTS.md)
-- Release preparation and showcase README merged in [PR #41](https://github.com/Ath-12/engram/pull/41) and [PR #42](https://github.com/Ath-12/engram/pull/42), with final CI runs [#96](https://github.com/Ath-12/engram/actions/runs/50267291552) and [#98](https://github.com/Ath-12/engram/actions/runs/50291866054) passing. Release notes and maintainer publication commands are documented; as of December 20, no GitHub source release is published.
-- Evidence reconciliation and the maintainer judgement/redaction follow-up merged in [PR #43](https://github.com/Ath-12/engram/pull/43) and [PR #44](https://github.com/Ath-12/engram/pull/44). Sixteen dictated judgements were added, and the T16 real-library judgement remains blank because the screenshot shows five topical names plus Inbox.
+# Engram handover · 2026-12-27
 
 ## Branch state
 
-- Latest origin/main is `4b18874` (merge of PR #44). Release work used `E:\Projects\Engram-release-work` during the maintainer's ingest loop in the original checkout. No branch switch or file edit took place in the ingest checkout.
-- [Draft PR #45](https://github.com/Ath-12/engram/pull/45) (dream partial failures and naming) passed [CI #105](https://github.com/Ath-12/engram/actions/runs/51124286855) at `5c61555`. Invalid output defers only its pair or label, an outage after a successful request publishes completed work, and whole-word labels retain privacy without rejecting Email for AI.
-- [Draft PR #46](https://github.com/Ath-12/engram/pull/46) (expected-source hit@5 and private evaluation worksheet) passed [CI #106](https://github.com/Ath-12/engram/actions/runs/51125452001) at `af68806`. V2 and the golden set remain unchanged.
-- The `codex/release-fixes` branch includes flagged-chunk CLI counts, dense galaxy glow scaling, standalone slash-word redaction, and a shared 120 valid-request inspector limit, plus Windows/Linux file-import and architecture documentation. Local lint, unit tests, offline web build and disposable storage including Chromium passed before the documentation-only commit. The 40-brain fixture measured 5.177% pure white before the change and 1.169% afterward, with 1.255% in the integrated browser check. The code commit head is `5b3caa1`.
-- PR #45, PR #46 and the release-fixes branch are independent pending changes based on the same remote main. The maintainer owns review and merge.
-- Keep originals outside Git under `E:\engram-data`, and model files, caches and Docker storage on E:. Use disposable PostgreSQL and fake providers for verification. The owner connection is reserved for migrations.
+All four branches started independently from [main at e1816c7](https://github.com/Ath-12/engram/commit/e1816c7f622a02490f69589147402ddbac6c162a), including the large-group split in PR #54. The three quality PRs are drafts. Nothing was merged, published or tagged.
 
-## Decisions and open items
+- A · `codex/search-quality` · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI success](https://github.com/Ath-12/engram/actions/runs/52083936147)
+- B · `codex/note-quality` · [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085124532)
+- C · `codex/dream-quality` · [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085881158)
+- D · `codex/polish-evidence` · This docs-only branch holds the [four evidence entries](../evidence/EVIDENCE.md), [decisions](DECISIONS.md) and handover. No code branch edits these logs.
 
-- The [whole-project review](REVIEW-2026-12-12.md#resolution-status) records the resolution status through PR #35. S6 (Windows protocol/cold-start coverage) and S9 (failed-publication diagnostics) remain deferred. S11 subsequently gained signed-out synthetic demo/browser verification in PR #36 and release-preparation verification in PR #41; the separate pinned-model/Windows coverage remains a follow-up.
-- Private P4 evaluation is incomplete. The legacy v1 measurements and the maintainer-reported partial v2 comparison are distinct. Complete coverage of the frozen sources before interpreting a full-corpus result. PR #46 adds expected-source hit@5 and the ignored private worksheet to check retrieved answers, while retaining the exact-phrase v2 measure. G21's real miss is still unexplained; the [synthetic miss trace](EVAL-MISS.md) demonstrates rank and shortlist behavior separately.
-- Review the first real import for note granularity, retained qualifications, and useful citations (44 notes from 4,082 source tokens). Distillation sometimes omits the named subject. The dogfood retrieval for the purpose of the two token baselines missed the answer; automatic centroid routing can still choose the wrong brain.
-- The private dashboard upload UI and full human-review controls remain deferred in the [Signature backlog](BACKLOG.md#signature--due-december-21-2026). CLI/MCP support file import and CLI supports lifecycle and contradiction operations. Stretch T23 and T24 remain unimplemented or unverified.
-- Set `sslmode=verify-full` for the app and owner connections to address the recorded pg SSL warning. The maintainer owns the live configuration and private evaluation.
+The original main checkout stayed in place. The separate worktree is `E:\Projects\Engram-quality`. Each code branch passed lint and the full local suite. B and C also passed disposable PostgreSQL 17 / pgvector storage checks. No migration, database grant, UI or retrieval log change was needed.
 
-## Exact next task
+## Results and decisions
 
-**Release review (maintainer-owned).** Review and merge PR #45, PR #46 and `codex/release-fixes` in that order after checking hosted CI. Retain both evidence entries if their independent additions conflict.
+### A · Search
 
-**Full P4 evaluation (maintainer-owned).** After the ingest loop and release fixes, complete coverage of the frozen 16-file snapshot. Run the documented evaluation from an identified clean merged commit with stable library inputs, record aggregate v2 recall, expected-source hits, coverage, empty passes and the measured SHA in `eval/RESULTS.md`, and check answers in the ignored private worksheet. Retain the README's full-library TODO until the measurement exists. The maintainer can then publish the source release using the [release commands](../README.md#release).
+[Benchmark and comparison](https://github.com/Ath-12/engram/blob/e75a5b98e9ac5f867570f58226173956bb39cda8/eval/SEARCH-QUALITY.md). With 285 notes and 75 questions, higher cosine floors and requiring a lead over the second result could lose correct sources. At 0.50, five correct answers were rejected to get one more unknown right. Stronger lexical matching and rank fusion each lost one hit. Removing near-duplicates removed 57 repeated slots without improving the two accuracy measures. Keep the existing ranking and 0.30 cutoff.
+
+| Split | Source hit@5 | Correctly empty | Incorrectly empty | Mean warm query |
+| --- | ---: | ---: | ---: | ---: |
+| Tuning baseline | 40/40 | 0/10 | 0/40 | 3.17 ms |
+| Held out, unchanged policy | 18/20 | 0/5 | 0/20 | 3.74 ms |
+
+The one held-out run serves as both before and after. Times include local MiniLM query embedding and in-memory ranking, excluding database work. The benchmark has an easy source-hit ceiling and leaves **no-answer accuracy unresolved**. Atharva reported 14/22 covered hits and 0/3 correct empty responses on the real library. Those figures were not remeasured.
+
+### B · Import and distillation
+
+Provider prompts, length rewrites and connected-agent previews receive a title from the display filename stem and an optional heading as untrusted context. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` before starting the importer or MCP server to suppress identifying metadata. Source text can still contain identifying information. Quote matching uses only the original chunk.
+
+One synthetic response went from nine accepted entries to three substantive notes. The forced-overlap test went from four notes to one with both references. Deduplication requires identical text and source bytes. No historical notes were rewritten. Existing chunk boundaries and token accounting passed. Standalone clutter checks are deliberately narrow and fake providers cannot establish how often real notes name the subject correctly.
+
+### C · Dream
+
+Reserve 24 of the shared 120 attempts for labels when at least ten original notes are in Inbox or automatic brains. With heavy retries, first-run names increased from 1/2 to 2/2. The price was 10 deferred pairs instead of 2. A second run finished them, then a third used zero attempts. Failed refreshes reuse safe matched names without recording a successful cache key. Lists hide automatic brains with zero searchable notes. Explicit ID lookups still work.
+
+[Grouping method and results](https://github.com/Ath-12/engram/blob/37509f50a400895daee66552925898ba441e2267/workers/dream/README.md#synthetic-grouping-check). All six rows matched before and after. With 20, 200 and 3,500 notes, respectively, Inbox held 0, 0 and 119. Largest groups held 10, 20 and 50. After 5% growth, 20/20, 188/200 and 3,346/3,381 previously grouped notes kept their brain IDs. No group mixed broad synthetic topics. Repeated subject names simplify separation, and 209 groups for 14 topics may be too granular. Keep the existing algorithm pending evidence from realistic sources.
+
+## Exact next task for Atharva
+
+Review drafts #55–57 independently and record judgement. Before accepting a real-library improvement, use an isolated copy under your control and record the tested SHA for each comparison.
+
+1. Repeat the frozen evaluation on unchanged library inputs. Compare covered hits, correct empty responses, false rejections and actual answers at their citations. Preserve the golden set. The normal evaluation appends results, so keep private worksheets and source details out of commits.
+2. Compare a fresh Markdown import and transcript with known headings and a long passage. Check named subjects, exact quote spans, conditions, numbers, clutter and repeated evidence. Test both neutral and ordinary modes. Reusing a published version can bypass distillation.
+3. On the same library copy, compare names, deferred pairs, Inbox, largest groups and unrelated neighbors before and after dream. Run again to check backlog progress, ID retention and label reuse. Confirm prior empty groups remain addressable by ID.
+
+Only synthetic data, fake providers and local embeddings were used here. No private configuration, real library, hosted database or live model provider was used. The [previous handover](https://github.com/Ath-12/engram/blob/e1816c7f622a02490f69589147402ddbac6c162a/docs/HANDOVER.md) is historical.
