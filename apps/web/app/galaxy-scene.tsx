@@ -147,7 +147,12 @@ function buildPositions(brains: MapBrain[], relationships: TopicLink[]) {
       center,
       Math.max(...points.map((point) => center.distanceTo(point))),
     );
-    stars.push({ key: brain.id, position: center, brain: index, kind: 1 });
+    stars.push({
+      key: brain.id,
+      position: brain.unsorted ? points[0] : center,
+      brain: index,
+      kind: 1,
+    });
     for (const source of brain.sources) {
       const key = sourceKey(brain.id, source.id);
       const position = new Vector3(...source.center);
@@ -304,7 +309,9 @@ function mountGalaxy(
   const clouds = makeNebula(brains, span);
   scene.add(clouds);
   const bloom = makeBloom(renderer);
-  const colors = brains.map(({ color }) => new Color(color));
+  const colors = brains.map(
+    ({ color, unsorted }) => new Color(unsorted ? '#83badc' : color),
+  );
   const depth = { value: span };
   const constellation = makeLinks(links, backdrop, depth, span);
   scene.add(constellation.mesh);
@@ -626,6 +633,11 @@ function mountGalaxy(
               ? brainDiameter(brains[star.brain].points.length)
               : 62
             : 17;
+      if (brains[star.brain].unsorted && focused < 0) {
+        points.size.setX(index, star.note ? (match ? 18 : 5 + (index % 5)) : 0);
+        points.opacity.setX(index, star.note ? (match ? 1 : 0.55) : 0);
+        return;
+      }
       const core = star.kind === 1;
       points.opacity.setX(index, strength * (core ? Math.max(0.78, glow) : 1));
       points.size.setX(
@@ -876,7 +888,10 @@ function mountGalaxy(
     let nearest = -1;
     let best = event.pointerType === 'touch' ? 23 : 16;
     stars.forEach((star, index) => {
-      if (!eligible(star, near) && !(preview && focused < 0 && star.note))
+      if (
+        !eligible(star, near) &&
+        !((preview || brains[star.brain].unsorted) && focused < 0 && star.note)
+      )
         return;
       const point = project(star);
       if (Math.abs(point.depth) > 1) return;
@@ -975,7 +990,9 @@ function mountGalaxy(
     clearPointer();
     if (moved) return;
 
-    if (nearest?.note) latest().onNote(nearest.note);
+    if (nearest?.note && focused < 0 && brains[nearest.brain].unsorted)
+      latest().onFocus(brains[nearest.brain].id);
+    else if (nearest?.note) latest().onNote(nearest.note);
     else if (nearest)
       latest().onFocus(brains[nearest.brain].id, nearest.source);
   }

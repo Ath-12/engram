@@ -1,3 +1,4 @@
+import { brainTitle } from './map-model';
 import type { DashboardResult } from './search-model';
 import type { MapNote } from './map-model';
 
@@ -156,7 +157,7 @@ export function SearchResults({ result }: { result: DashboardResult }) {
         <p className="routing">
           {brain && (
             <>
-              <strong>{brain.name}</strong> ·{' '}
+              <strong>{brainTitle(brain.name)}</strong> ·{' '}
             </>
           )}
           {route.reason}
@@ -167,7 +168,8 @@ export function SearchResults({ result }: { result: DashboardResult }) {
               <li key={note.id} className="note" value={note.rank}>
                 <p>{note.text}</p>
                 <p className="score">
-                  {note.brain_name} · Similarity {note.similarity.toFixed(2)}
+                  {brainTitle(note.brain_name)} · Similarity{' '}
+                  {note.similarity.toFixed(2)}
                 </p>
                 <NoteEvidence note={note} />
               </li>

@@ -37,12 +37,16 @@ type SourceGroup = {
   additional: MapPoint[];
 };
 
+export function brainTitle(name: string) {
+  return name === 'Inbox' ? 'Unsorted notes' : name;
+}
 export function groupPoints(points: MapPoint[]) {
   const groups = new Map<
     string,
     {
       id: string;
       name: string;
+      unsorted: boolean;
       color: string;
       points: MapPoint[];
       sources: Map<string, SourceGroup>;
@@ -67,7 +71,8 @@ export function groupPoints(points: MapPoint[]) {
       used.add(color);
       group = {
         id: point.brain_id,
-        name: point.brain_name,
+        name: brainTitle(point.brain_name),
+        unsorted: point.brain_name === 'Inbox',
         color,
         points: [],
         sources: new Map(),

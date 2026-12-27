@@ -6,7 +6,32 @@ export type TopicLink = { from_id: string; to_id: string };
 // Preserve each group's local structure and the published data itself.
 export function displayPoints(points: MapPoint[]) {
   const groups = groupPoints(points);
-  if (groups.length < 2) return points;
+  const inbox = groups.find((b) => b.unsorted);
+  if (!inbox) return layoutBrains(groups);
+  const clustered = layoutBrains(groups.filter((b) => !b.unsorted));
+  const radius =
+    Math.max(1, ...clustered.map((p) => Math.hypot(p.x, p.y, p.z))) * 1.15;
+  // A loose band of notes around the published groups. Keep nearby
+  // passages from the same file together so the file view remains usable.
+  const sorted = [...inbox.points].sort(
+    (a, b) =>
+      a.primary_source_id.localeCompare(b.primary_source_id) ||
+      a.note_id.localeCompare(b.note_id),
+  );
+  const dust = sorted.map((p, i) => {
+    const a = (Math.PI * 2 * i) / sorted.length + Math.PI / 2;
+    const r = radius * (1 + 0.037 * Math.sin(i * 17.7));
+    return {
+      ...p,
+      x: r * Math.cos(a),
+      y: r * Math.sin(a) * 0.94,
+      z: r * (0.32 * Math.sin(a) + 0.045 * Math.cos(i * 13.31)),
+    };
+  });
+  return [...clustered, ...dust];
+}
+function layoutBrains(groups: MapBrain[]) {
+  if (groups.length < 2) return groups.flatMap((b) => b.points);
   const centers = groups.map((brain) => {
     const n = brain.points.length;
     const mean = brain.points.reduce(
@@ -72,6 +97,8 @@ export function topicPairs(brains: MapBrain[], links: TopicLink[]) {
       a === undefined ||
       b === undefined ||
       a === b ||
+      brains[a].unsorted ||
+      brains[b].unsorted ||
       degree[a] >= 2 ||
       degree[b] >= 2
     )

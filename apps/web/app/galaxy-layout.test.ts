@@ -61,3 +61,20 @@ test('limits lines to supplied relationships and reveals more names on zoom', ()
       labelOffsets(small, 1).length,
     );
 });
+
+test('Inbox stays intact in data while its notes form a loose outer ring', () => {
+  const points = fixture(6).map((p) =>
+    p.brain_id === '0' ? { ...p, brain_name: 'Inbox' } : p,
+  );
+  const result = displayPoints(points);
+  const dust = result.filter((p) => p.brain_name === 'Inbox');
+  expect(dust).toHaveLength(40);
+  const radius = (p: (typeof points)[number]) => Math.hypot(p.x, p.y, p.z);
+  expect(Math.min(...dust.map(radius))).toBeGreaterThan(
+    Math.max(...result.filter((p) => p.brain_name !== 'Inbox').map(radius)),
+  );
+  expect(groupPoints(result).find((b) => b.unsorted)?.name).toBe(
+    'Unsorted notes',
+  );
+  expect(dust[0].note_id).not.toBeUndefined();
+});

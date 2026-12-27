@@ -14,6 +14,7 @@ import {
 } from 'react';
 import {
   groupPoints,
+  brainTitle,
   fileMatches,
   type LibraryFile,
   mapMatches,
@@ -279,6 +280,9 @@ export function MapList({
                     }
                   >
                     {brain.name}{' '}
+                    {brain.unsorted && (
+                      <small>These notes don’t fit a brain yet.</small>
+                    )}
                     <span>
                       {brain.points.length}{' '}
                       {brain.points.length === 1 ? 'note' : 'notes'}
@@ -878,7 +882,7 @@ export function BrainMap({
               )}
               {search.notes.map((note) => (
                 <article key={note.id}>
-                  <small>{note.brain_name}</small>
+                  <small>{brainTitle(note.brain_name)}</small>
                   {matches.has(note.id) ? (
                     <button
                       className="note-preview"
@@ -911,6 +915,7 @@ export function BrainMap({
                     {brain.points.length} notes across {brain.sources.length}{' '}
                     files
                   </p>
+                  {brain.unsorted && <p>These notes don’t fit a brain yet.</p>}
                   <BrainExamples key={brain.id} id={brain.id} />
                   <h3>Files</h3>
                   {brain.sources.map((item) => (
@@ -931,6 +936,7 @@ export function BrainMap({
             <>
               <small>Brain preview</small>
               <h2>{preview.name}</h2>
+              {preview.unsorted && <p>These notes don’t fit a brain yet.</p>}
               <BrainExamples key={preview.id} id={preview.id} />
             </>
           )}
