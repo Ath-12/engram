@@ -39,6 +39,7 @@ export {
   getBrain,
   listNoteCoordinates,
   loadBrainMap,
+  displayBrainNames,
   listLibraryFiles,
   loadFileNotes,
   loadTopicLinks,

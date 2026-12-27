@@ -1,4 +1,5 @@
 """Deterministic clustering and naming of canonical notes from stored vectors."""
+from collections import Counter
 from hashlib import sha256
 import json
 import math
@@ -131,9 +132,36 @@ def unique_name(name: str, brain: UUID, reserved: dict[str, UUID], blocked: re.P
     raise ValueError("No safe unique brain name")
 
 
+STOP_WORDS = frozenset(
+    "about above after again against also among and are around been before being below between both but can could did does during each example file files for from had has have here how into its just like may more most must need new note notes not now one only other our out over same should some source such than that the their them then there these they this those through topic two under use used using very was were what when where which while will with would you your".split()
+)
+
+
+def distinctive_names(groups, canonical, identifiers):
+    """One vote per note, discounted by the number of brains using a word."""
+    excluded = STOP_WORDS.union(word for item in identifiers
+                                for word in re.findall(r"[^\W\d_]+", item.lower()))
+    counts, frequency = {}, Counter()
+    for group in groups:
+        votes = Counter()
+        for rep in group:
+            text = canonical[rep].text.lower()
+            words = {token.strip(".,;:!?()[]") for token in text.split()}
+            votes.update(word for word in words if word.isalpha() and 3 <= len(word) <= 18
+                         and word not in excluded)
+        counts[group] = votes
+        frequency.update(votes.keys())
+    names = {}
+    for group, votes in counts.items():
+        ranked = sorted(votes, key=lambda w: (-votes[w] / frequency[w], w))[:3]
+        title = ", ".join(ranked).capitalize() if len(ranked) >= 2 else "Related notes"
+        names[group] = title + " · draft"
+    return names
+
+
 def needs_name(brain, catalog):
-    return brain not in catalog or bool(re.fullmatch(
-        r"(?:Brain|Topic) [0-9a-f]{8}(?: (?:\(\d+\)|\d+))?", catalog[brain][0], re.I))
+    return brain not in catalog or bool(re.search(
+        r"(?:^(?:Brain|Topic) [0-9a-f]{8}| · draft)(?: (?:\(\d+\)|\d+))?$", catalog[brain][0], re.I))
 
 
 def label_reserve(rows, catalog):
@@ -178,6 +206,7 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
     matches = match_brains(list(groups), previous)
     identifiers = naming_identifiers(rows) if matches else ()
     blocked = identifier_pattern(identifiers)
+    drafts = distinctive_names(groups.values(), canonical, identifiers)
     reserved = {name.casefold(): brain for brain, (name, _) in catalog.items()}
     labels = []
     priority = lambda item: (not needs_name(item[1], catalog), item[1])
@@ -200,14 +229,16 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
             except (bridge.ProviderFailed, bridge.AttemptBudgetExhausted):
                 if not provider.stopped:
                     raise
+        prior = catalog[brain][0] if brain in previous and not needs_name(brain, catalog) else None
+        if prior and (blocked.search(prior) or re.search(
+                r"[\\\x00-\x1f\x7f-\x9f\u2028\u2029]|(?:^|\s)/\S|\b\S+\.(?:md|txt|markdown)\b",
+                prior, re.IGNORECASE)):
+            prior = None
+        if prior and prior != name:
+            name, key = prior, None
         if not name:
             # A changed prompt still needs a retry. Never cache this fallback.
-            prior = catalog[brain][0] if brain in previous else None
-            # Old labels may predate today's provider-side filename checks.
-            if prior and re.search(r"[\\\x00-\x1f\x7f-\x9f\u2028\u2029]|(?:^|\s)/\S|\b\S+\.(?:md|txt|markdown)\b",
-                                   prior, re.IGNORECASE):
-                prior = None
-            options = (prior, f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
+            options = (drafts[group], "Related notes · draft", f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
             name = next((candidate for candidate in options if candidate and not blocked.search(candidate)), None)
             if name is None:
                 raise ValueError("No safe temporary brain name")

@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   AdditiveBlending,
   Box3,
   BufferAttribute,
   BufferGeometry,
   Color,
-  GridHelper,
   PerspectiveCamera,
   Points,
   Scene,
@@ -20,13 +19,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { MapBrain } from './map-model';
 import {
   brainDiameter,
-  labelBudget,
+  labelOffsets,
   topicPairs,
   type TopicLink,
 } from './galaxy-layout';
 import { makeBloom, makeNebula } from './galaxy-effects';
 import { fitSphere, freeFrame } from './galaxy-framing';
-import { makeLinks, type Link } from './galaxy-links';
+import { makeOrbits } from './galaxy-orbits';
+import { curveThreads, makeLinks, type Link } from './galaxy-links';
 import {
   createQualityController,
   galaxyGlowScale,
@@ -74,7 +74,10 @@ const pointVertex = `
   attribute float diameter;
   attribute float kind;
   attribute float indexValue;
+  attribute float activeFlag;
+  uniform float arrived;
   uniform float pixelRatio;
+  uniform float closeup;
   uniform float focusDepth;
   uniform float span;
   uniform float clock;
@@ -84,15 +87,23 @@ const pointVertex = `
   varying float starStrength;
   varying float starKind;
   void main() {
-    vec4 positionView = modelViewMatrix * vec4(position, 1.0);
+    vec3 at = position;
+    if(kind < 0.0 || (kind < 0.2 && closeup < 0.5)){
+      float phase = indexValue*2.399;
+      float radius = kind < 0.0 ? 0.004 : span*0.0018;
+      at.xy += radius * vec2(sin(clock*0.53+phase),cos(clock*0.41+phase));
+    }
+    vec4 positionView = modelViewMatrix * vec4(at, 1.0);
     float depth = -positionView.z;
     float scale = kind < 0.0 ? 1.0 : clamp(sqrt(focusDepth / max(depth, 0.02)), 0.62, 1.75);
     float fog = kind < 0.0 ? 1.0 : mix(1.0, 0.29, smoothstep(0.0, span * 1.85, depth - focusDepth + span * 0.18));
     float sparkle = 1.0 + moving * 0.22 * sin(clock * (1.1 + mod(indexValue, 11.0) * 0.13) + indexValue * 2.399);
     float hovered = 1.0 - step(0.1, abs(indexValue - hoverIndex));
-    float pulse = hovered * (0.3 + moving * (0.2 + 0.16 * sin(clock * 5.0)));
-    starColor = tint;
-    starStrength = strength * fog * sparkle * (1.0 + pulse);
+    float pulse = step(0.99,kind) * moving * (0.11 + 0.11*sin(clock*1.6+indexValue)) + hovered * (0.3 + moving * (0.2 + 0.16 * sin(clock * 5.0)));
+    float hot = activeFlag>1.5 ? arrived : activeFlag;
+    vec3 cool = mix(vec3(.025,.40,.85),tint,kind>.95?.64:.18);
+    starColor = kind<0. ? tint : mix(cool,vec3(1.,.38,.038),hot);
+    starStrength = strength * mix(fog,1.,hot) * sparkle * (1.0 + pulse);
     starKind = kind;
     gl_Position = projectionMatrix * positionView;
     gl_PointSize = max(1.0, diameter * pixelRatio * scale * (1.0 + pulse * 0.35));
@@ -140,7 +151,12 @@ function buildPositions(brains: MapBrain[], relationships: TopicLink[]) {
       center,
       Math.max(...points.map((point) => center.distanceTo(point))),
     );
-    stars.push({ key: brain.id, position: center, brain: index, kind: 1 });
+    stars.push({
+      key: brain.id,
+      position: brain.unsorted ? points[0] : center,
+      brain: index,
+      kind: 1,
+    });
     for (const source of brain.sources) {
       const key = sourceKey(brain.id, source.id);
       const position = new Vector3(...source.center);
@@ -184,7 +200,7 @@ function buildPositions(brains: MapBrain[], relationships: TopicLink[]) {
       end: clusters[b].center,
     });
   }
-  return { clusters, stars, links, sources };
+  return { clusters, stars, links: curveThreads(links), sources };
 }
 
 function makeStars(stars: Star[], colors: Color[], material: ShaderMaterial) {
@@ -218,9 +234,11 @@ function makeStars(stars: Star[], colors: Color[], material: ShaderMaterial) {
   );
   const opacity = new BufferAttribute(new Float32Array(stars.length), 1);
   const size = new BufferAttribute(new Float32Array(stars.length), 1);
+  const active = new BufferAttribute(new Float32Array(stars.length), 1);
+  geometry.setAttribute('activeFlag', active);
   geometry.setAttribute('strength', opacity);
   geometry.setAttribute('diameter', size);
-  return { mesh: new Points(geometry, material), opacity, size };
+  return { mesh: new Points(geometry, material), opacity, size, active };
 }
 
 function addBackdrop(camera: PerspectiveCamera, material: ShaderMaterial) {
@@ -267,7 +285,8 @@ function mountGalaxy(
   const camera = new PerspectiveCamera(46, 1);
   scene.add(camera);
   const controls = new OrbitControls(camera, canvas);
-  controls.autoRotateSpeed = 0.12;
+  // OrbitControls measures speed in revolutions per minute.
+  controls.autoRotateSpeed = 60 / 90;
   controls.enablePan = false;
   controls.minPolarAngle = 0.15;
   controls.maxPolarAngle = Math.PI * 0.78;
@@ -275,7 +294,7 @@ function mountGalaxy(
     brains,
     initial.links,
   );
-  const overview = sphereAround(stars.map(({ position }) => position));
+  const overview = new Sphere(new Vector3(), 0);
   overview.radius = stars.reduce(
     (max, star) => Math.max(max, star.position.distanceTo(overview.center)),
     0,
@@ -285,20 +304,24 @@ function mountGalaxy(
   camera.far = Math.max(span * 40, 10);
   controls.minDistance = Math.max(span * 0.006, camera.near * 2);
   controls.maxDistance = span * 12;
-  const grid = new GridHelper(span * 3.1, 12, '#263856', '#1b2b46');
-  grid.position.copy(overview.center).add(new Vector3(0, -span * 0.8, 0));
-  grid.material.transparent = true;
-  grid.material.opacity = 0.17;
-  grid.material.depthWrite = false;
-  grid.renderOrder = -1;
-  scene.add(grid);
+  const orbits = makeOrbits(span, matchMedia('(max-width: 700px)').matches);
+  scene.add(orbits.group);
+  const recent = new Set(
+    brains.flatMap((b) =>
+      b.points.filter((p) => p.recent).map((p) => p.note_id),
+    ),
+  );
+  let destinations: Vector3[] = [];
+  let signal = 1;
 
   const clouds = makeNebula(brains, span);
   scene.add(clouds);
   const bloom = makeBloom(renderer);
-  const colors = brains.map(({ color }) => new Color(color));
+  const colors = brains.map(
+    ({ color, unsorted }) => new Color(unsorted ? '#83badc' : color),
+  );
   const depth = { value: span };
-  const constellation = makeLinks(links, backdrop, depth, span);
+  const constellation = makeLinks(links, new Color('#41cbff'), depth, span);
   scene.add(constellation.mesh);
   const starMaterial = new ShaderMaterial({
     vertexShader: pointVertex,
@@ -310,6 +333,7 @@ function mountGalaxy(
       span: { value: span },
       clock: { value: 0 },
       moving: { value: 0 },
+      arrived: { value: 1 },
       hoverIndex: { value: -1 },
       closeup: { value: 0 },
     },
@@ -320,13 +344,19 @@ function mountGalaxy(
   points.mesh.layers.enable(1);
   scene.add(points.mesh);
   const background = addBackdrop(camera, starMaterial);
-  const labels = new Map(
-    [...root.querySelectorAll<HTMLButtonElement>('[data-node-key]')].map(
-      (label) => [label.dataset.nodeKey, label],
-    ),
-  );
+  const collectLabels = () =>
+    new Map(
+      [...root.querySelectorAll<HTMLButtonElement>('[data-node-key]')].map(
+        (label) => [label.dataset.nodeKey, label],
+      ),
+    );
+  let labels = collectLabels();
   const hint = root.querySelector<HTMLElement>('.topic-hint')!;
   let hoverBrain: number | undefined;
+  const compact =
+    brains.length > 12 ||
+    (brains.length > 6 && matchMedia('(max-width:700px)').matches);
+  root.dataset.compact = String(compact);
   const zoom = root.querySelector<HTMLElement>('.map-axis');
   let width = 1;
   let height = 1;
@@ -492,7 +522,22 @@ function mountGalaxy(
       previous.source !== next.source ||
       previous.matches !== next.matches;
     focused = nextFocus;
+    if (previous.focused !== next.focused || previous.source !== next.source)
+      labels = collectLabels();
     if (changed) {
+      // Retire the previous projection before React paints the new view.
+      // A slow renderer can leave a full frame between state and projection.
+      for (const label of labels.values()) {
+        if (label.hidden) continue;
+        if (document.activeElement === label)
+          root.parentElement
+            ?.querySelector<HTMLElement>(
+              '.map-breadcrumb [aria-current="location"]',
+            )
+            ?.focus();
+        label.hidden = true;
+      }
+      hoveredLabel = null;
       hint.hidden = true;
       hoverBrain = undefined;
       overviewMoved = false;
@@ -507,7 +552,7 @@ function mountGalaxy(
     if (
       changed ||
       previous.selected !== next.selected ||
-      ((next.reduced || next.paused) && flight)
+      (next.reduced && flight)
     )
       focusScene(false);
     else panelChanged();
@@ -532,6 +577,27 @@ function mountGalaxy(
           );
       }
     }
+    if (changed) {
+      destinations =
+        focused < 0 && next.matches.size
+          ? clusters.flatMap((cluster, i) =>
+              brains[i].points.some((p) => next.matches.has(p.note_id))
+                ? [
+                    brains[i].unsorted
+                      ? new Vector3(
+                          brains[i].points[0].x,
+                          brains[i].points[0].y,
+                          brains[i].points[0].z,
+                        )
+                      : cluster.center,
+                  ]
+                : [],
+            )
+          : [];
+      signal = destinations.length && !next.paused && !next.reduced ? 0 : 1;
+    }
+    if (next.reduced || next.paused) signal = 1;
+    orbits.group.visible = focused < 0;
     const glow = galaxyGlowScale(brains.length, focused >= 0);
     stars.forEach((star, index) => {
       const match = star.note
@@ -543,6 +609,12 @@ function mountGalaxy(
           : brains[star.brain].points.some(({ note_id }) =>
               next.matches.has(note_id),
             );
+      const current = star.note
+        ? star.note === next.selected || recent.has(star.note)
+        : star.source
+          ? next.source === star.source && focused === star.brain
+          : focused === star.brain;
+      points.active.setX(index, match ? 2 : current ? 1 : 0);
       const active =
         focused === -1 ||
         (star.brain === focused &&
@@ -599,6 +671,27 @@ function mountGalaxy(
               ? brainDiameter(brains[star.brain].points.length)
               : 62
             : 17;
+      if (brains[star.brain].unsorted && focused < 0) {
+        points.size.setX(index, star.note ? (match ? 18 : 5 + (index % 5)) : 0);
+        points.opacity.setX(index, star.note ? (match ? 1 : 0.55) : 0);
+        return;
+      }
+      if (focused < 0 && star.source && !match) {
+        const density = brains[star.brain].points.length;
+        points.opacity.setX(
+          index,
+          star.note
+            ? current
+              ? Math.min(0.82, 3 / Math.sqrt(density))
+              : Math.min(0.68, 2.2 / Math.sqrt(density))
+            : 0,
+        );
+        points.size.setX(
+          index,
+          star.note ? (density > 250 ? 4 : brains.length > 30 ? 6 : 12) : 0,
+        );
+        return;
+      }
       const core = star.kind === 1;
       points.opacity.setX(index, strength * (core ? Math.max(0.78, glow) : 1));
       points.size.setX(
@@ -611,7 +704,10 @@ function mountGalaxy(
     clouds.material.uniforms.intensity.value =
       focused < 0 ? 0.23 * glow : next.source ? 0.032 : 0.065;
     bloom.setFocus(focused >= 0, !!next.source);
-    points.opacity.needsUpdate = points.size.needsUpdate = true;
+    points.active.needsUpdate =
+      points.opacity.needsUpdate =
+      points.size.needsUpdate =
+        true;
     bloomInvalid = true;
     dirty = labelDirty = true;
   }
@@ -688,7 +784,16 @@ function mountGalaxy(
     const occupied = panelBoxes();
     // Reserve a clear area around every visible core.
     const rect = root.getBoundingClientRect();
-    const clearance = brains.length > 30 ? 5 : 12;
+    const clearance = brains.length > 30 ? (small ? 2 : 5) : compact ? 7 : 12;
+    if (focused < 0) {
+      const p = project({ position: orbits.group.position });
+      occupied.push({
+        left: p.x - 12,
+        right: p.x + 12,
+        top: p.y - 12,
+        bottom: p.y + 12,
+      });
+    }
     for (const star of stars) {
       if (focused !== -1 || star.source) continue;
       const label = labels.get(star.key);
@@ -712,14 +817,9 @@ function mountGalaxy(
     const zoomFactor =
       (overviewFrameDistance || overviewDistance()) /
       camera.position.distanceTo(controls.target);
-    const budget =
-      focused < 0
-        ? brains.length <= 6
-          ? 6
-          : labelBudget(small, zoomFactor)
-        : small
-          ? 12
-          : 20;
+    const budget = focused < 0 ? brains.length : small ? 12 : 20;
+    const dense = compact && focused < 0;
+    const offsets = labelOffsets(small, zoomFactor);
     const priority = brains.map((brain) =>
       brain.points.some((note) => view.matches.has(note.note_id)) ? 1 : 0,
     );
@@ -732,8 +832,6 @@ function mountGalaxy(
       )
       .sort(
         (a, b) =>
-          Number(b.star.brain === hoverBrain) -
-            Number(a.star.brain === hoverBrain) ||
           priority[b.star.brain] - priority[a.star.brain] ||
           brains[b.star.brain].points.length -
             brains[a.star.brain].points.length ||
@@ -744,31 +842,103 @@ function mountGalaxy(
           a.depth - b.depth ||
           a.star.key.localeCompare(b.star.key),
       );
+    const leaders: string[] = [];
     const visible = new Set<string>();
     const needTitles: string[] = [];
     for (const { star, x, y } of candidates) {
       const label = labels.get(star.key);
       if (!label || visible.size >= budget) continue;
-      const labelWidth = sceneLabelWidth(
-        label.textContent?.length ?? 0,
-        small,
-        !!star.note && !view.titles.has(star.note),
-      );
+      const labelWidth = dense
+        ? Math.min(
+            small ? 126 : 172,
+            Math.max(40, (label.textContent?.length ?? 0) * 6.15 + 8),
+          )
+        : sceneLabelWidth(
+            label.textContent?.length ?? 0,
+            small,
+            !!star.note && !view.titles.has(star.note),
+          );
       // On crowded views, try a second offset before dropping a name.
       const tryPlace = (gap: number) =>
         placeLabel(
           x,
           y,
           labelWidth,
-          28,
+          dense ? 19 : 28,
           { left: 8, top: 8, right: width - 8, bottom: height - 8 },
           occupied,
           gap,
         );
-      const placement =
-        tryPlace(star.note ? 12 : star.source ? 16 : 19) ??
-        (focused < 0 && zoomFactor > 1.1 ? tryPlace(36) : null);
+      let placement = tryPlace(
+        star.note ? 12 : star.source ? 16 : dense ? offsets[0] : 19,
+      );
+      if (!placement && focused < 0) {
+        for (const gap of offsets.slice(1)) {
+          placement = tryPlace(gap);
+          if (placement) break;
+        }
+      }
+      // The highest-priority stars at the edge of a narrow viewport may
+      // have space above them, but not enough room to centre a long name.
+      if (!placement && dense) {
+        const anchor = Math.max(
+          9 + labelWidth / 2,
+          Math.min(width - 9 - labelWidth / 2, x),
+        );
+        for (const step of zoomFactor > 1.1
+          ? [9, 19, 28, 40, 54, 68, 82, 96, 110]
+          : [10, 26, 44, 62, 80]) {
+          placement = placeLabel(
+            anchor,
+            y,
+            labelWidth,
+            19,
+            { left: 8, top: 8, right: width - 8, bottom: height - 8 },
+            occupied,
+            step,
+          );
+          if (placement) break;
+        }
+      }
+      if (!placement && dense && (visible.size === 0 || brains.length <= 12)) {
+        for (const extra of [100, 120, 140, 160, 180]) {
+          placement = placeLabel(
+            Math.max(
+              9 + labelWidth / 2,
+              Math.min(width - 9 - labelWidth / 2, x),
+            ),
+            y,
+            labelWidth,
+            19,
+            { left: 8, top: 8, right: width - 8, bottom: height - 8 },
+            occupied,
+            extra,
+          );
+          if (placement) break;
+        }
+      }
       if (!placement) continue;
+      if (focused < 0) {
+        const tx = Math.max(
+          placement.left + 5,
+          Math.min(x, placement.right - 5),
+        );
+        const ty = Math.max(
+          placement.top + 2,
+          Math.min(y, placement.bottom - 2),
+        );
+        const length = Math.hypot(tx - x, ty - y);
+        if (length > 12) {
+          const at = (distance: number) =>
+            [
+              x + ((tx - x) * distance) / length,
+              y + ((ty - y) * distance) / length,
+            ]
+              .map(Math.round)
+              .join(',');
+          leaders.push('M' + at(6) + 'L' + at(length - 2));
+        }
+      }
       visible.add(star.key);
       occupied.push(placement);
       label.style.width = labelWidth + 'px';
@@ -790,6 +960,9 @@ function mountGalaxy(
           ?.focus();
       if (label.hidden !== hide) label.hidden = hide;
     }
+    root
+      .querySelector('.label-guides path')
+      ?.setAttribute('d', leaders.join(' '));
     const nextNear =
       near && !flight && !manual ? needTitles.sort().join(',') : '';
     const requestKey =
@@ -810,9 +983,14 @@ function mountGalaxy(
     }
   }
 
-  let pointer: { id: number; x: number; y: number; moved: boolean } | null =
-    null;
-  function hit(event: PointerEvent) {
+  let pointer: {
+    id: number;
+    x: number;
+    y: number;
+    moved: boolean;
+    star: Star | undefined;
+  } | null = null;
+  function hit(event: PointerEvent, preview = false) {
     const rect = root.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -820,7 +998,11 @@ function mountGalaxy(
     let nearest = -1;
     let best = event.pointerType === 'touch' ? 23 : 16;
     stars.forEach((star, index) => {
-      if (!eligible(star, near)) return;
+      if (
+        !eligible(star, near) &&
+        !((preview || brains[star.brain].unsorted) && focused < 0 && star.note)
+      )
+        return;
       const point = project(star);
       if (Math.abs(point.depth) > 1) return;
       const distance = Math.hypot(x - point.x, y - point.y);
@@ -841,6 +1023,7 @@ function mountGalaxy(
       x: event.clientX,
       y: event.clientY,
       moved: false,
+      star: stars[hit(event)],
     };
   }
   function move(event: PointerEvent) {
@@ -850,11 +1033,23 @@ function mountGalaxy(
     )
       pointer.moved = true;
     if (!pointer && event.pointerType === 'mouse') {
-      const target = hit(event);
+      const target = hit(event, true);
       starMaterial.uniforms.hoverIndex.value = target;
       previewBrain(focused === -1 ? stars[target]?.brain : undefined);
       hint.hidden = true;
+      if (focused === -1 && target >= 0) {
+        const rect = root.getBoundingClientRect();
+        hint.textContent = brains[stars[target].brain].name;
+        hint.hidden = false;
+        hint.style.left =
+          Math.max(
+            0,
+            Math.min(event.clientX - rect.left + 12, width - hint.offsetWidth),
+          ) + 'px';
+        hint.style.top = Math.max(0, event.clientY - rect.top - 42) + 'px';
+      }
       if (focused === -1 && target < 0 && links.length) {
+        hint.textContent = 'These brains cover similar topics';
         const rect = root.getBoundingClientRect(),
           x = event.clientX - rect.left,
           y = event.clientY - rect.top;
@@ -890,7 +1085,7 @@ function mountGalaxy(
     if (hoverBrain === index) return;
     hoverBrain = index;
     latest().onHover(index === undefined ? null : brains[index].id);
-    labelDirty = true;
+    dirty = true;
   }
   function leave() {
     hint.hidden = true;
@@ -901,11 +1096,13 @@ function mountGalaxy(
   function pick(event: PointerEvent) {
     if (pointer?.id !== event.pointerId) return;
     move(event);
-    const moved = pointer.moved;
+    const { moved, star: nearest } = pointer;
     clearPointer();
     if (moved) return;
-    const nearest = stars[hit(event)];
-    if (nearest?.note) latest().onNote(nearest.note);
+
+    if (nearest?.note && focused < 0 && brains[nearest.brain].unsorted)
+      latest().onFocus(brains[nearest.brain].id);
+    else if (nearest?.note) latest().onNote(nearest.note);
     else if (nearest)
       latest().onFocus(brains[nearest.brain].id, nearest.source);
   }
@@ -925,7 +1122,10 @@ function mountGalaxy(
   function labelInteraction(event: PointerEvent) {
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.dataset.nodeKey) return;
-    if (event.type === 'pointerdown') pressedLabel = target;
+    if (event.type === 'pointerdown' && event.isPrimary && event.button === 0) {
+      pressedLabel = target;
+      target.setPointerCapture(event.pointerId);
+    }
     if (
       event.type === 'pointerover' &&
       event.pointerType === 'mouse' &&
@@ -995,7 +1195,7 @@ function mountGalaxy(
     if (document.hidden) return;
     const interval = time - (latestFrame ?? time);
     latestFrame = time;
-    const step = Math.min(0.05, interval / 1000);
+    const step = Math.max(0, Math.min(0.5, interval / 1000));
     if (
       !introStarted &&
       !view.reduced &&
@@ -1018,13 +1218,17 @@ function mountGalaxy(
     // Keep a pending title response, camera flight or drift from moving the
     // target between press and release. Navigation replaces the old labels.
     const held =
-      !layoutChanged &&
-      !manual &&
-      ((hoveredLabel && !hoveredLabel.hidden) ||
-        (pressedLabel && !pressedLabel.hidden) ||
-        root.contains(document.activeElement));
-    if (held && flight?.started !== undefined) flight.started += interval;
-    const moving = held ? null : flight;
+      (pressedLabel && !pressedLabel.hidden) ||
+      (!layoutChanged &&
+        !manual &&
+        ((hoveredLabel && !hoveredLabel.hidden) ||
+          root.contains(document.activeElement)));
+    if ((held || view.paused) && flight?.started !== undefined)
+      flight.started += interval;
+    if (!held && !view.paused && signal < 1)
+      signal = Math.min(1, signal + step / 0.65);
+    starMaterial.uniforms.arrived.value = signal === 1 ? 1 : 0;
+    const moving = held || view.paused || signal < 1 ? null : flight;
     if (moving) {
       moving.started ??= time;
       const progress = Math.min(1, (time - moving.started) / moving.duration);
@@ -1042,8 +1246,12 @@ function mountGalaxy(
         labelDirty = true;
       }
     }
-    const atmospheric = !view.reduced && !view.paused;
-    controls.autoRotateSpeed = 0.12 * Math.cos(animationClock * 0.09);
+    const phase = signal < 1 ? 'pulse' : flight ? 'flight' : 'settled';
+    if (root.dataset.phase !== phase) root.dataset.phase = phase;
+    if (root.dataset.flying !== String(!!flight))
+      root.dataset.flying = String(!!flight);
+    const atmospheric = !view.reduced && !view.paused && !held;
+
     controls.autoRotate =
       focused === -1 &&
       !view.matches.size &&
@@ -1053,15 +1261,18 @@ function mountGalaxy(
       !moving &&
       !held;
     controls.update(step);
+    const angle = controls.getAzimuthalAngle().toFixed(5);
+    if (root.dataset.azimuth !== angle) root.dataset.azimuth = angle;
     if (!dirty && !moving && !atmospheric && (!labelDirty || held)) return;
     if (atmospheric && !manual && !moving && interval > 0) {
       const tier = quality.tier;
       if (quality.sample(interval) !== tier) resizeEffects();
     }
     dirty = false;
-    starMaterial.uniforms.moving.value = atmospheric ? 1 : 0;
+    starMaterial.uniforms.moving.value = view.reduced ? 0 : 1;
     if (atmospheric) animationClock += step;
     starMaterial.uniforms.clock.value = animationClock;
+    orbits.update(animationClock, destinations, signal);
     depth.value = camera.position.distanceTo(controls.target);
     if (
       !held &&
@@ -1081,13 +1292,14 @@ function mountGalaxy(
     ).toFixed(1);
     if (zoom && zoom.dataset.zoom !== ratio) {
       zoom.dataset.zoom = ratio;
-      zoom.textContent = 'X / Y / Z    ' + ratio + '×';
+      zoom.textContent = ratio + '×';
     }
     bloom.render(
       scene,
       camera,
       (pixels, screenHeight) => {
         starMaterial.uniforms.pixelRatio.value = pixels;
+        orbits.pixels(pixels);
         clouds.material.uniforms.screenHeight.value = screenHeight;
         clouds.material.uniforms.pixelRatio.value = pixels;
       },
@@ -1125,13 +1337,14 @@ function mountGalaxy(
       [
         points.mesh.geometry,
         background,
-        grid.geometry,
+
         starMaterial,
-        grid.material,
+
         clouds.geometry,
         clouds.material,
       ].forEach((item) => item.dispose());
       constellation.dispose();
+      orbits.dispose();
       bloom.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -1145,7 +1358,7 @@ export default function GalaxyScene(props: GalaxyProps) {
   const latest = useRef(props);
   const galaxy = useRef<ReturnType<typeof mountGalaxy> | null>(null);
   const { brains, links, onUnavailable } = props;
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = props;
     galaxy.current?.setView(props);
   }, [props]);
@@ -1178,6 +1391,9 @@ export default function GalaxyScene(props: GalaxyProps) {
       <p className="map-loading map-scene-loading" role="status">
         Drawing galaxy…
       </p>
+      <svg className="label-guides" aria-hidden="true">
+        <path />
+      </svg>
       {brains.map((brain) => (
         <div key={brain.id}>
           <button
@@ -1189,33 +1405,35 @@ export default function GalaxyScene(props: GalaxyProps) {
           >
             {brain.name}
           </button>
-          {brain.sources.map((source) => (
-            <div key={source.id}>
-              <button
-                hidden
-                type="button"
-                className="map-node-label source-label"
-                data-node-key={sourceKey(brain.id, source.id)}
-                onClick={() => props.onFocus(brain.id, source.id)}
-              >
-                {source.label}
-              </button>
-              {source.notes.map(({ note_id }, index) => (
+          {props.focused === brain.id &&
+            brain.sources.map((source) => (
+              <div key={source.id}>
                 <button
                   hidden
                   type="button"
-                  key={note_id}
-                  className="map-node-label note-label"
-                  data-node-key={noteKey(brain.id, note_id)}
-                  onClick={(event) =>
-                    props.onNote(note_id, event.currentTarget)
-                  }
+                  className="map-node-label source-label"
+                  data-node-key={sourceKey(brain.id, source.id)}
+                  onClick={() => props.onFocus(brain.id, source.id)}
                 >
-                  {props.titles.get(note_id) || 'Note ' + (index + 1)}
+                  {source.label}
                 </button>
-              ))}
-            </div>
-          ))}
+                {props.source === source.id &&
+                  source.notes.map(({ note_id }, index) => (
+                    <button
+                      hidden
+                      type="button"
+                      key={note_id}
+                      className="map-node-label note-label"
+                      data-node-key={noteKey(brain.id, note_id)}
+                      onClick={(event) =>
+                        props.onNote(note_id, event.currentTarget)
+                      }
+                    >
+                      {props.titles.get(note_id) || 'Note ' + (index + 1)}
+                    </button>
+                  ))}
+              </div>
+            ))}
         </div>
       ))}
       <span hidden className="topic-hint">

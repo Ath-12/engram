@@ -22,6 +22,7 @@ export function makeNebula(brains: MapBrain[], span: number) {
   const colors: number[] = [];
   const sizes: number[] = [];
   for (const brain of brains) {
+    if (brain.unsorted) continue;
     const count = brain.points.length;
     const center = brain.points.reduce(
       (sum, { x, y, z }) => [
@@ -31,8 +32,8 @@ export function makeNebula(brains: MapBrain[], span: number) {
       ],
       [0, 0, 0],
     );
-    const tint = new Color(brain.color);
-    for (let index = 0; index < 3; index++) {
+    const tint = new Color('#166dce').lerp(new Color(brain.color), 0.18);
+    for (let index = 0; index < (brains.length > 30 ? 1 : 3); index++) {
       const angle = (index + 1) * 2.39996;
       positions.push(
         center[0] + Math.cos(angle) * span * 0.12,

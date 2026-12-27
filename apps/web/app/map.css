@@ -728,3 +728,118 @@ body:has(.map-shell) .skip-link {
     display: none;
   }
 }
+
+.map-controls {
+  flex-wrap: wrap;
+}
+.motion-setting {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.73rem;
+  color: var(--map-muted);
+}
+.map-shell .motion-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 8.8em;
+}
+.motion-control::before {
+  content: '';
+  display: block;
+  width: 0.47em;
+  height: 0.75em;
+  border-inline: 0.18em solid currentColor;
+  box-sizing: border-box;
+}
+.map-shell .motion-control[data-still='true'] {
+  background: #7ce2cb;
+  color: #03232d;
+  font-weight: 650;
+}
+.motion-control[data-still='true']::before {
+  border: solid transparent;
+  border-width: 0.4em 0 0.4em 0.65em;
+  border-left-color: currentColor;
+  width: 0;
+  height: 0;
+}
+
+.map-shell
+  .map-galaxy[data-compact='true']
+  .map-node-label:not(.source-label, .note-label) {
+  height: 19px;
+  border: none;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-size: 11px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #030610a0 20% 80%,
+    transparent
+  );
+  color: #d0e9ff;
+  text-shadow:
+    0 0 3px #020915,
+    0 0 6px #020915,
+    0 0 8px #020915;
+}
+.map-shell
+  .map-galaxy[data-compact='true']
+  .map-node-label:is(:hover, :focus-visible) {
+  color: white;
+  background: #153454;
+}
+
+.label-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #77c8fa;
+  stroke-opacity: 0.32;
+  stroke-width: 0.85;
+}
+.map-brains small {
+  display: block;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--map-muted);
+  margin-top: 0.22rem;
+}
+.map-key {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.4rem 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #b2cae5;
+}
+.map-key li {
+  display: flex;
+  gap: 0.75rem;
+}
+.map-key li::before {
+  content: '';
+  flex: none;
+  margin-top: 0.34rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  color: #63d7ff;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.map-key li:last-child::before {
+  color: #ffba65;
+}
+.map-shell .map-brains button[aria-expanded='true'] {
+  border-color: #f3ad50;
+  color: #ffd191;
+}

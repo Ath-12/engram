@@ -1443,3 +1443,17 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: codex/demo-content based on fd915d3 from #58
 - My judgement:
 - Screenshot:
+
+## 2026-12-28 — Galaxy interaction, naming, motion and depth
+
+- Date: 2026-12-28
+- Stage: Build
+- Title: A navigable three-dimensional map for large libraries
+- Model / effort: gpt-6.3-astra / high
+- Why: The old search projection could still receive clicks and placeholder names obscured the library.
+- Codex features used: Scheduled continuation, GitHub Actions logs, Playwright mouse events, GPU measurement, screenshot comparison and disposable PostgreSQL.
+- What was asked: Stabilise clicks at 88 brains, restore motion control, name unlabeled groups, move Inbox to an outer ring and make search visible in depth.
+- What was produced: Real 100 ms press checks, a 90-second rotation, a reduced-motion override, distinctive words with uncached draft status, a web-only Inbox alias, nested shells, curved links and an amber search pulse. Four capture rounds refined the too-faint shell, hard-to-follow labels and truncated mobile names. See evidence/screenshots/2026-12-28_galaxy-shells-* for 6, 12 and 88 groups at 1440×900 and 390×844. Static buffers were 878×679 and 390×605. The 88-group synthetic view showed 59 and 18 labels, increasing to 75 and 23 after zoom. No measured overlaps or hidden centres. In a separate moving 1440×900 Chromium run on a GTX 1650 with 3,631 synthetic notes, the 878×701 buffer averaged 144 animation callbacks per second over 11 seconds with a 7 ms p95 interval. This measures browser frame cadence.
+- Commits / PR: 0c9de25, 53053f1, 7085d8d, 81f024d and the shell renderer in [draft #58](https://github.com/Ath-12/engram/pull/58).
+- My judgement:
+- Screenshot:

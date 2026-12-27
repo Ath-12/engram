@@ -1,4 +1,5 @@
 'use client';
+import { brainTitle } from './map-model';
 import { useEffect, useRef, useState } from 'react';
 import type { FileNote, LibraryFile, MapSearchResult } from './map-model';
 import { NoteEvidence } from './search-results';
@@ -326,7 +327,7 @@ export function DemoGuide({
               {step === 2 && (
                 <>
                   <Illustration step={2} />
-                  <h3>{tour.answer.brain_name}</h3>
+                  <h3>{brainTitle(tour.answer.brain_name)}</h3>
                   <p>
                     The first note belongs to this brain alongside other notes
                     about the same topic.

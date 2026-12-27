@@ -2,61 +2,106 @@ import { groupPoints, type MapBrain, type MapPoint } from './map-model';
 
 export type TopicLink = { from_id: string; to_id: string };
 
-// Evenly spaced rings bound the minimum separation without a force simulation.
-// Preserve each group's local structure and the published data itself.
+// Build a display-only projection. Never edit published coordinates.
 export function displayPoints(points: MapPoint[]) {
   const groups = groupPoints(points);
-  if (groups.length < 2) return points;
-  const centers = groups.map((brain) => {
+  const inbox = groups.find((b) => b.unsorted);
+  if (!inbox) return layoutBrains(groups);
+  const clustered = layoutBrains(groups.filter((b) => !b.unsorted));
+  const radius =
+    Math.max(1, ...clustered.map((p) => Math.hypot(p.x, p.y, p.z))) * 1.1;
+  // A loose band of notes around the published groups. Keep nearby
+  // passages from the same file together so the file view remains usable.
+  const sorted = [...inbox.points].sort(
+    (a, b) =>
+      a.primary_source_id.localeCompare(b.primary_source_id) ||
+      a.note_id.localeCompare(b.note_id),
+  );
+  const dust = sorted.map((p, i) => {
+    const a = (Math.PI * 2 * i) / sorted.length + Math.PI / 2;
+    const r = radius * (1 + 0.037 * Math.sin(i * 17.7));
+    return {
+      ...p,
+      x: r * Math.cos(a),
+      y: r * Math.sin(a) * 0.94,
+      z: r * (0.32 * Math.sin(a) + 0.045 * Math.cos(i * 13.31)),
+    };
+  });
+  return [...clustered, ...dust];
+}
+// Sample nested spheres with a golden-angle spiral. Pick the point with
+// the most clearance in both the opening projection and the full volume.
+export function shellCenters(count: number) {
+  const size = Math.max(2.6, Math.sqrt(count) * 1.22);
+  const samples = Array.from(
+    { length: Math.max(192, Math.min(3000, count * 10)) },
+    (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / Math.max(192, Math.min(3000, count * 10));
+      const a = i * 2.399963229728653;
+      const r = Math.sqrt(1 - y * y);
+      return { x: r * Math.cos(a), y, z: r * Math.sin(a) };
+    },
+  );
+  const shells = count < 9 ? [1, 0.7] : [1, 0.82, 1, 0.6, 1, 0.82];
+  const candidates = [...new Set(shells)].flatMap((radius) =>
+    samples.map((v) => {
+      const x = v.x * radius,
+        y = v.y * radius,
+        z = v.z * radius;
+      const u = (x - 0.06 * z) / (1 - 0.32 * z),
+        v2 = (y - 0.12 * z) / (1 - 0.32 * z);
+      return { x, y, z, u, v: v2, radius, gap: u * u + v2 * v2 };
+    }),
+  );
+  const centers = [];
+  for (let i = 0; i < count; i++) {
+    const radius = shells[i % shells.length];
+    const best = candidates.reduce((a, b) =>
+      b.radius === radius && (a.radius !== radius || b.gap > a.gap) ? b : a,
+    );
+    centers.push({ x: best.x * size, y: best.y * size, z: best.z * size });
+    for (const p of candidates) {
+      const screen = (p.u - best.u) ** 2 + (p.v - best.v) ** 2;
+      const world =
+        (p.x - best.x) ** 2 + (p.y - best.y) ** 2 + (p.z - best.z) ** 2;
+      p.gap = Math.min(
+        p.gap,
+        screen,
+        world * 0.7,
+        (p.x - best.x) ** 2 + (p.y - best.y) ** 2,
+      );
+    }
+  }
+  return centers;
+}
+
+function layoutBrains(groups: MapBrain[]) {
+  const centers = shellCenters(groups.length);
+  // Assign large groups first, with stable ID ties. Keep file neighbourhoods
+  // intact and give very dense clouds more space to avoid saturated pixels.
+  const ranked = [...groups].sort(
+    (a, b) => b.points.length - a.points.length || a.id.localeCompare(b.id),
+  );
+  const slots = new Map(ranked.map((group, i) => [group.id, centers[i]]));
+  return groups.flatMap((brain) => {
+    const c = slots.get(brain.id)!;
     const n = brain.points.length;
-    const mean = brain.points.reduce(
+    const center = brain.points.reduce(
       (p, q) => ({ x: p.x + q.x / n, y: p.y + q.y / n, z: p.z + q.z / n }),
       { x: 0, y: 0, z: 0 },
     );
-    return { brain, ...mean };
-  });
-  const cx = centers.reduce((sum, c) => sum + c.x, 0) / centers.length;
-  const cy = centers.reduce((sum, c) => sum + c.y, 0) / centers.length;
-  const slots: { x: number; y: number }[] = [];
-  if (groups.length > 6) slots.push({ x: 0, y: 0 });
-  const rings = Math.ceil(
-    (Math.sqrt(1 + (4 * (groups.length - slots.length)) / 3) - 1) / 2,
-  );
-  for (let ring = 1; slots.length < groups.length; ring++) {
-    const weight = ((rings + ring) * (rings - ring + 1)) / 2;
-    const count = Math.min(
-      6 * ring,
-      Math.ceil(((groups.length - slots.length) * ring) / weight),
-    );
-    for (let i = 0; i < count; i++) {
-      const angle = (2 * Math.PI * i) / count + ring * 0.43;
-      slots.push({ x: Math.cos(angle) * ring, y: Math.sin(angle) * ring });
-    }
-  }
-  const magnitude = Math.max(
-    1,
-    ...centers.map((c) => Math.hypot(c.x - cx, c.y - cy)),
-  );
-  const radius = Math.max(...slots.map((p) => Math.hypot(p.x, p.y)));
-  return centers.flatMap(({ brain, x, y, z }, i) => {
-    const distance = (p: { x: number; y: number }) =>
-      Math.hypot(
-        p.x - ((x - cx) * radius) / magnitude,
-        p.y - ((y - cy) * radius) / magnitude,
-      );
-    const closest = slots.reduce((a, b) => (distance(a) < distance(b) ? a : b));
-    slots.splice(slots.indexOf(closest), 1);
     const extent = Math.max(
       0.001,
-      ...brain.points.map((p) => Math.hypot(p.x - x, p.y - y, p.z - z)),
+      ...brain.points.map((p) =>
+        Math.hypot(p.x - center.x, p.y - center.y, p.z - center.z),
+      ),
     );
-    const scale = 0.39 / extent;
-    const depth = Math.sin(i * 2.4) * 0.28;
+    const scale = (0.31 + Math.min(0.42, Math.sqrt(n) * 0.012)) / extent;
     return brain.points.map((p) => ({
       ...p,
-      x: closest.x + (p.x - x) * scale,
-      y: closest.y + (p.y - y) * scale,
-      z: depth + (p.z - z) * scale,
+      x: c.x + (p.x - center.x) * scale,
+      y: c.y + (p.y - center.y) * scale,
+      z: c.z + (p.z - center.z) * scale,
     }));
   });
 }
@@ -72,6 +117,8 @@ export function topicPairs(brains: MapBrain[], links: TopicLink[]) {
       a === undefined ||
       b === undefined ||
       a === b ||
+      brains[a].unsorted ||
+      brains[b].unsorted ||
       degree[a] >= 2 ||
       degree[b] >= 2
     )
@@ -88,9 +135,8 @@ export function brainDiameter(count: number) {
   return 32 + Math.min(44, Math.log2(1 + count) * 5);
 }
 
-export function labelBudget(small: boolean, zoom: number) {
-  return Math.min(
-    small ? 12 : 24,
-    Math.floor((small ? 5 : 8) * Math.max(1, zoom)),
-  );
+// Nearer projections have more room for alternative label anchors.
+export function labelOffsets(small: boolean, zoom: number) {
+  const basic = small ? [9, 19, 30] : [11, 24, 38];
+  return zoom > 1.1 ? [...basic, 50, 64] : basic;
 }

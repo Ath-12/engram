@@ -14,6 +14,7 @@ import {
 } from 'react';
 import {
   groupPoints,
+  brainTitle,
   fileMatches,
   type LibraryFile,
   mapMatches,
@@ -279,6 +280,9 @@ export function MapList({
                     }
                   >
                     {brain.name}{' '}
+                    {brain.unsorted && (
+                      <small>These notes don’t fit a brain yet.</small>
+                    )}
                     <span>
                       {brain.points.length}{' '}
                       {brain.points.length === 1 ? 'note' : 'notes'}
@@ -571,11 +575,13 @@ export function BrainMap({
   const [fileId, setFileId] = useState<string>();
   const activeFile = files.find((f) => f.id === fileId);
   const [search, setSearch] = useState<MapSearchResult | null>(null);
-  const reduced = useSyncExternalStore(
+  const [allowMotion, setAllowMotion] = useState(false);
+  const systemReduced = useSyncExternalStore(
     subscribeMotion,
     () => matchMedia(motionQuery).matches,
     () => true,
   );
+  const reduced = systemReduced && !allowMotion;
   const matches = useMemo(
     () =>
       activeFile
@@ -876,7 +882,7 @@ export function BrainMap({
               )}
               {search.notes.map((note) => (
                 <article key={note.id}>
-                  <small>{note.brain_name}</small>
+                  <small>{brainTitle(note.brain_name)}</small>
                   {matches.has(note.id) ? (
                     <button
                       className="note-preview"
@@ -909,6 +915,7 @@ export function BrainMap({
                     {brain.points.length} notes across {brain.sources.length}{' '}
                     files
                   </p>
+                  {brain.unsorted && <p>These notes don’t fit a brain yet.</p>}
                   <BrainExamples key={brain.id} id={brain.id} />
                   <h3>Files</h3>
                   {brain.sources.map((item) => (
@@ -929,6 +936,7 @@ export function BrainMap({
             <>
               <small>Brain preview</small>
               <h2>{preview.name}</h2>
+              {preview.unsorted && <p>These notes don’t fit a brain yet.</p>}
               <BrainExamples key={preview.id} id={preview.id} />
             </>
           )}
@@ -937,6 +945,10 @@ export function BrainMap({
               <small>{demo ? 'Sample library' : 'Overview'}</small>
               <h2>Your galaxy</h2>
               <p>Each star is a note. Related notes form a brain.</p>
+              <ul className="map-key" aria-label="Map colours">
+                <li>Memory notes</li>
+                <li>Selected, matching or new in the last 24 hours</li>
+              </ul>
               <p>
                 Choose a brain to explore its files, then open a note to see its
                 source.
@@ -987,19 +999,29 @@ export function BrainMap({
           </button>
           <button
             type="button"
-            disabled={reduced}
-            aria-pressed={paused}
+            className="motion-control"
+            data-still={paused || reduced}
             onClick={() => {
               consumeIntro();
-              setPaused(!paused);
+              if (reduced) {
+                setAllowMotion(true);
+                setPaused(false);
+              } else setPaused(!paused);
             }}
           >
             {reduced
-              ? 'Reduced motion'
+              ? 'Enable motion'
               : paused
                 ? 'Resume motion'
                 : 'Pause motion'}
           </button>
+          {systemReduced && (
+            <small className="motion-setting">
+              {reduced
+                ? 'System setting reduces motion'
+                : 'System motion setting overridden'}
+            </small>
+          )}
         </footer>
       )}
       {selected && (

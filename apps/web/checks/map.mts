@@ -525,8 +525,12 @@ export async function verifyMap(
       '1.0',
     );
     await expect(
-      desktop.getByRole('button', { name: 'Reduced motion' }),
-    ).toBeDisabled();
+      desktop.getByText('System setting reduces motion'),
+    ).toBeVisible();
+    await desktop.getByRole('button', { name: 'Enable motion' }).click();
+    await expect(
+      desktop.getByRole('button', { name: 'Pause motion' }),
+    ).toBeEnabled();
     const gallery = desktop.getByRole('region', { name: '3D galaxy' });
     await desktop.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(
@@ -542,6 +546,16 @@ export async function verifyMap(
     const settledDesktopTier = await gallery.getAttribute(
       'data-effect-quality',
     );
+    const angle = async () =>
+      Number(await gallery.getAttribute('data-azimuth'));
+    const rotation = await angle();
+    await desktop.waitForTimeout(3000);
+    const delta = rotation - (await angle());
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    assert.ok(
+      turn > 0.105 && turn < 0.35,
+      'Expected about 12 degrees in 3 seconds. Got ' + (turn * 180) / Math.PI,
+    );
     const rotatingLabel = gallery.locator('.map-node-label:visible').first();
     await rotatingLabel.hover({ force: true });
     const stationary = await rotatingLabel.boundingBox();
@@ -555,6 +569,9 @@ export async function verifyMap(
       .poll(async () => Number(await gallery.getAttribute('data-render-dpr')))
       .toBeLessThanOrEqual(1.25);
 
+    const stopped = await angle();
+    await desktop.waitForTimeout(3000);
+    assert.equal(await angle(), stopped);
     const lean = await desktop.request.post(base + '/api/search?view=map', {
       data: { query },
       headers: { Origin: base },

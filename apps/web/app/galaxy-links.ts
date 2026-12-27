@@ -2,7 +2,8 @@ import {
   AdditiveBlending,
   Color,
   InstancedBufferAttribute,
-  type Vector3,
+  Vector3,
+  QuadraticBezierCurve3,
 } from 'three';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
@@ -12,6 +13,18 @@ export type Link = {
   start: Vector3;
   end: Vector3;
 };
+
+export function curveThreads(links: Link[]) {
+  return links.flatMap(({ start, end }) => {
+    const middle = start.clone().lerp(end, 0.5);
+    const normal = new Vector3()
+      .crossVectors(end.clone().sub(start), new Vector3(0, 0, 1))
+      .normalize();
+    middle.addScaledVector(normal, start.distanceTo(end) * 0.15);
+    const points = new QuadraticBezierCurve3(start, middle, end).getPoints(18);
+    return points.slice(1).map((end, i) => ({ start: points[i], end }));
+  });
+}
 
 export function makeLinks(
   links: Link[],
@@ -62,9 +75,9 @@ export function makeLinks(
   return {
     mesh,
     setFocus(focused: number) {
-      material.linewidth = 1.35;
+      material.linewidth = 1.05;
       mesh.visible = focused < 0 && segments.length > 0;
-      opacity.array.fill(0.26);
+      opacity.array.fill(0.23);
       opacity.needsUpdate = true;
     },
     dispose() {
