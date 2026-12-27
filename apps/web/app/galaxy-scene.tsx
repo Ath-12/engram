@@ -75,6 +75,7 @@ const pointVertex = `
   attribute float kind;
   attribute float indexValue;
   uniform float pixelRatio;
+  uniform float closeup;
   uniform float focusDepth;
   uniform float span;
   uniform float clock;
@@ -84,13 +85,19 @@ const pointVertex = `
   varying float starStrength;
   varying float starKind;
   void main() {
-    vec4 positionView = modelViewMatrix * vec4(position, 1.0);
+    vec3 at = position;
+    if(kind < 0.0 || (kind < 0.2 && closeup < 0.5)){
+      float phase = indexValue*2.399;
+      float radius = kind < 0.0 ? 0.004 : span*0.0018;
+      at.xy += radius * vec2(sin(clock*0.53+phase),cos(clock*0.41+phase));
+    }
+    vec4 positionView = modelViewMatrix * vec4(at, 1.0);
     float depth = -positionView.z;
     float scale = kind < 0.0 ? 1.0 : clamp(sqrt(focusDepth / max(depth, 0.02)), 0.62, 1.75);
     float fog = kind < 0.0 ? 1.0 : mix(1.0, 0.29, smoothstep(0.0, span * 1.85, depth - focusDepth + span * 0.18));
     float sparkle = 1.0 + moving * 0.22 * sin(clock * (1.1 + mod(indexValue, 11.0) * 0.13) + indexValue * 2.399);
     float hovered = 1.0 - step(0.1, abs(indexValue - hoverIndex));
-    float pulse = hovered * (0.3 + moving * (0.2 + 0.16 * sin(clock * 5.0)));
+    float pulse = step(0.99,kind) * moving * (0.11 + 0.11*sin(clock*1.6+indexValue)) + hovered * (0.3 + moving * (0.2 + 0.16 * sin(clock * 5.0)));
     starColor = tint;
     starStrength = strength * fog * sparkle * (1.0 + pulse);
     starKind = kind;
@@ -267,7 +274,8 @@ function mountGalaxy(
   const camera = new PerspectiveCamera(46, 1);
   scene.add(camera);
   const controls = new OrbitControls(camera, canvas);
-  controls.autoRotateSpeed = 0.12;
+  // OrbitControls measures speed in revolutions per minute.
+  controls.autoRotateSpeed = 60 / 90;
   controls.enablePan = false;
   controls.minPolarAngle = 0.15;
   controls.maxPolarAngle = Math.PI * 0.78;
@@ -524,7 +532,7 @@ function mountGalaxy(
     if (
       changed ||
       previous.selected !== next.selected ||
-      ((next.reduced || next.paused) && flight)
+      (next.reduced && flight)
     )
       focusScene(false);
     else panelChanged();
@@ -1019,7 +1027,7 @@ function mountGalaxy(
     if (document.hidden) return;
     const interval = time - (latestFrame ?? time);
     latestFrame = time;
-    const step = Math.min(0.05, interval / 1000);
+    const step = Math.max(0, Math.min(0.5, interval / 1000));
     if (
       !introStarted &&
       !view.reduced &&
@@ -1047,8 +1055,9 @@ function mountGalaxy(
         !manual &&
         ((hoveredLabel && !hoveredLabel.hidden) ||
           root.contains(document.activeElement)));
-    if (held && flight?.started !== undefined) flight.started += interval;
-    const moving = held ? null : flight;
+    if ((held || view.paused) && flight?.started !== undefined)
+      flight.started += interval;
+    const moving = held || view.paused ? null : flight;
     if (moving) {
       moving.started ??= time;
       const progress = Math.min(1, (time - moving.started) / moving.duration);
@@ -1067,8 +1076,8 @@ function mountGalaxy(
       }
     }
     root.dataset.flying = String(!!flight);
-    const atmospheric = !view.reduced && !view.paused;
-    controls.autoRotateSpeed = 0.12 * Math.cos(animationClock * 0.09);
+    const atmospheric = !view.reduced && !view.paused && !held;
+
     controls.autoRotate =
       focused === -1 &&
       !view.matches.size &&
@@ -1078,13 +1087,15 @@ function mountGalaxy(
       !moving &&
       !held;
     controls.update(step);
+    const angle = controls.getAzimuthalAngle().toFixed(5);
+    if (root.dataset.azimuth !== angle) root.dataset.azimuth = angle;
     if (!dirty && !moving && !atmospheric && (!labelDirty || held)) return;
     if (atmospheric && !manual && !moving && interval > 0) {
       const tier = quality.tier;
       if (quality.sample(interval) !== tier) resizeEffects();
     }
     dirty = false;
-    starMaterial.uniforms.moving.value = atmospheric ? 1 : 0;
+    starMaterial.uniforms.moving.value = view.reduced ? 0 : 1;
     if (atmospheric) animationClock += step;
     starMaterial.uniforms.clock.value = animationClock;
     depth.value = camera.position.distanceTo(controls.target);

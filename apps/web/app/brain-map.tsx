@@ -571,11 +571,13 @@ export function BrainMap({
   const [fileId, setFileId] = useState<string>();
   const activeFile = files.find((f) => f.id === fileId);
   const [search, setSearch] = useState<MapSearchResult | null>(null);
-  const reduced = useSyncExternalStore(
+  const [allowMotion, setAllowMotion] = useState(false);
+  const systemReduced = useSyncExternalStore(
     subscribeMotion,
     () => matchMedia(motionQuery).matches,
     () => true,
   );
+  const reduced = systemReduced && !allowMotion;
   const matches = useMemo(
     () =>
       activeFile
@@ -987,19 +989,29 @@ export function BrainMap({
           </button>
           <button
             type="button"
-            disabled={reduced}
-            aria-pressed={paused}
+            className="motion-control"
+            data-still={paused || reduced}
             onClick={() => {
               consumeIntro();
-              setPaused(!paused);
+              if (reduced) {
+                setAllowMotion(true);
+                setPaused(false);
+              } else setPaused(!paused);
             }}
           >
             {reduced
-              ? 'Reduced motion'
+              ? 'Enable motion'
               : paused
                 ? 'Resume motion'
                 : 'Pause motion'}
           </button>
+          {systemReduced && (
+            <small className="motion-setting">
+              {reduced
+                ? 'System setting reduces motion'
+                : 'System motion setting overridden'}
+            </small>
+          )}
         </footer>
       )}
       {selected && (

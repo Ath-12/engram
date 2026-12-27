@@ -728,3 +728,40 @@ body:has(.map-shell) .skip-link {
     display: none;
   }
 }
+
+.map-controls {
+  flex-wrap: wrap;
+}
+.motion-setting {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.73rem;
+  color: var(--map-muted);
+}
+.map-shell .motion-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 8.8em;
+}
+.motion-control::before {
+  content: '';
+  display: block;
+  width: 0.47em;
+  height: 0.75em;
+  border-inline: 0.18em solid currentColor;
+  box-sizing: border-box;
+}
+.map-shell .motion-control[data-still='true'] {
+  background: #7ce2cb;
+  color: #03232d;
+  font-weight: 650;
+}
+.motion-control[data-still='true']::before {
+  border: solid transparent;
+  border-width: 0.4em 0 0.4em 0.65em;
+  border-left-color: currentColor;
+  width: 0;
+  height: 0;
+}
