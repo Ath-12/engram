@@ -3,12 +3,7 @@ import type { DashboardResult } from './search-model';
 
 export type MapPoint = Awaited<ReturnType<typeof loadBrainMap>>[number];
 export type MapNote = NonNullable<Awaited<ReturnType<typeof getMapNote>>>;
-export type MapSearchResult = Pick<
-  DashboardResult,
-  'brain' | 'route' | 'proof' | 'empty_reason'
-> & {
-  noteIds: string[];
-};
+export type MapSearchResult = DashboardResult;
 
 // A search may span several groups or include notes awaiting map publication.
 export function mapMatches(points: MapPoint[], noteIds: readonly string[]) {

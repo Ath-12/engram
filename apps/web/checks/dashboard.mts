@@ -178,6 +178,7 @@ export async function verifyDashboard(
           await expect(
             page.locator('.score').filter({ hasText: label }).first(),
           ).toBeVisible();
+        await page.locator('.token-summary summary').click();
         await expect(
           page.getByRole('heading', { name: 'Token proof' }),
         ).toBeVisible();

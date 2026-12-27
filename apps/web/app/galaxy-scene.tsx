@@ -418,16 +418,26 @@ function mountGalaxy(
 
   function focusScene(reset: boolean, intro = false) {
     const source = sourceTarget();
-    const target = source ?? clusters[focused] ?? overview;
+
+    const matched =
+      focused < 0 && view.matches.size
+        ? stars
+            .filter((star) => star.note && view.matches.has(star.note))
+            .map((star) => star.position)
+        : [];
+    const target =
+      source ??
+      clusters[focused] ??
+      (matched.length ? sphereAround(matched) : overview);
     const mobileOverview = focused === -1 && width <= 700;
     focusBounds =
-      focused === -1 && !mobileOverview
+      focused === -1 && !mobileOverview && !matched.length
         ? undefined
         : freeFrame(width, height, panelBoxes());
     const fit = focusBounds
       ? fitSphere(
           target.radius,
-          span * 0.012,
+          span * (matched.length ? 0.18 : 0.012),
           camera.fov,
           width,
           height,
@@ -439,7 +449,8 @@ function mountGalaxy(
     controls.maxDistance = mobileOverview
       ? Math.max(span * 12, focusDistance * 1.65)
       : span * 12;
-    if (mobileOverview) overviewFrameDistance = focusDistance;
+    if (mobileOverview && !matched.length)
+      overviewFrameDistance = focusDistance;
     camera.far = Math.max(span * 40, 10, controls.maxDistance * 2);
     const direction = reset
       ? cameraDirection
@@ -490,7 +501,10 @@ function mountGalaxy(
       resizeEffects();
     }
     const nextFocus = brains.findIndex(({ id }) => id === next.focused);
-    const changed = focused !== nextFocus || previous.source !== next.source;
+    const changed =
+      focused !== nextFocus ||
+      previous.source !== next.source ||
+      previous.matches !== next.matches;
     focused = nextFocus;
     if (changed) {
       overviewMoved = false;
@@ -633,7 +647,18 @@ function mountGalaxy(
     camera.aspect = width / height;
     projectOffset(offset[0], offset[1]);
     resizeEffects();
-    focusScene(true);
+    const scale =
+      overviewMoved && focused === -1 && !view.matches.size
+        ? camera.position.distanceTo(controls.target) / focusDistance
+        : 1;
+    focusScene(!overviewMoved);
+    if (scale !== 1) {
+      const destination = flight?.position ?? camera.position;
+      destination
+        .sub(overview.center)
+        .multiplyScalar(scale)
+        .add(overview.center);
+    }
   }
 
   function noteLabelsNear() {
@@ -668,7 +693,12 @@ function mountGalaxy(
       const label = labels.get(star.key);
       if (label) {
         const { x, y, depth } = project(star);
-        label.dataset.core = JSON.stringify([x, y, depth]);
+        const rect = root.getBoundingClientRect();
+        label.dataset.core = JSON.stringify([
+          x + rect.left,
+          y + rect.top,
+          depth,
+        ]);
         if (Math.abs(depth) <= 1) {
           occupied.push({
             left: x - 12,
@@ -946,7 +976,12 @@ function mountGalaxy(
     }
     const atmospheric = !view.reduced && !view.paused;
     controls.autoRotate =
-      focused === -1 && atmospheric && !manual && !moving && !held;
+      focused === -1 &&
+      !view.matches.size &&
+      atmospheric &&
+      !manual &&
+      !moving &&
+      !held;
     controls.update(step);
     if (!dirty && !moving && !atmospheric && (!labelDirty || held)) return;
     if (atmospheric && !manual && !moving && interval > 0) {

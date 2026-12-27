@@ -70,6 +70,26 @@ function Baseline({
   );
 }
 
+export function TokenSavings({ proof }: { proof: Proof }) {
+  const saved = proof.whole_library_baseline.tokens_saved;
+  const delta = numbers.format(Math.abs(saved));
+  return (
+    <details className="token-summary">
+      <summary>
+        {saved === 0
+          ? 'These notes use as many tokens as the full library.'
+          : 'These notes use ' +
+            delta +
+            ' ' +
+            (saved > 0 ? 'fewer' : 'more') +
+            ' tokens than the full library.'}{' '}
+        <span>Token details</span>
+      </summary>
+      <TokenProof proof={proof} />
+    </details>
+  );
+}
+
 export function TokenProof({ proof }: { proof: Proof }) {
   return (
     <section aria-labelledby="proof-heading" className="proof">
@@ -130,7 +150,7 @@ export function SearchResults({ result }: { result: DashboardResult }) {
   const { brain, route, proof, notes } = result;
   return (
     <div className="search-results">
-      <TokenProof proof={proof} />
+      <TokenSavings proof={proof} />
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Ranked notes</h2>
         <p className="routing">

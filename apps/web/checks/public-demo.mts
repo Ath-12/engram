@@ -151,7 +151,8 @@ async function verifyMobileDemo(
         await expect.poll(positions).toEqual(initial);
         await page.getByRole('button', { name: 'Zoom in' }).click();
         await expect.poll(positions).not.toEqual(initial);
-        const moved = await positions();
+        const zoom = page.locator('.map-axis');
+        const moved = await zoom.getAttribute('data-zoom');
         await toggle.click();
         await expect(question).toBeVisible();
         await page.evaluate(
@@ -162,12 +163,15 @@ async function verifyMobileDemo(
               ),
             ),
         );
-        await expect.poll(positions).toEqual(moved);
+        // Opening the samples now resizes the canvas. Preserve the user's zoom
+        // relative to its fitted overview, even though pixel positions change.
+        await expect(zoom).toHaveAttribute('data-zoom', moved!);
         await page.getByRole('button', { name: 'Reset galaxy' }).click();
         await expect.poll(visibleCores).toBe(6);
         await question.click();
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(question).toBeHidden();
+        await page.locator('.token-summary summary').click();
         await expect(page.getByText('Whole-library baseline')).toBeVisible();
         await expect(page.getByText('Contributing brains')).toBeVisible();
         await expect(
@@ -262,18 +266,22 @@ async function captureMapEvidence(
       );
       await capture('galaxy');
       const list = page.getByRole('region', { name: 'Brains and notes' });
-      await page.getByRole('button', { name: 'List view' }).click();
+      if (await page.getByRole('button', { name: 'List view' }).isVisible())
+        await page.getByRole('button', { name: 'List view' }).click();
       await list.getByRole('button', { name: /Ceramic Glazes.*notes/ }).click();
-      await list.getByRole('button', { name: 'Close list' }).click();
+      if (await list.getByRole('button', { name: 'Close list' }).isVisible())
+        await list.getByRole('button', { name: 'Close list' }).click();
       await expect(
         gallery.locator('.source-label:visible').first(),
       ).toBeVisible();
       await capture('brain');
-      await page.getByRole('button', { name: 'List view' }).click();
+      if (await page.getByRole('button', { name: 'List view' }).isVisible())
+        await page.getByRole('button', { name: 'List view' }).click();
       await list
         .getByRole('button', { name: /^ceramics-field-notes\.md.*notes/ })
         .click();
-      await list.getByRole('button', { name: 'Close list' }).click();
+      if (await list.getByRole('button', { name: 'Close list' }).isVisible())
+        await list.getByRole('button', { name: 'Close list' }).click();
       const visibleNotes = gallery.locator('.note-label:visible');
       await expect(visibleNotes.first()).toBeVisible();
       if (phase === 'final') {
@@ -441,10 +449,12 @@ export async function verifyPublicDemo(
       ).toBeVisible();
       await expect(page.locator('.map-galaxy canvas')).toBeVisible();
       await expect(page.locator('.map-samples button')).toHaveCount(6);
+      await page.getByRole('button', { name: 'Try a sample question' }).click();
       await expect(page.locator('.map-samples button').last()).toBeVisible();
       await expect(
         page.getByRole('button', { name: 'Try a sample question' }),
-      ).toBeHidden();
+      ).toHaveAttribute('aria-expanded', 'true');
+      await page.getByRole('button', { name: 'Try a sample question' }).click();
       const preview = 'https://engram.builtbyatharva.com/social-preview.png';
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
@@ -477,7 +487,8 @@ export async function verifyPublicDemo(
         'data-zoom',
         '1.0',
       );
-      await page.getByRole('button', { name: 'List view' }).click();
+      if (await page.getByRole('button', { name: 'List view' }).isVisible())
+        await page.getByRole('button', { name: 'List view' }).click();
       const list = page.getByRole('region', { name: 'Brains and notes' });
       await list.getByRole('button', { name: /Ceramic Glazes.*notes/ }).click();
       await list
@@ -507,7 +518,10 @@ export async function verifyPublicDemo(
       const wholeLibrary = page.getByText('Whole-library baseline');
       // A prefetched page can render its buttons before React handles clicks.
       await expect(async () => {
-        if (!(await wholeLibrary.isVisible())) await preset.click();
+        if (!(await page.locator('.token-summary').isVisible()))
+          await preset.click();
+        if (!(await wholeLibrary.isVisible()))
+          await page.locator('.token-summary summary').click({ timeout: 1500 });
         await expect(wholeLibrary).toBeVisible({ timeout: 1500 });
       }).toPass({ timeout: 15_000 });
       await expect(page.getByText('Contributing brains')).toBeVisible();

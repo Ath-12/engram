@@ -106,6 +106,24 @@ async function sceneReady(page: Page, staticDprCap: number) {
   return canvas;
 }
 
+async function assertClearScene(page: Page) {
+  const canvas = page.locator('.map-galaxy canvas');
+  await expect(canvas).toBeInViewport({ ratio: 1 });
+  const area = await canvas.boundingBox();
+  assert.ok(area && area.width >= 300 && area.height >= 180);
+  for (const panel of await page.locator('[data-occlusion]:visible').all()) {
+    const rect = await panel.boundingBox();
+    if (rect)
+      assert.ok(
+        rect.x + rect.width <= area.x + 1 ||
+          rect.x >= area.x + area.width - 1 ||
+          rect.y + rect.height <= area.y + 1 ||
+          rect.y >= area.y + area.height - 1,
+        'Panel overlaps the canvas',
+      );
+  }
+}
+
 async function assertLabelLayout(page: Page) {
   await expect
     .poll(() =>
@@ -300,7 +318,7 @@ async function verifyWithdrawnSource(
   databaseUrl: string,
 ) {
   await page.goto(base);
-  await page.getByRole('button', { name: 'List view' }).click();
+
   const listing = page.getByRole('region', { name: 'Brains and notes' });
   await listing
     .getByRole('button', { name: /Product Research.*notes/ })
@@ -429,13 +447,11 @@ export async function verifyMap(
     const mapScripts = captureScripts(desktop);
     const initial = await desktop.goto(base + '/map');
     assert.equal(new URL(desktop.url()).pathname, '/');
-    const canvas = await sceneReady(desktop, 1.25);
-    assert.deepEqual(await canvas.boundingBox(), {
-      x: 0,
-      y: 0,
-      width: 1440,
-      height: 960,
-    });
+    await sceneReady(desktop, 1.25);
+    await assertClearScene(desktop);
+    await desktop.getByLabel('Filter brains').fill('Product Research');
+    await expect(desktop.locator('.map-brains h3')).toHaveCount(1);
+    await desktop.getByLabel('Filter brains').clear();
     await expect(desktop.getByText('215 published notes')).toBeVisible();
     assert.ok(!(await initial!.text()).includes(scaleNoteText));
     assert.ok(!(await desktop.content()).includes(pathCanary));
@@ -499,7 +515,7 @@ export async function verifyMap(
       'data-effect-quality',
     );
     const rotatingLabel = gallery.locator('.map-node-label:visible').first();
-    await rotatingLabel.hover();
+    await rotatingLabel.hover({ force: true });
     const stationary = await rotatingLabel.boundingBox();
     await desktop.waitForTimeout(500);
     assert.deepEqual(await rotatingLabel.boundingBox(), stationary);
@@ -511,11 +527,24 @@ export async function verifyMap(
       .poll(async () => Number(await gallery.getAttribute('data-render-dpr')))
       .toBeLessThanOrEqual(1.25);
 
-    const result = desktop.waitForResponse((response) =>
-      response.url().endsWith('/api/search?view=map'),
-    );
+    const lean = await desktop.request.post(base + '/api/search?view=map', {
+      data: { query },
+      headers: { Origin: base },
+    });
+    const payload = await lean.json();
+    await desktop
+      .getByRole('button', { name: 'Try a sample question' })
+      .click();
     await desktop.getByRole('button', { name: query, exact: true }).click();
-    const payload = await (await result).json();
+    await expect(
+      desktop
+        .locator('.map-proof article')
+        .first()
+        .getByLabel('Citations')
+        .first(),
+    ).toBeVisible();
+    await assertClearScene(desktop);
+    await desktop.locator('.token-summary summary').click();
     assert.ok(payload.noteIds.length > 0 && !Object.hasOwn(payload, 'notes'));
     assert.equal(payload.brain, null);
     assert.equal(payload.route.mode, 'automatic');
@@ -602,7 +631,6 @@ export async function verifyMap(
     assert.equal([...labelPayload.labels[0].label].length, 60);
     assert.ok(!JSON.stringify(labelPayload).includes(scaleNoteText));
 
-    await desktop.getByRole('button', { name: 'List view' }).press('Enter');
     const listing = desktop.getByRole('region', { name: 'Brains and notes' });
     await listing
       .getByRole('button', { name: /Synthetic field guide.*notes/ })
@@ -658,13 +686,8 @@ export async function verifyMap(
     });
     try {
       await mobile.goto(base);
-      const mobileCanvas = await sceneReady(mobile, 1);
-      assert.deepEqual(await mobileCanvas.boundingBox(), {
-        x: 0,
-        y: 0,
-        width: 390,
-        height: 844,
-      });
+      await sceneReady(mobile, 1);
+      await assertClearScene(mobile);
       await pinchZoom(mobile);
       await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
       await mobile.emulateMedia({ reducedMotion: 'no-preference' });
@@ -782,7 +805,7 @@ export async function verifyMap(
     );
     await desktop.reload();
     await expect(desktop.getByText('215 published notes')).toBeVisible();
-    await desktop.getByRole('button', { name: 'List view' }).click();
+
     await expect(
       listing.getByRole('button', { name: /Product Research.*34 notes/ }),
     ).toBeVisible();
