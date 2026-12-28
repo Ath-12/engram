@@ -90,7 +90,14 @@ const responses = {
     completed_chunks: 0,
     note_count: 0,
     distillation_rules: 'Write one idea per note.',
-    chunks: [{ chunk_id: reference.chunk_id, ordinal: 0, text: 'Advice.' }],
+    chunks: [
+      {
+        chunk_id: reference.chunk_id,
+        ordinal: 0,
+        text: 'Advice.',
+        context: { title: 'Advice' },
+      },
+    ],
   } as const,
   submit_notes: {
     source_id: reference.source_id,

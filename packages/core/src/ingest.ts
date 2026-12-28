@@ -13,6 +13,7 @@ import {
   distilChunk,
   distillationPromptVersion,
   distillationRules,
+  distillationContext,
   redistilOversizedNote,
   validateDistillation,
   type DistilledNote,
@@ -460,7 +461,7 @@ export async function prepareAgentSource(
   input: IngestInput,
   { pool }: { pool: Pool },
 ) {
-  const { source, id } = await openImportSource(input, pool).catch(
+  const { source, id, label } = await openImportSource(input, pool).catch(
     (error: unknown) => {
       if (error instanceof SourceLifecycleError)
         throw new AgentImportError('source_conflict');
@@ -475,11 +476,15 @@ export async function prepareAgentSource(
   const chunks =
     progress.status === 'complete'
       ? []
-      : (firstBusy < 0 ? rows : rows.slice(0, firstBusy)).map((row) => ({
-          chunk_id: row.id,
-          ordinal: row.ordinal,
-          text: matchStoredChunk(source, row).text,
-        }));
+      : (firstBusy < 0 ? rows : rows.slice(0, firstBusy)).map((row) => {
+          const chunk = matchStoredChunk(source, row);
+          return {
+            chunk_id: row.id,
+            ordinal: row.ordinal,
+            text: chunk.text,
+            context: distillationContext(label, chunk.locator.heading),
+          };
+        });
   const status: 'ready' | 'busy' | 'complete' =
     progress.status === 'complete'
       ? 'complete'

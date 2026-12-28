@@ -320,8 +320,41 @@ export async function checkpointChunk(
       ],
     );
     if (!fenced.rowCount) throw new ChunkClaimLostError('Chunk claim expired.');
-    for (const note of output.notes)
-      await storeNoteWithEmbedding(db, sourceId, claim.id, note, 'distilled');
+    // Forced splits can quote the same source bytes twice. Claims are
+    // checkpointed in order, so the previous chunk is already committed.
+    const previous =
+      claim.ordinal && output.notes.length
+        ? (
+            await db.query<{
+              note_id: string;
+              text: string;
+              start: string;
+              end: string;
+            }>(
+              `
+      SELECT p.note_id,n.text,p.span_start_byte::text AS start,p.span_end_byte::text AS "end"
+      FROM engram.chunks c JOIN engram.note_provenance p ON p.chunk_id=c.id
+      JOIN engram.memory_notes n ON n.id=p.note_id
+      WHERE c.source_id=$1 AND c.ordinal=$2 AND n.creation_method='distilled'`,
+              [sourceId, claim.ordinal - 1],
+            )
+          ).rows
+        : [];
+    for (const note of output.notes) {
+      const same = previous.find(
+        (p) =>
+          p.text === note.text &&
+          p.start === String(note.startByte) &&
+          p.end === String(note.endByte),
+      );
+      if (same) {
+        await db.query(
+          `INSERT INTO engram.note_provenance(note_id,source_id,chunk_id,span_start_byte,span_end_byte) VALUES ($1,$2,$3,$4,$5)`,
+          [same.note_id, sourceId, claim.id, note.startByte, note.endByte],
+        );
+      } else
+        await storeNoteWithEmbedding(db, sourceId, claim.id, note, 'distilled');
+    }
     for (const flag of output.flags)
       await db.query(
         `INSERT INTO engram.chunk_reviews(chunk_id,reason,details) VALUES ($1,$2,$3)`,
