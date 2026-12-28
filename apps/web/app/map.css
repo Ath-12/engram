@@ -915,7 +915,8 @@ body:has(.map-shell) .skip-link {
 .map-galaxy[data-quiet='true'] .map-node-label:not(:focus-visible) {
   opacity: 0;
 }
-.map-frame[data-full='true'] > :not(.map-galaxy, .map-controls),
+.map-frame[data-full='true']
+  > :not(.map-galaxy, .map-controls, .map-unavailable),
 .map-frame[data-full='true'] .map-controls > :not(.full-control),
 body:has(.map-frame[data-full='true']) .skip-link {
   /* Recording must also override the open mobile sheet and dialog. */
@@ -939,6 +940,9 @@ body:has(.map-frame[data-full='true']) .skip-link {
 .map-frame[data-full='true'][data-idle='true'] .map-controls {
   opacity: 0;
   pointer-events: none;
+}
+.map-frame[data-full='true'] .map-unavailable {
+  grid-area: 1 / 1 / -1 / -1;
 }
 .map-unavailable {
   grid-area: galaxy;

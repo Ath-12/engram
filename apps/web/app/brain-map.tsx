@@ -659,7 +659,6 @@ export function BrainMap({
     () => false,
   );
   const listMode = list && mobile && !arriving;
-  const recording = full && !unavailable;
   function toggleLibrary() {
     if (matchMedia('(max-width: 850px)').matches) {
       setArriving(false);
@@ -668,7 +667,7 @@ export function BrainMap({
   }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (recording) {
+      if (full) {
         if (event.key === 'Escape') {
           event.preventDefault();
           setFull(false);
@@ -687,7 +686,7 @@ export function BrainMap({
     return () => window.removeEventListener('keydown', shortcut, true);
   });
   useEffect(() => {
-    if (!recording) return;
+    if (!full) return;
     let timer: ReturnType<typeof setTimeout>;
     function wake() {
       setIdle(false);
@@ -704,7 +703,7 @@ export function BrainMap({
       window.removeEventListener('pointerdown', wake);
       window.removeEventListener('keydown', wake);
     };
-  }, [recording]);
+  }, [full]);
   const listToggle = useRef<HTMLButtonElement>(null);
   const crumb = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -758,7 +757,7 @@ export function BrainMap({
   return (
     <div
       className="map-frame"
-      data-full={recording}
+      data-full={full}
       data-idle={idle}
       data-collapsed={collapsed}
       data-list={listMode}
@@ -767,17 +766,17 @@ export function BrainMap({
       {points.length > 0 && !unavailable && (
         <GalaxyScene
           key={attempt}
-          hideNames={hiddenNames || recording}
-          full={recording}
+          hideNames={hiddenNames || full}
+          full={full}
           links={links}
           onHover={setHover}
           brains={brains}
-          focused={recording ? null : focused}
-          source={recording ? null : source}
-          selected={recording ? null : selected}
-          matches={recording ? noMatches : matches}
+          focused={full ? null : focused}
+          source={full ? null : source}
+          selected={full ? null : selected}
+          matches={full ? noMatches : matches}
           reduced={reduced}
-          paused={!recording && (paused || selected !== null || listMode)}
+          paused={!full && (paused || selected !== null || listMode)}
           showIntro={intro}
           titles={titles}
           command={command}
@@ -943,7 +942,6 @@ export function BrainMap({
           <button
             type="button"
             onClick={() => {
-              setFull(false);
               setHover(null);
               retry((n) => n + 1);
               setUnavailable(false);
@@ -954,6 +952,7 @@ export function BrainMap({
           <button
             type="button"
             onClick={() => {
+              setFull(false);
               if (mobile) {
                 setArriving(false);
                 setList(true);
@@ -1115,7 +1114,7 @@ export function BrainMap({
           )}
         </aside>
       )}
-      {points.length > 0 && !unavailable && (
+      {points.length > 0 && (!unavailable || full) && (
         <footer
           className="map-controls map-glass"
           aria-label="Camera controls"
@@ -1184,10 +1183,10 @@ export function BrainMap({
             onClick={() => {
               setHover(null);
               setIdle(false);
-              setFull(!recording);
+              setFull(!full);
             }}
           >
-            {recording ? 'Exit full view' : 'Full view'}
+            {full ? 'Exit full view' : 'Full view'}
           </button>
           {systemReduced && (
             <small className="motion-setting">

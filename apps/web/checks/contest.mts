@@ -166,6 +166,7 @@ async function check(width: number, count: number) {
   await cards.first().locator('a').click();
   await expect(current).toHaveText(destination);
   await expect(map).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
+  await button('Full view').click();
   await map.locator('canvas').evaluate((c: HTMLCanvasElement) => {
     c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext();
     document.documentElement.dataset.disableGl = '1';
@@ -174,6 +175,9 @@ async function check(width: number, count: number) {
   await expect(fallback).toContainText(
     "Your browser's 3D graphics are off. Your memories are still here.",
   );
+  await expect(library).toBeHidden();
+  await expect(page.locator('.map-inspector')).toBeHidden();
+  await expect(page.locator('.map-breadcrumb')).toBeHidden();
   const attempts = () =>
     page.evaluate(() => Reflect.get(window, 'attempted').size);
   const before = await attempts();
@@ -181,12 +185,19 @@ async function check(width: number, count: number) {
   await expect(fallback).toBeVisible();
   await page.waitForTimeout(800);
   assert.equal(await attempts(), before + 1);
-  await button('Browse the list').click();
-  await expect(library.locator('input')).toBeFocused();
+  await expect(page.locator('.map-inspector')).toBeHidden();
   await page.evaluate(() => delete document.documentElement.dataset.disableGl);
   await button('Try again').click();
   await expect(map).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
   assert.equal(await attempts(), before + 2);
+  await expect(button('Exit full view')).toBeVisible();
+  await expect(library).toBeHidden();
+  await expect(page.locator('.map-inspector')).toBeHidden();
+  await map.locator('canvas').evaluate((c: HTMLCanvasElement) => {
+    c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext();
+  });
+  await button('Browse the list').click();
+  await expect(library.locator('input')).toBeFocused();
   assert.deepEqual(errors, []);
   console.log('passed', width, count);
   await page.close();
