@@ -1373,7 +1373,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Freeze a synthetic benchmark before comparing simple ranking and abstention policies.
 - What was produced: 285 notes and 75 questions with local MiniLM. Tuning found 40/40 sources, 0/10 correct empty results and 0/40 false rejections. No alternative improved empties without sacrificing sources. Production search stayed unchanged. One holdout run found 18/20, 0/5 correct empties and 0/20 false rejections, averaging 3.74 ms including embedding and in-memory ranking, excluding SQL. Lint and full tests passed.
 - Commits / PR: [Baseline 0de8916](https://github.com/Ath-12/engram/commit/0de89169d86b30321df8bc0ccaaa6d178294441b) · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI](https://github.com/Ath-12/engram/actions/runs/52083936147)
-- My judgement:
+- My judgement: The tests found nothing better than the current search, so I kept it unchanged. Questions with no answer are still a weak point.
 - Screenshot: [Synthetic benchmark report](screenshots/2026-12-28_pr-55.png)
 
 ## 2026-12-27 — B · Improve distillation and preserve citations
@@ -1387,7 +1387,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Give providers and connected agents safe context, suppress clutter and check boundaries, duplicates and counts.
 - What was produced: Prompt v2 uses a bounded display title and optional heading as untrusted context. Neutral mode suppresses both identifying fields. Five clutter examples and one repeat were removed while three qualified claims survived. An overlapping transcript produced four notes before, one after, with both references. Markdown and transcript byte boundaries, overlaps and source token counts passed without chunker changes. Lint, full tests, fake providers and disposable storage passed.
 - Commits / PR: [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI](https://github.com/Ath-12/engram/actions/runs/52085124532)
-- My judgement:
+- My judgement: I imported a new file of my own with this code. It finished with 110 notes from 21 chunks. I have not checked every note.
 - Screenshot: [Clutter and numeric conditions test](screenshots/2026-12-28_pr-56.png)
 
 ## 2026-12-27 — C · Protect dream naming and filter lists
@@ -1401,7 +1401,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Reserve label attempts, keep safe names, measure grouping and hide empty automatic brains.
 - What was produced: Up to 96 of 120 attempts go to pairs when at least ten original notes are eligible for grouping. The retry fixture named 2/2 groups on the first run, previously 1/2. Deferred pairs rose from 2 to 10 and completed on the next run. Safe names survive without caching failed refreshes. Empty automatic brains remain addressable by ID. The largest groups at 20, 200 and 3,500 notes were 10, 20 and 50. The follow-up estimates the number of new or temporary names, reserves 24–90 attempts when grouping is possible and names those groups first. The regression covered 65 temporary names among 87 groups. No clustering change. Lint, full tests and disposable storage passed.
 - Commits / PR: [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI](https://github.com/Ath-12/engram/actions/runs/52085881158) · [PR #57](https://github.com/Ath-12/engram/pull/57) · [dc89ac2](https://github.com/Ath-12/engram/commit/dc89ac219f7ed234d92c8a90d4be17b4a34c049e) · [CI](https://github.com/Ath-12/engram/actions/runs/52092536176)
-- My judgement:
+- My judgement: I ran dream on my real library and it published all 3,631 notes. It used all 120 AI attempts and many brains still had temporary names, so I asked for readable names in #58.
 - Screenshot: [Temporary names first test](screenshots/2026-12-28_pr-57.png)
 
 ## 2026-12-27 — D · Consolidate quality evidence and handover
@@ -1429,7 +1429,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Stabilise clicks, organise the map around search and files, clarify dense libraries and introduce the public demo.
 - What was produced: Real 100 ms mouse checks at all three levels, a responsive map and inspector, file navigation, related brains, an optional intro, a cited tour and How it works. Two visual revisions addressed search wrapping, mobile navigation, spacing and zoom labels. Synthetic captures in evidence/screenshots/2026-12-27_galaxy-v2-* use isolated examples. At 1440×900, 1024×768 and 390×844 the overview buffers measured 878×701, 560×569 and 390×579. All 90 brain centres in the 3,600-note fixture cleared the panels. Production browser checks used a separate disposable fixture.
 - Commits / PR: [Tour checkpoint](https://github.com/Ath-12/engram/commit/fd915d3e8e7571c3abe01d0b148529e35769d720) · [PR #58](https://github.com/Ath-12/engram/pull/58) · [a496327](https://github.com/Ath-12/engram/commit/a496327f848389b35b99d17e65a9ef41f373bafc) · [CI](https://github.com/Ath-12/engram/actions/runs/52163487263)
-- My judgement:
+- My judgement: On my real library, the first version had jumping labels, no motion I could see and a harsh white Inbox, so I sent it back. In the new version, brains opened with one click, clicking after clearing a search worked, and the names made sense to me.
 - Screenshot: [Original synthetic tour](screenshots/2026-12-27_galaxy-v2-after-tour-1024.png)
 
 ## 2026-12-27 — Six new demo topics
@@ -1457,7 +1457,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Stabilise clicks at 88 brains, restore motion control, name unlabeled groups, move Inbox to an outer ring and make search visible in depth.
 - What was produced: Real 100 ms press checks, a 90-second rotation, a reduced-motion override, distinctive words with uncached draft status, a web-only Inbox alias, nested shells, curved links and an amber search pulse. Four capture rounds refined the too-faint shell, hard-to-follow labels and truncated mobile names. See evidence/screenshots/2026-12-28_galaxy-shells-* for 6, 12 and 88 groups at 1440×900 and 390×844. Static buffers were 878×679 and 390×605. The 88-group synthetic view showed 59 and 18 labels, increasing to 75 and 23 after zoom. No measured overlaps or hidden centres. In a separate moving 1440×900 Chromium run on a GTX 1650 with 3,631 synthetic notes, the 878×701 buffer averaged 144 animation callbacks per second over 11 seconds with a 7 ms p95 interval. This measures browser frame cadence.
 - Commits / PR: [PR #58](https://github.com/Ath-12/engram/pull/58) · [a496327](https://github.com/Ath-12/engram/commit/a496327f848389b35b99d17e65a9ef41f373bafc) · [CI](https://github.com/Ath-12/engram/actions/runs/52163487263)
-- My judgement:
+- My judgement: On my real library, the first version had jumping labels, no motion I could see and a harsh white Inbox, so I sent it back. In the new version, brains opened with one click, clicking after clearing a search worked, and the names made sense to me.
 - Screenshot: [88 synthetic groups](screenshots/2026-12-28_galaxy-shells-88-1440.png)
 
 ## 2026-12-28 — Continue a project in a second app
@@ -1498,6 +1498,6 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: PowerShell, TypeScript, Playwright, local MiniLM, GitHub Actions logs and Git.
 - What was asked: Finish the contest branch with synthetic data, replace the old README visuals and reconcile the evidence and judgements.
 - What was produced: Names and Library preferences, Full view, a size-sorted browser and an explicit fresh-canvas retry. Chromium exercised mouse, keyboard and touch with 12 and 88 synthetic groups at 1440×900 and 390×844. Initial buffers were 878×696 and 390×577. All 30 navigation cycles released their contexts. The tests caught a visible mobile inspector and an Escape key that only woke sleeping controls. Lint and 32 web tests passed. [Initial CI](https://github.com/Ath-12/engram/actions/runs/52207280952) exposed a browser selector matching both search fields. The check now targets the labelled memory query. The [17.5-second GIF](../docs/assets/demo.gif) uses 24 fictional files, 193 notes, synthetic positions and local in-memory ranking. The recording shows the local UI. No real-library evaluation was run.
-- Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) · [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) · [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) · [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) · [CI](https://github.com/Ath-12/engram/actions/runs/52208212432) · [Latest checks](https://github.com/Ath-12/engram/pull/59/checks)
+- Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) · [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) · [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) · [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) · [CI](https://github.com/Ath-12/engram/actions/runs/52208212432) · [7bb84a5](https://github.com/Ath-12/engram/commit/7bb84a5852cb64a6419041e810beab1183f9ee49) · [Latest checks](https://github.com/Ath-12/engram/pull/59/checks)
 - My judgement:
 - Screenshot: [12-topic galaxy at 1920×1080](screenshots/2026-12-28_galaxy-1920x1080.png)
