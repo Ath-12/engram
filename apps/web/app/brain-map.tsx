@@ -31,6 +31,38 @@ import { BrainExamples } from './brain-examples';
 import { displayPoints, type TopicLink } from './galaxy-layout';
 import './map.css';
 import { DemoGuide } from './demo-guide';
+const noMatches = new Set<string>();
+function usePreference(key: string, fallback = false) {
+  const [value, setValue] = useState<boolean>();
+  const saved = useSyncExternalStore(
+    subscribePreferences,
+    () => {
+      try {
+        const item = localStorage.getItem(key);
+        return item === null ? fallback : item === 'true';
+      } catch {
+        return fallback;
+      }
+    },
+    () => fallback,
+  );
+  return [
+    value ?? saved,
+    (next: boolean) => {
+      setValue(next);
+      try {
+        localStorage.setItem(key, String(next));
+      } catch {
+        /* Session only. */
+      }
+    },
+  ] as const;
+}
+function subscribePreferences(notify: () => void) {
+  window.addEventListener('storage', notify);
+  return () => window.removeEventListener('storage', notify);
+}
+
 const noLinks: TopicLink[] = [];
 
 type GalaxyProps = ComponentProps<typeof import('./galaxy-scene').default>;
@@ -56,6 +88,12 @@ const GalaxyScene = dynamic<GalaxyProps>(
     ),
   },
 );
+const mobileQuery = '(max-width: 850px)';
+function subscribeMobile(notify: () => void) {
+  const media = matchMedia(mobileQuery);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+}
 const motionQuery = '(prefers-reduced-motion: reduce)';
 
 function subscribeMotion(notify: () => void) {
@@ -207,6 +245,7 @@ export function MapList({
   );
   return (
     <section
+      id="map-library"
       className="map-list map-glass"
       data-occlusion
       aria-label="Brains and notes"
@@ -545,6 +584,7 @@ function useSourceTitles(
 }
 
 export function BrainMap({
+  initialBrain,
   links = noLinks,
   files = [],
   points,
@@ -552,6 +592,7 @@ export function BrainMap({
   demo,
 }: {
   files?: LibraryFile[];
+  initialBrain?: string;
   links?: TopicLink[];
   points: MapPoint[];
   samples: string[];
@@ -559,11 +600,19 @@ export function BrainMap({
 }) {
   const brains = useMemo(() => groupPoints(displayPoints(points)), [points]);
   const [hover, setHover] = useState<string | null>(null);
-  const preview = brains.find((brain) => brain.id === hover);
-  const [focusedId, setFocused] = useState<string | null>(null);
+  const [hiddenNames, hideNames] = usePreference('engram.galaxy.hideNames');
+  const [collapsed, collapse] = usePreference('engram.galaxy.hideLibrary');
+  const [list, setList] = usePreference('engram.galaxy.mobileLibrary');
+  const [arriving, setArriving] = useState(!!initialBrain);
+  const [full, setFull] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const fullButton = useRef<HTMLButtonElement>(null);
+  const preview =
+    !hiddenNames && !full && brains.find((brain) => brain.id === hover);
+  const [focusedId, setFocused] = useState<string | null>(initialBrain ?? null);
   const [sourceId, setSource] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [list, setList] = useState(false);
+  const [attempt, retry] = useState(0);
   const [query, setQuery] = useState('');
   const [unavailable, setUnavailable] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -604,7 +653,57 @@ export function BrainMap({
   const noteNumber = primary
     ? primary.notes.findIndex(({ note_id }) => note_id === selected) + 1
     : null;
-  const listMode = list || (unavailable && !selected && !activeFile && !search);
+  const mobile = useSyncExternalStore(
+    subscribeMobile,
+    () => matchMedia(mobileQuery).matches,
+    () => false,
+  );
+  const listMode = list && mobile && !arriving;
+  function toggleLibrary() {
+    if (matchMedia('(max-width: 850px)').matches) {
+      setArriving(false);
+      setList(!listMode);
+    } else collapse(!collapsed);
+  }
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (full) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setFull(false);
+          fullButton.current?.focus();
+        }
+      } else if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key === '.' &&
+        !event.repeat
+      ) {
+        event.preventDefault();
+        toggleLibrary();
+      }
+    }
+    window.addEventListener('keydown', shortcut, true);
+    return () => window.removeEventListener('keydown', shortcut, true);
+  });
+  useEffect(() => {
+    if (!full) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function wake() {
+      setIdle(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setIdle(true), 3000);
+    }
+    wake();
+    window.addEventListener('pointermove', wake);
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('keydown', wake);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', wake);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+    };
+  }, [full]);
   const listToggle = useRef<HTMLButtonElement>(null);
   const crumb = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -656,18 +755,28 @@ export function BrainMap({
   }
   const details = !!(search || brain || selected || activeFile);
   return (
-    <div className="map-frame" data-list={listMode} data-details={details}>
+    <div
+      className="map-frame"
+      data-full={full}
+      data-idle={idle}
+      data-collapsed={collapsed}
+      data-list={listMode}
+      data-details={details}
+    >
       {points.length > 0 && !unavailable && (
         <GalaxyScene
+          key={attempt}
+          hideNames={hiddenNames || full}
+          full={full}
           links={links}
           onHover={setHover}
           brains={brains}
-          focused={focused}
-          source={source}
-          selected={selected}
-          matches={matches}
+          focused={full ? null : focused}
+          source={full ? null : source}
+          selected={full ? null : selected}
+          matches={full ? noMatches : matches}
           reduced={reduced}
-          paused={paused || selected !== null || listMode}
+          paused={!full && (paused || selected !== null || listMode)}
           showIntro={intro}
           titles={titles}
           command={command}
@@ -707,16 +816,16 @@ export function BrainMap({
           <Link href="/search" aria-label="Search dashboard">
             Search
           </Link>
-          {(!unavailable || activeFile || search) && (
+          {(points.length > 0 || files.length > 0) && (
             <button
               ref={listToggle}
               className="list-toggle"
               type="button"
-              aria-pressed={list}
+              aria-pressed={listMode}
+              aria-controls="map-library"
               onClick={() => {
                 consumeIntro();
-                setSelected(null);
-                setList(!list);
+                toggleLibrary();
               }}
             >
               List view
@@ -742,6 +851,17 @@ export function BrainMap({
         setQuery={setQuery}
       />
       <div className="map-context map-glass" data-occlusion>
+        <button
+          type="button"
+          className="library-toggle"
+          aria-expanded={!collapsed}
+          aria-controls="map-library"
+          aria-keyshortcuts="Control+. Meta+."
+          title="Ctrl + . or ⌘ + ."
+          onClick={toggleLibrary}
+        >
+          {collapsed ? 'Show Library' : 'Hide Library'}
+        </button>
         <nav
           ref={crumb}
           tabIndex={-1}
@@ -812,6 +932,42 @@ export function BrainMap({
           )}
         </div>
       </div>
+      {unavailable && (
+        <section className="map-unavailable" role="status">
+          <h2>
+            Your browser&apos;s 3D graphics are off. Your memories are still
+            here.
+          </h2>
+          <p>Try restarting your browser if this keeps happening.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setHover(null);
+              retry((n) => n + 1);
+              setUnavailable(false);
+            }}
+          >
+            Try again
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFull(false);
+              if (mobile) {
+                setArriving(false);
+                setList(true);
+              } else collapse(false);
+              requestAnimationFrame(() =>
+                document
+                  .querySelector<HTMLInputElement>('#map-library .filter')
+                  ?.focus(),
+              );
+            }}
+          >
+            Browse the list
+          </button>
+        </section>
+      )}
       {!points.length && (
         <p className="map-empty" role="status">
           No notes have a published layout yet.
@@ -833,14 +989,10 @@ export function BrainMap({
           onFocus={focus}
           onNote={openNote}
           fallback={unavailable}
-          onClose={
-            unavailable
-              ? undefined
-              : () => {
-                  setList(false);
-                  listToggle.current?.focus();
-                }
-          }
+          onClose={() => {
+            setList(false);
+            listToggle.current?.focus();
+          }}
         />
       )}
 
@@ -962,7 +1114,7 @@ export function BrainMap({
           )}
         </aside>
       )}
-      {points.length > 0 && !unavailable && (
+      {points.length > 0 && (!unavailable || full) && (
         <footer
           className="map-controls map-glass"
           aria-label="Camera controls"
@@ -1014,6 +1166,27 @@ export function BrainMap({
               : paused
                 ? 'Resume motion'
                 : 'Pause motion'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setHover(null);
+              hideNames(!hiddenNames);
+            }}
+          >
+            {hiddenNames ? 'Show names' : 'Hide names'}
+          </button>
+          <button
+            type="button"
+            ref={fullButton}
+            className="full-control"
+            onClick={() => {
+              setHover(null);
+              setIdle(false);
+              setFull(!full);
+            }}
+          >
+            {full ? 'Exit full view' : 'Full view'}
           </button>
           {systemReduced && (
             <small className="motion-setting">

@@ -2,7 +2,11 @@ import { headers } from 'next/headers';
 import { loadMapDashboard } from './_server/library';
 import { BrainMap } from './brain-map';
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ brain?: string }>;
+}) {
   const host = (await headers()).get('host');
   const map = await loadMapDashboard(host).catch(() => {
     console.error('Engram web map could not load.');
@@ -11,7 +15,7 @@ export default async function Home() {
   return (
     <main id="main" className="map-shell">
       {map ? (
-        <BrainMap {...map} />
+        <BrainMap {...map} initialBrain={(await searchParams).brain} />
       ) : (
         <>
           {process.env.ENGRAM_WEB_MODE !== 'private' && (

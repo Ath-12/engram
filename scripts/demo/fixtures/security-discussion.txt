@@ -1,0 +1,13 @@
+Fictional Web Security discussion
+
+[00:00] Guide: Harbor Portal sends an alert for a new device sign-in.
+
+[00:05] Guide: Harbor Portal asks members to confirm changes to their email address.
+
+[00:10] Guide: Harbor Portal limits billing pages to account owners.
+
+[00:15] Guide: Harbor Portal reviews administrator access once per quarter.
+
+[00:20] Guide: Harbor Portal gives guest accounts an expiry date.
+
+[00:25] Guide: Harbor Portal records account permission changes in an audit log.

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+The published npm package remains at 0.1.0 and excludes these unreleased changes.
+
+- [#55](https://github.com/Ath-12/engram/pull/55) Compared search strategies on a frozen synthetic benchmark. Kept the existing ranking and cutoff.
+- [#56](https://github.com/Ath-12/engram/pull/56) Added title and heading context during import, filtered standalone clutter and retained citations for identical notes in overlapping passages.
+- [#57](https://github.com/Ath-12/engram/pull/57) Reserved part of the dream budget for missing names, prioritised temporary names and hid empty automatic brains from lists.
+- [#58](https://github.com/Ath-12/engram/pull/58) Added the layered galaxy, a travelling search pulse, readable fallback names, an Unsorted notes ring, file browsing and a guided tour.
+- [#59](https://github.com/Ath-12/engram/pull/59) Expanded the fictional demo to twelve topics and documented handoffs between apps. Added controls for names, Library and Full view, a searchable grid of brains and recovery when 3D graphics are unavailable.
+
 ## v0.1.0
 
 Initial release of the npm server and full repository.

@@ -1,4 +1,4 @@
-import { brainTitle } from '../map-model';
+import { BrainBrowser } from '../brain-browser';
 import { headers } from 'next/headers';
 import { loadDashboard } from '../_server/library';
 import { SearchPanel } from '../search-panel';
@@ -26,26 +26,16 @@ export default async function Home() {
           samples={dashboard?.samples ?? []}
         />
       </div>
-      <aside className="brains" aria-labelledby="brains-heading">
-        <h2 id="brains-heading">Brains</h2>
+      <section className="brains" aria-labelledby="brains-heading">
+        <h2 id="brains-heading">Browse your brains</h2>
         {!dashboard ? (
           <p>Brains are temporarily unavailable. Reload to try again.</p>
         ) : dashboard.brains.length ? (
-          <ul>
-            {dashboard.brains.map((brain) => (
-              <li key={brain.id}>
-                <strong>{brainTitle(brain.name)}</strong>
-                <span>
-                  {brain.searchable_note_count}{' '}
-                  {brain.searchable_note_count === 1 ? 'note' : 'notes'}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <BrainBrowser brains={dashboard.brains} />
         ) : (
           <p>No brains yet.</p>
         )}
-      </aside>
+      </section>
     </main>
   );
 }

@@ -1,0 +1,13 @@
+Fictional AI Agents discussion
+
+[00:00] Guide: Finch Agent summarises completed tasks for the next agent.
+
+[00:05] Guide: Finch Agent stops a task after two failed tool calls.
+
+[00:10] Guide: Finch Agent records tool names in its run history.
+
+[00:15] Guide: Finch Agent discards temporary plans when the task ends.
+
+[00:20] Guide: Finch Agent offers a handoff to a human for ambiguous requests.
+
+[00:25] Guide: Finch Agent checks whether each tool result answers the original question.

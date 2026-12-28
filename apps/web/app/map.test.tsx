@@ -70,6 +70,9 @@ test('map shell and expanded list expose hierarchy and search matches without no
   expect(markup).toContain('Brain map');
   expect(markup).toContain('1 published note');
   expect(markup).toContain('List view');
+  expect(markup).toContain('Hide names');
+  expect(markup).toContain('Hide Library');
+  expect(markup).toContain('Full view');
   expect(markup).toContain('Filter brains');
   expect(markup).toContain('Files');
   expect(markup).toContain('aria-label="Details"');

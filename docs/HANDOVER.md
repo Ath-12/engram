@@ -1,47 +1,20 @@
-# Engram handover · 2026-12-27
+# Engram handover · 28 December 2026
 
-## Branch state
+## Demo and release status
 
-All four branches started independently from [main at e1816c7](https://github.com/Ath-12/engram/commit/e1816c7f622a02490f69589147402ddbac6c162a), including the large-group split in PR #54. The three quality PRs are drafts. Nothing was merged, published or tagged.
+[PR #59](https://github.com/Ath-12/engram/pull/59) follows the merged work in #55 through #58. See [current checks](https://github.com/Ath-12/engram/pull/59/checks). The published npm package `engram-galaxy@0.1.0` lacks the new galaxy, brain naming and note changes.
 
-- A · `codex/search-quality` · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI success](https://github.com/Ath-12/engram/actions/runs/52083936147)
-- B · `codex/note-quality` · [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085124532)
-- C · `codex/dream-quality` · [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085881158)
-- D · `codex/polish-evidence` · This docs-only branch holds the [four evidence entries](../evidence/EVIDENCE.md), [decisions](DECISIONS.md) and handover. No code branch edits these logs.
+- [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) adds the map controls, WebGL fallback and Search cards. Hidden names and Library preferences stay in the browser. Full view temporarily hides all panels and names. Hover can reveal a name.
+- [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) fixes Escape while the controls are faded. [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) replaces the [GIF](assets/demo.gif) and [screenshot](../evidence/screenshots/2026-12-28_galaxy-1920x1080.png).
+- [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) corrects the existing dashboard test after [CI](https://github.com/Ath-12/engram/actions/runs/52207280952) matched the filter and query together.
+- [Evidence](../evidence/EVIDENCE.md) records the branch history and the [failed reranker](https://github.com/Ath-12/engram/blob/a50273ad33eb4ed9e6367cf484a64e0b41bdec47/eval/RERANKER.md). Production ranking stays unchanged. The last reported real evaluation still found the expected source in 14/22 covered questions and returned notes for all three unanswered questions. No private evaluation was repeated.
 
-The original main checkout stayed in place. The separate worktree is `E:\Projects\Engram-quality`. Each code branch passed lint and the full local suite. B and C also passed disposable PostgreSQL 17 / pgvector storage checks. No migration, database grant, UI or retrieval log change was needed.
+## Verification and limits
 
-## Results and decisions
+Lint, 32 web tests, the existing dense pointer check and the [new Chromium checks](../apps/web/checks/contest.mts) passed locally. At 1440×900 and 390×844, each with 12 and 88 synthetic groups, the checks used real mouse, keyboard and touch events. All 30 map exits released their WebGL contexts. To repeat the UI checks, start `node --experimental-strip-types apps/web/checks/stress-site.mts` and run `node --experimental-strip-types apps/web/checks/contest.mts` from a second shell with the E: cache settings in AGENTS.md.
 
-### A · Search
+The local recording used 24 fictional files and 193 notes with synthetic positions, embeddings generated locally with the cached MiniLM model and in-memory ranking. The hosted demo was left alone. This work used no private configuration, real library, Neon, LLM provider or local schema changes.
 
-[Benchmark and comparison](https://github.com/Ath-12/engram/blob/e75a5b98e9ac5f867570f58226173956bb39cda8/eval/SEARCH-QUALITY.md). With 285 notes and 75 questions, higher cosine floors and requiring a lead over the second result could lose correct sources. At 0.50, five correct answers were rejected to get one more unknown right. Stronger lexical matching and rank fusion each lost one hit. Removing near-duplicates removed 57 repeated slots without improving the two accuracy measures. Keep the existing ranking and 0.30 cutoff.
+## Exact next task
 
-| Split | Source hit@5 | Correctly empty | Incorrectly empty | Mean warm query |
-| --- | ---: | ---: | ---: | ---: |
-| Tuning baseline | 40/40 | 0/10 | 0/40 | 3.17 ms |
-| Held out, unchanged policy | 18/20 | 0/5 | 0/20 | 3.74 ms |
-
-The one held-out run serves as both before and after. Times include local MiniLM query embedding and in-memory ranking, excluding database work. The benchmark has an easy source-hit ceiling and leaves **no-answer accuracy unresolved**. Atharva reported 14/22 covered hits and 0/3 correct empty responses on the real library. Those figures were not remeasured.
-
-### B · Import and distillation
-
-Provider prompts, length rewrites and connected-agent previews receive a title from the display filename stem and an optional heading as untrusted context. Set `ENGRAM_DREAM_NEUTRAL_SOURCE_LABELS=1` before starting the importer or MCP server to suppress identifying metadata. Source text can still contain identifying information. Quote matching uses only the original chunk.
-
-One synthetic response went from nine accepted entries to three substantive notes. The forced-overlap test went from four notes to one with both references. Deduplication requires identical text and source bytes. No historical notes were rewritten. Existing chunk boundaries and token accounting passed. Standalone clutter checks are deliberately narrow and fake providers cannot establish how often real notes name the subject correctly.
-
-### C · Dream
-
-Reserve 24 of the shared 120 attempts for labels when at least ten original notes are in Inbox or automatic brains. With heavy retries, first-run names increased from 1/2 to 2/2. The price was 10 deferred pairs instead of 2. A second run finished them, then a third used zero attempts. Failed refreshes reuse safe matched names without recording a successful cache key. Lists hide automatic brains with zero searchable notes. Explicit ID lookups still work.
-
-[Grouping method and results](https://github.com/Ath-12/engram/blob/37509f50a400895daee66552925898ba441e2267/workers/dream/README.md#synthetic-grouping-check). All six rows matched before and after. With 20, 200 and 3,500 notes, respectively, Inbox held 0, 0 and 119. Largest groups held 10, 20 and 50. After 5% growth, 20/20, 188/200 and 3,346/3,381 previously grouped notes kept their brain IDs. No group mixed broad synthetic topics. Repeated subject names simplify separation, and 209 groups for 14 topics may be too granular. Keep the existing algorithm pending evidence from realistic sources.
-
-## Exact next task for Atharva
-
-Review drafts #55–57 independently and record judgement. Before accepting a real-library improvement, use an isolated copy under your control and record the tested SHA for each comparison.
-
-1. Repeat the frozen evaluation on unchanged library inputs. Compare covered hits, correct empty responses, false rejections and actual answers at their citations. Preserve the golden set. The normal evaluation appends results, so keep private worksheets and source details out of commits.
-2. Compare a fresh Markdown import and transcript with known headings and a long passage. Check named subjects, exact quote spans, conditions, numbers, clutter and repeated evidence. Test both neutral and ordinary modes. Reusing a published version can bypass distillation.
-3. On the same library copy, compare names, deferred pairs, Inbox, largest groups and unrelated neighbors before and after dream. Run again to check backlog progress, ID retention and label reuse. Confirm prior empty groups remain addressable by ID.
-
-Only synthetic data, fake providers and local embeddings were used here. No private configuration, real library, hosted database or live model provider was used. The [previous handover](https://github.com/Ath-12/engram/blob/e1816c7f622a02490f69589147402ddbac6c162a/docs/HANDOVER.md) is historical.
+Follow the [walkthrough](../README.md), test Full view with the pointer away from the stars, then press Esc and try a sample search. Further development from 30 December belongs on a separate branch.

@@ -1,13 +1,15 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Engram logo: a glowing constellation of connected memory nodes" width="96" height="96">
+<img src="docs/assets/logo.svg" alt="Engram" width="112" height="112">
 
 # Engram
 
-**Shared memory for AI agents, with cited recall and measurable token savings.**
+Share notes across AI apps and trace each one back to its source.
 
 [![CI](https://github.com/Ath-12/engram/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Ath-12/engram/actions/workflows/ci.yml)
 [![Nightly Demo Dream](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml/badge.svg?branch=main)](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml)
+[![npm version](https://img.shields.io/npm/v/engram-galaxy)](https://www.npmjs.com/package/engram-galaxy)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-engram--galaxy-6355C8)](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
 [![Node.js 22.17](https://img.shields.io/badge/Node.js-22.17-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](workers/dream/pyproject.toml)
@@ -20,92 +22,55 @@
 
 </div>
 
-<p align="center">
-  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-18_build_brain-map-galaxy-1920x1080.png" alt="Engram's 3D galaxy with glowing constellations of fictional memories and preset search queries" width="900"></a>
-  <br><sub>Galaxy captured with the checked-in synthetic demo fixtures.</sub>
-</p>
+<img width="100%" alt="The galaxy turns in Full view. A sample question sends an amber pulse to Customer Support. The answer shows a 30-day refund window and cites support-field-notes.md." src="docs/assets/demo.gif">
+
+## Hit your limit in one AI? Continue in another.
+
+| Before | With Engram |
+| --- | --- |
+| Open a second app and explain Windmill from scratch. | Before you run out of messages, ask the first app to **“Save a handoff for Windmill.”** Wait for confirmation. |
+| Paste the project history and explain where you stopped. | Ask the second app to **“Continue Windmill from its handoff.”** |
+
+Both apps need access to the same Engram library. Chats aren’t saved automatically. The [handoff guide](.agents/skills/engram-memory/SKILL.md) shows how to save the goal, decisions, current state and next step.
+
+## What you get
+
+- **Source links** let you check a note against the original passage.
+- **Shared notes** carry decisions and next steps between connected apps.
+- **Brains** group related notes during the dream cycle.
+- **Galaxy and grid views** let you explore topics or find one by name.
+- **Token proof** compares returned notes with the whole library and contributing brains.
 
 ## Live demo
 
-[engram.builtbyatharva.com](https://engram.builtbyatharva.com) — synthetic demo data. Explore the brain map, inspect citations or try a preset search.
+[Explore the read-only sample library](https://engram.builtbyatharva.com). Choose **Try a sample question** and open a result to see its source. All the files are fictional.
 
-<details>
-<summary>Watch the demo walkthrough (14 seconds)</summary>
+The recording and screenshot show a local build. The hosted demo may differ. The recording uses in-memory search and synthetic coordinates.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Animated walkthrough of the live synthetic Engram demo: galaxy, Ceramic Glazes brain, cited note and pottery preset search with token proof" width="900">
+  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-28_galaxy-1920x1080.png" alt="Twelve fictional topics in Engram’s galaxy, with a Library sidebar and controls for names, motion and Full view" width="100%"></a>
+  <br><sub>Local preview of the 12-topic synthetic library.</sub>
 </p>
-
-The recording shows a live preset search. The [token proof example](#token-proof) below records the separate local fixture measurement from release preparation.
-
-</details>
-
-## Why Engram
-
-- **One shared memory library.** Connected agents can retrieve relevant notes across sessions and tools.
-- **Source-linked answers.** Inspect the supporting passages behind returned notes.
-- **Local embeddings.** The self-hosted pipeline embeds notes and search queries on the machine running Engram.
-- **Dream-cycle maintenance.** Organize memory into named brains, merge eligible duplicates with provenance and flag disagreements for review.
-- **Measurable retrieval.** Compare returned memory tokens with the whole library and the brains that supplied the results.
-
-## The problem
-
-Engram is a shared memory layer for AI agents with cited notes, local embeddings, dream-cycle maintenance (nightly in the synthetic demo), MCP tools, a 3D brain map and token proof.
-
-Growing context can make it harder for agents to find the information that matters to a task (context rot). Repeatedly sending the same documents consumes tokens, and agents can lose access to notes held in another session or tool. Engram lets connected agents retrieve relevant notes from one shared library. [Problem and privacy model](docs/PROBLEM.md)
 
 ## How it works
 
-1. **Ingest** Markdown and plain-text files as source versions and split them into passages.
-2. **Distil** useful claims into notes linked to supporting passages through a configurable LLM provider.
-3. **Embed** notes and search queries locally using the pinned `Xenova/all-MiniLM-L6-v2` model.
-4. **Store** notes, vectors, citations and token counts in PostgreSQL with pgvector. Original source files stay in your own storage.
-5. **Dream** to cluster and name brains, arrange their notes in 3D, merge eligible duplicates with provenance, and flag conflicting claims for review. The public demo has a nightly workflow. Private installations can run `pnpm dream`.
-6. **Serve** ranked, source-linked notes and token proof over stdio MCP, with a dashboard for search and inspection.
+```mermaid
+flowchart LR
+    A["Files and chats"] --> B["Notes with sources"] --> C["Brains"] --> D["Any connected AI"]
+```
 
-[Architecture](docs/ARCHITECTURE.md) · [Dream worker](workers/dream/README.md)
-
-## Built with
-
-<p align="center">
-  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white"></a>
-  <a href="https://threejs.org/"><img alt="three.js" src="https://img.shields.io/badge/three.js-252525?logo=threedotjs&logoColor=white"></a>
-  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white"></a>
-  <a href="https://github.com/pgvector/pgvector"><img alt="pgvector" src="https://img.shields.io/badge/pgvector-4169E1"></a>
-  <a href="https://neon.com/"><img alt="Neon" src="https://img.shields.io/badge/Neon-173B35?logo=neon&logoColor=white"></a>
-  <a href="https://huggingface.co/docs/transformers.js/index"><img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-FFD21E?logo=huggingface&logoColor=black"></a>
-  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"></a>
-  <a href="https://scikit-learn.org/"><img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=black"></a>
-  <a href="https://modelcontextprotocol.io/"><img alt="Model Context Protocol" src="https://img.shields.io/badge/MCP-475569?logo=modelcontextprotocol&logoColor=white"></a>
-  <a href="https://vercel.com/"><img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white"></a>
-  <a href="https://github.com/features/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white"></a>
-</p>
-
-[Stack and deployment profiles](docs/adr/0001-stack.md)
-
-<a name="what-you-get"></a>
-
-## MCP tools
-
-Engram exposes seven MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
-
-| Tool            | Purpose                                                                     |
-| --------------- | --------------------------------------------------------------------------- |
-| `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
-| `list_brains`   | List brains with their searchable note counts.                              |
-| `get_brain`     | Inspect a brain and its notes.                                              |
-| `add_memory`    | Save a source-linked note directly.                                         |
-| `ingest_source` | Import a local document or transcript from the configured import directory. |
-| `prepare_source` | Give the connected agent the next chunks and the distillation rules. |
-| `submit_notes` | Validate, embed, and save the connected agent’s notes for a chunk. |
-
-[MCP tool contract](docs/adr/0003-mcp-contract.md)
+1. Import a document or transcript, or ask a connected app to save a note.
+2. Engram keeps short notes with references to the passages they came from.
+3. Run the dream cycle to group related notes into topics called brains.
+4. Ask a question in either app. Check the returned notes against their sources.
 
 ## Quickstart
 
-### Install the MCP server with npm
+The Model Context Protocol (MCP) is how a connected AI app asks Engram to save or find notes.
 
-[![npm version](https://img.shields.io/npm/v/engram-galaxy)](https://www.npmjs.com/package/engram-galaxy)
+**The [npm package](https://www.npmjs.com/package/engram-galaxy) is still at 0.1.0.** The new galaxy, brain naming and note changes are available from source. The published package does not include them.
+
+### Install the MCP server with npm
 
 Find Engram Galaxy on [npm](https://www.npmjs.com/package/engram-galaxy) and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy).
 
@@ -120,6 +85,9 @@ engram-galaxy
 Run setup in a terminal with the direct, non-pooled administrator URL for a dedicated PostgreSQL database with pgvector 0.7.0 or newer. Set your MCP client command to `engram-galaxy` with no arguments. [Setup and password recovery](https://github.com/Ath-12/engram/blob/main/packages/galaxy/README.md)
 
 Agent-authored imports need no LLM key. File import is unsupported on macOS. The dream cycle, dashboard and 3D map require the full repository.
+
+<details>
+<summary><strong>Full repository setup, database, dashboard and MCP clients</strong></summary>
 
 ### Prerequisites for the full repository
 
@@ -282,6 +250,61 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 **TODO (maintainer)** — Repeat the quickstart with your chosen real provider and verify the Linux instructions on a clean checkout.
 
+</details>
+
+<details>
+<summary><strong>Technical overview and dependencies</strong></summary>
+
+## Technical overview
+
+1. **Ingest** Markdown and plain-text files as source versions and split them into passages.
+2. **Distil** useful claims into notes linked to supporting passages through a configurable LLM provider.
+3. **Embed** notes and search queries locally using the pinned `Xenova/all-MiniLM-L6-v2` model.
+4. **Store** notes, vectors, citations and token counts in PostgreSQL with pgvector. Original source files stay in your own storage.
+5. **Dream** to cluster and name brains, arrange their notes in 3D, merge eligible duplicates with provenance, and flag conflicting claims for review. The public demo has a nightly workflow. Private installations can run `pnpm dream`.
+6. **Serve** ranked, source-linked notes and token proof over stdio MCP, with a dashboard for search and inspection.
+
+[Architecture](docs/ARCHITECTURE.md) · [Dream worker](workers/dream/README.md)
+
+## Built with
+
+<p align="center">
+  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white"></a>
+  <a href="https://threejs.org/"><img alt="three.js" src="https://img.shields.io/badge/three.js-252525?logo=threedotjs&logoColor=white"></a>
+  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white"></a>
+  <a href="https://github.com/pgvector/pgvector"><img alt="pgvector" src="https://img.shields.io/badge/pgvector-4169E1"></a>
+  <a href="https://neon.com/"><img alt="Neon" src="https://img.shields.io/badge/Neon-173B35?logo=neon&logoColor=white"></a>
+  <a href="https://huggingface.co/docs/transformers.js/index"><img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-FFD21E?logo=huggingface&logoColor=black"></a>
+  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"></a>
+  <a href="https://scikit-learn.org/"><img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=black"></a>
+  <a href="https://modelcontextprotocol.io/"><img alt="Model Context Protocol" src="https://img.shields.io/badge/MCP-475569?logo=modelcontextprotocol&logoColor=white"></a>
+  <a href="https://vercel.com/"><img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white"></a>
+  <a href="https://github.com/features/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white"></a>
+</p>
+
+[Stack and deployment profiles](docs/adr/0001-stack.md)
+
+</details>
+
+## MCP tools
+
+Engram exposes seven MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
+
+| Tool            | Purpose                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
+| `list_brains`   | List brains with their searchable note counts.                              |
+| `get_brain`     | Inspect a brain and its notes.                                              |
+| `add_memory`    | Save a source-linked note directly.                                         |
+| `ingest_source` | Import a local document or transcript from the configured import directory. |
+| `prepare_source` | Give the connected agent the next chunks and the distillation rules. |
+| `submit_notes` | Validate, embed, and save the connected agent’s notes for a chunk. |
+
+[MCP tool contract](docs/adr/0003-mcp-contract.md)
+
+<details>
+<summary><strong>Token proof and retrieval evaluation</strong></summary>
+
 ## Token proof
 
 Engram counts returned memory content with `o200k_base`, including citations and inline opposing claims. It compares that count with the original-source token totals for the whole searchable library and the distinct sources behind all searchable notes in the brains that supplied the top results. A source shared by two brains counts once. With an explicit `brain_id`, the second comparison covers that brain even when no note qualifies. Transport framing and client billing are outside this measurement. [Proof calculation](docs/ARCHITECTURE.md#retrieval-and-token-proof)
@@ -293,7 +316,7 @@ We measured automatic search locally on the disposable synthetic demo with the p
 |             695 | Whole library       |           5,765 |        5,070 | 87.9% |
 |             695 | Contributing brains |           1,006 |          311 | 30.9% |
 
-These are demo-fixture measurements from one run. The source reference IDs are included in the token count and can vary between fresh database seeds. The demo recording predates the scope change.
+These are demo-fixture measurements from one run. The source reference IDs are included in the token count and can vary between fresh database seeds. The recording uses a different question and fixture size.
 
 Automatic search scores eligible notes across all brains together. Each result identifies its own brain. When no results qualify, contributing brains have zero baseline tokens and the percentage is unavailable. The demo uses the existing database and preset vectors after deployment.
 
@@ -309,6 +332,8 @@ Both runs used the same library. It covered 22 questions using 14 of 16 frozen f
 | All answerable questions  |     10/27 (37.04%) |                  14/27 (51.85%) |
 
 Exact cited phrase recall@5 is still 0.00%. Both runs passed 0/3 empty queries because all three returned notes.
+
+</details>
 
 ## FAQ
 
@@ -372,6 +397,9 @@ pnpm test:storage
 
 The storage check needs a running Linux Docker engine. It uses a disposable PostgreSQL database and synthetic inputs. [Storage test](db/README.md#disposable-test)
 
+<details>
+<summary><strong>Project structure</strong></summary>
+
 ## Project structure
 
 | Path                             | Responsibility                                                        |
@@ -384,6 +412,8 @@ The storage check needs a running Linux Docker engine. It uses a disposable Post
 | [`eval`](eval)                   | Frozen retrieval evaluation and scorer.                               |
 | [`scripts`](scripts)             | CLI, development and synthetic demo commands.                         |
 | [`docs`](docs)                   | Architecture, decisions and project guides.                           |
+
+</details>
 
 ## Release
 

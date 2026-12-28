@@ -8,7 +8,31 @@ Set `ENGRAM_WEB_MODE` to private in the root `.env.local`. Use the pooled `engra
 
 ## Synthetic demo
 
-Demo is the default mode. The server uses the pooled `engram_demo_web` login from `ENGRAM_DEMO_DATABASE_URL` and serves six preset queries. Their 384-dimensional MiniLM vectors stay on the server. Searches calculate both token baselines against the current demo library in a read-only transaction and skip retrieval history. For local tests, `ENGRAM_DEMO_PRESETS_FILE` can override the bundled JSON with one to twenty unique `{ "query": "...", "vector": [...] }` entries, embedded with the same model and normalised to unit length.
+Demo is the default mode. The server uses the pooled `engram_demo_web` login from `ENGRAM_DEMO_DATABASE_URL` and serves twelve preset queries. Their 384-dimensional MiniLM vectors stay on the server. Searches calculate both token baselines against the current demo library in a read-only transaction and skip retrieval history. For local tests, `ENGRAM_DEMO_PRESETS_FILE` can override the bundled JSON with one to twenty unique `{ "query": "...", "vector": [...] }` entries, embedded with the same model and normalised to unit length.
+
+### Update the existing six-topic demo
+
+These are manual release steps for the maintainer. The update adds Customer Support, Product Launch, AI Agents, Web Security, Study Notes and Personal Finance. Each topic has two fictional files and a sample question. The original twelve files stay unchanged.
+
+1. Use the reviewed demo-content revision on E: with the [pinned tools, worker environment and caches](../../AGENTS.md#commands-update-this-section-as-the-project-grows). Confirm the existing dedicated `engram_demo` database uses the current schema and contains only the original demo. Take a backup and record the current web deployment. Pause the scheduled demo dream during the update.
+2. From the repository root in PowerShell 7, use the existing demo writer login. Enter the exact host from the URL, without its port. The URL must use `engram_app`, database `engram_demo` and `sslmode=verify-full`. Keep the writer credential out of the web deployment.
+
+   ```powershell
+   Remove-Item Env:PGOPTIONS -ErrorAction SilentlyContinue
+   $env:MODEL_CACHE_DIR = "$PWD/.cache/models"
+   $env:ENGRAM_DEMO_EXPECT_HOST = Read-Host 'Demo writer hostname'
+   $env:ENGRAM_DEMO_SEED_DATABASE_URL = Read-Host -MaskInput 'Demo writer URL'
+   try {
+     pnpm demo:seed
+     if ($LASTEXITCODE -ne 0) { throw 'Stop before deployment and inspect the seed error.' }
+   } finally {
+     Remove-Item Env:ENGRAM_DEMO_SEED_DATABASE_URL, Env:ENGRAM_DEMO_EXPECT_HOST
+   }
+   ```
+
+3. Expect 12 named brains and 24 sources. Both disposable checks returned 193 searchable notes. The seed verifies every preset against its brain. It can resume after interruption. If it rejects unexpected files or manual notes, check the target and stop. Do not clear the database or rerun provisioning.
+4. Deploy the reviewed web revision using the existing read-only demo configuration. Update the scheduled demo dream to the same manifest before resuming it. Open the demo in a fresh browser, choose **Try a sample question** and ask how long Lantern Support allows for a refund. Verify the 30-day answer and open its source. Check the original ceramics question too.
+5. If rollback is needed, pause the demo dream, restore the pre-update backup and previous web and worker revisions together, then check the original questions before resuming the schedule.
 
 ### Create and seed a dedicated PostgreSQL database
 
@@ -45,7 +69,7 @@ Run the commands from the repository root in PowerShell 7 after completing the r
 
    Bootstrap is the initial setup step, before adding the public reader. `demo:migrate` uses Engram's existing migration runner with the explicit demo owner URL. Put the hostname and port in the URL authority. Use `sslmode=verify-full` in TLS-enabled owner and seed URLs. The validator also accepts `sslmode=require` and the `channel_binding` parameter. Clear `PGOPTIONS` before running the demo commands.
 
-3. In an interactive owner session, run `\password engram_app` and choose the seed login password. Exit with `\q`. In the same shell, run the seed with the dedicated demo writer URL. If using a pooler, enter the exact pooled hostname for the host check. The seed ingests the checked-in fictional fixtures, uses fake local provider replies, and runs the normal embedding and dream pipeline. Its summary verifies the published notes and sources, six named brains, one merge, one open disagreement, and coordinates. [Fixture manifest](../../scripts/demo/fixtures/manifest.json)
+3. In an interactive owner session, run `\password engram_app` and choose the seed login password. Exit with `\q`. In the same shell, run the seed with the dedicated demo writer URL. If using a pooler, enter the exact pooled hostname for the host check. The seed ingests the checked-in fictional fixtures, uses fake local provider replies, and runs the normal embedding and dream pipeline. Its summary verifies the published notes and sources, twelve named brains, one merge, one open disagreement, and coordinates. [Fixture manifest](../../scripts/demo/fixtures/manifest.json)
 
    ```powershell
    psql -X -W

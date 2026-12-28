@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
   AdditiveBlending,
   Box3,
@@ -37,6 +37,8 @@ import {
 } from './galaxy-quality';
 
 type View = {
+  full: boolean;
+  hideNames: boolean;
   focused: string | null;
   source: string | null;
   titles: ReadonlyMap<string, string>;
@@ -407,6 +409,7 @@ function mountGalaxy(
   }
 
   function panelBoxes(): LabelBox[] {
+    if (!root.parentElement) return [];
     const viewport = root.getBoundingClientRect();
     return [
       ...root.parentElement!.querySelectorAll<HTMLElement>('[data-occlusion]'),
@@ -507,8 +510,33 @@ function mountGalaxy(
     dirty = labelDirty = true;
   }
 
+  let tapped: number | undefined;
+  let previousCamera:
+    | {
+        position: Vector3;
+        target: Vector3;
+        offset: [number, number];
+        scale: number;
+        moved: boolean;
+      }
+    | undefined;
   function setView(next: GalaxyProps) {
     const previous = view;
+    if (next.full !== previous.full || next.hideNames !== previous.hideNames) {
+      leave();
+      tapped = undefined;
+      hoveredLabel = null;
+      layoutChanged = true;
+    }
+    if (next.full && !previous.full) {
+      previousCamera = {
+        position: camera.position.clone(),
+        target: controls.target.clone(),
+        offset,
+        scale: focusDistance,
+        moved: overviewMoved,
+      };
+    }
     view = next;
     if (
       (previous.reduced || previous.paused) !== (next.reduced || next.paused)
@@ -539,6 +567,7 @@ function mountGalaxy(
       }
       hoveredLabel = null;
       hint.hidden = true;
+      tapped = undefined;
       hoverBrain = undefined;
       overviewMoved = false;
       layoutChanged = true;
@@ -556,6 +585,16 @@ function mountGalaxy(
     )
       focusScene(false);
     else panelChanged();
+    if (previous.full && !next.full && previousCamera) {
+      resize();
+      camera.position.copy(previousCamera.position);
+      controls.target.copy(previousCamera.target);
+      projectOffset(...previousCamera.offset);
+      focusDistance = previousCamera.scale;
+      overviewMoved = previousCamera.moved;
+      flight = null;
+      previousCamera = undefined;
+    }
     if (next.command !== previous.command) {
       if (next.command.action === 'reset') {
         overviewMoved = false;
@@ -594,7 +633,10 @@ function mountGalaxy(
                 : [],
             )
           : [];
-      signal = destinations.length && !next.paused && !next.reduced ? 0 : 1;
+      signal =
+        !previous.full && destinations.length && !next.paused && !next.reduced
+          ? 0
+          : 1;
     }
     if (next.reduced || next.paused) signal = 1;
     orbits.group.visible = focused < 0;
@@ -814,6 +856,23 @@ function mountGalaxy(
         }
       }
     }
+    if (view.hideNames) {
+      for (const [key, label] of labels) {
+        const core = label.dataset.core;
+        label.hidden = view.full || focused !== -1 || !key || !core;
+        if (!label.hidden && core) {
+          const [x, y] = JSON.parse(core);
+          label.style.width = 'auto';
+          label.style.transform =
+            'translate(' +
+            Math.max(0, Math.min(x - rect.left - 65, width - 145)) +
+            'px,' +
+            Math.max(0, Math.min(y - rect.top - 38, height - 30)) +
+            'px)';
+        }
+      }
+      return;
+    }
     const zoomFactor =
       (overviewFrameDistance || overviewDistance()) /
       camera.position.distanceTo(controls.target);
@@ -1023,8 +1082,19 @@ function mountGalaxy(
       x: event.clientX,
       y: event.clientY,
       moved: false,
-      star: stars[hit(event)],
+      star: stars[hit(event, view.hideNames)],
     };
+  }
+  function showName(index: number, event: PointerEvent) {
+    const rect = root.getBoundingClientRect();
+    hint.textContent = brains[index].name;
+    hint.hidden = false;
+    hint.style.left =
+      Math.max(
+        0,
+        Math.min(event.clientX - rect.left + 12, width - hint.offsetWidth),
+      ) + 'px';
+    hint.style.top = Math.max(0, event.clientY - rect.top - 42) + 'px';
   }
   function move(event: PointerEvent) {
     if (
@@ -1037,18 +1107,8 @@ function mountGalaxy(
       starMaterial.uniforms.hoverIndex.value = target;
       previewBrain(focused === -1 ? stars[target]?.brain : undefined);
       hint.hidden = true;
-      if (focused === -1 && target >= 0) {
-        const rect = root.getBoundingClientRect();
-        hint.textContent = brains[stars[target].brain].name;
-        hint.hidden = false;
-        hint.style.left =
-          Math.max(
-            0,
-            Math.min(event.clientX - rect.left + 12, width - hint.offsetWidth),
-          ) + 'px';
-        hint.style.top = Math.max(0, event.clientY - rect.top - 42) + 'px';
-      }
-      if (focused === -1 && target < 0 && links.length) {
+      if (focused === -1 && target >= 0) showName(stars[target].brain, event);
+      if (!view.hideNames && focused === -1 && target < 0 && links.length) {
         hint.textContent = 'These brains cover similar topics';
         const rect = root.getBoundingClientRect(),
           x = event.clientX - rect.left,
@@ -1087,7 +1147,9 @@ function mountGalaxy(
     latest().onHover(index === undefined ? null : brains[index].id);
     dirty = true;
   }
-  function leave() {
+  function leave(event?: PointerEvent) {
+    if (event?.pointerType === 'touch' && tapped !== undefined) return;
+    tapped = undefined;
     hint.hidden = true;
     previewBrain(undefined);
     starMaterial.uniforms.hoverIndex.value = -1;
@@ -1098,8 +1160,28 @@ function mountGalaxy(
     move(event);
     const { moved, star: nearest } = pointer;
     clearPointer();
-    if (moved) return;
-
+    if (moved || view.full) {
+      tapped = undefined;
+      leave();
+      return;
+    }
+    if (view.hideNames && focused < 0) {
+      if (!nearest) {
+        tapped = undefined;
+        leave();
+        return;
+      }
+      if (event.pointerType === 'touch' && tapped !== nearest.brain) {
+        tapped = nearest.brain;
+        previewBrain(tapped);
+        showName(nearest.brain, event);
+        return;
+      }
+      tapped = undefined;
+      leave();
+      latest().onFocus(brains[nearest.brain].id);
+      return;
+    }
     if (nearest?.note && focused < 0 && brains[nearest.brain].unsorted)
       latest().onFocus(brains[nearest.brain].id);
     else if (nearest?.note) latest().onNote(nearest.note);
@@ -1144,6 +1226,7 @@ function mountGalaxy(
     pressedLabel = null;
   }
   function lost() {
+    cancelAnimationFrame(request);
     latest().onUnavailable(true);
   }
   function visibility() {
@@ -1347,7 +1430,7 @@ function mountGalaxy(
       orbits.dispose();
       bloom.dispose();
       renderer.dispose();
-      renderer.forceContextLoss();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       canvas.remove();
     },
   };
@@ -1362,27 +1445,32 @@ export default function GalaxyScene(props: GalaxyProps) {
     latest.current = props;
     galaxy.current?.setView(props);
   }, [props]);
-  useEffect(() => {
-    if (!root.current) return;
-    try {
-      galaxy.current = mountGalaxy(
-        root.current,
-        latest.current,
-        () => latest.current,
-      );
-      return () => {
-        galaxy.current?.destroy();
-        galaxy.current = null;
-      };
-    } catch {
-      onUnavailable(true);
-    }
+  useLayoutEffect(() => {
+    // Skip transient mounts (including Strict Mode's setup/cleanup pass).
+    const request = requestAnimationFrame(() => {
+      if (!root.current) return;
+      try {
+        galaxy.current = mountGalaxy(
+          root.current,
+          latest.current,
+          () => latest.current,
+        );
+      } catch {
+        onUnavailable(true);
+      }
+    });
+    return () => {
+      cancelAnimationFrame(request);
+      galaxy.current?.destroy();
+      galaxy.current = null;
+    };
   }, [brains, links, onUnavailable]);
 
   return (
     <div
       ref={root}
       className="map-galaxy"
+      data-quiet={props.hideNames}
       data-highlighted={props.matches.size}
       role="region"
       aria-label="3D galaxy"

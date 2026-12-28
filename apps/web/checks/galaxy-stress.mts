@@ -6,6 +6,8 @@ export async function mockMap(page: Page, base: string) {
   const notes = [
     {
       id: 'n0-1',
+      rank: 1,
+      similarity: 0.9,
       brain_id: 'b0',
       brain_name: 'Customer Support',
       text: 'Refunds take two days.',
@@ -29,7 +31,7 @@ export async function mockMap(page: Page, base: string) {
       return r.fulfill({
         json: { ...notes[0], id: r.request().postDataJSON().noteId },
       });
-    if (url.pathname.endsWith('/search'))
+    if (url.pathname.endsWith('/api/search'))
       return r.fulfill({
         json: {
           notes,

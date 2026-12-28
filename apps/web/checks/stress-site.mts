@@ -21,15 +21,37 @@ await copyFile(
   new URL('uneven-library.ts', import.meta.url),
   new URL('app/uneven-library.ts', site),
 );
+await mkdir(new URL('app/search/', site), { recursive: true });
+await mkdir(new URL('app/_server/', site), { recursive: true });
+await copyFile(
+  new URL('app/search/page.tsx', web),
+  new URL('app/search/page.tsx', site),
+);
+await writeFile(
+  new URL('app/_server/library.ts', site),
+  `
+import {headers} from 'next/headers';
+import {unevenLibrary} from '../uneven-library';
+export async function loadDashboard(){
+ const fixture=unevenLibrary(Number((await headers()).get('x-uneven'))||88);
+ const groups=new Map();
+ for(const point of fixture.points){
+ const id=point.brain_id;
+ if(!groups.has(id)) groups.set(id,{id,name:point.brain_name,searchable_note_count:0});
+ groups.get(id).searchable_note_count++;
+ }
+ return {...fixture,brains:[...groups.values()]};
+}`,
+);
 await writeFile(
   new URL('app/page.tsx', site),
   `
 import {headers} from 'next/headers';
 import {BrainMap} from './brain-map';
 import {unevenLibrary} from './uneven-library';
-export default async function Page(){
+export default async function Page({searchParams}){
  const n=Number((await headers()).get('x-uneven'));
- return <main className="map-shell"><BrainMap {...unevenLibrary([6,12,88].includes(n)?n:88)}/></main>
+ return <main className="map-shell"><BrainMap initialBrain={(await searchParams).brain} {...unevenLibrary([6,12,88].includes(n)?n:88)}/></main>
 }`,
 );
 await writeFile(
