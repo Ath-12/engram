@@ -1,5 +1,7 @@
 # Codex evidence
 
+Engram was built with Codex up to the contest submission. From 30 December, development continues on a separate branch with other AI agents as well.
+
 Use this log to record how Codex was used at each stage of the Engram build challenge. Atharva supplies the judgement and screenshots.
 
 ## Historical trailer reconciliation
@@ -1351,7 +1353,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 ## 2026-12-25 — Split large brains
 
 - Stage: Build
-- Model / effort: GPT-6 / unspecified
+- Model / effort: gpt-6.2-sol / medium (implementation), low (follow-up evidence)
 - Why: One brain held 3,397 of 3,521 notes in the reported run.
 - Codex features used: PowerShell, pytest and Git.
 - What was asked: Split clusters above 100 while preserving ID matching and noise.
@@ -1365,49 +1367,49 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Date: 2026-12-27
 - Stage: Test
 - Title: Measure search quality
-- Model / effort: GPT-6 / unspecified
+- Model / effort: gpt-6.3-astra / high
 - Why: Related questions can retrieve plausible notes even when no source answers them.
 - Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
 - What was asked: Freeze a synthetic benchmark before comparing simple ranking and abstention policies.
 - What was produced: 285 notes and 75 questions with local MiniLM. Tuning found 40/40 sources, 0/10 correct empty results and 0/40 false rejections. No alternative improved empties without sacrificing sources. Production search stayed unchanged. One holdout run found 18/20, 0/5 correct empties and 0/20 false rejections, averaging 3.74 ms including embedding and in-memory ranking, excluding SQL. Lint and full tests passed.
-- Commits / PR: [Baseline 0de8916](https://github.com/Ath-12/engram/commit/0de89169d86b30321df8bc0ccaaa6d178294441b) · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI success](https://github.com/Ath-12/engram/actions/runs/52083936147)
+- Commits / PR: [Baseline 0de8916](https://github.com/Ath-12/engram/commit/0de89169d86b30321df8bc0ccaaa6d178294441b) · [PR #55](https://github.com/Ath-12/engram/pull/55) · [e75a5b9](https://github.com/Ath-12/engram/commit/e75a5b98e9ac5f867570f58226173956bb39cda8) · [CI](https://github.com/Ath-12/engram/actions/runs/52083936147)
 - My judgement:
-- Screenshot:
+- Screenshot: [Synthetic benchmark report](screenshots/2026-12-28_pr-55.png)
 
 ## 2026-12-27 — B · Improve distillation and preserve citations
 
 - Date: 2026-12-27
 - Stage: Build
 - Title: Improve distillation and preserve citations
-- Model / effort: GPT-6 / unspecified
+- Model / effort: gpt-6.3-astra / high
 - Why: A chunk can omit its subject or repeat the same evidence across a forced split.
 - Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
 - What was asked: Give providers and connected agents safe context, suppress clutter and check boundaries, duplicates and counts.
 - What was produced: Prompt v2 uses a bounded display title and optional heading as untrusted context. Neutral mode suppresses both identifying fields. Five clutter examples and one repeat were removed while three qualified claims survived. An overlapping transcript produced four notes before, one after, with both references. Markdown and transcript byte boundaries, overlaps and source token counts passed without chunker changes. Lint, full tests, fake providers and disposable storage passed.
-- Commits / PR: [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085124532)
+- Commits / PR: [PR #56](https://github.com/Ath-12/engram/pull/56) · [0500230](https://github.com/Ath-12/engram/commit/05002306a0d0da75245632f722cd8e179e96f984) · [CI](https://github.com/Ath-12/engram/actions/runs/52085124532)
 - My judgement:
-- Screenshot:
+- Screenshot: [Clutter and numeric conditions test](screenshots/2026-12-28_pr-56.png)
 
 ## 2026-12-27 — C · Protect dream naming and filter lists
 
 - Date: 2026-12-27
 - Stage: Build
 - Title: Protect dream naming and filter lists
-- Model / effort: GPT-6 / unspecified
+- Model / effort: gpt-6.3-astra / high (initial change), gpt-6.2-sol / high (dynamic reserve)
 - Why: Retries can use the entire budget before labels run. A failed refresh can replace a useful name.
 - Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
 - What was asked: Reserve label attempts, keep safe names, measure grouping and hide empty automatic brains.
-- What was produced: Up to 96 of 120 attempts go to pairs when at least ten original notes are eligible for grouping. The retry fixture named 2/2 groups on the first run, previously 1/2. Deferred pairs rose from 2 to 10 and completed on the next run. Safe names survive without caching failed refreshes. Empty automatic brains remain addressable by ID. The largest groups at 20, 200 and 3,500 notes were 10, 20 and 50. No clustering change. Lint, full tests and disposable storage passed.
-- Commits / PR: [PR #57](https://github.com/Ath-12/engram/pull/57) · [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI success](https://github.com/Ath-12/engram/actions/runs/52085881158)
+- What was produced: Up to 96 of 120 attempts go to pairs when at least ten original notes are eligible for grouping. The retry fixture named 2/2 groups on the first run, previously 1/2. Deferred pairs rose from 2 to 10 and completed on the next run. Safe names survive without caching failed refreshes. Empty automatic brains remain addressable by ID. The largest groups at 20, 200 and 3,500 notes were 10, 20 and 50. The follow-up estimates the number of new or temporary names, reserves 24–90 attempts when grouping is possible and names those groups first. The regression covered 65 temporary names among 87 groups. No clustering change. Lint, full tests and disposable storage passed.
+- Commits / PR: [37509f5](https://github.com/Ath-12/engram/commit/37509f50a400895daee66552925898ba441e2267) · [CI](https://github.com/Ath-12/engram/actions/runs/52085881158) · [PR #57](https://github.com/Ath-12/engram/pull/57) · [dc89ac2](https://github.com/Ath-12/engram/commit/dc89ac219f7ed234d92c8a90d4be17b4a34c049e) · [CI](https://github.com/Ath-12/engram/actions/runs/52092536176)
 - My judgement:
-- Screenshot:
+- Screenshot: [Temporary names first test](screenshots/2026-12-28_pr-57.png)
 
 ## 2026-12-27 — D · Consolidate quality evidence and handover
 
 - Date: 2026-12-27
 - Stage: Document
 - Title: Consolidate quality evidence and handover
-- Model / effort: GPT-6 / unspecified
+- Model / effort: gpt-6.3-astra / high
 - Why: Each independently reviewed branch needs an accurate record without competing edits to shared logs.
 - Codex features used: Goal, isolated Git worktree, PowerShell and GitHub.
 - What was asked: Keep evidence and handover changes on a final docs-only branch.
@@ -1426,9 +1428,9 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Scheduled work, local Git, Playwright, screenshot review, disposable PostgreSQL and GitHub.
 - What was asked: Stabilise clicks, organise the map around search and files, clarify dense libraries and introduce the public demo.
 - What was produced: Real 100 ms mouse checks at all three levels, a responsive map and inspector, file navigation, related brains, an optional intro, a cited tour and How it works. Two visual revisions addressed search wrapping, mobile navigation, spacing and zoom labels. Synthetic captures in evidence/screenshots/2026-12-27_galaxy-v2-* use isolated examples. At 1440×900, 1024×768 and 390×844 the overview buffers measured 878×701, 560×569 and 390×579. All 90 brain centres in the 3,600-note fixture cleared the panels. Production browser checks used a separate disposable fixture.
-- Commits / PR: e5b5920, 7822e01, 9be59c8, 6ad1d61 and the tour commit on codex/galaxy-v2
+- Commits / PR: [Tour checkpoint](https://github.com/Ath-12/engram/commit/fd915d3e8e7571c3abe01d0b148529e35769d720) · [PR #58](https://github.com/Ath-12/engram/pull/58) · [a496327](https://github.com/Ath-12/engram/commit/a496327f848389b35b99d17e65a9ef41f373bafc) · [CI](https://github.com/Ath-12/engram/actions/runs/52163487263)
 - My judgement:
-- Screenshot:
+- Screenshot: [Original synthetic tour](screenshots/2026-12-27_galaxy-v2-after-tour-1024.png)
 
 ## 2026-12-27 — Six new demo topics
 
@@ -1440,9 +1442,9 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Git, scheduled work, disposable PostgreSQL, local MiniLM and Playwright.
 - What was asked: Add six fictional topics on a separate branch, verify fresh and incremental seeding and document the manual update.
 - What was produced: Twelve new files and six additional questions. The deterministic fixture now accepts the context added by #56. A fresh seed and a six-topic upgrade each returned 12 brains, 193 notes and 24 sources. Repeating both seeds preserved source IDs. Chromium checked all six new questions and the cited tour at 1440, 1024 and 390 pixels. Manual release steps are in apps/web/README.md. No live update was run.
-- Commits / PR: codex/demo-content based on fd915d3 from #58
+- Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [301ae5e](https://github.com/Ath-12/engram/commit/301ae5ef903f8abad43b3eed52fb20b4485c45a7) · [CI](https://github.com/Ath-12/engram/actions/runs/52128976518)
 - My judgement:
-- Screenshot:
+- Screenshot: [Synthetic support question](screenshots/2026-12-27_demo-support-1440.png)
 
 ## 2026-12-28 — Galaxy interaction, naming, motion and depth
 
@@ -1454,9 +1456,9 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Scheduled continuation, GitHub Actions logs, Playwright mouse events, GPU measurement, screenshot comparison and disposable PostgreSQL.
 - What was asked: Stabilise clicks at 88 brains, restore motion control, name unlabeled groups, move Inbox to an outer ring and make search visible in depth.
 - What was produced: Real 100 ms press checks, a 90-second rotation, a reduced-motion override, distinctive words with uncached draft status, a web-only Inbox alias, nested shells, curved links and an amber search pulse. Four capture rounds refined the too-faint shell, hard-to-follow labels and truncated mobile names. See evidence/screenshots/2026-12-28_galaxy-shells-* for 6, 12 and 88 groups at 1440×900 and 390×844. Static buffers were 878×679 and 390×605. The 88-group synthetic view showed 59 and 18 labels, increasing to 75 and 23 after zoom. No measured overlaps or hidden centres. In a separate moving 1440×900 Chromium run on a GTX 1650 with 3,631 synthetic notes, the 878×701 buffer averaged 144 animation callbacks per second over 11 seconds with a 7 ms p95 interval. This measures browser frame cadence.
-- Commits / PR: 0c9de25, 53053f1, 7085d8d, 81f024d and the shell renderer in [draft #58](https://github.com/Ath-12/engram/pull/58).
+- Commits / PR: [PR #58](https://github.com/Ath-12/engram/pull/58) · [a496327](https://github.com/Ath-12/engram/commit/a496327f848389b35b99d17e65a9ef41f373bafc) · [CI](https://github.com/Ath-12/engram/actions/runs/52163487263)
 - My judgement:
-- Screenshot:
+- Screenshot: [88 synthetic groups](screenshots/2026-12-28_galaxy-shells-88-1440.png)
 
 ## 2026-12-28 — Continue a project in a second app
 
@@ -1468,6 +1470,34 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Codex features used: Engram memory skill, MCP SDK clients, local synthetic fixtures, Playwright and GitHub.
 - What was asked: Test a deliberate handoff before explaining it to visitors.
 - What was produced: The first client saved five fictional Windmill notes and disconnected. A second client retrieved the goal and next step with their original note IDs and citations from disposable PostgreSQL. This test uses deterministic fixture vectors and disables provider creation. It checks persistence and retrieval across clients. After it passed, the README, intro and How it works explained saving before a limit and connecting both apps to one library. Chromium verified the story and tour at 1440, 1024 and 390 pixels.
-- Commits / PR: a63e261 and the handoff change on [draft #59](https://github.com/Ath-12/engram/pull/59).
+- Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [d74b0de](https://github.com/Ath-12/engram/commit/d74b0dedc5920ebaa6c65e45f0e786fc04eb0f18) · [CI](https://github.com/Ath-12/engram/actions/runs/52164334614)
+- My judgement:
+- Screenshot: [Handoff guide](screenshots/2026-12-28_handoff-1440.png)
+
+## 2026-12-27 — Failed experiment · Search reranker
+
+- Date: 2026-12-27
+- Stage: Test
+- Title: Reject the offline cross-encoder
+- Model / effort: gpt-6.2-sol / high
+- Why: A related note can score highly even when it omits the answer.
+- Codex features used: Separate Git worktree, frozen synthetic fixture, local CPU inference and tests.
+- What was asked: Test whether scoring the top 30 candidates again helps with missing answers while preserving source hits.
+- What was produced: 585 synthetic notes and 100 questions. Tuning hits rose from 22/30 to 27/30. With the cutoff frozen, the one held-out comparison fell from 27/30 to 23/30 sources in five. Wrongly empty answers rose from 1/30 to 4/30. Correctly empty results stayed at 0/20. Mean time rose from 3.24 to 38.21 ms (+34.97 ms, excluding PostgreSQL). Only the speed gate passed. Production search stayed unchanged.
+- Commits / PR: [codex/search-reranker](https://github.com/Ath-12/engram/tree/codex/search-reranker) · [Frozen baseline](https://github.com/Ath-12/engram/commit/cd4dd3bc70edd4f7b4411ede7b59fbb1664f889a) · [Results at a50273a](https://github.com/Ath-12/engram/blob/a50273ad33eb4ed9e6367cf484a64e0b41bdec47/eval/RERANKER.md)
 - My judgement:
 - Screenshot:
+
+## 2026-12-28 — Contest submission preparation
+
+- Date: 2026-12-28
+- Stage: Document
+- Title: Recording controls, search, 3D recovery and contest walkthrough
+- Model / effort: gpt-6.3-astra / high
+- Why: Record the moving galaxy without exposing library names, make large collections easier to browse and keep notes accessible without 3D.
+- Codex features used: PowerShell, TypeScript, Playwright, local MiniLM, GitHub Actions logs and Git.
+- What was asked: Finish the contest branch with synthetic data, replace the old README visuals and reconcile the evidence and judgements.
+- What was produced: Names and Library preferences, Full view, a size-sorted browser and an explicit fresh-canvas retry. Chromium exercised mouse, keyboard and touch with 12 and 88 synthetic groups at 1440×900 and 390×844. Initial buffers were 878×696 and 390×577. All 30 navigation cycles released their contexts. The tests caught a visible mobile inspector and an Escape key that only woke sleeping controls. Lint and 32 web tests passed. [Initial CI](https://github.com/Ath-12/engram/actions/runs/52207280952) exposed a browser selector matching both search fields. The check now targets the labelled memory query. The [17.5-second GIF](../docs/assets/demo.gif) uses 24 fictional files, 193 notes, synthetic positions and local in-memory ranking. The recording shows the local UI. No real-library evaluation was run.
+- Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) · [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) · [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) · [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) · [CI](https://github.com/Ath-12/engram/actions/runs/52208212432) · [Latest checks](https://github.com/Ath-12/engram/pull/59/checks)
+- My judgement:
+- Screenshot: [12-topic galaxy at 1920×1080](screenshots/2026-12-28_galaxy-1920x1080.png)

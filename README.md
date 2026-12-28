@@ -1,116 +1,38 @@
-<div align="center">
-
-<img src="docs/assets/logo.svg" alt="Engram logo: a glowing constellation of connected memory nodes" width="96" height="96">
-
 # Engram
 
-**Shared memory for AI agents, with cited recall and measurable token savings.**
+Engram lets your AI apps share notes from your files and past work, with a reference to where each note came from.
 
-[![CI](https://github.com/Ath-12/engram/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Ath-12/engram/actions/workflows/ci.yml)
-[![Nightly Demo Dream](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml/badge.svg?branch=main)](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
-[![Node.js 22.17](https://img.shields.io/badge/Node.js-22.17-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](workers/dream/pyproject.toml)
-[![PostgreSQL + pgvector](https://img.shields.io/badge/PostgreSQL%20%2B-pgvector-4169E1?logo=postgresql&logoColor=white)](db/README.md)
-[![MCP](https://img.shields.io/badge/MCP-stdio-475569?logo=modelcontextprotocol&logoColor=white)](packages/mcp/README.md)
-[![Live demo](https://img.shields.io/badge/Live%20demo-synthetic-0F766E)](https://engram.builtbyatharva.com)
-[![Built with Codex](https://img.shields.io/badge/Built%20with-Codex-6D28D9)](evidence/EVIDENCE.md)
-
-[Demo](#live-demo) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [MCP tools](#mcp-tools) · [Evidence](#built-with-codex)
-
-</div>
-
-<p align="center">
-  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-28_galaxy-1920x1080.png" alt="Twelve fictional topics in Engram’s galaxy, with a Library sidebar and controls for names, motion and Full view" width="900"></a>
-  <br><sub>Galaxy captured with the checked-in synthetic demo fixtures.</sub>
-</p>
+![The galaxy turns in Full view. A sample question sends an amber pulse to Customer Support. The answer shows a 30-day refund window and cites support-field-notes.md.](docs/assets/demo.gif)
 
 ## Hit your limit in one AI? Continue in another.
 
-When you switch apps, you might ask the first AI for a summary and paste it into the second. With both apps connected to the **same Engram library**, you can save a handoff instead.
+Before you run out of messages, ask the first app to **“Save a handoff for Windmill.”** Wait for it to confirm the save. In the second app, ask **“Continue Windmill from its handoff.”**
 
-1. **Before you reach the limit**, ask the first AI to “Save a handoff for Windmill.” The [Engram memory skill](.agents/skills/engram-memory/SKILL.md) uses `add_memory` to save 5–10 short notes about the goal, decisions, current state and next step. Wait for confirmation.
-2. In the second app, ask “Continue Windmill from its handoff.” The agent uses `search_memory` to find the notes and check the next step.
-
-Engram does not automatically capture chats. Use the skill in both apps or follow its recipes with their connected MCP tools.
-
-## Live demo
-
-[engram.builtbyatharva.com](https://engram.builtbyatharva.com) — synthetic demo data. Explore the brain map, inspect citations or try a preset search.
-
-<details>
-<summary>Watch the demo walkthrough (17.5 seconds)</summary>
-
-<p align="center">
-  <img src="docs/assets/demo.gif" alt="The galaxy turns in Full view. A sample question sends an amber pulse to Customer Support. The answer shows a 30-day refund window and cites support-field-notes.md." width="900">
-</p>
-
-The recording uses the 12-topic fixture locally, with in-memory search and synthetic coordinates. The [token proof example](#token-proof) below records the separate local fixture measurement from release preparation.
-
-</details>
-
-## Why Engram
-
-- **One shared memory library.** Connected agents can retrieve relevant notes across sessions and tools.
-- **Source-linked answers.** Inspect the supporting passages behind returned notes.
-- **Local embeddings.** The self-hosted pipeline embeds notes and search queries on the machine running Engram.
-- **Dream-cycle maintenance.** Organize memory into named brains, merge eligible duplicates with provenance and flag disagreements for review.
-- **Measurable retrieval.** Compare returned memory tokens with the whole library and the brains that supplied the results.
-
-## The problem
-
-Engram is a shared memory layer for AI agents with cited notes, local embeddings, dream-cycle maintenance (nightly in the synthetic demo), MCP tools, a 3D brain map and token proof.
-
-Growing context can make it harder for agents to find the information that matters to a task (context rot). Repeatedly sending the same documents consumes tokens, and agents can lose access to notes held in another session or tool. Engram lets connected agents retrieve relevant notes from one shared library. [Problem and privacy model](docs/PROBLEM.md)
+Both apps need access to the same Engram library. Chats aren’t saved automatically. The [handoff guide](.agents/skills/engram-memory/SKILL.md) shows how to save the goal, decisions, current state and next step.
 
 ## How it works
 
-1. **Ingest** Markdown and plain-text files as source versions and split them into passages.
-2. **Distil** useful claims into notes linked to supporting passages through a configurable LLM provider.
-3. **Embed** notes and search queries locally using the pinned `Xenova/all-MiniLM-L6-v2` model.
-4. **Store** notes, vectors, citations and token counts in PostgreSQL with pgvector. Original source files stay in your own storage.
-5. **Dream** to cluster and name brains, arrange their notes in 3D, merge eligible duplicates with provenance, and flag conflicting claims for review. The public demo has a nightly workflow. Private installations can run `pnpm dream`.
-6. **Serve** ranked, source-linked notes and token proof over stdio MCP, with a dashboard for search and inspection.
+1. Import a document or transcript, or ask a connected app to save a note.
+2. Engram keeps short notes with references to the passages they came from.
+3. Run the dream cycle to group related notes into topics called brains.
+4. Ask a question in either app. Check the returned notes against their sources.
 
-[Architecture](docs/ARCHITECTURE.md) · [Dream worker](workers/dream/README.md)
+## Live demo
 
-## Built with
+[Explore the read-only sample library](https://engram.builtbyatharva.com). Choose **Try a sample question** and open a result to see its source. All the files are fictional.
+
+The recording and screenshot show this branch running locally. The hosted demo may differ. The recording uses in-memory search and synthetic coordinates.
 
 <p align="center">
-  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white"></a>
-  <a href="https://threejs.org/"><img alt="three.js" src="https://img.shields.io/badge/three.js-252525?logo=threedotjs&logoColor=white"></a>
-  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white"></a>
-  <a href="https://github.com/pgvector/pgvector"><img alt="pgvector" src="https://img.shields.io/badge/pgvector-4169E1"></a>
-  <a href="https://neon.com/"><img alt="Neon" src="https://img.shields.io/badge/Neon-173B35?logo=neon&logoColor=white"></a>
-  <a href="https://huggingface.co/docs/transformers.js/index"><img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-FFD21E?logo=huggingface&logoColor=black"></a>
-  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"></a>
-  <a href="https://scikit-learn.org/"><img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=black"></a>
-  <a href="https://modelcontextprotocol.io/"><img alt="Model Context Protocol" src="https://img.shields.io/badge/MCP-475569?logo=modelcontextprotocol&logoColor=white"></a>
-  <a href="https://vercel.com/"><img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white"></a>
-  <a href="https://github.com/features/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white"></a>
+  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-28_galaxy-1920x1080.png" alt="Twelve fictional topics in Engram’s galaxy, with a Library sidebar and controls for names, motion and Full view" width="900"></a>
+  <br><sub>Local preview of the 12-topic synthetic library on this branch.</sub>
 </p>
 
-[Stack and deployment profiles](docs/adr/0001-stack.md)
-
-<a name="what-you-get"></a>
-
-## MCP tools
-
-Engram exposes seven MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
-
-| Tool            | Purpose                                                                     |
-| --------------- | --------------------------------------------------------------------------- |
-| `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
-| `list_brains`   | List brains with their searchable note counts.                              |
-| `get_brain`     | Inspect a brain and its notes.                                              |
-| `add_memory`    | Save a source-linked note directly.                                         |
-| `ingest_source` | Import a local document or transcript from the configured import directory. |
-| `prepare_source` | Give the connected agent the next chunks and the distillation rules. |
-| `submit_notes` | Validate, embed, and save the connected agent’s notes for a chunk. |
-
-[MCP tool contract](docs/adr/0003-mcp-contract.md)
-
 ## Quickstart
+
+The Model Context Protocol (MCP) is how a connected AI app asks Engram to save or find notes.
+
+**The [npm package](https://www.npmjs.com/package/engram-galaxy) is still at 0.1.0.** The new galaxy, brain naming and note changes are in the repository on [the contest branch](https://github.com/Ath-12/engram/pull/59). The published package does not include them.
 
 ### Install the MCP server with npm
 
@@ -144,6 +66,8 @@ From a terminal with the pinned Node and Python versions, clone Engram.
 ```sh
 git clone https://github.com/Ath-12/engram.git
 cd engram
+# For the unreleased contest changes while PR #59 is open
+git switch codex/demo-content
 ```
 
 On Windows, set up the caches in [Windows notes](#windows-notes) before invoking Corepack or installing dependencies. Check the pinned pnpm version.
@@ -290,6 +214,65 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 **Verification.** A fresh Windows clone completed this workflow on disposable PostgreSQL using local embeddings and the repository's synthetic fixture provider. The real-provider setup and the Linux walkthrough remain unverified here.
 
 **TODO (maintainer)** — Repeat the quickstart with your chosen real provider and verify the Linux instructions on a clean checkout.
+
+## Technical overview
+
+1. **Ingest** Markdown and plain-text files as source versions and split them into passages.
+2. **Distil** useful claims into notes linked to supporting passages through a configurable LLM provider.
+3. **Embed** notes and search queries locally using the pinned `Xenova/all-MiniLM-L6-v2` model.
+4. **Store** notes, vectors, citations and token counts in PostgreSQL with pgvector. Original source files stay in your own storage.
+5. **Dream** to cluster and name brains, arrange their notes in 3D, merge eligible duplicates with provenance, and flag conflicting claims for review. The public demo has a nightly workflow. Private installations can run `pnpm dream`.
+6. **Serve** ranked, source-linked notes and token proof over stdio MCP, with a dashboard for search and inspection.
+
+[Architecture](docs/ARCHITECTURE.md) · [Dream worker](workers/dream/README.md)
+
+## Built with
+
+<p align="center">
+  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white"></a>
+  <a href="https://threejs.org/"><img alt="three.js" src="https://img.shields.io/badge/three.js-252525?logo=threedotjs&logoColor=white"></a>
+  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white"></a>
+  <a href="https://github.com/pgvector/pgvector"><img alt="pgvector" src="https://img.shields.io/badge/pgvector-4169E1"></a>
+  <a href="https://neon.com/"><img alt="Neon" src="https://img.shields.io/badge/Neon-173B35?logo=neon&logoColor=white"></a>
+  <a href="https://huggingface.co/docs/transformers.js/index"><img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-FFD21E?logo=huggingface&logoColor=black"></a>
+  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"></a>
+  <a href="https://scikit-learn.org/"><img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=black"></a>
+  <a href="https://modelcontextprotocol.io/"><img alt="Model Context Protocol" src="https://img.shields.io/badge/MCP-475569?logo=modelcontextprotocol&logoColor=white"></a>
+  <a href="https://vercel.com/"><img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white"></a>
+  <a href="https://github.com/features/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white"></a>
+</p>
+
+[Stack and deployment profiles](docs/adr/0001-stack.md)
+
+<a name="what-you-get"></a>
+
+## MCP tools
+
+Engram exposes seven MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
+
+| Tool            | Purpose                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
+| `list_brains`   | List brains with their searchable note counts.                              |
+| `get_brain`     | Inspect a brain and its notes.                                              |
+| `add_memory`    | Save a source-linked note directly.                                         |
+| `ingest_source` | Import a local document or transcript from the configured import directory. |
+| `prepare_source` | Give the connected agent the next chunks and the distillation rules. |
+| `submit_notes` | Validate, embed, and save the connected agent’s notes for a chunk. |
+
+[MCP tool contract](docs/adr/0003-mcp-contract.md)
+
+[![CI](https://github.com/Ath-12/engram/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Ath-12/engram/actions/workflows/ci.yml)
+[![Nightly Demo Dream](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml/badge.svg?branch=main)](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
+[![Node.js 22.17](https://img.shields.io/badge/Node.js-22.17-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](workers/dream/pyproject.toml)
+[![PostgreSQL + pgvector](https://img.shields.io/badge/PostgreSQL%20%2B-pgvector-4169E1?logo=postgresql&logoColor=white)](db/README.md)
+[![MCP](https://img.shields.io/badge/MCP-stdio-475569?logo=modelcontextprotocol&logoColor=white)](packages/mcp/README.md)
+[![Live demo](https://img.shields.io/badge/Live%20demo-synthetic-0F766E)](https://engram.builtbyatharva.com)
+[![Built with Codex](https://img.shields.io/badge/Built%20with-Codex-6D28D9)](evidence/EVIDENCE.md)
+
+[Demo](#live-demo) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [MCP tools](#mcp-tools) · [Evidence](#built-with-codex)
 
 ## Token proof
 
