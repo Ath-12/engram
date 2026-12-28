@@ -683,8 +683,8 @@ export function BrainMap({
         toggleLibrary();
       }
     }
-    window.addEventListener('keydown', shortcut);
-    return () => window.removeEventListener('keydown', shortcut);
+    window.addEventListener('keydown', shortcut, true);
+    return () => window.removeEventListener('keydown', shortcut, true);
   });
   useEffect(() => {
     if (!recording) return;

@@ -104,6 +104,14 @@ async function check(width: number, count: number) {
   await expect(page.locator('.map-controls')).toHaveCSS('opacity', '0', {
     timeout: 6500,
   });
+  // Escape must work on the first key press even while controls are asleep.
+  await page.keyboard.press('Escape');
+  await expect(current).toHaveText('Customer Support');
+  await expect(button('Full view')).toBeVisible();
+  await button('Full view').click();
+  await expect(page.locator('.map-controls')).toHaveCSS('opacity', '0', {
+    timeout: 6500,
+  });
   await page.mouse.move(10, 10);
   await expect(page.locator('.map-controls')).toHaveCSS('opacity', '1');
   const [fx, fy] = await core();
