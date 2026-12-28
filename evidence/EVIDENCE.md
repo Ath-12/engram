@@ -1506,7 +1506,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 
 - Stage: Document
 - Title: Restore the product header and show the handoff between apps
-- Model / effort: GPT-6 / high
+- Model / effort: gpt-6.2-sol / medium
 - Why: Help a new reader understand what Engram does and choose between npm 0.1.0 and the full repository.
 - Codex features used: Git, GitHub connector, PowerShell and Playwright.
 - What was asked: Redesign the logo, restore linked badges and make the demo and quick install easy to find.
@@ -1514,3 +1514,6 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [cb4b77c](https://github.com/Ath-12/engram/commit/cb4b77c) · [PR #59](https://github.com/Ath-12/engram/pull/59)
 - My judgement: I checked the README and it looked bland, with no logo or badges, so I asked for a redesign.
 - Screenshot: [GitHub README in dark mode at desktop width](screenshots/2026-12-28_readme-github.png)
+
+## Contest submission point
+The Git tag `contest-submission` marks the version I submitted on 28 December 2026. Codex was used to build everything up to that tag. From 30 December, I continue Engram on a separate branch with other AI agents as well. Please review the project at that tag.
