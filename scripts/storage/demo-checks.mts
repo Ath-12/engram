@@ -3,7 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import pg, { type Client } from 'pg';
-import { loadBrainMap } from '../../packages/core/src/index.ts';
+import {
+  loadBrainMap,
+  listLibraryFiles,
+  loadBrainExamples,
+  loadTopicLinks,
+  loadFileNotes,
+} from '../../packages/core/src/index.ts';
 import { runDemoDream } from '../demo/nightly-dream.mts';
 import { seedDemo } from '../demo/seed.mts';
 import { applyMigrations } from './migrations.mts';
@@ -402,6 +408,36 @@ export async function verifyDemoFixture(
     );
     const points = await loadBrainMap({ pool: readerPool });
     assert.equal(points.length, first.notes);
+    const topics = await loadTopicLinks({ pool: readerPool });
+    assert.ok(
+      topics.length <= 12 && topics.every((t) => t.from_id !== t.to_id),
+    );
+    const firstBrain = points[0].brain_id;
+    const examples = await loadBrainExamples(firstBrain, { pool: readerPool });
+    assert.equal(
+      examples.length,
+      Math.min(3, points.filter((p) => p.brain_id === firstBrain).length),
+    );
+    assert.ok(
+      examples.every((note) =>
+        points.some((p) => p.brain_id === firstBrain && p.note_id === note.id),
+      ),
+    );
+    const libraryFiles = await listLibraryFiles({ pool: readerPool });
+    assert.equal(libraryFiles.length, rows.length);
+    for (const file of libraryFiles) {
+      assert.match(file.imported, /^\d{4}-\d{2}-\d{2}$/);
+      const notes = await loadFileNotes(file.id, { pool: readerPool });
+      assert.equal(file.count, notes.length);
+      assert.equal(new Set(notes.map((n) => n.id)).size, file.count);
+      assert.ok(
+        notes.length > 0 &&
+          notes.every((note) =>
+            note.source_references.some((ref) => ref.source_id === file.id),
+          ),
+      );
+    }
+
     const ids = new Set(rows.map(({ id }) => id));
     assert.deepEqual(
       new Set(points.flatMap(({ sources }) => sources.map(({ id }) => id))),

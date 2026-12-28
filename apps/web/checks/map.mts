@@ -11,6 +11,7 @@ import {
   type Response,
 } from '@playwright/test';
 import pg, { type Client } from 'pg';
+import { pressLabel } from './label-press.mts';
 
 import {
   alternateSource,
@@ -103,6 +104,24 @@ async function sceneReady(page: Page, staticDprCap: number) {
   );
   assert.equal(drawingBuffer.antialias, true);
   return canvas;
+}
+
+async function assertClearScene(page: Page) {
+  const canvas = page.locator('.map-galaxy canvas');
+  await expect(canvas).toBeInViewport({ ratio: 1 });
+  const area = await canvas.boundingBox();
+  assert.ok(area && area.width >= 300 && area.height >= 180);
+  for (const panel of await page.locator('[data-occlusion]:visible').all()) {
+    const rect = await panel.boundingBox();
+    if (rect)
+      assert.ok(
+        rect.x + rect.width <= area.x + 1 ||
+          rect.x >= area.x + area.width - 1 ||
+          rect.y + rect.height <= area.y + 1 ||
+          rect.y >= area.y + area.height - 1,
+        'Panel overlaps the canvas',
+      );
+  }
 }
 
 async function assertLabelLayout(page: Page) {
@@ -276,6 +295,9 @@ async function verifyRendererFailure(
       return route.abort();
     },
   );
+  await page.addInitScript(() =>
+    localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+  );
   await page.goto(base);
   await expect.poll(() => intercepted).toBeGreaterThan(0);
   const listing = page.getByRole('region', { name: 'Brains and notes' });
@@ -298,8 +320,11 @@ async function verifyWithdrawnSource(
   base: string,
   databaseUrl: string,
 ) {
+  await page.addInitScript(() =>
+    localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+  );
   await page.goto(base);
-  await page.getByRole('button', { name: 'List view' }).click();
+
   const listing = page.getByRole('region', { name: 'Brains and notes' });
   await listing
     .getByRole('button', { name: /Product Research.*notes/ })
@@ -352,6 +377,9 @@ export async function verifyDenseGalaxy(
     reducedMotion: 'reduce',
   });
   try {
+    await page.addInitScript(() =>
+      localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+    );
     await page.goto(base);
     await expect(
       page.getByText('40 constellations', { exact: true }),
@@ -426,15 +454,32 @@ export async function verifyMap(
     ).toBeVisible();
     const originalScripts = new Set(searchScripts.keys());
     const mapScripts = captureScripts(desktop);
+    await desktop.addInitScript(() =>
+      localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+    );
     const initial = await desktop.goto(base + '/map');
     assert.equal(new URL(desktop.url()).pathname, '/');
-    const canvas = await sceneReady(desktop, 1.25);
-    assert.deepEqual(await canvas.boundingBox(), {
-      x: 0,
-      y: 0,
-      width: 1440,
-      height: 960,
-    });
+    await sceneReady(desktop, 1.25);
+    await assertClearScene(desktop);
+    await desktop.getByLabel('Filter brains').fill('Product Research');
+    await expect(desktop.locator('.map-brains h3')).toHaveCount(1);
+    await desktop.getByLabel('Filter brains').clear();
+    await desktop.getByRole('button', { name: 'Files', exact: true }).click();
+    await desktop.getByLabel('Filter files').fill('Synthetic field guide');
+    await desktop.locator('.map-brains button').first().click();
+    const inspector = desktop.locator('.file-inspector');
+    await expect(inspector.locator('time')).toBeVisible();
+    await inspector.locator('summary').first().click();
+    await expect(inspector.locator('.citations').first()).toBeVisible();
+    await expect(desktop.locator('.map-galaxy')).not.toHaveAttribute(
+      'data-highlighted',
+      '0',
+    );
+    assert.ok(!(await desktop.content()).includes(pathCanary));
+    await inspector.locator('.brain-link').first().click();
+    await expect(desktop.locator('.map-breadcrumb button')).toHaveCount(2);
+    await desktop.getByRole('button', { name: 'Reset galaxy' }).click();
+    await desktop.getByRole('button', { name: 'Brains', exact: true }).click();
     await expect(desktop.getByText('215 published notes')).toBeVisible();
     assert.ok(!(await initial!.text()).includes(scaleNoteText));
     assert.ok(!(await desktop.content()).includes(pathCanary));
@@ -480,8 +525,12 @@ export async function verifyMap(
       '1.0',
     );
     await expect(
-      desktop.getByRole('button', { name: 'Reduced motion' }),
-    ).toBeDisabled();
+      desktop.getByText('System setting reduces motion'),
+    ).toBeVisible();
+    await desktop.getByRole('button', { name: 'Enable motion' }).click();
+    await expect(
+      desktop.getByRole('button', { name: 'Pause motion' }),
+    ).toBeEnabled();
     const gallery = desktop.getByRole('region', { name: '3D galaxy' });
     await desktop.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(
@@ -497,6 +546,21 @@ export async function verifyMap(
     const settledDesktopTier = await gallery.getAttribute(
       'data-effect-quality',
     );
+    const angle = async () =>
+      Number(await gallery.getAttribute('data-azimuth'));
+    const rotation = await angle();
+    await desktop.waitForTimeout(3000);
+    const delta = rotation - (await angle());
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    assert.ok(
+      turn > 0.105 && turn < 0.35,
+      'Expected about 12 degrees in 3 seconds. Got ' + (turn * 180) / Math.PI,
+    );
+    const rotatingLabel = gallery.locator('.map-node-label:visible').first();
+    await rotatingLabel.hover({ force: true });
+    const stationary = await rotatingLabel.boundingBox();
+    await desktop.waitForTimeout(500);
+    assert.deepEqual(await rotatingLabel.boundingBox(), stationary);
     await desktop.getByRole('button', { name: 'Pause motion' }).click();
     await expect(
       desktop.getByRole('button', { name: 'Resume motion' }),
@@ -505,11 +569,27 @@ export async function verifyMap(
       .poll(async () => Number(await gallery.getAttribute('data-render-dpr')))
       .toBeLessThanOrEqual(1.25);
 
-    const result = desktop.waitForResponse((response) =>
-      response.url().endsWith('/api/search?view=map'),
-    );
+    const stopped = await angle();
+    await desktop.waitForTimeout(3000);
+    assert.equal(await angle(), stopped);
+    const lean = await desktop.request.post(base + '/api/search?view=map', {
+      data: { query },
+      headers: { Origin: base },
+    });
+    const payload = await lean.json();
+    await desktop
+      .getByRole('button', { name: 'Try a sample question' })
+      .click();
     await desktop.getByRole('button', { name: query, exact: true }).click();
-    const payload = await (await result).json();
+    await expect(
+      desktop
+        .locator('.map-proof article')
+        .first()
+        .getByLabel('Citations')
+        .first(),
+    ).toBeVisible();
+    await assertClearScene(desktop);
+    await desktop.locator('.token-summary summary').click();
     assert.ok(payload.noteIds.length > 0 && !Object.hasOwn(payload, 'notes'));
     assert.equal(payload.brain, null);
     assert.equal(payload.route.mode, 'automatic');
@@ -525,13 +605,15 @@ export async function verifyMap(
     ).toBeVisible();
     await desktop.getByRole('button', { name: 'Clear search' }).click();
     await expect(gallery).toHaveAttribute('data-highlighted', '0');
-    await gallery
-      .getByRole('button', { name: 'Product Research', exact: true })
-      .click();
+    await pressLabel(
+      desktop,
+      gallery.getByRole('button', { name: 'Product Research', exact: true }),
+    );
     const breadcrumb = desktop.getByRole('navigation', {
       name: 'Map breadcrumb',
     });
     await expect(breadcrumb).toContainText('Product Research');
+    await expect(desktop.locator('.examples li')).toHaveCount(3);
     await expect(
       gallery.getByRole('button', {
         name: 'Synthetic field guide',
@@ -547,9 +629,13 @@ export async function verifyMap(
     const brainZoom = Number(
       await desktop.locator('.map-axis').getAttribute('data-zoom'),
     );
-    await gallery
-      .getByRole('button', { name: 'Synthetic field guide', exact: true })
-      .click();
+    await pressLabel(
+      desktop,
+      gallery.getByRole('button', {
+        name: 'Synthetic field guide',
+        exact: true,
+      }),
+    );
     await expect(gallery.locator('.note-label:visible').first()).toBeVisible();
     await expect
       .poll(async () =>
@@ -557,6 +643,20 @@ export async function verifyMap(
       )
       .toBeGreaterThan(brainZoom);
     await assertLabelLayout(desktop);
+    const key = await gallery
+      .locator('.note-label:visible')
+      .last()
+      .getAttribute('data-node-key');
+    assert.ok(key);
+    const [inspected] = await Promise.all([
+      desktop.waitForRequest((request) =>
+        request.url().endsWith('/api/map/note'),
+      ),
+      pressLabel(desktop, gallery.locator('[data-node-key="' + key + '"]')),
+    ]);
+    assert.equal(inspected.postDataJSON().noteId, key.split(':')[1]);
+    await expect(desktop.getByRole('dialog')).toBeVisible();
+    await desktop.keyboard.press('Escape');
     await breadcrumb.getByRole('button', { name: 'Product Research' }).click();
 
     assert.deepEqual(
@@ -577,7 +677,6 @@ export async function verifyMap(
     assert.equal([...labelPayload.labels[0].label].length, 60);
     assert.ok(!JSON.stringify(labelPayload).includes(scaleNoteText));
 
-    await desktop.getByRole('button', { name: 'List view' }).press('Enter');
     const listing = desktop.getByRole('region', { name: 'Brains and notes' });
     await listing
       .getByRole('button', { name: /Synthetic field guide.*notes/ })
@@ -632,14 +731,12 @@ export async function verifyMap(
       reducedMotion: 'reduce',
     });
     try {
+      await mobile.addInitScript(() =>
+        localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+      );
       await mobile.goto(base);
-      const mobileCanvas = await sceneReady(mobile, 1);
-      assert.deepEqual(await mobileCanvas.boundingBox(), {
-        x: 0,
-        y: 0,
-        width: 390,
-        height: 844,
-      });
+      await sceneReady(mobile, 1);
+      await assertClearScene(mobile);
       await pinchZoom(mobile);
       await mobile.getByRole('button', { name: 'Reset galaxy' }).tap();
       await mobile.emulateMedia({ reducedMotion: 'no-preference' });
@@ -729,6 +826,9 @@ export async function verifyMap(
         deviceScaleFactor: 2,
       });
       try {
+        await dense.addInitScript(() =>
+          localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+        );
         await dense.goto(base);
         const denseGallery = dense.getByRole('region', { name: '3D galaxy' });
         await expect(denseGallery).toHaveAttribute('aria-busy', 'false');
@@ -757,7 +857,7 @@ export async function verifyMap(
     );
     await desktop.reload();
     await expect(desktop.getByText('215 published notes')).toBeVisible();
-    await desktop.getByRole('button', { name: 'List view' }).click();
+
     await expect(
       listing.getByRole('button', { name: /Product Research.*34 notes/ }),
     ).toBeVisible();
@@ -793,6 +893,9 @@ export async function verifyMap(
         },
       });
     });
+    await fallback.addInitScript(() =>
+      localStorage.setItem('engram.galaxy.intro.v2', 'yes'),
+    );
     await fallback.goto(base);
     await expect(
       fallback.getByText(

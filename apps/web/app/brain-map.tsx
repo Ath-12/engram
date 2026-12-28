@@ -14,6 +14,9 @@ import {
 } from 'react';
 import {
   groupPoints,
+  brainTitle,
+  fileMatches,
+  type LibraryFile,
   mapMatches,
   type MapBrain,
   type MapNote,
@@ -22,8 +25,13 @@ import {
   type MapSource,
 } from './map-model';
 import { maxQueryLength } from './search-model';
-import { NoteEvidence, TokenProof } from './search-results';
+import { NoteEvidence, TokenSavings } from './search-results';
+import { FileInspector, FileInfo } from './file-inspector';
+import { BrainExamples } from './brain-examples';
+import { displayPoints, type TopicLink } from './galaxy-layout';
 import './map.css';
+import { DemoGuide } from './demo-guide';
+const noLinks: TopicLink[] = [];
 
 type GalaxyProps = ComponentProps<typeof import('./galaxy-scene').default>;
 
@@ -57,31 +65,29 @@ function subscribeMotion(notify: () => void) {
 }
 
 function MapSearch({
-  demo,
   samples,
-  result,
   onResult,
-  matches,
+  query,
+  setQuery,
 }: {
-  demo: boolean;
   samples: string[];
-  result: MapSearchResult | null;
-  onResult: (result: MapSearchResult | null) => void;
-  matches: number;
+  onResult: (r: MapSearchResult | null) => void;
+  query: string;
+  setQuery: (v: string) => void;
 }) {
-  const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [samplesOpen, setSamplesOpen] = useState(false);
-  const samplesToggle = useRef<HTMLButtonElement>(null);
-
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   async function search(value: string) {
-    if (busy) return;
+    if (busy || !value.trim()) return;
+    setQuery(value);
     setBusy(true);
     setError('');
+    setOpen(false);
     onResult(null);
     try {
-      const response = await fetch('/api/search?view=map', {
+      const response = await fetch('/api/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: value }),
@@ -90,66 +96,62 @@ function MapSearch({
       if (response.ok) onResult(data);
       else setError(data.message ?? 'Search is temporarily unavailable.');
     } catch {
-      setError('Search is temporarily unavailable. Try again.');
+      setError('Search is temporarily unavailable.');
     } finally {
       setBusy(false);
     }
   }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     void search(query);
   }
-
   return (
-    <div className="map-search map-glass" data-occlusion>
-      <form onSubmit={submit} role="search" aria-label="Search the brain map">
-        <label className="visually-hidden" htmlFor="map-query">
-          Search memory
-        </label>
+    <div className="map-search" data-occlusion>
+      <form role="search" aria-label="Search the brain map" onSubmit={submit}>
         <div className="map-search-input">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6" />
+          </svg>
           <input
-            id="map-query"
             type="search"
+            aria-label="Search memory"
             value={query}
-            placeholder="Search memory"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              samples.length
+                ? 'Search the sample library'
+                : 'Search your memory'
+            }
             maxLength={maxQueryLength}
-            required
             autoComplete="off"
+            required
           />
           <button type="submit" disabled={busy}>
-            Search
+            {busy ? 'Searching…' : 'Search'}
           </button>
         </div>
-        {demo && samples.length > 0 && (
+        {samples.length > 0 && (
           <>
             <button
-              ref={samplesToggle}
+              ref={toggle}
               type="button"
               className="map-samples-toggle"
-              aria-expanded={samplesOpen}
+              aria-expanded={open}
               aria-controls="map-samples"
-              onClick={() => setSamplesOpen(!samplesOpen)}
+              onClick={() => setOpen(!open)}
             >
               Try a sample question
             </button>
-            <div
-              id="map-samples"
-              className="map-samples"
-              aria-label="Demo queries"
-              data-expanded={samplesOpen}
-            >
+            <div className="map-samples" id="map-samples" data-expanded={open}>
               {samples.map((sample) => (
                 <button
                   type="button"
                   key={sample}
                   disabled={busy}
                   onClick={() => {
-                    setSamplesOpen(false);
-                    if (samplesToggle.current?.getClientRects().length)
-                      samplesToggle.current.focus();
-                    setQuery(sample);
+                    if (toggle.current?.getClientRects().length)
+                      toggle.current.focus();
                     void search(sample);
                   }}
                 >
@@ -161,48 +163,18 @@ function MapSearch({
         )}
       </form>
       {error && (
-        <p role="alert" className="map-error">
+        <p className="map-error" role="alert">
           {error}
         </p>
-      )}
-      <div
-        role="status"
-        className={busy || result ? 'map-search-status' : 'visually-hidden'}
-      >
-        {busy
-          ? 'Searching the library…'
-          : result &&
-            (result.noteIds.length
-              ? matches +
-                ' of ' +
-                result.noteIds.length +
-                ' matches on the map.'
-              : (result.empty_reason ?? 'No matching notes.'))}
-      </div>
-      {result && (
-        <div className="map-proof">
-          <TokenProof proof={result.proof} />
-          <div className="map-proof-actions">
-            {matches < result.noteIds.length && (
-              <Link href="/search">Open full search</Link>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                onResult(null);
-                setQuery('');
-              }}
-            >
-              Clear search
-            </button>
-          </div>
-        </div>
       )}
     </div>
   );
 }
 
 export function MapList({
+  files = [],
+  onFile,
+  activeFile,
   brains,
   focus,
   source,
@@ -212,6 +184,9 @@ export function MapList({
   onClose,
   fallback = false,
 }: {
+  files?: LibraryFile[];
+  onFile?: (id: string) => void;
+  activeFile?: string;
   brains: MapBrain[];
   focus: string | null;
   source: string | null;
@@ -221,6 +196,15 @@ export function MapList({
   onClose?: () => void;
   fallback?: boolean;
 }) {
+  const [tab, setTab] = useState<'Brains' | 'Files'>('Brains');
+  const [filter, setFilter] = useState('');
+  const needle = filter.trim().toLowerCase();
+  const visible = brains.filter((brain) =>
+    brain.name.toLowerCase().includes(needle),
+  );
+  const visibleFiles = files.filter((file) =>
+    file.label.toLowerCase().includes(needle),
+  );
   return (
     <section
       className="map-list map-glass"
@@ -228,7 +212,7 @@ export function MapList({
       aria-label="Brains and notes"
     >
       <header>
-        <h2>Explore the library</h2>
+        <h2>Library</h2>
         {onClose && (
           <button type="button" onClick={onClose}>
             Close list
@@ -240,60 +224,110 @@ export function MapList({
           3D is unavailable on this device. Explore the list below.
         </p>
       )}
-      <ul className="map-brains">
-        {brains.map((brain) => (
-          <li key={brain.id}>
-            <h3>
+
+      <div className="library-tabs" role="group" aria-label="Browse by">
+        {(['Brains', 'Files'] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={tab === name}
+            onClick={() => {
+              setTab(name);
+              setFilter('');
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <input
+        className="filter"
+        type="text"
+        value={filter}
+        aria-label={'Filter ' + tab.toLowerCase()}
+        placeholder={'Filter ' + tab.toLowerCase()}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      {tab === 'Files' ? (
+        <ul className="map-brains">
+          {!visibleFiles.length && <li>No matching files.</li>}
+          {visibleFiles.map((file) => (
+            <li key={file.id}>
               <button
                 type="button"
-                aria-expanded={focus === brain.id}
-                style={{ borderInlineStartColor: brain.color }}
-                onClick={() => onFocus(focus === brain.id ? null : brain.id)}
+                aria-pressed={file.id === activeFile}
+                onClick={() => onFile?.(file.id)}
               >
-                {brain.name}{' '}
-                <span>
-                  {brain.points.length}{' '}
-                  {brain.points.length === 1 ? 'note' : 'notes'}
-                </span>
+                {file.label}
+                <FileInfo file={file} />
               </button>
-            </h3>
-            {focus === brain.id && (
-              <ul className="map-sources">
-                {brain.sources.map((file) => (
-                  <li key={file.id}>
-                    <button
-                      type="button"
-                      aria-expanded={source === file.id}
-                      onClick={() =>
-                        onFocus(
-                          brain.id,
-                          source === file.id ? undefined : file.id,
-                        )
-                      }
-                    >
-                      {file.label}
-                      {file.notes.length > 0 && (
-                        <span>
-                          {' '}
-                          · {file.notes.length}{' '}
-                          {file.notes.length === 1 ? 'note' : 'notes'}
-                        </span>
-                      )}
-                    </button>
-                    {source === file.id && (
-                      <SourceNotes
-                        file={file}
-                        matches={matches}
-                        onNote={onNote}
-                      />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          {!visible.length && <p>No matching brains.</p>}
+          <ul className="map-brains">
+            {visible.map((brain) => (
+              <li key={brain.id}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={focus === brain.id}
+                    style={{ borderInlineStartColor: brain.color }}
+                    onClick={() =>
+                      onFocus(focus === brain.id ? null : brain.id)
+                    }
+                  >
+                    {brain.name}{' '}
+                    {brain.unsorted && (
+                      <small>These notes don’t fit a brain yet.</small>
                     )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
+                    <span>
+                      {brain.points.length}{' '}
+                      {brain.points.length === 1 ? 'note' : 'notes'}
+                    </span>
+                  </button>
+                </h3>
+                {focus === brain.id && (
+                  <ul className="map-sources">
+                    {brain.sources.map((file) => (
+                      <li key={file.id}>
+                        <button
+                          type="button"
+                          aria-expanded={source === file.id}
+                          onClick={() =>
+                            onFocus(
+                              brain.id,
+                              source === file.id ? undefined : file.id,
+                            )
+                          }
+                        >
+                          {file.label}
+                          {file.notes.length > 0 && (
+                            <span>
+                              {' '}
+                              · {file.notes.length}{' '}
+                              {file.notes.length === 1 ? 'note' : 'notes'}
+                            </span>
+                          )}
+                        </button>
+                        {source === file.id && (
+                          <SourceNotes
+                            file={file}
+                            matches={matches}
+                            onNote={onNote}
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -364,7 +398,8 @@ function NoteDialog({
 
   useEffect(() => {
     const element = dialog.current;
-    element?.showModal();
+    element?.show();
+    element?.querySelector('button')?.focus();
     return () => element?.close();
   }, []);
 
@@ -407,7 +442,8 @@ function NoteDialog({
       className="map-note map-glass"
       data-occlusion
       aria-labelledby="map-note-title"
-      onCancel={(event) => {
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
         event.preventDefault();
         onClose();
       }}
@@ -509,19 +545,26 @@ function useSourceTitles(
 }
 
 export function BrainMap({
+  links = noLinks,
+  files = [],
   points,
   samples,
   demo,
 }: {
+  files?: LibraryFile[];
+  links?: TopicLink[];
   points: MapPoint[];
   samples: string[];
   demo: boolean;
 }) {
-  const brains = useMemo(() => groupPoints(points), [points]);
+  const brains = useMemo(() => groupPoints(displayPoints(points)), [points]);
+  const [hover, setHover] = useState<string | null>(null);
+  const preview = brains.find((brain) => brain.id === hover);
   const [focusedId, setFocused] = useState<string | null>(null);
   const [sourceId, setSource] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [list, setList] = useState(false);
+  const [query, setQuery] = useState('');
   const [unavailable, setUnavailable] = useState(false);
   const [paused, setPaused] = useState(false);
   const [intro, setIntro] = useState(true);
@@ -529,15 +572,22 @@ export function BrainMap({
   const [command, setCommand] = useState<{ action: 'in' | 'out' | 'reset' }>({
     action: 'reset',
   });
+  const [fileId, setFileId] = useState<string>();
+  const activeFile = files.find((f) => f.id === fileId);
   const [search, setSearch] = useState<MapSearchResult | null>(null);
-  const reduced = useSyncExternalStore(
+  const [allowMotion, setAllowMotion] = useState(false);
+  const systemReduced = useSyncExternalStore(
     subscribeMotion,
     () => matchMedia(motionQuery).matches,
     () => true,
   );
+  const reduced = systemReduced && !allowMotion;
   const matches = useMemo(
-    () => mapMatches(points, search?.noteIds ?? []),
-    [points, search],
+    () =>
+      activeFile
+        ? fileMatches(points, activeFile.id)
+        : mapMatches(points, search?.notes.map((note) => note.id) ?? []),
+    [points, search, activeFile],
   );
   const matchCount = matches.size;
   const brain = brains.find(({ id }) => id === focusedId);
@@ -554,13 +604,17 @@ export function BrainMap({
   const noteNumber = primary
     ? primary.notes.findIndex(({ note_id }) => note_id === selected) + 1
     : null;
-  const listMode = list || unavailable;
+  const listMode = list || (unavailable && !selected && !activeFile && !search);
   const listToggle = useRef<HTMLButtonElement>(null);
   const crumb = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
   function focus(id: string | null, sourceId?: string) {
     setIntro(false);
+    setHover(null);
+    setSelected(null);
+    setSearch(null);
+    setFileId(undefined);
     setNear(null);
     setFocused(id);
     setSource(sourceId ?? null);
@@ -569,14 +623,17 @@ export function BrainMap({
   function openNote(id: string, trigger?: HTMLElement) {
     returnFocus.current = trigger ?? crumb.current;
     setSelected(id);
+    setList(false);
   }
 
   function closeNote() {
     const returnTo = returnFocus.current;
     returnFocus.current = null;
     setSelected(null);
+    if (search) setFocused(null);
     requestAnimationFrame(() => {
-      if (returnTo?.isConnected && !returnTo.hidden) returnTo.focus();
+      if (returnTo?.isConnected && returnTo.getClientRects().length)
+        returnTo.focus();
       else crumb.current?.focus();
     });
   }
@@ -592,10 +649,18 @@ export function BrainMap({
     setIntro(false);
   }
 
+  function showResults(result: MapSearchResult | null) {
+    focus(null);
+    setList(false);
+    setSearch(result);
+  }
+  const details = !!(search || brain || selected || activeFile);
   return (
-    <div className="map-frame">
+    <div className="map-frame" data-list={listMode} data-details={details}>
       {points.length > 0 && !unavailable && (
         <GalaxyScene
+          links={links}
+          onHover={setHover}
           brains={brains}
           focused={focused}
           source={source}
@@ -615,25 +680,42 @@ export function BrainMap({
           onUnavailable={setUnavailable}
         />
       )}
-      <header className="map-heading map-glass" data-occlusion>
+
+      <header className="map-heading" data-occlusion>
         <div className="map-brand">
-          <span>Engram</span>
-          <h1>Brain map</h1>
-          {demo && (
-            <span className="map-demo">
-              Synthetic demo · Read-only sample library
-            </span>
-          )}
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <ellipse
+              cx="18"
+              cy="18"
+              rx="16"
+              ry="7"
+              transform="rotate(-35 18 18)"
+            />
+            <ellipse
+              cx="18"
+              cy="18"
+              rx="16"
+              ry="7"
+              transform="rotate(35 18 18)"
+            />
+            <circle cx="18" cy="18" r="3" />
+          </svg>
+          Engram<h1 className="visually-hidden">Brain map</h1>
         </div>
         <nav aria-label="Dashboard navigation">
-          <Link href="/search">Search dashboard</Link>
-          {points.length > 0 && !unavailable && (
+          <Link href="/how-it-works">How it works</Link>
+          <Link href="/search" aria-label="Search dashboard">
+            Search
+          </Link>
+          {(!unavailable || activeFile || search) && (
             <button
               ref={listToggle}
+              className="list-toggle"
               type="button"
-              aria-pressed={listMode}
+              aria-pressed={list}
               onClick={() => {
                 consumeIntro();
+                setSelected(null);
                 setList(!list);
               }}
             >
@@ -642,12 +724,22 @@ export function BrainMap({
           )}
         </nav>
       </header>
+      {demo && samples.length > 0 && (
+        <DemoGuide
+          files={files}
+          query={samples[0]}
+          reduced={reduced}
+          onExplore={(result) => {
+            setQuery(samples[0]);
+            showResults(result);
+          }}
+        />
+      )}
       <MapSearch
-        demo={demo}
-        samples={samples}
-        onResult={setSearch}
-        result={search}
-        matches={matchCount}
+        samples={demo ? samples : []}
+        onResult={showResults}
+        query={query}
+        setQuery={setQuery}
       />
       <div className="map-context map-glass" data-occlusion>
         <nav
@@ -660,7 +752,7 @@ export function BrainMap({
             type="button"
             aria-current={!brain ? 'location' : undefined}
             onClick={() => {
-              focus(null);
+              showResults(null);
               setCommand({ action: 'reset' });
             }}
           >
@@ -725,8 +817,15 @@ export function BrainMap({
           No notes have a published layout yet.
         </p>
       )}
-      {listMode && (
+      {(points.length > 0 || files.length > 0 || unavailable) && (
         <MapList
+          files={files}
+          activeFile={activeFile?.id}
+          onFile={(id) => {
+            focus(null);
+            setList(false);
+            setFileId(id);
+          }}
           brains={brains}
           focus={focused}
           source={source}
@@ -744,19 +843,126 @@ export function BrainMap({
           }
         />
       )}
-      {!listMode && file && file.notes.length === 0 && (
-        <section
-          className="map-list map-glass"
+
+      {!selected && (
+        <aside
+          className="map-inspector map-glass"
+          aria-label="Details"
           data-occlusion
-          aria-label="Citing notes"
         >
-          <header>
-            <h2>{file.label}</h2>
-          </header>
-          <SourceNotes file={file} matches={matches} onNote={openNote} />
-        </section>
+          {activeFile && (
+            <FileInspector
+              key={activeFile.id}
+              file={activeFile}
+              brains={brains}
+              onBrain={focus}
+              onClose={() => focus(null)}
+            />
+          )}
+          {search && (
+            <div className="map-proof">
+              <button
+                className="clear"
+                type="button"
+                onClick={() => {
+                  showResults(null);
+                  setQuery('');
+                }}
+              >
+                Clear search
+              </button>
+              <h2>Search results</h2>
+              <p role="status">
+                {matchCount} of {search.notes.length}{' '}
+                {search.notes.length === 1 ? 'match' : 'matches'} on the map.
+              </p>
+              <TokenSavings proof={search.proof} />
+              {!search.notes.length && (
+                <p>{search.empty_reason ?? 'No matching notes.'}</p>
+              )}
+              {search.notes.map((note) => (
+                <article key={note.id}>
+                  <small>{brainTitle(note.brain_name)}</small>
+                  {matches.has(note.id) ? (
+                    <button
+                      className="note-preview"
+                      type="button"
+                      onClick={(e) => {
+                        setFocused(note.brain_id);
+                        setSource(null);
+                        openNote(note.id, e.currentTarget);
+                      }}
+                    >
+                      {note.text}
+                    </button>
+                  ) : (
+                    <p>{note.text}</p>
+                  )}
+                  <NoteEvidence note={note} />
+                </article>
+              ))}
+            </div>
+          )}
+          {!search && brain && (
+            <>
+              <small>{file ? 'File' : 'Brain'}</small>
+              <h2>{file?.label ?? brain.name}</h2>
+              {file ? (
+                <SourceNotes file={file} matches={matches} onNote={openNote} />
+              ) : (
+                <>
+                  <p>
+                    {brain.points.length} notes across {brain.sources.length}{' '}
+                    files
+                  </p>
+                  {brain.unsorted && <p>These notes don’t fit a brain yet.</p>}
+                  <BrainExamples key={brain.id} id={brain.id} />
+                  <h3>Files</h3>
+                  {brain.sources.map((item) => (
+                    <button
+                      type="button"
+                      className="file-link"
+                      key={item.id}
+                      onClick={() => focus(brain.id, item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+          {!activeFile && !search && !brain && preview && (
+            <>
+              <small>Brain preview</small>
+              <h2>{preview.name}</h2>
+              {preview.unsorted && <p>These notes don’t fit a brain yet.</p>}
+              <BrainExamples key={preview.id} id={preview.id} />
+            </>
+          )}
+          {!activeFile && !search && !brain && !preview && (
+            <>
+              <small>{demo ? 'Sample library' : 'Overview'}</small>
+              <h2>Your galaxy</h2>
+              <p>Each star is a note. Related notes form a brain.</p>
+              <ul className="map-key" aria-label="Map colours">
+                <li>Memory notes</li>
+                <li>Selected, matching or new in the last 24 hours</li>
+              </ul>
+              <p>
+                Choose a brain to explore its files, then open a note to see its
+                source.
+              </p>
+              {demo && (
+                <p className="map-demo">
+                  Synthetic demo · Read-only sample library
+                </p>
+              )}
+            </>
+          )}
+        </aside>
       )}
-      {points.length > 0 && !listMode && (
+      {points.length > 0 && !unavailable && (
         <footer
           className="map-controls map-glass"
           aria-label="Camera controls"
@@ -785,7 +991,7 @@ export function BrainMap({
           <button
             type="button"
             onClick={() => {
-              focus(null);
+              showResults(null);
               setCommand({ action: 'reset' });
             }}
           >
@@ -793,19 +999,29 @@ export function BrainMap({
           </button>
           <button
             type="button"
-            disabled={reduced}
-            aria-pressed={paused}
+            className="motion-control"
+            data-still={paused || reduced}
             onClick={() => {
               consumeIntro();
-              setPaused(!paused);
+              if (reduced) {
+                setAllowMotion(true);
+                setPaused(false);
+              } else setPaused(!paused);
             }}
           >
             {reduced
-              ? 'Reduced motion'
+              ? 'Enable motion'
               : paused
                 ? 'Resume motion'
                 : 'Pause motion'}
           </button>
+          {systemReduced && (
+            <small className="motion-setting">
+              {reduced
+                ? 'System setting reduces motion'
+                : 'System motion setting overridden'}
+            </small>
+          )}
         </footer>
       )}
       {selected && (

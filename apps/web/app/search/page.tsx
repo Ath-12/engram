@@ -1,3 +1,4 @@
+import { brainTitle } from '../map-model';
 import { headers } from 'next/headers';
 import { loadDashboard } from '../_server/library';
 import { SearchPanel } from '../search-panel';
@@ -33,7 +34,7 @@ export default async function Home() {
           <ul>
             {dashboard.brains.map((brain) => (
               <li key={brain.id}>
-                <strong>{brain.name}</strong>
+                <strong>{brainTitle(brain.name)}</strong>
                 <span>
                   {brain.searchable_note_count}{' '}
                   {brain.searchable_note_count === 1 ? 'note' : 'notes'}

@@ -1,7 +1,13 @@
+import { legacyName, topicWords } from './topic-words.ts';
 import type { Pool, PoolClient } from 'pg';
 import { withTransaction } from './ingest-store.ts';
 import {
   loadBrainNotes,
+  readLibraryFiles,
+  readFileNotes,
+  readTopicLinks,
+  readTopicWords,
+  readBrainExamples,
   loadBrainSummaries,
   loadResultEvidence,
   UnknownBrainError,
@@ -67,6 +73,15 @@ const primaryMapSource = `
     ORDER BY r.ordinal,r.span_start_byte,r.source_id,r.span_end_byte,r.chunk_id
     LIMIT 1`;
 
+export function listLibraryFiles({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, readLibraryFiles);
+}
+
+export function loadFileNotes(fileId: string, { pool }: { pool: Pool }) {
+  if (!uuid.test(fileId)) throw new BrainInputError('Invalid file ID.');
+  return withBrainRead(pool, (db) => readFileNotes(db, fileId));
+}
+
 export function loadBrainMap({ pool }: { pool: Pool }) {
   return withBrainRead(pool, async (db) => {
     const { rows } = await db.query<{
@@ -76,11 +91,13 @@ export function loadBrainMap({ pool }: { pool: Pool }) {
       x: number;
       y: number;
       z: number;
+      recent?: boolean;
       primary_source_id: string;
       sources: { id: string; label: string }[];
     }>(`SELECT p.note_id,p.brain_id,b.name AS brain_name,p.x,p.y,p.z,
-          primary_ref.source_id AS primary_source_id, refs.sources
+          n.created_at >= now() - interval '24 hours' AS recent, primary_ref.source_id AS primary_source_id, refs.sources
         FROM engram.current_note_layout p JOIN engram.brains b ON b.id=p.brain_id
+        JOIN engram.memory_notes n ON n.id=p.note_id
         JOIN LATERAL (${primaryMapSource}) primary_ref ON true
         CROSS JOIN LATERAL (
           SELECT jsonb_agg(jsonb_build_object('id',r.source_id,'label',r.display_label)
@@ -183,4 +200,30 @@ export function getBrain(
           : null,
     };
   });
+}
+
+export function loadTopicLinks({ pool }: { pool: Pool }) {
+  return withBrainRead(pool, readTopicLinks);
+}
+export function loadBrainExamples(id: string, { pool }: { pool: Pool }) {
+  if (!uuid.test(id)) throw new BrainInputError('Invalid brain ID.');
+  return withBrainRead(pool, (db) => readBrainExamples(db, id));
+}
+
+// Web presentation only. Stored names and MCP responses stay unchanged.
+export async function displayBrainNames(
+  names: string[],
+  { pool }: { pool: Pool },
+) {
+  const mapping = names.some(legacyName)
+    ? await withBrainRead(pool, async (db) => {
+        const rows = await readTopicWords(db);
+        return topicWords(
+          rows,
+          rows.map((r) => r.name),
+        );
+      })
+    : new Map<string, string>();
+  return (name: string) =>
+    mapping.get(name) ?? (legacyName(name) ? 'Related notes' : name);
 }

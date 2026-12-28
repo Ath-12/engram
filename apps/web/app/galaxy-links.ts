@@ -2,7 +2,8 @@ import {
   AdditiveBlending,
   Color,
   InstancedBufferAttribute,
-  type Vector3,
+  Vector3,
+  QuadraticBezierCurve3,
 } from 'three';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
@@ -11,13 +12,22 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 export type Link = {
   start: Vector3;
   end: Vector3;
-  brain: number | null;
-  source?: string;
 };
+
+export function curveThreads(links: Link[]) {
+  return links.flatMap(({ start, end }) => {
+    const middle = start.clone().lerp(end, 0.5);
+    const normal = new Vector3()
+      .crossVectors(end.clone().sub(start), new Vector3(0, 0, 1))
+      .normalize();
+    middle.addScaledVector(normal, start.distanceTo(end) * 0.15);
+    const points = new QuadraticBezierCurve3(start, middle, end).getPoints(18);
+    return points.slice(1).map((end, i) => ({ start: points[i], end }));
+  });
+}
 
 export function makeLinks(
   links: Link[],
-  colors: Color[],
   backdrop: Color,
   depth: { value: number },
   span: number,
@@ -32,10 +42,7 @@ export function makeLinks(
     ]),
   );
   geometry.setColors(
-    segments.flatMap(({ brain }) => {
-      const color = (brain === null ? backdrop : colors[brain]).toArray();
-      return [...color, ...color];
-    }),
+    segments.flatMap(() => [...backdrop.toArray(), ...backdrop.toArray()]),
   );
   const opacity = new InstancedBufferAttribute(
     new Float32Array(segments.length),
@@ -67,24 +74,10 @@ export function makeLinks(
   mesh.visible = segments.length > 0;
   return {
     mesh,
-    setFocus(focused: number, selectedSource: string | null) {
-      material.linewidth = focused === -1 ? 1.35 : 1.65;
-      segments.forEach(({ brain, source }, index) => {
-        const active =
-          focused === -1 ||
-          (brain === focused && (!selectedSource || selectedSource === source));
-        const strength =
-          brain === null
-            ? focused === -1
-              ? 0.075
-              : 0.009
-            : active
-              ? focused === -1
-                ? 0.115
-                : 0.19
-              : 0.018;
-        opacity.setX(index, strength);
-      });
+    setFocus(focused: number) {
+      material.linewidth = 1.05;
+      mesh.visible = focused < 0 && segments.length > 0;
+      opacity.array.fill(0.23);
       opacity.needsUpdate = true;
     },
     dispose() {

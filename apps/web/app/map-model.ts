@@ -1,14 +1,14 @@
-import type { getMapNote, loadBrainMap } from '@engram/core';
+import type {
+  getMapNote,
+  loadBrainMap,
+  listLibraryFiles,
+  loadFileNotes,
+} from '@engram/core';
 import type { DashboardResult } from './search-model';
 
 export type MapPoint = Awaited<ReturnType<typeof loadBrainMap>>[number];
 export type MapNote = NonNullable<Awaited<ReturnType<typeof getMapNote>>>;
-export type MapSearchResult = Pick<
-  DashboardResult,
-  'brain' | 'route' | 'proof' | 'empty_reason'
-> & {
-  noteIds: string[];
-};
+export type MapSearchResult = DashboardResult;
 
 // A search may span several groups or include notes awaiting map publication.
 export function mapMatches(points: MapPoint[], noteIds: readonly string[]) {
@@ -37,12 +37,16 @@ type SourceGroup = {
   additional: MapPoint[];
 };
 
+export function brainTitle(name: string) {
+  return name === 'Inbox' ? 'Unsorted notes' : name;
+}
 export function groupPoints(points: MapPoint[]) {
   const groups = new Map<
     string,
     {
       id: string;
       name: string;
+      unsorted: boolean;
       color: string;
       points: MapPoint[];
       sources: Map<string, SourceGroup>;
@@ -67,7 +71,8 @@ export function groupPoints(points: MapPoint[]) {
       used.add(color);
       group = {
         id: point.brain_id,
-        name: point.brain_name,
+        name: brainTitle(point.brain_name),
+        unsorted: point.brain_name === 'Inbox',
         color,
         points: [],
         sources: new Map(),
@@ -101,3 +106,14 @@ export function groupPoints(points: MapPoint[]) {
 
 export type MapBrain = ReturnType<typeof groupPoints>[number];
 export type MapSource = MapBrain['sources'][number];
+
+export type LibraryFile = Awaited<ReturnType<typeof listLibraryFiles>>[number];
+export type FileNote = Awaited<ReturnType<typeof loadFileNotes>>[number];
+
+export function fileMatches(points: MapPoint[], fileId: string) {
+  return new Set(
+    points
+      .filter((point) => point.sources.some((source) => source.id === fileId))
+      .map((point) => point.note_id),
+  );
+}
