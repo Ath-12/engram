@@ -1517,3 +1517,16 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 
 ## Contest submission point
 The Git tag `contest-submission` marks the version I submitted on 28 December 2026. Codex was used to build everything up to that tag. From 30 December, I continue Engram on a separate branch with other AI agents as well. Please review the project at that tag.
+
+## 2026-12-28 — Grouping preview
+
+- Stage: Test
+- Title: Reproduce unstable Inbox counts and preview deterministic grouping
+- Model / effort: gpt-6.3-astra / high
+- Why: Test whether more notes can be grouped without losing unrelated notes or destabilizing brain IDs.
+- Codex features used: Separate Git worktree, PowerShell, local MiniLM, Python worker, disposable Docker Postgres, GitHub and Actions.
+- What was asked: Protect the submission, reproduce both extremes, compare deterministic options, check one holdout, retain the submitted method on any miss and provide a private read-only preview.
+- What was produced: [Experiment and preview instructions](../workers/dream/README.md#synthetic-grouping-check). Adding 100 mixed synthetic notes changed Inbox from 653 to 2,867. On the separate 4,000-note holdout, Inbox fell from 504 to 204 and correct placements rose from 3,446 to 3,748. The candidate left 159 of 200 unrelated notes in Inbox, one short of the minimum. Production stays unchanged. Lint, 423 unit tests, the cached embedding test and disposable storage checks passed. No private evaluation or hosted data access.
+- Commits / PR: [6935ac1](https://github.com/Ath-12/engram/commit/6935ac12ffc743766b3418e3aabad086c4511fa4) · [Draft #60 into next](https://github.com/Ath-12/engram/pull/60) · [Checks](https://github.com/Ath-12/engram/pull/60/checks)
+- My judgement:
+- Screenshot:
