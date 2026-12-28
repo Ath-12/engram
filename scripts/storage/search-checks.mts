@@ -7,6 +7,7 @@ import { mock } from 'node:test';
 import pg, { type Client, type Pool } from 'pg';
 import { addManualNote, ingestSource } from '../../packages/core/src/ingest.ts';
 import { withTransaction } from '../../packages/core/src/ingest-store.ts';
+import { listBrains, getBrain } from '../../packages/core/src/brains.ts';
 import { fetchCandidates } from '../../packages/core/src/search-store.ts';
 import { fixtureProvider } from '../../packages/mcp/test/stdio-server.ts';
 import {
@@ -923,6 +924,28 @@ export async function verifySearchScopes(pool: Pool, owner: Client) {
   const cold = await addBrain(owner, 'Marketing / Cold Email');
   const ops = await addBrain(owner, 'Operations');
   const empty = await addBrain(owner, 'Empty');
+  const hidden = await addBrain(owner, 'Retired grouping');
+  await owner.query('UPDATE engram.brains SET automatic=true WHERE id=$1', [
+    hidden,
+  ]);
+  const listed = [];
+  let cursor: string | undefined;
+  do {
+    const page = await listBrains({ limit: 1, cursor }, { pool });
+    listed.push(...page.brains);
+    cursor = page.next_cursor ?? undefined;
+  } while (cursor);
+  assert.ok(listed.some((b) => b.id === empty));
+  assert.ok(listed.some((b) => b.name === 'Inbox'));
+  assert.ok(
+    !listed.some((b) => b.id === hidden),
+    'Empty automatic brains should not occupy a page',
+  );
+  assert.equal(
+    (await getBrain({ brain_id: hidden }, { pool })).brain
+      .searchable_note_count,
+    0,
+  );
   const noBrain = await run('cold email');
   assert.equal(noBrain.brain, null);
   assert.equal(noBrain.proof.tokens_returned, 0);
