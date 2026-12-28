@@ -1,8 +1,8 @@
 # Engram handover · 28 December 2026
 
-## Contest branch
+## Demo and release status
 
-[Draft #59](https://github.com/Ath-12/engram/pull/59) is on `codex/demo-content`, stacked on [#58](https://github.com/Ath-12/engram/pull/58) at [a496327](https://github.com/Ath-12/engram/commit/a496327f848389b35b99d17e65a9ef41f373bafc). The base already includes the changes from [#55](https://github.com/Ath-12/engram/pull/55), [#56](https://github.com/Ath-12/engram/pull/56) and [#57](https://github.com/Ath-12/engram/pull/57). See [current checks](https://github.com/Ath-12/engram/pull/59/checks) for the latest head. Nothing was merged, tagged, released or deployed for this submission. npm still serves `engram-galaxy@0.1.0`.
+[PR #59](https://github.com/Ath-12/engram/pull/59) follows the merged work in #55 through #58. See [current checks](https://github.com/Ath-12/engram/pull/59/checks). The published npm package `engram-galaxy@0.1.0` lacks the new galaxy, brain naming and note changes.
 
 - [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) adds the map controls, WebGL fallback and Search cards. Hidden names and Library preferences stay in the browser. Full view temporarily hides all panels and names. Hover can reveal a name.
 - [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) fixes Escape while the controls are faded. [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) replaces the [GIF](assets/demo.gif) and [screenshot](../evidence/screenshots/2026-12-28_galaxy-1920x1080.png).
@@ -17,4 +17,4 @@ The local recording used 24 fictional files and 193 notes with synthetic positio
 
 ## Exact next task
 
-Atharva should review the [walkthrough](../README.md), test Full view with the pointer away from the stars, then press Esc and try a sample search. Send separate judgements for #59 and the contest work. Leave those entries blank until then. Further development from 30 December belongs on a separate branch.
+Follow the [walkthrough](../README.md), test Full view with the pointer away from the stars, then press Esc and try a sample search. Further development from 30 December belongs on a separate branch.

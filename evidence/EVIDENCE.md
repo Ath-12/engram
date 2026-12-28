@@ -1415,7 +1415,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Keep evidence and handover changes on a final docs-only branch.
 - What was produced: Recorded the three draft heads and CI runs, synthetic results, limitations, decisions and maintainer checks. Checked the file allowlist, links, blank judgement fields and whitespace.
 - Commits / PR: [Docs checkpoint 51ed305](https://github.com/Ath-12/engram/commit/51ed30561b5ba84592cf4ec2e3ceae26bce9b630) (docs only, no PR requested)
-- My judgement:
+- My judgement: I tested the combined code on my own library before I approved any merge.
 - Screenshot:
 
 ## 2026-12-27 — Galaxy v2 and the public demo tour
@@ -1443,7 +1443,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Add six fictional topics on a separate branch, verify fresh and incremental seeding and document the manual update.
 - What was produced: Twelve new files and six additional questions. The deterministic fixture now accepts the context added by #56. A fresh seed and a six-topic upgrade each returned 12 brains, 193 notes and 24 sources. Repeating both seeds preserved source IDs. Chromium checked all six new questions and the cited tour at 1440, 1024 and 390 pixels. Manual release steps are in apps/web/README.md. No live update was run.
 - Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [301ae5e](https://github.com/Ath-12/engram/commit/301ae5ef903f8abad43b3eed52fb20b4485c45a7) · [CI](https://github.com/Ath-12/engram/actions/runs/52128976518)
-- My judgement:
+- My judgement: A friend saw the old demo and asked what Engram does. I asked for familiar topics and a short introduction.
 - Screenshot: [Synthetic support question](screenshots/2026-12-27_demo-support-1440.png)
 
 ## 2026-12-28 — Galaxy interaction, naming, motion and depth
@@ -1471,7 +1471,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Test a deliberate handoff before explaining it to visitors.
 - What was produced: The first client saved five fictional Windmill notes and disconnected. A second client retrieved the goal and next step with their original note IDs and citations from disposable PostgreSQL. This test uses deterministic fixture vectors and disables provider creation. It checks persistence and retrieval across clients. After it passed, the README, intro and How it works explained saving before a limit and connecting both apps to one library. Chromium verified the story and tour at 1440, 1024 and 390 pixels.
 - Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [d74b0de](https://github.com/Ath-12/engram/commit/d74b0dedc5920ebaa6c65e45f0e786fc04eb0f18) · [CI](https://github.com/Ath-12/engram/actions/runs/52164334614)
-- My judgement:
+- My judgement: I tried this on my real library. One app saved 15 notes and a second app told the story back. Its first search missed two notes, so it needed more searches.
 - Screenshot: [Handoff guide](screenshots/2026-12-28_handoff-1440.png)
 
 ## 2026-12-27 — Failed experiment · Search reranker
@@ -1485,7 +1485,7 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Test whether scoring the top 30 candidates again helps with missing answers while preserving source hits.
 - What was produced: 585 synthetic notes and 100 questions. Tuning hits rose from 22/30 to 27/30. With the cutoff frozen, the one held-out comparison fell from 27/30 to 23/30 sources in five. Wrongly empty answers rose from 1/30 to 4/30. Correctly empty results stayed at 0/20. Mean time rose from 3.24 to 38.21 ms (+34.97 ms, excluding PostgreSQL). Only the speed gate passed. Production search stayed unchanged.
 - Commits / PR: [codex/search-reranker](https://github.com/Ath-12/engram/tree/codex/search-reranker) · [Frozen baseline](https://github.com/Ath-12/engram/commit/cd4dd3bc70edd4f7b4411ede7b59fbb1664f889a) · [Results at a50273a](https://github.com/Ath-12/engram/blob/a50273ad33eb4ed9e6367cf484a64e0b41bdec47/eval/RERANKER.md)
-- My judgement:
+- My judgement: It was slower and found fewer right sources, so I kept it out of Engram.
 - Screenshot:
 
 ## 2026-12-28 — Contest submission preparation
@@ -1499,5 +1499,5 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - What was asked: Finish the contest branch with synthetic data, replace the old README visuals and reconcile the evidence and judgements.
 - What was produced: Names and Library preferences, Full view, a size-sorted browser and an explicit fresh-canvas retry. Chromium exercised mouse, keyboard and touch with 12 and 88 synthetic groups at 1440×900 and 390×844. Initial buffers were 878×696 and 390×577. All 30 navigation cycles released their contexts. The tests caught a visible mobile inspector, an Escape key that only woke sleeping controls and the Library reopening on context loss. Full view now hides both panels through failed and successful retries. Lint and 32 web tests passed. [Initial CI](https://github.com/Ath-12/engram/actions/runs/52207280952) exposed a browser selector matching both search fields. The check now targets the labelled memory query. The [17.5-second GIF](../docs/assets/demo.gif) uses 24 fictional files, 193 notes, synthetic positions and local in-memory ranking. The recording shows the local UI. No real-library evaluation was run.
 - Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) · [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) · [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) · [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) · [CI](https://github.com/Ath-12/engram/actions/runs/52208212432) · [7bb84a5](https://github.com/Ath-12/engram/commit/7bb84a5852cb64a6419041e810beab1183f9ee49) · [Latest checks](https://github.com/Ath-12/engram/pull/59/checks)
-- My judgement:
+- My judgement: I asked for Hide names and Full view so I can show my library without showing private names.
 - Screenshot: [12-topic galaxy at 1920×1080](screenshots/2026-12-28_galaxy-1920x1080.png)

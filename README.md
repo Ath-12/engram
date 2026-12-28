@@ -1,42 +1,76 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="Engram" width="112" height="112">
+
 # Engram
 
-Engram lets your AI apps share notes from your files and past work, with a reference to where each note came from.
+Share notes across AI apps and trace each one back to its source.
 
-![The galaxy turns in Full view. A sample question sends an amber pulse to Customer Support. The answer shows a 30-day refund window and cites support-field-notes.md.](docs/assets/demo.gif)
+[![CI](https://github.com/Ath-12/engram/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Ath-12/engram/actions/workflows/ci.yml)
+[![Nightly Demo Dream](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml/badge.svg?branch=main)](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml)
+[![npm version](https://img.shields.io/npm/v/engram-galaxy)](https://www.npmjs.com/package/engram-galaxy)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-engram--galaxy-6355C8)](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
+[![Node.js 22.17](https://img.shields.io/badge/Node.js-22.17-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](workers/dream/pyproject.toml)
+[![PostgreSQL + pgvector](https://img.shields.io/badge/PostgreSQL%20%2B-pgvector-4169E1?logo=postgresql&logoColor=white)](db/README.md)
+[![MCP](https://img.shields.io/badge/MCP-stdio-475569?logo=modelcontextprotocol&logoColor=white)](packages/mcp/README.md)
+[![Live demo](https://img.shields.io/badge/Live%20demo-synthetic-0F766E)](https://engram.builtbyatharva.com)
+[![Built with Codex](https://img.shields.io/badge/Built%20with-Codex-6D28D9)](evidence/EVIDENCE.md)
+
+[Demo](#live-demo) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [MCP tools](#mcp-tools) · [Evidence](#built-with-codex)
+
+</div>
+
+<img width="100%" alt="The galaxy turns in Full view. A sample question sends an amber pulse to Customer Support. The answer shows a 30-day refund window and cites support-field-notes.md." src="docs/assets/demo.gif">
 
 ## Hit your limit in one AI? Continue in another.
 
-Before you run out of messages, ask the first app to **“Save a handoff for Windmill.”** Wait for it to confirm the save. In the second app, ask **“Continue Windmill from its handoff.”**
+| Before | With Engram |
+| --- | --- |
+| Open a second app and explain Windmill from scratch. | Before you run out of messages, ask the first app to **“Save a handoff for Windmill.”** Wait for confirmation. |
+| Paste the project history and explain where you stopped. | Ask the second app to **“Continue Windmill from its handoff.”** |
 
 Both apps need access to the same Engram library. Chats aren’t saved automatically. The [handoff guide](.agents/skills/engram-memory/SKILL.md) shows how to save the goal, decisions, current state and next step.
 
+## What you get
+
+- **Source links** let you check a note against the original passage.
+- **Shared notes** carry decisions and next steps between connected apps.
+- **Brains** group related notes during the dream cycle.
+- **Galaxy and grid views** let you explore topics or find one by name.
+- **Token proof** compares returned notes with the whole library and contributing brains.
+
+## Live demo
+
+[Explore the read-only sample library](https://engram.builtbyatharva.com). Choose **Try a sample question** and open a result to see its source. All the files are fictional.
+
+The recording and screenshot show a local build. The hosted demo may differ. The recording uses in-memory search and synthetic coordinates.
+
+<p align="center">
+  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-28_galaxy-1920x1080.png" alt="Twelve fictional topics in Engram’s galaxy, with a Library sidebar and controls for names, motion and Full view" width="100%"></a>
+  <br><sub>Local preview of the 12-topic synthetic library.</sub>
+</p>
+
 ## How it works
+
+```mermaid
+flowchart LR
+    A["Files and chats"] --> B["Notes with sources"] --> C["Brains"] --> D["Any connected AI"]
+```
 
 1. Import a document or transcript, or ask a connected app to save a note.
 2. Engram keeps short notes with references to the passages they came from.
 3. Run the dream cycle to group related notes into topics called brains.
 4. Ask a question in either app. Check the returned notes against their sources.
 
-## Live demo
-
-[Explore the read-only sample library](https://engram.builtbyatharva.com). Choose **Try a sample question** and open a result to see its source. All the files are fictional.
-
-The recording and screenshot show this branch running locally. The hosted demo may differ. The recording uses in-memory search and synthetic coordinates.
-
-<p align="center">
-  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-28_galaxy-1920x1080.png" alt="Twelve fictional topics in Engram’s galaxy, with a Library sidebar and controls for names, motion and Full view" width="900"></a>
-  <br><sub>Local preview of the 12-topic synthetic library on this branch.</sub>
-</p>
-
 ## Quickstart
 
 The Model Context Protocol (MCP) is how a connected AI app asks Engram to save or find notes.
 
-**The [npm package](https://www.npmjs.com/package/engram-galaxy) is still at 0.1.0.** The new galaxy, brain naming and note changes are in the repository on [the contest branch](https://github.com/Ath-12/engram/pull/59). The published package does not include them.
+**The [npm package](https://www.npmjs.com/package/engram-galaxy) is still at 0.1.0.** The new galaxy, brain naming and note changes are available from source. The published package does not include them.
 
 ### Install the MCP server with npm
-
-[![npm version](https://img.shields.io/npm/v/engram-galaxy)](https://www.npmjs.com/package/engram-galaxy)
 
 Find Engram Galaxy on [npm](https://www.npmjs.com/package/engram-galaxy) and the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=engram-galaxy).
 
@@ -52,6 +86,9 @@ Run setup in a terminal with the direct, non-pooled administrator URL for a dedi
 
 Agent-authored imports need no LLM key. File import is unsupported on macOS. The dream cycle, dashboard and 3D map require the full repository.
 
+<details>
+<summary><strong>Full repository setup, database, dashboard and MCP clients</strong></summary>
+
 ### Prerequisites for the full repository
 
 - Node.js `22.17.0` and pnpm `12.26.0` (pinned in [`.nvmrc`](.nvmrc) and [`package.json`](package.json)).
@@ -66,8 +103,6 @@ From a terminal with the pinned Node and Python versions, clone Engram.
 ```sh
 git clone https://github.com/Ath-12/engram.git
 cd engram
-# For the unreleased contest changes while PR #59 is open
-git switch codex/demo-content
 ```
 
 On Windows, set up the caches in [Windows notes](#windows-notes) before invoking Corepack or installing dependencies. Check the pinned pnpm version.
@@ -215,6 +250,11 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 **TODO (maintainer)** — Repeat the quickstart with your chosen real provider and verify the Linux instructions on a clean checkout.
 
+</details>
+
+<details>
+<summary><strong>Technical overview and dependencies</strong></summary>
+
 ## Technical overview
 
 1. **Ingest** Markdown and plain-text files as source versions and split them into passages.
@@ -244,7 +284,7 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 [Stack and deployment profiles](docs/adr/0001-stack.md)
 
-<a name="what-you-get"></a>
+</details>
 
 ## MCP tools
 
@@ -262,17 +302,8 @@ Engram exposes seven MCP tools. Search ranks notes across the whole library unle
 
 [MCP tool contract](docs/adr/0003-mcp-contract.md)
 
-[![CI](https://github.com/Ath-12/engram/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/Ath-12/engram/actions/workflows/ci.yml)
-[![Nightly Demo Dream](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml/badge.svg?branch=main)](https://github.com/Ath-12/engram/actions/workflows/nightly-demo-dream.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
-[![Node.js 22.17](https://img.shields.io/badge/Node.js-22.17-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](workers/dream/pyproject.toml)
-[![PostgreSQL + pgvector](https://img.shields.io/badge/PostgreSQL%20%2B-pgvector-4169E1?logo=postgresql&logoColor=white)](db/README.md)
-[![MCP](https://img.shields.io/badge/MCP-stdio-475569?logo=modelcontextprotocol&logoColor=white)](packages/mcp/README.md)
-[![Live demo](https://img.shields.io/badge/Live%20demo-synthetic-0F766E)](https://engram.builtbyatharva.com)
-[![Built with Codex](https://img.shields.io/badge/Built%20with-Codex-6D28D9)](evidence/EVIDENCE.md)
-
-[Demo](#live-demo) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [MCP tools](#mcp-tools) · [Evidence](#built-with-codex)
+<details>
+<summary><strong>Token proof and retrieval evaluation</strong></summary>
 
 ## Token proof
 
@@ -301,6 +332,8 @@ Both runs used the same library. It covered 22 questions using 14 of 16 frozen f
 | All answerable questions  |     10/27 (37.04%) |                  14/27 (51.85%) |
 
 Exact cited phrase recall@5 is still 0.00%. Both runs passed 0/3 empty queries because all three returned notes.
+
+</details>
 
 ## FAQ
 
@@ -364,6 +397,9 @@ pnpm test:storage
 
 The storage check needs a running Linux Docker engine. It uses a disposable PostgreSQL database and synthetic inputs. [Storage test](db/README.md#disposable-test)
 
+<details>
+<summary><strong>Project structure</strong></summary>
+
 ## Project structure
 
 | Path                             | Responsibility                                                        |
@@ -376,6 +412,8 @@ The storage check needs a running Linux Docker engine. It uses a disposable Post
 | [`eval`](eval)                   | Frozen retrieval evaluation and scorer.                               |
 | [`scripts`](scripts)             | CLI, development and synthetic demo commands.                         |
 | [`docs`](docs)                   | Architecture, decisions and project guides.                           |
+
+</details>
 
 ## Release
 

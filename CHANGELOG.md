@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-These changes are on the contest branch. The published npm package remains at 0.1.0.
+The published npm package remains at 0.1.0 and excludes these unreleased changes.
 
 - [#55](https://github.com/Ath-12/engram/pull/55) Compared search strategies on a frozen synthetic benchmark. Kept the existing ranking and cutoff.
 - [#56](https://github.com/Ath-12/engram/pull/56) Added title and heading context during import, filtered standalone clutter and retained citations for identical notes in overlapping passages.
