@@ -21,7 +21,7 @@
 </div>
 
 <p align="center">
-  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-18_build_brain-map-galaxy-1920x1080.png" alt="Engram's 3D galaxy with glowing constellations of fictional memories and preset search queries" width="900"></a>
+  <a href="https://engram.builtbyatharva.com"><img src="evidence/screenshots/2026-12-28_galaxy-1920x1080.png" alt="Twelve fictional topics in Engram’s galaxy, with a Library sidebar and controls for names, motion and Full view" width="900"></a>
   <br><sub>Galaxy captured with the checked-in synthetic demo fixtures.</sub>
 </p>
 
@@ -39,13 +39,13 @@ Engram does not automatically capture chats. Use the skill in both apps or follo
 [engram.builtbyatharva.com](https://engram.builtbyatharva.com) — synthetic demo data. Explore the brain map, inspect citations or try a preset search.
 
 <details>
-<summary>Watch the demo walkthrough (14 seconds)</summary>
+<summary>Watch the demo walkthrough (17.5 seconds)</summary>
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Animated walkthrough of the live synthetic Engram demo: galaxy, Ceramic Glazes brain, cited note and pottery preset search with token proof" width="900">
+  <img src="docs/assets/demo.gif" alt="The galaxy turns in Full view. A sample question sends an amber pulse to Customer Support. The answer shows a 30-day refund window and cites support-field-notes.md." width="900">
 </p>
 
-The recording shows a live preset search. The [token proof example](#token-proof) below records the separate local fixture measurement from release preparation.
+The recording uses the 12-topic fixture locally, with in-memory search and synthetic coordinates. The [token proof example](#token-proof) below records the separate local fixture measurement from release preparation.
 
 </details>
 
@@ -302,7 +302,7 @@ We measured automatic search locally on the disposable synthetic demo with the p
 |             695 | Whole library       |           5,765 |        5,070 | 87.9% |
 |             695 | Contributing brains |           1,006 |          311 | 30.9% |
 
-These are demo-fixture measurements from one run. The source reference IDs are included in the token count and can vary between fresh database seeds. The demo recording predates the scope change.
+These are demo-fixture measurements from one run. The source reference IDs are included in the token count and can vary between fresh database seeds. The recording uses a different question and fixture size.
 
 Automatic search scores eligible notes across all brains together. Each result identifies its own brain. When no results qualify, contributing brains have zero baseline tokens and the percentage is unavailable. The demo uses the existing database and preset vectors after deployment.
 
