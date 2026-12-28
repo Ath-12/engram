@@ -1501,3 +1501,16 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 - Commits / PR: [PR #59](https://github.com/Ath-12/engram/pull/59) · [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) · [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) · [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) · [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) · [CI](https://github.com/Ath-12/engram/actions/runs/52208212432) · [7bb84a5](https://github.com/Ath-12/engram/commit/7bb84a5852cb64a6419041e810beab1183f9ee49) · [Latest checks](https://github.com/Ath-12/engram/pull/59/checks)
 - My judgement: I asked for Hide names and Full view so I can show my library without showing private names.
 - Screenshot: [12-topic galaxy at 1920×1080](screenshots/2026-12-28_galaxy-1920x1080.png)
+
+## 2026-12-28 — README redesign
+
+- Stage: Document
+- Title: Restore the product header and show the handoff between apps
+- Model / effort: GPT-6 / high
+- Why: Help a new reader understand what Engram does and choose between npm 0.1.0 and the full repository.
+- Codex features used: Git, GitHub connector, PowerShell and Playwright.
+- What was asked: Redesign the logo, restore linked badges and make the demo and quick install easy to find.
+- What was produced: A constellation logo, linked badges, a handoff comparison, a source-to-brain diagram and expandable setup and reference sections. Checked GitHub in light and dark modes at 1440 and 390 pixels. The npm page returned a 403 challenge. The npm registry confirmed engram-galaxy 0.1.0. The MCP Registry returned io.github.Ath-12/engram-galaxy.
+- Commits / PR: [cb4b77c](https://github.com/Ath-12/engram/commit/cb4b77c) · [PR #59](https://github.com/Ath-12/engram/pull/59)
+- My judgement: I checked the README and it looked bland, with no logo or badges, so I asked for a redesign.
+- Screenshot: [GitHub README in dark mode at desktop width](screenshots/2026-12-28_readme-github.png)
