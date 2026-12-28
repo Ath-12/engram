@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import { chooseExample } from './demo-guide';
+import { BrainBrowser } from './brain-browser';
 import { SearchPanel } from './search-panel';
 import { SearchResults } from './search-results';
 import { createSearchLimiter, readSearchQuery } from './_server/search-request';
@@ -214,4 +215,23 @@ test('the tour follows a real result back to its imported source', () => {
     file,
     answer: response.notes[0],
   });
+});
+
+test('browse by size with a fixed scale and a separate Inbox', () => {
+  const brains = Array.from({ length: 13 }, (_, i) => ({
+    id: 'id' + i,
+    name: 'Group ' + i,
+    searchable_note_count: i,
+  }));
+  brains.push({ id: 'inbox', name: 'Inbox', searchable_note_count: 123 });
+  const html = renderToStaticMarkup(<BrainBrowser brains={brains} />);
+  expect(html.match(/<li>/g)).toHaveLength(12);
+  expect(html).toContain('Show all');
+  expect(html).not.toContain('Group 0<');
+  expect(html.indexOf('Group 12')).toBeLessThan(html.indexOf('Group 1<'));
+  expect(html).toContain('width:50%');
+  expect(html).toContain('/?brain=id12');
+  expect(html.indexOf('Unsorted notes')).toBeGreaterThan(
+    html.indexOf('Show all'),
+  );
 });

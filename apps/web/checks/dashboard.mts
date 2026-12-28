@@ -158,7 +158,7 @@ export async function verifyDashboard(
           page.getByRole('heading', { name: 'Search your memory' }),
         ).toBeVisible();
         await expect(
-          page.getByRole('complementary', { name: 'Brains' }),
+          page.getByRole('region', { name: 'Browse your brains' }),
         ).toContainText('3 notes');
         await page.keyboard.press('Tab');
         await expect(
