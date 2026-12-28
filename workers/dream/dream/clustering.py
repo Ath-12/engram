@@ -1,5 +1,6 @@
 """Deterministic clustering and naming of canonical notes from stored vectors."""
 from collections import Counter
+from dataclasses import replace
 from hashlib import sha256
 import json
 import math
@@ -8,12 +9,9 @@ from uuid import UUID, uuid5
 
 from . import bridge
 from .store import BrainLabel, Input
+from .source_groups import propose
+from .grouping import MIN_CLUSTER_SIZE
 
-# Provisional for small libraries. Calibrate only against evaluated retrieval.
-MIN_CLUSTER_SIZE = 5
-MIN_SAMPLES = 3
-SPLIT_THRESHOLD = 100
-TARGET_SIZE = 40
 BRAIN_MATCH_JACCARD_THRESHOLD = 0.50
 
 BRAIN_NAMESPACE = UUID("944ebc4a-c203-4b4a-853a-b9f045907cd1")
@@ -23,36 +21,7 @@ FILE_PATH = re.compile(r"(?<![\w/\\])(?:[\w.-]+[/\\])+[\w.-]+\.[\w-]+")
 
 
 def cluster(rows: list[Input]) -> list[Members]:
-    if len(rows) < 2 * MIN_CLUSTER_SIZE:
-        return []
-    # Keep tiny and empty runs independent of the numerical runtime startup.
-    from sklearn.cluster import HDBSCAN, KMeans
-    from sklearn.preprocessing import normalize
-
-    ordered = sorted(rows, key=lambda r: r.note_id)
-    vectors = normalize([r.vector for r in ordered])
-    labels = HDBSCAN(
-        min_cluster_size=MIN_CLUSTER_SIZE, min_samples=MIN_SAMPLES,
-        metric="euclidean", algorithm="brute", n_jobs=1,
-        cluster_selection_method="eom", allow_single_cluster=False,
-    ).fit_predict(vectors)
-    clusters = {}
-    for index, label in enumerate(labels):
-        if label >= 0:
-            clusters.setdefault(label, []).append(index)
-
-    groups = []
-    for indices in clusters.values():
-        if len(indices) <= SPLIT_THRESHOLD:
-            groups.append(frozenset(ordered[i].note_id for i in indices))
-            continue
-        count = round(len(indices) / TARGET_SIZE)
-        parts = KMeans(n_clusters=count, random_state=42, n_init=1).fit_predict(vectors[indices])
-        children = {}
-        for index, part in zip(indices, parts, strict=True):
-            children.setdefault(part, set()).add(ordered[index].note_id)
-        groups.extend(frozenset(child) for child in children.values())
-    return groups if len(groups) >= 2 else []
+    return propose(rows, {})[0]
 
 
 def match_brains(groups: list[Members], previous: dict[UUID, Members]) -> dict[Members, UUID]:
@@ -89,9 +58,17 @@ def match_brains(groups: list[Members], previous: dict[UUID, Members]) -> dict[M
     return matches
 
 
+def assign_groups(rows, originals, previous):
+    """Cluster each representative once, then match IDs using all original notes."""
+    proposed, recovered = propose(rows, previous)
+    groups = {frozenset(n for rep in group for n in originals[rep]): group for group in proposed}
+    return match_brains(list(groups), previous), groups, recovered
+
+
 def naming_identifiers(rows: list[Input]) -> tuple[str, ...]:
     identifiers = {value.strip() for row in rows for source in row.sources for value in source}
     paths = {path for row in rows for path in row.import_paths}
+    paths.update(label for row in rows for _, label in row.sources if "/" in label or "\\" in label)
     paths.update(path for row in rows for path in FILE_PATH.findall(row.text))
     for path in paths:
         unix = path.replace("\\", "/")
@@ -164,16 +141,24 @@ def needs_name(brain, catalog):
         r"(?:^(?:Brain|Topic) [0-9a-f]{8}| · draft)(?: (?:\(\d+\)|\d+))?$", catalog[brain][0], re.I))
 
 
+def unsafe_name(name, blocked):
+    return blocked.search(name) or re.search(
+        r"[/\\\x00-\x1f\x7f-\x9f\u2028\u2029]|\b\S+\.(?:md|txt|markdown|pdf|csv|json|srt|vtt|docx?|pptx?|xlsx?|html?|mp[34]|wav|png|jpe?g)\b",
+        name, re.I)
+
+
 def label_reserve(rows, catalog):
     """Estimate destinations before uncached pair checks can change membership."""
     eligible = [row for row in rows if catalog[row.brain_id][1] or catalog[row.brain_id][0] == "Inbox"]
-    if len(eligible) < 2 * MIN_CLUSTER_SIZE:
+    if len(eligible) < MIN_CLUSTER_SIZE:
         return 0
     previous = {}
     for row in eligible:
         if catalog[row.brain_id][1]:
             previous.setdefault(row.brain_id, set()).add(row.note_id)
-    matches = match_brains(cluster(eligible), previous)
+    matches = match_brains(propose(eligible, previous)[0], previous)
+    if not matches and len(eligible) < 2 * MIN_CLUSTER_SIZE:
+        return 0
     missing = sum(needs_name(brain, catalog) for brain in matches.values())
     return min(90, max(24, missing))
 
@@ -188,6 +173,7 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
     targets = {}
     canonical = {}
     originals = {}
+    sources = {}
     for row in rows:
         rep = representatives[row.note_id]
         _, automatic = catalog[row.brain_id]
@@ -197,13 +183,13 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
         if automatic:
             previous.setdefault(row.brain_id, set()).add(row.note_id)
         originals.setdefault(rep, set()).add(row.note_id)
+        sources.setdefault(rep, set()).update(row.sources)
         targets[rep] = inbox
         if rep == row.note_id:
             canonical[rep] = row
 
-    groups = {frozenset(n for rep in group for n in originals[rep]): group
-              for group in cluster(list(canonical.values()))}
-    matches = match_brains(list(groups), previous)
+    merged = [replace(row, sources=tuple(sorted(sources[rep]))) for rep, row in canonical.items()]
+    matches, groups, _ = assign_groups(merged, originals, previous)
     identifiers = naming_identifiers(rows) if matches else ()
     blocked = identifier_pattern(identifiers)
     drafts = distinctive_names(groups.values(), canonical, identifiers)
@@ -217,12 +203,12 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
         payload = [LABEL_POLICY, str(brain), model, neutral, prompt]
         key = sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         name = cache.get(key)
-        if name and blocked.search(name):
+        if name and unsafe_name(name, blocked):
             name = None
         if not name and not provider.stopped:
             try:
                 name = provider.generate("label", prompt, blocked_identifiers=identifiers)["label"]
-                if blocked.search(name):
+                if unsafe_name(name, blocked):
                     name = None
             except bridge.InvalidOutput:
                 name = None
@@ -230,16 +216,14 @@ def plan_brains(rows: list[Input], representatives: dict[UUID, UUID],
                 if not provider.stopped:
                     raise
         prior = catalog[brain][0] if brain in previous and not needs_name(brain, catalog) else None
-        if prior and (blocked.search(prior) or re.search(
-                r"[\\\x00-\x1f\x7f-\x9f\u2028\u2029]|(?:^|\s)/\S|\b\S+\.(?:md|txt|markdown)\b",
-                prior, re.IGNORECASE)):
+        if prior and unsafe_name(prior, blocked):
             prior = None
         if prior and prior != name:
             name, key = prior, None
         if not name:
             # A changed prompt still needs a retry. Never cache this fallback.
             options = (drafts[group], "Related notes · draft", f"Brain {brain.hex[:8]}", f"Topic {brain.hex[:8]}")
-            name = next((candidate for candidate in options if candidate and not blocked.search(candidate)), None)
+            name = next((candidate for candidate in options if candidate and not unsafe_name(candidate, blocked)), None)
             if name is None:
                 raise ValueError("No safe temporary brain name")
             key = None

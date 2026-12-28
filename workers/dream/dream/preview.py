@@ -1,27 +1,22 @@
-"""Read only currently searchable assignments. Freeze existing merges for this preview."""
+"""Read-only grouping preview. Only explicit sampling reads note text."""
 from collections import Counter
 import json
+from random import Random
 import sys
 
 import psycopg
 
-from .clustering import Members, match_brains
-from .grouping import MIN_CLUSTER_SIZE, group_vectors
+from .clustering import assign_groups
+from .source_groups import propose
 from .store import Input
 
 
-def cluster(rows: list[Input], previous=None) -> list[Members]:
-    if len(rows) < 2 * MIN_CLUSTER_SIZE:
-        return []
-    from sklearn.preprocessing import normalize
+class InsufficientGroups(Exception):
+    pass
 
-    ordered = sorted(rows, key=lambda r: r.note_id)
-    vectors = normalize([r.vector for r in ordered])
-    positions = {r.note_id: i for i, r in enumerate(ordered)}
-    prior = ([positions[n] for n in members if n in positions]
-             for _, members in sorted((previous or {}).items()))
-    return [frozenset(ordered[i].note_id for i in group)
-            for group in group_vectors(vectors, prior)]
+
+def cluster(rows, previous=None):
+    return propose(rows, previous or {})[0]
 
 
 def read_snapshot(db, model):
@@ -35,22 +30,26 @@ def read_snapshot(db, model):
             SELECT result_note_id, array_agg(input_note_id ORDER BY input_note_id) AS ids
             FROM engram.active_merge_inputs GROUP BY result_note_id
         )
-        SELECT v.brain_id, v.embedding::text, coalesce(o.ids, ARRAY[v.note_id])
+        SELECT v.note_id, v.brain_id, v.embedding::text, coalesce(o.ids, ARRAY[v.note_id]),
+               ARRAY(SELECT DISTINCT p.source_id FROM engram.note_provenance p
+                     WHERE p.note_id = v.note_id ORDER BY p.source_id)
         FROM engram.eligible_note_vectors v
         LEFT JOIN originals o ON o.result_note_id = v.note_id
         WHERE (v.model_id, v.model_revision, v.pooling) = (%(id)s, %(revision)s, %(pooling)s)
         ORDER BY v.note_id
     """, model)
-    rows, representatives = [], {}
-    for brain, embedding, ids in records:
-        vector = json.loads(embedding)
-        # The lowest original UUID supplies the published representative vector.
-        representatives[ids[0]] = frozenset(ids)
-        rows.append(Input(ids[0], brain, vector, "", None))
-    return rows, representatives, catalog
+    rows, originals, visible = [], {}, {}
+    for result, brain, embedding, ids, sources in records:
+        # Published merges carry all citations and use the lowest original UUID.
+        rep = ids[0]
+        originals[rep] = frozenset(ids)
+        visible[rep] = result
+        rows.append(Input(rep, brain, json.loads(embedding), "", None,
+                          tuple((str(source), "") for source in sources)))
+    return rows, originals, catalog, visible
 
 
-def summarize(rows, representatives, catalog):
+def plan(rows, originals, catalog):
     inbox = next(b for b, (name, _) in catalog.items() if name == "Inbox")
     current = {r.note_id: r.brain_id for r in rows}
     targets = current.copy()
@@ -58,33 +57,66 @@ def summarize(rows, representatives, catalog):
     eligible = []
     for row in rows:
         if catalog[row.brain_id][1]:
-            previous.setdefault(row.brain_id, set()).update(representatives[row.note_id])
+            previous.setdefault(row.brain_id, set()).update(originals[row.note_id])
         elif row.brain_id != inbox:
-            continue  # Independently managed brain.
+            continue
         eligible.append(row)
         targets[row.note_id] = inbox
 
-    # As in plan_brains, match by original IDs but count each visible note once.
-    expanded = {frozenset(n for rep in g for n in representatives[rep]): g
-                for g in cluster(eligible, previous)}
-    for members, brain in match_brains(list(expanded), previous).items():
-        targets.update(dict.fromkeys(expanded[members], brain))
+    matches, groups, recovered = assign_groups(eligible, originals, previous)
+    for members, brain in matches.items():
+        targets.update(dict.fromkeys(groups[members], brain))
     counts = Counter(targets.values())
     after = counts.pop(inbox, 0)
-    return (len(current), len(counts), sum(b == inbox for b in current.values()),
-            after, max(counts.values(), default=0),
-            sum(targets[n] != b for n, b in current.items()))
+    numbers = (len(current), len(counts), sum(b == inbox for b in current.values()),
+               after, max(counts.values(), default=0),
+               sum(targets[n] != b for n, b in current.items()))
+    return numbers, set(groups.values()), recovered
 
 
-def preview(url, model):
+def summarize(rows, originals, catalog):
+    return plan(rows, originals, catalog)[0]
+
+
+def sample_notes(db, groups, recovered, visible):
+    rng = Random(6035)
+    eligible = {g for g in groups if len(g) >= 5}
+    fresh = eligible & recovered
+    if len(eligible) < 10 or len(fresh) < 5:
+        raise InsufficientGroups
+    ordered = lambda pool: sorted(pool, key=lambda g: tuple(sorted(g)))
+    chosen = rng.sample(ordered(fresh), 5)
+    chosen += rng.sample(ordered(eligible - set(chosen)), 5)
+    ids = [[visible[n] for n in rng.sample(sorted(group), 5)] for group in chosen]
+    texts = dict(db.execute("""
+        SELECT id, left(text, 160) FROM engram.memory_notes WHERE id = ANY(%s)
+    """, ([note for group in ids for note in group],)))
+    return [dict(recovered=g in recovered, notes=[texts[n] for n in selected])
+            for g, selected in zip(chosen, ids, strict=True)]
+
+
+def preview(url, model, sample=False):
     with psycopg.connect(url, connect_timeout=10, prepare_threshold=None) as db:
-        snapshot = read_snapshot(db, model)
-    return summarize(*snapshot)
+        rows, originals, catalog, visible = read_snapshot(db, model)
+        if sample:
+            _, groups, recovered = plan(rows, originals, catalog)
+            return sample_notes(db, groups, recovered, visible)
+    return summarize(rows, originals, catalog)
 
 
 if __name__ == "__main__":
     try:
         config = json.load(sys.stdin)
-        print(*preview(config["url"], config["model"]))
+        result = preview(config["url"], config["model"], config["sample"])
+        if config["sample"]:
+            print(json.dumps(result))
+        else:
+            print(*result)
+    except InsufficientGroups:
+        sys.exit(4)
+    except (psycopg.OperationalError, psycopg.ProgrammingError) as error:
+        sys.exit(3 if error.sqlstate else 2)
+    except psycopg.Error:
+        sys.exit(3)
     except (Exception, KeyboardInterrupt):
         sys.exit(1)

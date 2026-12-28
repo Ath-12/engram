@@ -365,6 +365,40 @@ async function handleFixtureRequest(
       return true;
     case 'add':
       return seedDreamFixture(pool);
+    case 'lecture-files': {
+      // Each weak subtopic is invisible to global grouping. Six notes share a source.
+      for (let file = 0; file < 12; file++) {
+        let first = '';
+        for (let i = 0; i < 6; i++) {
+          const note = await addManualNote(
+            {
+              requestId: randomUUID(),
+              text: `Lesson ${file} section ${i}.\n` + 'Synthetic '.repeat(19),
+              sourceLabel: `internal/archive-${file}.md`,
+            },
+            {
+              pool,
+              embed: async () => {
+                const v = Array<number>(384).fill(0);
+                v[file] = Math.sqrt(0.18);
+                v[12 + 6 * file + i] = Math.sqrt(0.82);
+                return v;
+              },
+            },
+          );
+          if (!first) first = note.noteId;
+          else
+            await owner.query(
+              `UPDATE engram.note_provenance AS target
+              SET source_id=original.source_id,chunk_id=original.chunk_id,
+                span_start_byte=original.span_start_byte,span_end_byte=original.span_end_byte
+              FROM engram.note_provenance AS original WHERE target.note_id=$1 AND original.note_id=$2`,
+              [note.noteId, first],
+            );
+        }
+      }
+      return true;
+    }
     case 'identity-topics': {
       const groups: string[][] = [];
       for (let group = 0; group < 4; group++) {
@@ -1454,10 +1488,51 @@ async function verifyGroupingPreview(pool: Pool, owner: Client, url: string) {
       },
     );
     assert.equal(result.status, database === url ? 0 : 1);
-    assert.equal(result.stderr, '');
+    assert.equal(
+      result.stderr,
+      database === url ? '' : 'Database connection failed.\n',
+    );
     assert.equal(result.stdout, database === url ? '10 2 10 0 5 10\n' : '');
   }
   assert.deepEqual(await before(), state);
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await handleFixtureRequest({ action: 'lecture-files', id: '' }, pool, owner);
+  const beforeSample = await before();
+  // Exercise the interactive formatter only on the disposable fixture.
+  function sample(terminal: boolean) {
+    const check = spawnSync(
+      process.execPath,
+      [
+        '--experimental-transform-types',
+        '--disable-warning=ExperimentalWarning',
+        '--input-type=module',
+        '-e',
+        `Object.defineProperty(process.stdout,'isTTY',{value:${terminal}});
+       process.argv.push('preview','--sample');
+       await import('./scripts/dream-preview.mts');`,
+      ],
+      {
+        env: { ...workerEnvironment(process.env), DATABASE_URL: url },
+        encoding: 'utf8',
+        timeout: 60000,
+      },
+    );
+    assert.equal(check.status, terminal ? 0 : 1);
+    assert.equal(
+      check.stderr,
+      terminal ? '' : 'Sampling requires an interactive terminal.\n',
+    );
+    return check.stdout;
+  }
+  assert.equal(sample(false), '');
+  const first = sample(true);
+  assert.equal(first, sample(true));
+  assert.equal(first.match(/^Brain \d+/gm)?.length, 10);
+  assert.ok((first.match(/\(recovered\)/g)?.length ?? 0) >= 5);
+  assert.equal(first.match(/^ {2}- Lesson /gm)?.length, 50);
+  assert.doesNotMatch(first, /archive|internal/u);
+  assert.ok(!first.includes(String.fromCharCode(27)));
+  assert.deepEqual(await before(), beforeSample);
 }
 
 export async function verifyDreamRunner(

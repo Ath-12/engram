@@ -1152,11 +1152,40 @@ def test_preview_is_read_only_and_counts_active_merges_once(db, monkeypatch):
     assert run_dream(db, 384).published_count == 1
     before = read_publication(db), read_layout(db), db.read_brains(), fixture_client("calls")
     with psycopg.connect(db.url) as conn:
-        rows, originals, _ = read_snapshot(conn, db.model)
+        rows, originals, _, visible = read_snapshot(conn, db.model)
         assert conn.execute("SHOW transaction_read_only").fetchone() == ("on",)
         assert conn.execute("SHOW transaction_isolation").fetchone() == ("repeatable read",)
         assert len(rows) == 1 and len(originals[rows[0].note_id]) == 2
-        assert not rows[0].text and not rows[0].sources
+        assert not rows[0].text and len(rows[0].sources) == 2
+        assert all(label == '' for _, label in rows[0].sources)
+        assert visible[rows[0].note_id] != rows[0].note_id
     monkeypatch.setattr("dream.bridge.generate", Mock(side_effect=AssertionError("provider")))
     assert preview(db.url, db.model) == (1, 0, 1, 1, 0, 0)
     assert before == (read_publication(db), read_layout(db), db.read_brains(), fixture_client("calls"))
+
+
+def test_recovery_sample_and_two_full_publications(db):
+    from dream.preview import preview
+    fixture_client("lecture-files")
+    before = read_publication(db), db.read_brains(), fixture_client("calls")
+    assert preview(db.url, db.model) == (72, 12, 72, 0, 6, 72)
+    sample = preview(db.url, db.model, sample=True)
+    assert sample == preview(db.url, db.model, sample=True)
+    assert len(sample) == 10 and sum(g["recovered"] for g in sample) >= 5
+    assert all(len(g["notes"]) == 5 for g in sample)
+    assert len({s for g in sample for s in g["notes"]}) == 50
+    assert all(len(s) <= 160 and s.startswith("Lesson ") for g in sample for s in g["notes"])
+    assert before == (read_publication(db), db.read_brains(), fixture_client("calls"))
+
+    first = run_dream(db, 384)
+    assert first.status == "succeeded" and first.published_count == 72
+    pointer, members = read_publication(db)
+    assert pointer == first.id and len({b for _, b in members}) == 12
+    catalog, labels = db.read_brains()
+    assert all("archive" not in name and "/" not in name for name, _ in catalog.values())
+    assert preview(db.url, db.model) == (72, 12, 0, 0, 6, 0)
+    second = run_dream(db, 384)
+    assert second.status == "succeeded" and second.published_count == 72
+    assert first.id != second.id
+    assert read_publication(db) == (second.id, members)
+    assert db.read_brains() == (catalog, labels)
