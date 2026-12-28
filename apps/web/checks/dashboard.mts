@@ -207,7 +207,9 @@ export async function verifyDashboard(
         await note.screenshot({
           path: join(evidence, 't18-t19-mobile-citation.png'),
         });
-        await page.getByRole('searchbox').fill('A query outside the presets');
+        await page
+          .getByRole('searchbox', { name: 'What are you working on?' })
+          .fill('A query outside the presets');
         await page.getByRole('button', { name: 'Search', exact: true }).click();
         await expect(page.getByRole('main').getByRole('alert')).toHaveText(
           'Choose a sample query to search the demo library.',
