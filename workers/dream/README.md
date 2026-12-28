@@ -205,29 +205,131 @@ an in-process fake provider. The test parent handles fixture-only requests
 for ingest and retirement using the actual TypeScript operations. The tests
 never need a hosted database, a model download or provider credentials.
 
+## Preview experimental grouping
+
+The candidate missed the outlier requirement. `pnpm dream` still uses the
+submitted algorithm. To see what **only the experimental grouping** would
+change, run `pnpm dream:preview` from the root with the pooled app
+`DATABASE_URL` already in the process environment. It does not load an
+environment file. The command prints six space-separated integers in this order.
+
+| Position | Count |
+| --- | --- |
+| 1 | Searchable notes using the configured MiniLM revision |
+| 2 | Nonempty brains after grouping, excluding Inbox |
+| 3 | Inbox before |
+| 4 | Inbox after |
+| 5 | Largest non-Inbox brain after grouping |
+| 6 | Notes whose brain ID would change, including moves into or out of Inbox |
+
+The [worker](dream/preview.py) takes one read-only, repeatable-read snapshot
+under the search role and closes it before grouping. It reads IDs, flags
+and stored vectors. It counts each published merge once and uses its originals
+for ID matching. Manual brains keep their members and count toward the totals.
+It skips new merges, naming, layout, run records and publication. No model or
+provider runs. A missing connection or worker failure returns a nonzero exit
+code with no diagnostic text. The command has no apply mode.
+
 ## Synthetic grouping check
 
-From the repository root with the pinned model in `MODEL_CACHE_DIR`, run
+The [submitted benchmark](https://github.com/Ath-12/engram/blob/contest-submission/workers/dream/README.md#synthetic-grouping-check)
+repeated subject names in every note. Its low noise count did not predict
+what would happen on overlapping subjects.
+
+### Reproduction before testing changes
+
+The submitted worker selects dense regions from a hierarchy of distances
+between normalized vectors. Its HDBSCAN settings require five notes per
+group and three samples for density estimation. Selecting a broad parent
+can absorb most of the library. Selecting its smaller descendants can
+exclude many notes between them. The worker drops all negative labels
+from the groups, so those notes stay in Inbox. KMeans only splits groups
+already selected, aiming for 40 members per part without enforcing a cap.
+
+On the frozen tuning library, two raw groups held 3,882 and 5 notes.
+The submitted split left 113 in Inbox and one brain of 108. Removing only
+the five notes in the small group changed the raw count to 123 groups and
+left 1,090 in Inbox. The candidate left 243 on that reduced set.
+
+A separate stress sequence starts with 400 tuning notes and then mixes
+independently sampled subject phrases. It has no accuracy labels. The
+first 3,800 notes and the first 3,900 differ by just 100 additions.
+
+| Notes | Raw groups | Largest raw | Largest submitted | Submitted Inbox |
+| ---: | ---: | ---: | ---: | ---: |
+| 3,646 | 95 | 47 | 47 | 2,701 |
+| 3,800 | 2 | 3,142 | 92 | 653 |
+| 3,900 | 103 | 77 | 77 | 2,867 |
+| 4,000 | 98 | 79 | 79 | 3,001 |
+
+The candidate left 718 in Inbox on the last row. The swing demonstrates
+a mechanism on synthetic vectors. The cause and achievable improvement
+in a private library remain unverified.
+
+### Frozen experiment
+
+[TypeScript](../../scripts/dream-quality.mts) embeds two disjoint libraries
+with the pinned local quantized MiniLM model, revision
+`751bff37182d3f1213fa05d7196b954e230abad9`. Each starts at 4,000 unique
+texts across 24 uneven topics (41–276 notes per topic) and 200 unrelated
+pairs of words. Each adds 190 topical notes and ten outliers. Subjects such
+as camera lenses and telescope lenses share vocabulary. The splits use
+different topic banks and sentence patterns, with shared contexts and
+outlier vocabulary. Templates and repeated phrases still make these notes
+simpler than a real library. The [scorer](measure_grouping.py) checks file
+SHA-256 hashes before reading vectors. Exact vector bytes can vary by runtime.
+
+The [candidate](dream/grouping.py) looks inside oversized groups once,
+keeps cohesive cores and reuses supported previous groups. A note must
+meet a per-brain cosine floor (at least 0.60) and beat the runner-up by
+0.03 to join an existing group. The recovery pass requires three nearby
+neighbors and combines remaining groups by average cosine distance.
+It cuts the resulting tree at distance 0.55 and 100 members, then tries
+attachment again. Manual brains are outside the experiment.
+
+| Tuning method | Inbox | Correct / placed | Outliers in Inbox | Largest | Same ID after growth |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Submitted | 113 | 3,665 / 3,887 | 109 | 108 | 2,917 |
+| Cores and nearest only | 614 | 3,328 / 3,386 | 189 | 88 | 3,810 |
+| With recovery | 249 | 3,673 / 3,751 | 174 | 88 | 3,969 |
+
+### One holdout run on 28 December 2026
+
+A brain scores its most frequent labeled topic. Ties receive no credit.
+Placed outliers always count as errors. For the original cohort we use
+the same 3,496 note IDs, including any sent back to Inbox. Growth compares
+actual brain IDs after overlap matching, with unchanged Inbox counted
+in the all-note measure. Time covers grouping and ID matching on stored
+vectors, excluding embedding, storage, merging, naming and layout.
+
+| Holdout measure | Submitted | Candidate | Requirement |
+| --- | ---: | ---: | ---: |
+| Inbox | 504 (12.6%) | 204 (5.1%) | ≤15% |
+| Correct / placed | 3,446 / 3,496 (98.57%) | 3,748 / 3,796 (98.74%) | ≥90% |
+| Correct on original cohort | 3,446 | 3,462 | ≥3,446 |
+| Outliers in Inbox | 179 / 200 | **159 / 200 (79.5%)** | **≥160** |
+| Brains | 106 | 150 | — |
+| Largest before / after growth | 92 / 97 | 92 / 92 | ≤100 |
+| Same ID after growth | 3,108 / 4,000 | 3,991 / 4,000 | ≥90% |
+| Previously grouped retaining ID | 2,631 / 3,496 | 3,796 / 3,796 | ≥90% |
+| Grouping time | 1.003 s | 1.061 s | <60 s |
+
+**Decision** — Keep the submitted method. The candidate placed 41 outliers,
+one over the limit. No parameters changed after the single holdout run.
+The measured grouping code is isolated from production. The evaluator's
+candidate import now points at the preview module.
+
+To reproduce tuning from the repository root, use the E: cache settings
+in AGENTS.md and a populated `MODEL_CACHE_DIR`. The generator blocks downloads.
+It writes only synthetic data under `.cache/grouping`.
 
 ```powershell
 $env:OMP_NUM_THREADS = '1'
 $env:OPENBLAS_NUM_THREADS = '1'
-node --experimental-transform-types scripts/dream-quality.mts | workers/dream/.venv/Scripts/python.exe workers/dream/measure_grouping.py
+$env:MKL_NUM_THREADS = '1'
+node --experimental-transform-types scripts/dream-quality.mts
+workers/dream/.venv/Scripts/python.exe workers/dream/measure_grouping.py tune
 ```
 
-TypeScript embeds templated notes about 2, 10 or 14 subjects locally. Python
-clusters the vectors, then adds 5% more notes and matches IDs by overlap.
-The comparison excludes merges, label generation and persistence.
-
-| Notes | Groups | Largest | Inbox | Outside majority topic | Prior grouped notes retaining ID |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 20 | 2 | 10 | 0 | 0 | — |
-| 21 | 2 | 11 | 0 | 0 | 20/20 |
-| 200 | 10 | 20 | 0 | 0 | — |
-| 210 | 11 | 21 | 4 | 0 | 188/200 |
-| 3,500 | 209 | 50 | 119 | 0 | — |
-| 3,675 | 213 | 53 | 118 | 0 | 3,346/3,381 |
-
-These results use the unchanged grouping algorithm from e1816c7. Repeated
-subject names make separation easier. A single broad subject can split into
-many groups and the test does not establish how useful those subgroups are.
+The recorded one-time evaluation used the same scorer with `holdout`
+instead of `tune`. Reserve a new, unseen library for future selection.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { text } from 'node:stream/consumers';
@@ -1427,6 +1427,39 @@ async function verifyNamingPrivacy(pool: Pool, owner: Client, url: string) {
   }
 }
 
+async function verifyGroupingPreview(pool: Pool, owner: Client, url: string) {
+  await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
+  await handleFixtureRequest({ action: 'topics', id: '' }, pool, owner);
+  const before = async () =>
+    (
+      await owner.query(`SELECT revision, published_dream_run_id,
+    (SELECT count(*) FROM engram.dream_runs) AS runs,
+    (SELECT count(*) FROM engram.brains) AS brains,
+    (SELECT jsonb_agg(m ORDER BY note_id) FROM engram.note_brain_memberships m) AS assignments
+    FROM engram.library_state`)
+    ).rows;
+  const state = await before();
+  for (const database of [url, 'invalid-private-url']) {
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--experimental-transform-types',
+        '--disable-warning=ExperimentalWarning',
+        'scripts/dream-preview.mts',
+      ],
+      {
+        env: { ...workerEnvironment(process.env), DATABASE_URL: database },
+        encoding: 'utf8',
+        timeout: 60000,
+      },
+    );
+    assert.equal(result.status, database === url ? 0 : 1);
+    assert.equal(result.stderr, '');
+    assert.equal(result.stdout, database === url ? '10 2 10 0 5 10\n' : '');
+  }
+  assert.deepEqual(await before(), state);
+}
+
 export async function verifyDreamRunner(
   pool: Pool,
   owner: Client,
@@ -1434,6 +1467,7 @@ export async function verifyDreamRunner(
 ) {
   await verifyDreamGrants(pool, owner);
   await runDreamPytest(pool, owner, url);
+  await verifyGroupingPreview(pool, owner, url);
   await handleFixtureRequest({ action: 'reset', id: '' }, pool, owner);
   await seedDreamFixture(pool);
   const result = await runDreamCli([], {

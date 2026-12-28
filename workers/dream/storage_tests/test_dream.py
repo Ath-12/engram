@@ -1144,3 +1144,19 @@ def test_deferred_candidates_can_later_produce_both_actions(db):
     assert run_dream(db, 384).published_count == second.published_count
     assert fixture_client("calls") == 30
     assert fixture_client("search") == before
+
+
+def test_preview_is_read_only_and_counts_active_merges_once(db, monkeypatch):
+    from dream.preview import preview, read_snapshot
+    seed("a", "b")
+    assert run_dream(db, 384).published_count == 1
+    before = read_publication(db), read_layout(db), db.read_brains(), fixture_client("calls")
+    with psycopg.connect(db.url) as conn:
+        rows, originals, _ = read_snapshot(conn, db.model)
+        assert conn.execute("SHOW transaction_read_only").fetchone() == ("on",)
+        assert conn.execute("SHOW transaction_isolation").fetchone() == ("repeatable read",)
+        assert len(rows) == 1 and len(originals[rows[0].note_id]) == 2
+        assert not rows[0].text and not rows[0].sources
+    monkeypatch.setattr("dream.bridge.generate", Mock(side_effect=AssertionError("provider")))
+    assert preview(db.url, db.model) == (1, 0, 1, 1, 0, 0)
+    assert before == (read_publication(db), read_layout(db), db.read_brains(), fixture_client("calls"))
