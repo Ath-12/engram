@@ -1528,5 +1528,18 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - What was asked: Protect the submission, reproduce both extremes, compare deterministic options, check one holdout, retain the submitted method on any miss and provide a private read-only preview.
 - What was produced: [Experiment and preview instructions](../workers/dream/README.md#synthetic-grouping-check). Adding 100 mixed synthetic notes changed Inbox from 653 to 2,867. On the separate 4,000-note holdout, Inbox fell from 504 to 204 and correct placements rose from 3,446 to 3,748. The candidate left 159 of 200 unrelated notes in Inbox, one short of the minimum. Production stays unchanged. Lint, 423 unit tests, the cached embedding test and disposable storage checks passed. No private evaluation or hosted data access.
 - Commits / PR: [6935ac1](https://github.com/Ath-12/engram/commit/6935ac12ffc743766b3418e3aabad086c4511fa4) · [Draft #60 into next](https://github.com/Ath-12/engram/pull/60) · [Checks](https://github.com/Ath-12/engram/pull/60/checks)
+- My judgement: I ran the preview on my real library. Unsorted notes fell from 2,832 to 2,028, which is not enough, so I asked for a version that also uses the source file.
+- Screenshot:
+
+## 2026-12-28 — Source-aware grouping
+
+- Stage: Build and Test
+- Title: Recover unsorted notes using shared sources and semantic similarity
+- Model / effort: gpt-6.3-astra / high
+- Why: The owner's earlier preview left more than half the library unsorted, concentrated in long, varied sources.
+- Codex features used: Git worktree, PowerShell, TypeScript MiniLM on CPU, Python tests, disposable Docker Postgres and GitHub Actions.
+- What was asked: Build harder independent fixtures, freeze the chosen method before holdout, add a terminal-only sample and change normal dream only if all gates pass.
+- What was produced: [Experiment](../workers/dream/README.md#source-grouping-evaluation). On tuning, Inbox fell from 1,658 to 459. The new holdout passed with 420 of 3,645 in Inbox, 97.27% correct placement, 185 of 200 unrelated notes and 109 of 130 long-file strays left in Inbox. Maximum size was 100. ID retention reached 95.64% and 96.05% in the two growth cases. Same inputs gave identical assignments in under two seconds. With previous results as history, 237 tuning assignments changed. Two complete synthetic publications kept all 72 notes in the same 12 brains with the same names. Lint, 437 unit tests, local embedding and disposable storage checks passed. No private run.
+- Commits / PR: [0158153](https://github.com/Ath-12/engram/commit/0158153a7217dd625c548cdf90ea0480f1eeb1ed) · [2eaf1be](https://github.com/Ath-12/engram/commit/2eaf1be79b520efa27b9958d08c54233790db236) · [Draft #60 into next](https://github.com/Ath-12/engram/pull/60) · [Checks](https://github.com/Ath-12/engram/pull/60/checks)
 - My judgement:
 - Screenshot:

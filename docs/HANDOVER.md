@@ -1,29 +1,35 @@
 # Engram handover · 28 December 2026
 
-## Post-contest grouping experiment
+## Source-aware grouping
 
-[Draft #60](https://github.com/Ath-12/engram/pull/60) targets `next` from
-`codex/sort-unsorted`. Both `next` and `main` pointed at the submitted
-[79620dc](https://github.com/Ath-12/engram/commit/79620dc9d13f7afea9ffe1be80d4a5e8001a34b0)
-when the draft opened. Keep `main` and `contest-submission` unchanged.
-The [contest handover](https://github.com/Ath-12/engram/blob/contest-submission/docs/HANDOVER.md)
-remains available at the tag. Nothing was merged or released.
+[Draft PR #60](https://github.com/Ath-12/engram/pull/60) goes from `codex/sort-unsorted` to `next`.
+The worktree is `E:\Projects\Engram-sort-unsorted`. Keep `main` and
+`contest-submission` at [79620dc](https://github.com/Ath-12/engram/commit/79620dc9d13f7afea9ffe1be80d4a5e8001a34b0).
+The post-contest branch `next` was created at that commit. No merge, release
+or schema change. [CI on the draft](https://github.com/Ath-12/engram/pull/60/checks).
 
-[6935ac1](https://github.com/Ath-12/engram/commit/6935ac12ffc743766b3418e3aabad086c4511fa4)
-adds the [experiment and preview](../workers/dream/README.md#preview-experimental-grouping).
-Inbox fell from 504 to 204 on the synthetic holdout, but only 159 of 200
-outliers stayed in Inbox. The minimum was 160. The normal dream worker
-retains submitted grouping. The candidate is preview-only.
+The original [preview](https://github.com/Ath-12/engram/commit/6935ac12ffc743766b3418e3aabad086c4511fa4)
+missed the outlier gate. The owner reported that preview still left 2,028
+notes in Inbox. Their judgement is in the [earlier entry](../evidence/EVIDENCE.md#2026-12-28--grouping-preview).
 
-Lint, all 423 unit tests, local MiniLM checks and disposable Postgres
-checks passed. See [CI for the draft](https://github.com/Ath-12/engram/pull/60/checks)
-and [evidence](../evidence/EVIDENCE.md#2026-12-28--grouping-preview).
-The private library and hosted database were outside scope. No private
-result can be inferred from these synthetic counts.
+[0158153](https://github.com/Ath-12/engram/commit/0158153a7217dd625c548cdf90ea0480f1eeb1ed)
+froze the new fixtures, scorer, gates and source method. The one new
+holdout passed every gate. [2eaf1be](https://github.com/Ath-12/engram/commit/2eaf1be79b520efa27b9958d08c54233790db236)
+connects grouping to both preview and normal dream. See the [results](../workers/dream/README.md#source-grouping-evaluation)
+and [evidence](../evidence/EVIDENCE.md#2026-12-28--source-aware-grouping).
+Lint, 437 unit tests, the cached embedding test and storage checks passed.
 
-## Exact next task
+## Limits and exact next task
 
-Review draft #60 against `next`. If further grouping work is requested,
-first freeze a new independent synthetic holdout. Leave the scored one
-closed. The owner can separately run `pnpm dream:preview` with the app
-connection already in the environment to see six aggregate counts.
+The method is deterministic with the same inputs. Prior assignments are
+inputs too. Supplying the first result as history changed 237 assignments
+on tuning. The smaller 72-note Postgres fixture kept its IDs and names
+across two full dream runs. The new method has no private evaluation.
+Both scored holdouts stay closed.
+
+Owner review only, from the feature worktree with the app connection
+already in the environment. Run `pnpm dream:preview`, then
+`pnpm dream:preview --sample` in a private terminal. Review whether recovered
+groups change subject or collect strays. Keep excerpts private.
+Normal dream can publish changes and use the configured provider.
+Do not run it on the private library as part of synthetic verification.
