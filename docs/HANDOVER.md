@@ -1,20 +1,35 @@
 # Engram handover · 28 December 2026
 
-## Demo and release status
+## Source-aware grouping
 
-[PR #59](https://github.com/Ath-12/engram/pull/59) follows the merged work in #55 through #58. See [current checks](https://github.com/Ath-12/engram/pull/59/checks). The published npm package `engram-galaxy@0.1.0` lacks the new galaxy, brain naming and note changes.
+[Draft PR #60](https://github.com/Ath-12/engram/pull/60) goes from `codex/sort-unsorted` to `next`.
+The worktree is `E:\Projects\Engram-sort-unsorted`. Keep `main` and
+`contest-submission` at [79620dc](https://github.com/Ath-12/engram/commit/79620dc9d13f7afea9ffe1be80d4a5e8001a34b0).
+The post-contest branch `next` was created at that commit. No merge, release
+or schema change. [CI on the draft](https://github.com/Ath-12/engram/pull/60/checks).
 
-- [890474b](https://github.com/Ath-12/engram/commit/890474b1df874b4f2c2cf62ae75a78abf456c80f) adds the map controls, WebGL fallback and Search cards. Hidden names and Library preferences stay in the browser. Full view temporarily hides all panels and names. Hover can reveal a name.
-- [a11de39](https://github.com/Ath-12/engram/commit/a11de399746e2d9f031aeb5d289ff4bafa1b512f) fixes Escape while the controls are faded. [0a70f22](https://github.com/Ath-12/engram/commit/0a70f22cc223a222113fd45de4547c5edff68143) replaces the [GIF](assets/demo.gif) and [screenshot](../evidence/screenshots/2026-12-28_galaxy-1920x1080.png).
-- [be58150](https://github.com/Ath-12/engram/commit/be58150f5a2ad4d87a88e68e669a8eb452e455ea) corrects the existing dashboard test after [CI](https://github.com/Ath-12/engram/actions/runs/52207280952) matched the filter and query together.
-- [Evidence](../evidence/EVIDENCE.md) records the branch history and the [failed reranker](https://github.com/Ath-12/engram/blob/a50273ad33eb4ed9e6367cf484a64e0b41bdec47/eval/RERANKER.md). Production ranking stays unchanged. The last reported real evaluation still found the expected source in 14/22 covered questions and returned notes for all three unanswered questions. No private evaluation was repeated.
+The original [preview](https://github.com/Ath-12/engram/commit/6935ac12ffc743766b3418e3aabad086c4511fa4)
+missed the outlier gate. The owner reported that preview still left 2,028
+notes in Inbox. Their judgement is in the [earlier entry](../evidence/EVIDENCE.md#2026-12-28--grouping-preview).
 
-## Verification and limits
+[0158153](https://github.com/Ath-12/engram/commit/0158153a7217dd625c548cdf90ea0480f1eeb1ed)
+froze the new fixtures, scorer, gates and source method. The one new
+holdout passed every gate. [2eaf1be](https://github.com/Ath-12/engram/commit/2eaf1be79b520efa27b9958d08c54233790db236)
+connects grouping to both preview and normal dream. See the [results](../workers/dream/README.md#source-grouping-evaluation)
+and [evidence](../evidence/EVIDENCE.md#2026-12-28--source-aware-grouping).
+Lint, 437 unit tests, the cached embedding test and storage checks passed.
 
-Lint, 32 web tests, the existing dense pointer check and the [new Chromium checks](../apps/web/checks/contest.mts) passed locally. At 1440×900 and 390×844, each with 12 and 88 synthetic groups, the checks used real mouse, keyboard and touch events. All 30 map exits released their WebGL contexts. To repeat the UI checks, start `node --experimental-strip-types apps/web/checks/stress-site.mts` and run `node --experimental-strip-types apps/web/checks/contest.mts` from a second shell with the E: cache settings in AGENTS.md.
+## Limits and exact next task
 
-The local recording used 24 fictional files and 193 notes with synthetic positions, embeddings generated locally with the cached MiniLM model and in-memory ranking. The hosted demo was left alone. This work used no private configuration, real library, Neon, LLM provider or local schema changes.
+The method is deterministic with the same inputs. Prior assignments are
+inputs too. Supplying the first result as history changed 237 assignments
+on tuning. The smaller 72-note Postgres fixture kept its IDs and names
+across two full dream runs. The new method has no private evaluation.
+Both scored holdouts stay closed.
 
-## Exact next task
-
-Follow the [walkthrough](../README.md), test Full view with the pointer away from the stars, then press Esc and try a sample search. Further development from 30 December belongs on a separate branch.
+Owner review only, from the feature worktree with the app connection
+already in the environment. Run `pnpm dream:preview`, then
+`pnpm dream:preview --sample` in a private terminal. Review whether recovered
+groups change subject or collect strays. Keep excerpts private.
+Normal dream can publish changes and use the configured provider.
+Do not run it on the private library as part of synthetic verification.

@@ -25,7 +25,11 @@ def test_topics_noise_and_order():
     rows = topics() + [Input(uid(99), uid(1), [0, -1, 0], "noise", None)]
     expected = [frozenset(uid(i) for i in range(start, start + 6)) for start in (10, 16)]
     assert cluster(rows) == cluster(rows[::-1]) == expected
-    assert cluster(rows[:9]) == cluster([]) == []
+    # Nine notes are too few for global grouping, but six have both source and topic support.
+    assert cluster([replace(r, sources=()) for r in rows[:9]]) == cluster([]) == []
+    assert cluster(rows[:9]) == expected[:1]
+    from dream.clustering import label_reserve
+    assert label_reserve(rows[:9], {uid(1): ('Inbox', False)}) == 24
     assert cluster([replace(row, vector=[1, 0, 0]) for row in rows]) == []
 
 
@@ -151,7 +155,7 @@ def test_short_source_labels_do_not_mangle_outreach_excerpts():
 
 
 @pytest.mark.parametrize("stop", [bridge.InvalidOutput, bridge.AttemptBudgetExhausted])
-@pytest.mark.parametrize("unsafe", ["private.md", "older-name.txt", "/old/import"])
+@pytest.mark.parametrize("unsafe", ["private.md", "older-name.txt", "/old/import", "old-deck.pptx", "drive/archive"])
 def test_failed_refresh_preserves_only_safe_prior_names(monkeypatch, stop, unsafe):
     from dream.clustering import plan_brains
     rows = [replace(row, brain_id=uid(2 if i < 6 else 3)) for i, row in enumerate(topics())]
@@ -182,7 +186,7 @@ def test_pair_budget_does_not_stop_labels(monkeypatch):
 def test_65_temporary_names_before_refresh(monkeypatch):
     from dream.clustering import plan_brains
     groups = [frozenset([uid(100+i)]) for i in range(87)]
-    monkeypatch.setattr("dream.clustering.cluster", lambda _: groups)
+    monkeypatch.setattr("dream.clustering.propose", lambda _, previous: (groups, set()))
     catalog = {uid(1): ("Inbox", False)}
     rows = []
     for i, group in enumerate(groups):
@@ -228,3 +232,31 @@ def test_distinctive_names_are_private_unique_and_retryable(monkeypatch):
     _, refreshed = plan_brains(rows, ids, catalog, {}, {}, True)
     assert {b.name for b in refreshed} == {"Curated", "Refined"}
     assert next(b for b in refreshed if b.name == "Refined").key
+
+
+def test_merge_combines_all_source_ids_before_recovery(monkeypatch):
+    from dream.clustering import plan_brains
+    rows = [replace(r, sources=((str(i), f"private-{i}.pdf"),)) for i, r in enumerate(topics())]
+    reps = {r.note_id: r.note_id for r in rows}
+    reps[uid(11)] = uid(10)
+    def checked(canonical, previous):
+        merged = next(row for row in canonical if row.note_id == uid(10))
+        assert {s for s, _ in merged.sources} == {"0", "1"}
+        assert len(canonical) == 11
+        return [], set()
+    monkeypatch.setattr("dream.clustering.propose", checked)
+    targets, names = plan_brains(rows, reps, {uid(1): ("Inbox", False)}, {}, {}, True)
+    assert len(targets) == 11 and names == []
+
+
+def test_provider_and_cache_cannot_name_a_brain_after_a_file(monkeypatch):
+    from dream.clustering import plan_brains
+    rows = topics()
+    ids = {r.note_id: r.note_id for r in rows}
+    catalog = {uid(1): ("Inbox", False)}
+    monkeypatch.setattr(bridge, "generate", lambda *args, **kwargs: {"label": "Safe"})
+    _, valid = plan_brains(rows, ids, catalog, {}, {}, True)
+    cache = {b.key: "unseen.pptx" for b in valid}
+    monkeypatch.setattr(bridge, "generate", lambda *args, **kwargs: {"label": "unseen/path"})
+    _, labels = plan_brains(rows, ids, catalog, cache, {}, True)
+    assert len(labels) == 2 and all(label.key is None and "unseen" not in label.name for label in labels)

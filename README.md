@@ -178,6 +178,27 @@ pnpm dream
 
 Ingest should report a completed source with accepted notes. Dream publishes a new library snapshot. Small libraries can remain searchable in Inbox. The first embedding run may download the pinned model.
 
+#### Check grouping before a dream
+
+From the repository root, with the pooled app `DATABASE_URL` already set
+in your shell, run either read-only command. Neither calls AI.
+
+```powershell
+pnpm dream:preview
+pnpm dream:preview --sample
+```
+
+The first prints six counts in order — searchable notes, proposed nonempty
+brains outside Inbox, Inbox before, Inbox after, largest non-Inbox brain
+and notes that would move. The second displays **private note excerpts**
+in your terminal. It samples five notes from each of ten proposed brains,
+including at least five groups recovered using shared sources. It saves
+nothing and refuses redirected output.
+
+Normal `pnpm dream` now uses the same grouping. It can also merge notes,
+call the configured provider and publish changes. See the [preview guide
+and synthetic results](workers/dream/README.md#preview-grouping).
+
 ### 5. Open the private dashboard and search
 
 Set `ENGRAM_WEB_MODE` to private in `.env.local`. On Node `22.17.0`, the `pnpm --filter @engram/web dev` script passed an unsupported environment-file flag to Next.js through `NODE_OPTIONS` during the smoke test. Use the workaround below from the repository root. It loads the root environment file, then starts Next.js with the inherited settings.
