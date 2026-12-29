@@ -1,35 +1,15 @@
-# Engram handover · 28 December 2026
+# Engram handover · 29 December 2026
 
-## Source-aware grouping
+## Contents search
 
-[Draft PR #60](https://github.com/Ath-12/engram/pull/60) goes from `codex/sort-unsorted` to `next`.
-The worktree is `E:\Projects\Engram-sort-unsorted`. Keep `main` and
-`contest-submission` at [79620dc](https://github.com/Ath-12/engram/commit/79620dc9d13f7afea9ffe1be80d4a5e8001a34b0).
-The post-contest branch `next` was created at that commit. No merge, release
-or schema change. [CI on the draft](https://github.com/Ath-12/engram/pull/60/checks).
+Keep current whole-library search. [Results and examples](../eval/contents/RESULTS.md) · [draft PR for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Acodex%2Fcontents-search) · [evidence](../evidence/EVIDENCE.md#2026-12-29--contents-search)
 
-The original [preview](https://github.com/Ath-12/engram/commit/6935ac12ffc743766b3418e3aabad086c4511fa4)
-missed the outlier gate. The owner reported that preview still left 2,028
-notes in Inbox. Their judgement is in the [earlier entry](../evidence/EVIDENCE.md#2026-12-28--grouping-preview).
+`codex/contents-search` starts at `origin/next` commit `c80f26c`, which already includes #60. The separate worktree is `E:\Projects\Engram-contents`. Only the experiment and records changed. No merge, deployment, migration or production changes. Leave the original checkout, main and contest submission alone.
 
-[0158153](https://github.com/Ath-12/engram/commit/0158153a7217dd625c548cdf90ea0480f1eeb1ed)
-froze the new fixtures, scorer, gates and source method. The one new
-holdout passed every gate. [2eaf1be](https://github.com/Ath-12/engram/commit/2eaf1be79b520efa27b9958d08c54233790db236)
-connects grouping to both preview and normal dream. See the [results](../workers/dream/README.md#source-grouping-evaluation)
-and [evidence](../evidence/EVIDENCE.md#2026-12-28--source-aware-grouping).
-Lint, 437 unit tests, the cached embedding test and storage checks passed.
+Both synthetic libraries, ranking and marks were frozen at `a15c215`. Independent blind picks were committed at `a6fc8ba` and `b8c5155`. E was selected on tuning at `1f28593`. The [single holdout result](https://github.com/Ath-12/engram/commit/3ec070b5d6efd82b7057c334225cbf29990c8459) was 28/45 against 26/45. E lost no correct answers, tied at 2/15 correct empty responses and cost 2,739.5 mean tokens. Its two gains both had explicit clues and fell short of four.
 
-## Limits and exact next task
+Lint and 441 local tests passed. The local suite excluded `eval/search-fixture.test.ts` to keep its older holdout closed. The standard PR workflow runs the full suite. No private evaluation. Agent selection time is outside the retrieval timings.
 
-The method is deterministic with the same inputs. Prior assignments are
-inputs too. Supplying the first result as history changed 237 assignments
-on tuning. The smaller 72-note Postgres fixture kept its IDs and names
-across two full dream runs. The new method has no private evaluation.
-Both scored holdouts stay closed.
+## Next task
 
-Owner review only, from the feature worktree with the app connection
-already in the environment. Run `pnpm dream:preview`, then
-`pnpm dream:preview --sample` in a private terminal. Review whether recovered
-groups change subject or collect strays. Keep excerpts private.
-Normal dream can publish changes and use the configured provider.
-Do not run it on the private library as part of synthetic verification.
+Review the draft and record Atharva's judgement when supplied. Keep the holdout closed and use fresh data for any future search experiment. The private grouping preview from #60 remains a separate owner task. No open production decision from this trial.
