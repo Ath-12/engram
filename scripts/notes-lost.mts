@@ -3,13 +3,34 @@ import { createIngestPool } from '../packages/core/src/ingest-store.ts';
 import {
   countLostNotes,
   LostNotesViewMissingError,
-  type LostNoteCount,
+  type RepairCounts,
 } from '../packages/core/src/lost-notes.ts';
 
 class LostNotesArgumentsError extends Error {}
 class LostNotesConfigurationError extends Error {}
 
-function formatLostNotes(rows: LostNoteCount[]): string[] {
+function formatRepairs(repairs: RepairCounts): string[] {
+  const { repairedChunks, addedNotes, droppedNotes } = repairs;
+  const { unusableChunks, remainingChunks } = repairs;
+  return [
+    ...(repairedChunks
+      ? [
+          `Repaired chunks ${repairedChunks} | notes added ${addedNotes} | dropped again ${droppedNotes}`,
+        ]
+      : []),
+    ...(unusableChunks
+      ? [`Tried without a usable answer ${unusableChunks}`]
+      : []),
+    `Chunks left to repair ${remainingChunks}${
+      remainingChunks ? '. Run pnpm notes:repair to check them.' : ''
+    }`,
+  ];
+}
+
+function formatLostNotes({
+  rows,
+  repairs,
+}: Awaited<ReturnType<typeof countLostNotes>>): string[] {
   for (const { reason, droppedNotes, affectedChunks, retryableNotes } of rows)
     if (
       !/^[a-z_]+$/u.test(reason) ||
@@ -45,11 +66,13 @@ function formatLostNotes(rows: LostNoteCount[]): string[] {
       ? [`Chunks without a usable answer ${unusable.affectedChunks}`]
       : []),
     `Quote problems ${quoteProblems} | enough saved data to retry ${total.retryableNotes}`,
-    ...(total.retryableNotes < quoteProblems
-      ? [
-          'Records without saved text and quotes cannot be repaired. Re-import those files instead. See "Recover lost notes" in README.md.',
-        ]
-      : []),
+    ...(repairs
+      ? formatRepairs(repairs)
+      : total.retryableNotes < quoteProblems
+        ? [
+            'Old records hold no text. Run pnpm db:migrate, then pnpm notes:repair to look for these notes again.',
+          ]
+        : []),
   ];
 }
 

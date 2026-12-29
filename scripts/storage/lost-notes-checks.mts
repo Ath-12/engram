@@ -13,7 +13,7 @@ import {
 import { countLostNotes } from '../../packages/core/src/lost-notes.ts';
 import { applyMigrations } from './migrations.mts';
 
-const migration = '0019_lost_note_counts.sql';
+const migrations = ['0019_lost_note_counts.sql', '0020_chunk_repairs.sql'];
 const claim = 'Synthetic marker: call the depot first.';
 const other = 'Synthetic marker: label every crate.';
 const embed = async () =>
@@ -129,7 +129,7 @@ export async function verifyLostNotes(
   const lost = { text: other, supportingQuote: 'Synthetic invented quote.' };
   const counts = async () =>
     Object.fromEntries(
-      (await countLostNotes({ pool })).map(({ reason, ...count }) => [
+      (await countLostNotes({ pool })).rows.map(({ reason, ...count }) => [
         reason,
         Object.values(count),
       ]),
@@ -138,10 +138,13 @@ export async function verifyLostNotes(
     await writeFile(join(root, 'claims.txt'), `${claim}\n${other}`);
 
     // Reproduce a library whose newest migration is 0018.
-    await owner.query('DROP VIEW engram.lost_note_counts');
     await owner.query(
-      'DELETE FROM engram.schema_migrations WHERE filename=$1',
-      [migration],
+      'DROP VIEW engram.lost_note_counts, engram.repairable_chunks',
+    );
+    await owner.query('DROP TABLE engram.chunk_repairs');
+    await owner.query(
+      'DELETE FROM engram.schema_migrations WHERE filename=ANY($1)',
+      [migrations],
     );
     const recovered = await importFile(
       'before-migration',
@@ -156,7 +159,7 @@ export async function verifyLostNotes(
       stderr: 'run pnpm db:migrate first\n',
     });
 
-    assert.deepEqual(await applyMigrations(owner), [migration]);
+    assert.deepEqual(await applyMigrations(owner), migrations);
     assert.deepEqual(await counts(), { total: [0, 0, 0] });
     assert.equal(
       runCommand(databaseUrl).stdout,

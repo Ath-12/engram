@@ -16,6 +16,7 @@
     "contradictions:list": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/contradictions-list.mts",
     "contradictions:resolve": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/contradictions-resolve.mts",
     "notes:lost": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/notes-lost.mts",
+    "notes:repair": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/notes-repair.mts",
     "source:retire": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/source-retire.mts",
     "source:correct": "node --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/source-env.mts scripts/source-correct.mts",
     "db:migrate": "node --experimental-strip-types scripts/storage/migrate.mts",
@@ -24,7 +25,7 @@
     "demo:seed": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/demo/seed.mts",
     "llm:smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/llm-smoke.mts",
     "distil:smoke": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/distil-smoke.mts",
-    "lint": "eslint . --max-warnings 0 && tsc --noEmit && pnpm --filter @engram/web typecheck && prettier --check .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json eslint.config.mjs .github/workflows/ci.yml packages apps workers/dream/package.json workers/dream/test.mjs eval/package.json scripts/check-gitignore.mjs scripts/llm-smoke.mts scripts/distil-smoke.mts scripts/ingest.mts scripts/dream.mts scripts/dream-preview.mts scripts/dream-quality.mts scripts/source-retire.mts scripts/source-correct.mts scripts/source-env.mts scripts/contradictions-list.mts scripts/contradictions-resolve.mts scripts/notes-lost.mts scripts/demo/*.mts scripts/demo/fixtures/manifest.json scripts/storage",
+    "lint": "eslint . --max-warnings 0 && tsc --noEmit && pnpm --filter @engram/web typecheck && prettier --check .prettierrc.json package.json pnpm-workspace.yaml tsconfig.json eslint.config.mjs .github/workflows/ci.yml packages apps workers/dream/package.json workers/dream/test.mjs eval/package.json scripts/check-gitignore.mjs scripts/llm-smoke.mts scripts/distil-smoke.mts scripts/ingest.mts scripts/dream.mts scripts/dream-preview.mts scripts/dream-quality.mts scripts/source-retire.mts scripts/source-correct.mts scripts/source-env.mts scripts/contradictions-list.mts scripts/contradictions-resolve.mts scripts/notes-lost.mts scripts/notes-repair.mts scripts/demo/*.mts scripts/demo/fixtures/manifest.json scripts/storage",
     "eval": "pnpm --filter @engram/eval run evaluate"
   },
   "devDependencies": {

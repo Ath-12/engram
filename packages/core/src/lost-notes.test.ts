@@ -4,7 +4,11 @@ import {
   formatLostNotesError,
   runLostNotesCli,
 } from '../../../scripts/notes-lost.mts';
-import { countLostNotes, type LostNoteCount } from './lost-notes.ts';
+import {
+  countLostNotes,
+  type LostNoteCount,
+  type RepairCounts,
+} from './lost-notes.ts';
 
 const env = { DATABASE_URL: 'postgres://engram_app:hidden@127.0.0.1/unused' };
 const row = (
@@ -14,13 +18,13 @@ const row = (
   retryableNotes = 0,
 ): LostNoteCount => ({ reason, droppedNotes, affectedChunks, retryableNotes });
 
-async function output(rows: LostNoteCount[]) {
+async function output(rows: LostNoteCount[], repairs?: RepairCounts) {
   const lines: string[] = [];
   await runLostNotesCli(
     [],
     env,
     (line) => lines.push(line),
-    async () => rows,
+    async () => ({ rows, repairs }),
   );
   return lines;
 }
@@ -41,7 +45,33 @@ test('prints counts by reason and says old records cannot be retried', async () 
     'ambiguous_quote 1 | chunks 1',
     'Chunks without a usable answer 1',
     'Quote problems 7 | enough saved data to retry 0',
-    'Records without saved text and quotes cannot be repaired. Re-import those files instead. See "Recover lost notes" in README.md.',
+    'Old records hold no text. Run pnpm db:migrate, then pnpm notes:repair to look for these notes again.',
+  ]);
+});
+
+test('shows repaired chunks beside the unchanged history', async () => {
+  const rows = [row('total', 9, 7), row('quote_not_found', 9, 7)];
+  const repairs = {
+    repairedChunks: 4,
+    addedNotes: 11,
+    droppedNotes: 2,
+    unusableChunks: 1,
+    remainingChunks: 2,
+  };
+  const lines = await output(rows, repairs);
+  expect(lines.slice(0, 2)).toEqual([
+    'Dropped notes 9 | chunks affected 7',
+    'quote_not_found 9 | chunks 7',
+  ]);
+  expect(lines.slice(3)).toEqual([
+    'Repaired chunks 4 | notes added 11 | dropped again 2',
+    'Tried without a usable answer 1',
+    'Chunks left to repair 2. Run pnpm notes:repair to check them.',
+  ]);
+  const done = { ...repairs, unusableChunks: 0, remainingChunks: 0 };
+  expect((await output(rows, done)).slice(3)).toEqual([
+    'Repaired chunks 4 | notes added 11 | dropped again 2',
+    'Chunks left to repair 0',
   ]);
 });
 
