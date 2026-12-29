@@ -1,0 +1,75 @@
+Observatory|Sky watch|dome,mirrors,telescope,stars,eyepiece
+did sky watch move the meteor meetup again?|Meteor spectators should gather on Birch Hill.|Meteor spectators previously gathered in Stone Field.
+any trick for a misty eyepiece?|A heater band keeps dew off the eyepiece.
+how wide can we open the dome?|Limit the dome opening to eighty degrees.
+could I book a private stargazing hour?
+Railway|Signal book|signals,platform,track,engines,whistle
+remind me what two blasts mean in the signal book?|Two short whistle blasts now indicate reverse movement.|Two short whistle blasts formerly indicated departure.
+who oils the points?|Ravi handles lubrication of the track switches.
+which platform gets the steam train?|The steam train always arrives at platform four.
+does my rail pass work on weekends?
+Textiles|Dye trials|wool,pigment,indigo,yarn,vats
+did the dye trials change the soak time?|Immerse the yarn for twelve minutes before rinsing.|The original immersion lasted twenty minutes.
+why's the wool so scratchy?|Excess soda ash made the wool feel rough.
+can I pour this down the drain?|Collect spent colouring liquid in a sealed waste drum.
+was that indigo grown nearby?
+Skating|Ice roster|rink,skates,blades,ice,locker
+who took over early mornings on the ice roster?|Bea covers the opening duty at the rink.|Caleb covered the opening duty at the rink.
+how often should blades be sharpened?|Sharpen skate blades after thirty hours of use.
+where can I leave my backpack?|Personal belongings fit in the cubbies under the benches.
+is skate hire included in admission?
+Coffee|Lot 92|beans,grinder,roast,espresso,brew
+what's our target yield for espresso from lot 92?|Pull a 38 gram shot with the current lot.|The old target was a 42 gram shot.
+how fine do I set the grinder?|Set the coffee grinder to notch seven.
+what made it taste burnt?|The drum stayed hot too long during cooling, scorching the batch.
+did this coffee win an award?
+Wetlands|Marsh count|herons,reeds,ponds,nests,ducks
+how many herons did the latest marsh count turn up?|Observers spotted nineteen grey herons at dawn.|Observers counted thirteen grey herons last season.
+what should I wear to cross the mud?|Chest waders are essential on the soft flats.
+where are the duck nests?|Duck nests line the west bank of the little pond.
+are there otters in the marsh?
+Robotics|RX813|motors,battery,arm,sensor,wheels
+RX813 says what voltage for the motors these days?|Drive units now run on twelve volts.|Drive units once ran on nine volts.
+why does the arm shake?|A loose encoder plug makes the robot arm shake.
+which way round does this thing go?|Mount the range finder with its cable facing downward.
+can the robot climb stairs yet?
+Printing|Press run|ink,rollers,type,paper,press
+from the press run update how many copies are we doing?|The edition has grown to 850 impressions.|The edition originally called for 600 impressions.
+how do I fix ink streaks?|Clean dried residue from the rollers to fix ink streaks.
+which side goes face up?|Load sheets with the textured surface uppermost.
+who drew the cover art?
+Ballet|Spring tour|shoes,barre,cast,dance,studio
+where are we warming up on the spring tour now?|Dancers will stretch in the annex before curtain.|Dancers stretched in the lobby before curtain last year.
+how do I break in new pointe shoes?|Flex the shank of each new pointe shoe gently by hand.
+when can parents come in?|Families may enter after the final run through.
+is there an understudy for the lead?
+Geology|Field map|rocks,samples,quarry,granite,fault
+what grid square has the quarry on our revised field map?|The quarry entrance lies in square H6.|The old map located the quarry entrance in square G5.
+what do I write on sample bags?|Mark sample bags with station number and depth.
+how come it's pink inside?|Potassium feldspar gives the fresh fracture its rosy tint.
+which site has fossils?
+Chocolate|Truffle batch|cocoa,cream,shells,filling,moulds
+did we bump up the cream in the truffle batch?|The ganache now contains 320 ml of cream.|The ganache previously contained 280 ml of cream.
+how long before the shells set?|Chocolate shells set in about fifteen minutes.
+how come mine have white spots?|Unstable temper caused fat bloom on the finished sweets.
+do we make any sugar free ones?
+Wind farm|Tower walk|turbines,tower,wind,ladder,rotor
+what's the new wind limit for the tower walk?|Suspend climbs above 14 metres per second.|The previous climb limit was 16 metres per second.
+who signs off the ladder inspection?|Jo signs the tower ladder inspection record.
+how can I keep my tools from falling?|Attach a wrist tether to each spanner at height.
+how much power did we sell last year?
+Chess|Club minutes|clocks,boards,pieces,rounds,players
+what time control won the vote in the club minutes?|Members adopted ten minutes plus a five second increment.|Members previously played fifteen minutes without increment.
+which boards are for beginners?|Boards six through nine are reserved for beginners.
+what happens if we finish level?|A tied match goes to a single blitz game.
+do we have a grandmaster at the club?
+Tailoring shop|Leather repair|hide,boots,buckles,soles,polish
+what glue is in the updated leather repair guide?|Use rubber cement to bond the new layers.|The former bonding agent was hide glue.
+how do I get salt off my boots?|Wipe salt marks off boots with diluted vinegar.
+how much do they charge for a new heel?|Replacing one worn heel costs eighteen pounds.
+will they fix a suitcase handle?
+Fireworks|Festival plan|fuses,rockets,display,crowd,barriers
+has the festival plan moved the viewing spot?|Spectators will stand in the south meadow.|Spectators used the school grounds last time.
+when does the fireworks display end?|The fireworks display ends at 9:40 pm.
+how do I find my kid if we get split up?|Separated families reunite at the orange flag beside reception.
+are they playing music during the finale?
