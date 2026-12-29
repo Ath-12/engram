@@ -1543,3 +1543,17 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Commits / PR: [0158153](https://github.com/Ath-12/engram/commit/0158153a7217dd625c548cdf90ea0480f1eeb1ed) · [2eaf1be](https://github.com/Ath-12/engram/commit/2eaf1be79b520efa27b9958d08c54233790db236) · [Draft #60 into next](https://github.com/Ath-12/engram/pull/60) · [Checks](https://github.com/Ath-12/engram/pull/60/checks)
 - My judgement: I ran the preview on my real library. Unsorted notes would fall from 2,832 to 512. I looked at 10 sample brains: most were clearly about one subject and two were looser, so I accepted it.
 - Screenshot:
+
+## 2026-12-29 — Contents search
+
+- Date: 2026-12-29
+- Stage: Test
+- Title: Can a file contents list improve search?
+- Model / effort: [model and effort I used for the test]
+- Why: A file title can identify the right source even when the note omits its subject. Restricting search can also hide the answer.
+- Codex features used: Separate Git worktree, two fresh blind subagents, local TypeScript evaluation, GitHub draft PR and Actions.
+- What was asked: Freeze two synthetic libraries, compare five methods, lock one candidate and build only if it passes all four marks on one holdout.
+- What was produced: [Protocol](../eval/contents/README.md), committed picks, ranks and [results](../eval/contents/RESULTS.md). Mix E found 32/45 against 31 on tuning and 28/45 against 26 on holdout. Two extra hits fell short of four. The other three marks passed. Production stayed unchanged. Lint and 441 local tests passed with the older search fixture test excluded locally.
+- Commits / PR: [Freeze](https://github.com/Ath-12/engram/commit/a15c215cf5ff5f7a03f22a00b39eec4dd347b5e2), [tuning picks](https://github.com/Ath-12/engram/commit/a6fc8bad9d5f2fb564cc8b76b4852fb559b1dd9f), [candidate](https://github.com/Ath-12/engram/commit/1f285935ba409b5238b12d0c0b8ff14e279b53cf), [holdout picks](https://github.com/Ath-12/engram/commit/b8c5155fcbc0ee98db5e70a25e814f09e80fd9d5), [result](https://github.com/Ath-12/engram/commit/3ec070b5d6efd82b7057c334225cbf29990c8459), [PR #61](https://github.com/Ath-12/engram/pull/61).
+- My judgement: I asked for this test after a teacher suggested filters and a contents list. The mix found 28 of 45 right notes against 26 today, but I needed 30, so I'm keeping the current search. The idea helped only when the question named a file, topic or date.
+- Screenshot:
