@@ -11,6 +11,13 @@ interface TextUnit {
   end: number;
 }
 
+// Unit positions around timestamps such as "0:07" or "0:077 seconds".
+interface TimestampEdges {
+  boundaries: Set<number>;
+  inside: Set<number>;
+  ends: Set<number>;
+}
+
 interface NormalisedText {
   units: TextUnit[];
   folded: string;
@@ -39,8 +46,10 @@ function normalise(text: string): NormalisedText {
     const end = index + segment.length;
     if (/^\s+$/u.test(segment)) {
       const last = units.at(-1);
-      if (last?.cased === ' ') last.end = end;
-      else
+      if (last?.cased === ' ') {
+        last.end = end;
+        last.raw += segment;
+      } else
         units.push({
           raw: segment,
           cased: ' ',
@@ -96,22 +105,125 @@ function joinsWords(before?: TextUnit, joiner?: TextUnit, after?: TextUnit) {
   return joiner.cased === "'" || /^[-\u2010\u2011]$/u.test(joiner.raw);
 }
 
-// Pasted transcripts can attach a timestamp to the next word, as in "0:07Keep".
-function followsTimestamp(units: TextUnit[], index: number): boolean {
-  const before = units
-    .slice(Math.max(0, index - 9), index)
+// Capitals matter: "0:15am" is a time, but "0:15Am I right" starts a sentence.
+const timeOfDay = /^(?:AM|PM|[ap]\.?m)(?![\p{L}\p{N}])/u;
+const clockUnit =
+  /^(?:AM|PM|[ap]\.?m|h|hrs?|hours?|m|mins?|minutes?|s|secs?|seconds?)(?![\p{L}\p{N}])/u;
+const unitName =
+  /^(?:(?:(?:milli|micro|nano)?seconds?|minutes?|mins?|hours?|days?|weeks?|months?|years?|decades?|percent|degrees?|hundred|thousand|(?:m|b|tr)illion|lakhs?|crores?|dozen|dollars?|cents?|euros?|pounds?|rupees?|(?:milli|centi|kilo)?met(?:er|re)s?|(?:milli|kilo)?grams?|(?:milli)?lit(?:er|re)s?|(?:kilo|mega|milli)?watts?|(?:kilo|mega|giga|tera)?(?:bytes?|bits?)|inches|foot|feet|miles?|ounces?)(?![\p{L}\p{N}])|(?:[ap]\.?m|secs?|hrs?)(?![\p{L}\p{N}]))/iu;
+const unitSymbol =
+  /^(?:[%‰°]|(?:[mnuµμ]?s|h|[cmknuµμ]?m|[mknuµμ]?g|m[lL]|[lLWA]|[mkMG]W|[mk]?V|m[AM]|[kMG]?Hz|[kKMGT]i?[bB]|[kKMGT]?bps|lbs?|oz|ft|mi|mph|px)(?![\p{L}\p{N}]))/u;
+
+function textFrom(units: TextUnit[], index: number): string {
+  return units
+    .slice(index, index + 14)
     .map(({ cased }) => cased)
     .join('');
-  return /(?:^|[^\p{L}\p{N}:.,])\d{1,3}(?::\d{2}){1,2}$/u.test(before);
+}
+
+// "1 second" stays singular, so "1 secondso it goes" ends before "so".
+const spokenPart = (unit: string) =>
+  `(?:(1) ${unit}|((?!1 )\\d{1,3}) ${unit}s)`;
+const spokenLabel = new RegExp(
+  `^ ?(?:${spokenPart('hour')}(?:,? (?=\\d))?)?` +
+    `(?:${spokenPart('minute')}(?:,? (?=\\d))?)?` +
+    `(?:${spokenPart('second')})?`,
+  'iu',
+);
+
+// Reads a spoken label such as "1 minute, 2 seconds" and returns its length.
+// The label must add up to the timestamp, so a real duration is not swallowed.
+function spokenLabelLength(text: string, time: string): number {
+  const total = time
+    .split(':')
+    .reduce((sum, part) => sum * 60 + Number(part), 0);
+  const match = spokenLabel.exec(text);
+  if (!match) return 0;
+  const [oneHour, hours, oneMinute, minutes, oneSecond, seconds] =
+    match.slice(1);
+  const parts = [oneHour ?? hours, oneMinute ?? minutes, oneSecond ?? seconds];
+  if (parts.every((part) => part === undefined)) return 0;
+  const spoken = parts.reduce((sum, part) => sum * 60 + Number(part ?? 0), 0);
+  return spoken === total ? match[0].length : 0;
+}
+
+// Pasted transcripts attach timestamps to words, as in "it0:15Next".
+function findTimestampEdges(units: TextUnit[]): TimestampEdges {
+  const edges: TimestampEdges = {
+    boundaries: new Set(),
+    inside: new Set(),
+    ends: new Set(),
+  };
+  const offsets = new Map<number, number>();
+  let text = '';
+  for (const [index, { cased }] of units.entries()) {
+    offsets.set(text.length, index);
+    text += cased;
+  }
+  offsets.set(text.length, units.length);
+
+  // The lookahead also finds "0:15" in "20240:15" when its label confirms it.
+  for (const { index: at, 1: time } of text.matchAll(
+    /(?=(\d{1,3}(?::[0-5]\d){1,2}))/gu,
+  )) {
+    const start = offsets.get(at)!;
+    const end = offsets.get(at + time.length)!;
+    const label = spokenLabelLength(text.slice(at + time.length), time);
+    if (label) {
+      const labelEnd = offsets.get(at + time.length + label);
+      if (labelEnd === undefined) continue;
+      edges.boundaries.add(start).add(labelEnd);
+      for (let i = start + 1; i < labelEnd; i++) edges.inside.add(i);
+      continue;
+    }
+    edges.ends.add(end);
+    // Names such as B12 and dates such as 01T12:15 are not separate words.
+    const previous = text.slice(Math.max(0, at - 16), at);
+    if (
+      /(?:\p{L}\p{M}*){2}$|\p{No}$|(?<![\p{L}\p{M}\p{N}])[Iia]$/u.test(previous)
+    )
+      edges.boundaries.add(start);
+    const next = textFrom(units, end);
+    if (/^[\p{L}\p{Sc}]/u.test(next) && !clockUnit.test(next))
+      edges.boundaries.add(end);
+  }
+  return edges;
+}
+
+// A number and its unit form one measurement, even with a space between them.
+function cutsMeasurement(
+  units: TextUnit[],
+  index: number,
+  { ends }: TimestampEdges,
+): boolean {
+  const space = units[index].cased === ' ' ? index : index - 1;
+  if (units[space].cased !== ' ' || !isNumber(units[space - 1]?.cased))
+    return false;
+  const next = textFrom(units, space + 1);
+  const newLine = /[\r\n]/u.test(units[space].raw);
+  if (ends.has(space)) {
+    // A transcript timestamp can precede an ordinary word such as "days".
+    if (newLine) return false;
+    return (index === space ? clockUnit : timeOfDay).test(next);
+  }
+  // Wrapped text continues in lower case. A capital starts a new sentence.
+  if (newLine && !/^\p{Ll}/u.test(next)) return false;
+  return unitName.test(next) || unitSymbol.test(next);
 }
 
 // A boundary inside a word or number can hide a negation, sign, digit or unit.
-function cutsToken(units: TextUnit[], index: number): boolean {
+function cutsToken(
+  units: TextUnit[],
+  index: number,
+  edges: TimestampEdges,
+): boolean {
   const before = units.at(index - 1);
   const after = units.at(index);
   if (index === 0 || !before || !after) return false;
   const [a, b] = [before.cased, after.cased];
-  if (isLetter(b) && followsTimestamp(units, index)) return false;
+  if (edges.boundaries.has(index)) return false;
+  if (edges.inside.has(index) || cutsMeasurement(units, index, edges))
+    return true;
   if (isNumber(a) && (isWord(b) || /^[\p{Sc}%‰°]/u.test(b))) return true;
   if (
     isWord(a) &&
@@ -122,7 +234,15 @@ function cutsToken(units: TextUnit[], index: number): boolean {
     return true;
   if (isNumber(b) && /^[\p{Sc}<>≤≥±≈~]/u.test(a)) return true;
   const signed = /^[-\u2010-\u2013\u2212]$/u.test(before.raw);
-  if (signed && /^[\p{N}\p{Sc}]/u.test(b) && !isWord(units[index - 2]?.cased))
+  // "agreed--7 people" uses a typed dash, not a minus sign.
+  const typedDash =
+    units[index - 2]?.raw === '-' && isLetter(units[index - 3]?.cased);
+  if (
+    signed &&
+    !typedDash &&
+    /^[\p{N}\p{Sc}]/u.test(b) &&
+    !isWord(units[index - 2]?.cased)
+  )
     return true;
   return (
     joinsWords(units[index - 2], before, after) ||
@@ -159,10 +279,14 @@ function isCaseSensitiveUnit(units: TextUnit[], index: number): boolean {
 
 export function createQuoteFinder(sourceText: string) {
   const source = normalise(sourceText);
+  const edges = findTimestampEdges(source.units);
 
   function matchesAt(start: number, quote: NormalisedText) {
     const end = start + quote.units.length;
-    if (cutsToken(source.units, start) || cutsToken(source.units, end))
+    if (
+      cutsToken(source.units, start, edges) ||
+      cutsToken(source.units, end, edges)
+    )
       return false;
     return quote.units.every(
       ({ cased, folded }, i) =>
