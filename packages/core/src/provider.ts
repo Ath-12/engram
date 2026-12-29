@@ -12,6 +12,8 @@ export interface GenerateRequest<T> {
   messages: readonly ChatMessage[];
   temperature?: number;
   validate: (value: unknown) => T;
+  // Pass one map to several requests so they share each provider's attempt limit.
+  attemptsUsed?: Map<string, number>;
 }
 
 export interface GenerateResult<T> {
@@ -408,6 +410,11 @@ async function runProvider<T>(
   warmup = false,
   beforeAttempt?: () => void,
 ): Promise<GenerateResult<T> | undefined> {
+  const maxAttempts = warmup ? 1 : retryBackoffMs.length + 1;
+  const { attemptsUsed } = request;
+  const firstAttempt = attemptsUsed?.get(provider.name) ?? 0;
+  if (firstAttempt >= maxAttempts) return undefined;
+
   const endpoint = provider.endpoint.href;
   let state = endpoints.get(endpoint);
   if (!state) {
@@ -419,11 +426,7 @@ async function runProvider<T>(
   if (!(await acquireEndpoint(state, retryBudget))) return undefined;
   try {
     let retryAt = 0;
-    for (
-      let attempt = 0;
-      attempt <= (warmup ? 0 : retryBackoffMs.length);
-      attempt++
-    ) {
+    for (let attempt = firstAttempt; attempt < maxAttempts; attempt++) {
       const deadline = Math.max(state.retryNotBefore, retryAt);
       const waitStarted = performance.now();
       let wait = Math.ceil(deadline - waitStarted);
@@ -457,6 +460,7 @@ async function runProvider<T>(
       };
       const signal = AbortSignal.timeout(warmup ? 180_000 : requestTimeoutMs);
       beforeAttempt?.();
+      attemptsUsed?.set(provider.name, attempt + 1);
       let response: ChatResponse | undefined;
       try {
         response = await sendChatCompletion(

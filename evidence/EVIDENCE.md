@@ -1549,11 +1549,25 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Date: 2026-12-29
 - Stage: Test
 - Title: Can a file contents list improve search?
-- Model / effort: [model and effort I used for the test]
+- Model / effort: GPT-6.3 Astra / High
 - Why: A file title can identify the right source even when the note omits its subject. Restricting search can also hide the answer.
 - Codex features used: Separate Git worktree, two fresh blind subagents, local TypeScript evaluation, GitHub draft PR and Actions.
 - What was asked: Freeze two synthetic libraries, compare five methods, lock one candidate and build only if it passes all four marks on one holdout.
 - What was produced: [Protocol](../eval/contents/README.md), committed picks, ranks and [results](../eval/contents/RESULTS.md). Mix E found 32/45 against 31 on tuning and 28/45 against 26 on holdout. Two extra hits fell short of four. The other three marks passed. Production stayed unchanged. Lint and 441 local tests passed with the older search fixture test excluded locally.
 - Commits / PR: [Freeze](https://github.com/Ath-12/engram/commit/a15c215cf5ff5f7a03f22a00b39eec4dd347b5e2), [tuning picks](https://github.com/Ath-12/engram/commit/a6fc8bad9d5f2fb564cc8b76b4852fb559b1dd9f), [candidate](https://github.com/Ath-12/engram/commit/1f285935ba409b5238b12d0c0b8ff14e279b53cf), [holdout picks](https://github.com/Ath-12/engram/commit/b8c5155fcbc0ee98db5e70a25e814f09e80fd9d5), [result](https://github.com/Ath-12/engram/commit/3ec070b5d6efd82b7057c334225cbf29990c8459), [PR #61](https://github.com/Ath-12/engram/pull/61).
 - My judgement: I asked for this test after a teacher suggested filters and a contents list. The mix found 28 of 45 right notes against 26 today, but I needed 30, so I'm keeping the current search. The idea helped only when the question named a file, topic or date.
+- Screenshot:
+
+## 2026-12-30 — Missing notes
+
+- Date: 2026-12-30
+- Stage: Build and Test
+- Title: Stop dropping good notes over small quote differences
+- Model / effort: claude-opus-5-6 / high
+- Why: On the private library, Atharva found that 6 of 13 test questions had no matching note. A quote that differed by one curly apostrophe, special hyphen or capital letter dropped the whole note without a visible warning.
+- Codex features used: None. Built with Claude Code using a separate Git worktree, failing tests first, disposable Docker Postgres and GitHub Actions.
+- What was asked: Match quotes on a normalised copy while saving exact source bytes, ask once more for dropped notes, print losses after imports, add a read-only count and propose a safe recovery without building it.
+- What was produced: 35 of the first 60 matching tests failed before the fix. Non-breaking spaces already matched. The tests also showed that the old matcher accepted quotes cut from inside a word or number, which now fail. The quote retry shares the existing three attempts and never loses accepted notes. Atharva approved migration `0019` with limits: counts only, `engram_app` only and direct reads of `chunk_reviews` still refused. Disposable Postgres checks cover imports without `0019`, the counts, every other role and the documented re-import. The MCP result stayed unchanged because its schema is closed. A review then found that quotes next to glued transcript timestamps were rejected. All four examples failed as tests before the fix. Complete timestamps and matching spoken labels are now boundaries on both sides, and a number can no longer be cut from its unit. Two synthetic comparisons with the matcher on `next` list the remaining stricter cases. No private data, Neon or provider calls.
+- Commits / PR: [cd232d0](https://github.com/Ath-12/engram/commit/cd232d0) · [c01a1cb](https://github.com/Ath-12/engram/commit/c01a1cb) · [d80ccc1](https://github.com/Ath-12/engram/commit/d80ccc1) · [347211d](https://github.com/Ath-12/engram/commit/347211d) · [draft PR #62](https://github.com/Ath-12/engram/pull/62)
+- My judgement: I approved a count-only view so the app still can't read the dropped notes themselves. A review caught that the first version rejected quotes next to transcript timestamps, so I had that fixed before merging. I haven't tested it on my real library yet.
 - Screenshot:

@@ -112,6 +112,9 @@ test.each(['complete', 'processing'] as const)(
           reused: false,
           providerCalls: 2,
           flaggedChunks: 0,
+          keptNotes: 3,
+          droppedNotes: { ambiguous_quote: 1 },
+          unusableAnswers: 0,
           retiredAt: status === 'complete' ? retiredAt : null,
         };
       },
@@ -122,6 +125,7 @@ test.each(['complete', 'processing'] as const)(
       [
         `Predecessor ${id} | ${status} | source ${newId} | chunks 2 | notes 3 | original tokens 31 | provider calls this run 2${date}`,
       ],
+      ['Notes this run | kept 3 | dropped 1 | ambiguous_quote 1'],
     ]);
     expect(close).toHaveBeenCalledOnce();
   },

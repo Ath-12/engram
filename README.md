@@ -178,6 +178,37 @@ pnpm dream
 
 Ingest should report a completed source with accepted notes. Dream publishes a new library snapshot. Small libraries can remain searchable in Inbox. The first embedding run may download the pinned model.
 
+Ingest also prints how many notes this run kept and dropped, by reason. It never prints note text. For example:
+
+```text
+Notes this run | kept 41 | dropped 3 | quote_not_found 2 | clutter 1
+```
+
+A quote may differ from the source in spaces, curly or straight quote marks, hyphens and dashes, Unicode form or letter case. Engram saves the original source text. Changed words, numbers, negations and units still fail, and so does a quote that matches two places. Engram asks the provider once more for notes dropped because of their quotes, within the same limit of three attempts per provider for that chunk.
+
+#### Recover lost notes
+
+`pnpm notes:lost` counts dropped notes in the library. It is read-only and prints no text, IDs, file names or URLs. Apply migration `0019` with `pnpm db:migrate` first. Imports work without it.
+
+```text
+Dropped notes 9 | chunks affected 7
+quote_not_found 6 | chunks 4
+clutter 2 | chunks 2
+ambiguous_quote 1 | chunks 1
+Chunks without a usable answer 1
+Quote problems 7 | enough saved data to retry 0
+```
+
+Clutter and duplicates are dropped on purpose. Retired versions are not counted. A correction that needed several attempts can count the same note more than once.
+
+Imports save only the reason and position of a dropped note, so it cannot be repaired from the database. Importing the unchanged file again does nothing because that version is complete. There is no automatic repair yet. The safest way to recover a file without duplicates is to replace its version:
+
+1. Run the original `pnpm ingest` command again. It makes no provider calls for a complete file and prints the source ID.
+2. Add one blank line at the end of the file. The changed content makes a new version.
+3. Run `pnpm source:correct --previous-source-id <id> --source-key <same key> <relative-path> --reason "Recover dropped notes"`.
+
+The old version stays searchable until the new one is ready, then both change in one transaction. This sends the whole file to the provider again and can word notes differently. The new notes start in Inbox until the next dream. Try one file first.
+
 #### Check grouping before a dream
 
 From the repository root, with the pooled app `DATABASE_URL` already set

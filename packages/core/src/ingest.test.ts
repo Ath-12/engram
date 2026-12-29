@@ -8,7 +8,11 @@ import {
   ImportFileVerificationError,
   windowsOpenedFilePath,
 } from './open-file-path.ts';
-import { formatImportError, runIngestCli } from '../../../scripts/ingest.mts';
+import {
+  formatImportError,
+  formatNoteOutcome,
+  runIngestCli,
+} from '../../../scripts/ingest.mts';
 
 vi.mock(import('node:fs/promises'), async (importOriginal) => {
   const fs = await importOriginal();
@@ -203,6 +207,11 @@ test.each([false, true])(
           originalTokens: 500,
           providerCalls: 7,
           flaggedChunks: local ? 0 : 2,
+          keptNotes: 3,
+          droppedNotes: (local
+            ? {}
+            : { clutter: 1, quote_not_found: 2 }) as Record<string, number>,
+          unusableAnswers: local ? 0 : 1,
           reused: false,
         };
       },
@@ -217,7 +226,23 @@ test.each([false, true])(
         (local ? 0 : 2),
     );
     expect(events.slice(3)).toEqual(
-      local ? [] : ['Flagged passages were not retried after checkpointing.'],
+      local
+        ? ['Notes this run | kept 3 | dropped 0']
+        : [
+            'Notes this run | kept 3 | dropped 3 | quote_not_found 2 | clutter 1 | chunks without a usable answer 1',
+            'Flagged passages were not retried after checkpointing.',
+          ],
     );
   },
 );
+
+test('says when an import had nothing left to process', () => {
+  expect(
+    formatNoteOutcome({
+      reused: true,
+      keptNotes: 0,
+      droppedNotes: {},
+      unusableAnswers: 0,
+    }),
+  ).toBe('Already imported. No notes were processed this run.');
+});

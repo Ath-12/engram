@@ -27,6 +27,7 @@ export type {
   IngestRuntime,
   ManualNoteInput,
   CorrectSourceInput,
+  NoteOutcome,
 } from './ingest.ts';
 export { retireSource, getSourceHistory } from './source-lifecycle.ts';
 export type { RetireSourceInput } from './source-lifecycle.ts';
