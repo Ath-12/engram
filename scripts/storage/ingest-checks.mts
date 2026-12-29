@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { searchMemory } from '../../packages/core/src/search.ts';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import pg, { type Client, type Pool } from 'pg';
@@ -218,6 +218,7 @@ export async function verifyIngestPipeline(pool: Pool, owner: Client) {
     assert.notEqual((await ingestSource(input, runtime)).sourceId, id);
     await verifyConcurrentClaims(pool, root);
     await verifyReviewFlags(pool, owner, root);
+    await verifyQuoteRetry(pool, owner, root);
     await verifyClaimFailure(pool, owner, root);
     // Fail a vector insert after the note and provenance insertions.
     const before = await pool.query('SELECT count(*) FROM engram.memory_notes');
@@ -559,6 +560,89 @@ async function verifyReviewFlags(pool: Pool, owner: Client, root: string) {
       [result.sourceId],
     );
     assert.equal(flags.rowCount, c.flags);
+  }
+}
+
+async function verifyQuoteRetry(pool: Pool, owner: Client, root: string) {
+  const kept = 'Don’t ship 🚀 on Friday.';
+  const missed = 'ग्राहक को ‘कल’ फ़ोन करें।';
+  await writeFile(join(root, 'quotes.txt'), `${kept} ${missed}`);
+  const firstAnswer = [
+    {
+      text: 'Never ship on Friday.',
+      supportingQuote: "don't ship 🚀 on friday.",
+    },
+    { text: 'Call the customer tomorrow.', supportingQuote: 'Invented.' },
+  ];
+  const cases = [
+    {
+      key: 'quote-recovered',
+      retry: async () => [
+        { index: 0, supportingQuote: missed.replace(/[‘’]/gu, "'") },
+      ],
+      quotes: [kept, missed],
+      dropped: {},
+    },
+    {
+      key: 'quote-still-wrong',
+      retry: async () => [{ index: 0, supportingQuote: 'Invented again.' }],
+      quotes: [kept],
+      dropped: { quote_not_found: 1 },
+    },
+    {
+      key: 'quote-retry-outage',
+      retry: async () => {
+        throw new LlmProviderError('providers_exhausted', 'Injected outage');
+      },
+      quotes: [kept],
+      dropped: { quote_not_found: 1 },
+    },
+  ];
+  for (const c of cases) {
+    let answers = 0;
+    const input = {
+      sourceKey: c.key,
+      relativePath: 'quotes.txt',
+      importRoot: root,
+    };
+    const result = await ingestSource(input, {
+      pool,
+      embed,
+      createProvider: () =>
+        fakeProvider(async () => (answers++ ? c.retry() : firstAnswer)),
+    });
+    assert.equal(answers, 2);
+    assert.equal(result.status, 'complete');
+    assert.equal(result.noteCount, c.quotes.length);
+    assert.equal(result.keptNotes, c.quotes.length);
+    assert.deepEqual(result.droppedNotes, c.dropped);
+    const stored = await pool.query<{ start: string; end: string }>(
+      `SELECT span_start_byte::text AS start,span_end_byte::text AS "end"
+      FROM engram.note_provenance WHERE source_id=$1 ORDER BY span_start_byte`,
+      [result.sourceId],
+    );
+    const bytes = await readFile(join(root, 'quotes.txt'));
+    assert.deepEqual(
+      stored.rows.map(({ start, end }) =>
+        bytes.subarray(Number(start), Number(end)).toString('utf8'),
+      ),
+      c.quotes,
+    );
+    const flags = await owner.query<{ details: object }>(
+      'SELECT details FROM engram.chunk_reviews r JOIN engram.chunks c ON r.chunk_id=c.id WHERE source_id=$1',
+      [result.sourceId],
+    );
+    assert.deepEqual(
+      flags.rows.map(({ details }) => details),
+      c.quotes.length === 1 ? [{ index: 1 }] : [],
+    );
+    const replay = await ingestSource(input, {
+      pool,
+      embed: async () => assert.fail('Unexpected replay embedding'),
+      createProvider: () => assert.fail('Unexpected replay provider'),
+    });
+    assert.equal(replay.reused, true);
+    assert.equal(replay.noteCount, c.quotes.length);
   }
 }
 

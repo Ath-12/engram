@@ -6,6 +6,7 @@ import {
   ingestSource,
   IngestError,
   ImportInputError,
+  type NoteOutcome,
 } from '../packages/core/src/ingest.ts';
 import { ImportFileVerificationError } from '../packages/core/src/open-file-path.ts';
 
@@ -37,6 +38,26 @@ export function formatImportCounts(
     'provider calls this run ' + result.providerCalls,
   ].join(' | ');
 }
+export function formatNoteOutcome({
+  reused,
+  keptNotes,
+  droppedNotes,
+  unusableAnswers,
+}: NoteOutcome & { reused: boolean }) {
+  if (reused) return 'Already imported. No notes were processed this run.';
+  const reasons = Object.entries(droppedNotes).sort(
+    ([a, x], [b, y]) => y - x || a.localeCompare(b),
+  );
+  return [
+    'Notes this run',
+    'kept ' + keptNotes,
+    'dropped ' + reasons.reduce((total, [, count]) => total + count, 0),
+    ...reasons.map(([reason, count]) => reason + ' ' + count),
+    ...(unusableAnswers
+      ? ['chunks without a usable answer ' + unusableAnswers]
+      : []),
+  ].join(' | ');
+}
 export async function runIngestCli(
   args: string[],
   env = process.env,
@@ -63,6 +84,7 @@ export async function runIngestCli(
     write(
       formatImportCounts(result) + ' | flagged chunks ' + result.flaggedChunks,
     );
+    write(formatNoteOutcome(result));
     if (result.flaggedChunks > 0)
       write('Flagged passages were not retried after checkpointing.');
   } finally {

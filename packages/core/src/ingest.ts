@@ -268,6 +268,26 @@ async function processClaimedChunk(
   return output;
 }
 
+// Counts only the chunks processed by one import run.
+export interface NoteOutcome {
+  keptNotes: number;
+  droppedNotes: Record<string, number>;
+  unusableAnswers: number;
+}
+
+function emptyNoteOutcome(): NoteOutcome {
+  return { keptNotes: 0, droppedNotes: {}, unusableAnswers: 0 };
+}
+
+function countNoteOutcome(outcome: NoteOutcome, output: ChunkOutput) {
+  outcome.keptNotes += output.notes.length;
+  for (const { reason } of output.flags) {
+    // This flag marks a whole answer that held no identifiable notes.
+    if (reason === 'invalid_output') outcome.unusableAnswers++;
+    else outcome.droppedNotes[reason] = (outcome.droppedNotes[reason] ?? 0) + 1;
+  }
+}
+
 function withEmbedding(note: DistilledNote, vector: number[]): EmbeddedNote {
   const { startByte, endByte } = note.citation.locator;
   return {
@@ -313,10 +333,17 @@ async function runSourceImport(
   const { source, id, label } = await openImportSource(input, pool, correction);
   let provider: ImportProvider | undefined;
   let flaggedChunks = 0;
+  const outcome = emptyNoteOutcome();
   try {
     const initial = await readImportResult(pool, id);
     if (initial.status === 'complete')
-      return { ...initial, reused: true, providerCalls: 0, flaggedChunks };
+      return {
+        ...initial,
+        reused: true,
+        providerCalls: 0,
+        flaggedChunks,
+        ...outcome,
+      };
     for (;;) {
       const claim = await claimNextChunk(pool, id);
       if (!claim) break;
@@ -344,6 +371,7 @@ async function runSourceImport(
           !!correction && output.notes.length === 0 && output.flags.length > 0;
         await checkpointChunk(pool, id, claim, output, retry);
         if (output.flags.length > 0) flaggedChunks++;
+        countNoteOutcome(outcome, output);
         if (retry)
           throw new IngestError(
             id,
@@ -363,6 +391,7 @@ async function runSourceImport(
         reused: false,
         providerCalls: provider?.attempts ?? 0,
         flaggedChunks,
+        ...outcome,
       };
     });
   } catch (error) {

@@ -1,6 +1,6 @@
 import { isAbsolute, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { formatImportCounts } from './ingest.mts';
+import { formatImportCounts, formatNoteOutcome } from './ingest.mts';
 import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
 import {
   CorrectionEmbeddingMismatchError,
@@ -76,6 +76,7 @@ export async function runSourceCorrectCli(
     write(
       `Predecessor ${previousSourceId} | ${formatImportCounts(result)}${retirement}`,
     );
+    write(formatNoteOutcome(result));
   } finally {
     await pool.end();
   }
