@@ -2,7 +2,7 @@
 
 ## Missing notes
 
-`claude/missing-notes` starts at `origin/next` commit `7b62704`. The worktree is `E:\Projects\Engram-notes`. [Draft PR #]() · [evidence](../evidence/EVIDENCE.md#2026-12-30--missing-notes). Leave the original checkout, `main` and `contest-submission` alone. Not merged. Nothing was run on Neon, the private library or a real provider.
+`claude/missing-notes` starts at `origin/next` commit `7b62704`. The worktree is `E:\Projects\Engram-notes`. [Draft PR for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Aclaude%2Fmissing-notes) · [evidence](../evidence/EVIDENCE.md#2026-12-30--missing-notes). Leave the original checkout, `main` and `contest-submission` alone. Not merged. Nothing was run on Neon, the private library or a real provider.
 
 Done:
 
