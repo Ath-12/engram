@@ -10,6 +10,7 @@ The published npm package remains at 0.1.0 and excludes these unreleased changes
 - [#58](https://github.com/Ath-12/engram/pull/58) Added the layered galaxy, a travelling search pulse, readable fallback names, an Unsorted notes ring, file browsing and a guided tour.
 - [#59](https://github.com/Ath-12/engram/pull/59) Expanded the fictional demo to twelve topics and documented handoffs between apps. Added controls for names, Library and Full view, a searchable grid of brains and recovery when 3D graphics are unavailable.
 - [#62](https://github.com/Ath-12/engram/pull/62) Matched quotes that differ from the source only in form, retried dropped quotes once, printed kept and dropped counts after imports and added `pnpm notes:lost` with migration `0019`.
+- Added `pnpm notes:repair`, which adds notes lost before #62 without changing existing ones, with migration `0020`. `pnpm ingest` and `pnpm source:correct` now name the provider limit that stopped them.
 
 ## v0.1.0
 

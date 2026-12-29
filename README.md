@@ -188,26 +188,54 @@ A quote may differ from the source in spaces, curly or straight quote marks, hyp
 
 #### Recover lost notes
 
-`pnpm notes:lost` counts dropped notes in the library. It is read-only and prints no text, IDs, file names or URLs. Apply migration `0019` with `pnpm db:migrate` first. Imports work without it.
+Older imports could drop a good note because its quote differed slightly from the file. `pnpm notes:repair` looks for those notes again and adds only what is missing. Apply migration `0020` with `pnpm db:migrate` first. Imports work without it.
 
-```text
-Dropped notes 9 | chunks affected 7
-quote_not_found 6 | chunks 4
-clutter 2 | chunks 2
-ambiguous_quote 1 | chunks 1
-Chunks without a usable answer 1
-Quote problems 7 | enough saved data to retry 0
+```powershell
+pnpm notes:repair
 ```
 
-Clutter and duplicates are dropped on purpose. Retired versions are not counted. A correction that needed several attempts can count the same note more than once.
+Without flags it only checks. It changes nothing and calls no provider.
 
-Imports save only the reason and position of a dropped note, so it cannot be repaired from the database. Importing the unchanged file again does nothing because that version is complete. There is no automatic repair yet. The safest way to recover a file without duplicates is to replace its version:
+```text
+Check only. Nothing was changed and no provider was called.
+Files to repair 41 | chunks 120
+Files missing or changed 2 | chunks 5
+Estimated provider calls 120 to 240 | at most 360 per provider before length rewrites
+Next: pnpm notes:repair --run --max-chunks 20
+```
 
-1. Run the original `pnpm ingest` command again. It makes no provider calls for a complete file and prints the source ID.
-2. Add one blank line at the end of the file. The changed content makes a new version.
-3. Run `pnpm source:correct --previous-source-id <id> --source-key <same key> <relative-path> --reason "Recover dropped notes"`.
+Then repair a few chunks at a time:
 
-The old version stays searchable until the new one is ready, then both change in one transaction. This sends the whole file to the provider again and can word notes differently. The new notes start in Inbox until the next dream. Try one file first.
+```powershell
+pnpm notes:repair --run --max-chunks 20
+```
+
+```text
+Before repair: groq (api.groq.com) may receive the text of up to 20 chunks and the notes already saved from them. Embeddings run locally.
+Finished chunks 20 | notes added 31 | already saved 6 | dropped 2 | quote_not_found 2
+Chunks left 100 | in missing or changed files 5
+Provider calls this run 27
+```
+
+- **What it repairs:** chunks of current sources that lost notes to quote matching or had no usable answer. Notes dropped as clutter, repeats or the wrong shape are not looked for on their own.
+- **Files:** it finds each original under `ENGRAM_IMPORT_ROOT` by its exact content, even if the file was moved or renamed. It never edits files. Changed or missing files are counted and skipped.
+- **Existing notes stay as they are.** New notes go to Inbox until the next dream. A new note is skipped if its text repeats a saved note, or if it is at least 0.90 similar to a note from the same chunk. Similar notes with different numbers or an added "not" are both kept.
+- **Limits:** if the provider reaches a limit, the run stops, names the cause and keeps finished chunks. Run the same command later to continue. If a run is killed, its last chunk becomes available again after five minutes.
+- **One try per chunk:** a finished chunk is not asked again, even if the answer was empty or unusable. The provider writes new wording, so an old note may come back in different words or not at all.
+
+`pnpm notes:lost` shows the history and the progress. It is read-only and needs migration `0019`.
+
+```text
+Dropped notes 300 | chunks affected 125
+quote_not_found 300 | chunks 125
+Quote problems 300 | enough saved data to retry 0
+Repaired chunks 20 | notes added 31 | dropped again 2
+Chunks left to repair 105. Run pnpm notes:repair to check them.
+```
+
+The first lines never go down, because the drop history is kept. "Chunks left to repair" includes missing and changed files. Retired versions are not counted. Neither command prints note text, quotes, IDs, file names or keys.
+
+If the original file has changed, import the new version with `pnpm source:correct` instead.
 
 #### Check grouping before a dream
 

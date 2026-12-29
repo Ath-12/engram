@@ -1571,3 +1571,17 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Commits / PR: [cd232d0](https://github.com/Ath-12/engram/commit/cd232d0) · [c01a1cb](https://github.com/Ath-12/engram/commit/c01a1cb) · [d80ccc1](https://github.com/Ath-12/engram/commit/d80ccc1) · [347211d](https://github.com/Ath-12/engram/commit/347211d) · [draft PR #62](https://github.com/Ath-12/engram/pull/62)
 - My judgement: I approved a count-only view so the app still can't read the dropped notes themselves. A review caught that the first version rejected quotes next to transcript timestamps, so I had that fixed before merging. I haven't tested it on my real library yet.
 - Screenshot:
+
+## 2026-12-30 — Repair lost notes
+
+- Date: 2026-12-30
+- Stage: Build and Test
+- Title: Add back notes that older imports dropped
+- Model / effort: claude-opus-5-6 / high
+- Why: Atharva's own real-library results: `pnpm notes:lost` counted 819 notes dropped as `quote_not_found` in 329 chunks, plus 6 chunks without a usable answer, and none could be repaired from saved data. One file imported again with the new matcher went from 82 notes to 99. That run kept 71 notes and dropped 4 in its last part, after an earlier interruption. Importing whole files again spends the free Groq limit, rewrites good notes and changes the file hash used by the frozen eval. The agent did not see or verify these private results.
+- Codex features used: None. Built with Claude Code using a separate Git worktree, failing tests first and disposable Docker Postgres.
+- What was asked: Build a repair that checks by default, asks only for missing claims, adds without changing existing notes, survives limits, crashes and parallel runs, and keeps review details private.
+- What was produced: `pnpm notes:repair`, additive migration `0020`, repair progress in `pnpm notes:lost` and named provider limits in import and correction errors. Repair reuses the import checks and the dream's 0.90 merge limit, with a guard for different numbers and negations. Disposable Postgres checks compare every affected table before and after. They cover exact byte ranges, repeats, an empty answer, a limit and continuing, a failed save, two runs at once, a correction and a retirement during repair, missing files, every role and a library without `0020`. Breaking the retirement, claim and limit rules on purpose made the checks fail. Synthetic data only. No private data, Neon or provider calls.
+- Commits / PR: [f9e0e73](https://github.com/Ath-12/engram/commit/f9e0e73) · [260ff23](https://github.com/Ath-12/engram/commit/260ff23) · [pull request for this branch](https://github.com/Ath-12/engram/pulls?q=is%3Apr+head%3Aclaude%2Frepair-notes)
+- My judgement:
+- Screenshot:
