@@ -13,7 +13,10 @@ import {
   IngestError,
 } from '../packages/core/src/ingest.ts';
 import { ImportFileVerificationError } from '../packages/core/src/open-file-path.ts';
-import { createImportProvider } from '../packages/core/src/provider.ts';
+import {
+  createImportProvider,
+  describeProviderFailure,
+} from '../packages/core/src/provider.ts';
 import { SourceInputError } from '../packages/core/src/source.ts';
 import {
   sourceIdPattern,
@@ -103,8 +106,11 @@ export function formatCorrectError(error: unknown): string {
       : '';
     if (error.cause instanceof CorrectionEmbeddingMismatchError)
       return `${staged}The replacement needs an active embedding matching the search configuration before a retry can succeed.`;
+    const failure = describeProviderFailure(error.cause);
     if (error.retryable)
-      return `${staged}Correction interrupted before publication. Retry with the same arguments.`;
+      return `${staged}Correction interrupted before publication${failure ? `: ${failure}` : ''}. Retry with the same arguments.`;
+    if (failure)
+      return `${staged}Correction failed: ${failure}. Check the provider settings.`;
     if (error.cause instanceof EmptyCorrectionError)
       return `${staged}Correction has no searchable notes. Select a replacement with usable content.`;
   }

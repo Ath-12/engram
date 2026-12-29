@@ -3,7 +3,8 @@ import { mkdir, mkdtemp, open, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIngestPool } from './ingest-store.ts';
-import { readImportSource, resolveImportPath } from './ingest.ts';
+import { IngestError, readImportSource, resolveImportPath } from './ingest.ts';
+import { LlmProviderError } from './provider.ts';
 import {
   ImportFileVerificationError,
   windowsOpenedFilePath,
@@ -176,6 +177,15 @@ test('prints a specific message for missing import root configuration', async ()
   ).resolves.toBe('Set ENGRAM_IMPORT_ROOT to an accessible import directory.');
   expect(formatImportError(new Error('synthetic-secret'))).toBe(
     'Import failed. Check the CLI arguments, file, and runtime configuration.',
+  );
+});
+test('names the provider limit that stopped an import', () => {
+  const cause = new LlmProviderError('providers_exhausted', 'Stopped.', false, [
+    { provider: 'groq', status: 429 },
+  ]);
+  const error = new IngestError('fixture', true, 'Stopped.', { cause });
+  expect(formatImportError(error)).toBe(
+    'Source fixture: Stopped. Cause: Groq limit (429). Retryable: true.',
   );
 });
 test.each([false, true])(

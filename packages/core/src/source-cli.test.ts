@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { IngestError } from './ingest.ts';
+import { LlmProviderError } from './provider.ts';
 import { SourceLifecycleError } from './source-lifecycle.ts';
 import {
   formatRetireError,
@@ -130,6 +131,23 @@ test.each(['complete', 'processing'] as const)(
     expect(close).toHaveBeenCalledOnce();
   },
 );
+
+test('names the provider problem that stopped a correction', () => {
+  const failed = (code: 'providers_exhausted' | 'auth', status: number) => {
+    const cause = new LlmProviderError(code, reason, false, [
+      { provider: 'groq', status },
+    ]);
+    return formatCorrectError(
+      new IngestError(newId, cause.resumable, reason, { cause }),
+    );
+  };
+  expect(failed('providers_exhausted', 429)).toBe(
+    `Staged source ${newId}. Correction interrupted before publication: Groq limit (429). Retry with the same arguments.`,
+  );
+  expect(failed('auth', 401)).toBe(
+    `Staged source ${newId}. Correction failed: Groq access refused (401). Check the provider settings.`,
+  );
+});
 
 test('formats only fixed errors and closes the pool on failures', async () => {
   const marker = `${reason} ${env.DATABASE_URL} ${env.ENGRAM_IMPORT_ROOT} upstream-error-marker`;

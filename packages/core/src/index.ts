@@ -67,6 +67,7 @@ export {
 export {
   createImportProvider,
   createLlmProvider,
+  describeProviderFailure,
   LlmProviderError,
 } from './provider.ts';
 export type {
@@ -75,6 +76,7 @@ export type {
   GenerateResult,
   LlmProvider,
   LlmProviderAttempt,
+  ProviderFailure,
   ImportProvider,
 } from './provider.ts';
 export { prepareSource, readSourceFile, SourceInputError } from './source.ts';
