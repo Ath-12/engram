@@ -1,0 +1,2116 @@
+{
+  "summary": {
+    "A": {
+      "all": {
+        "hit": 26,
+        "file": 27,
+        "wrongEmpty": 3,
+        "correctEmpty": 2,
+        "tokens": 49.31666666666667,
+        "ms": 4.628888333333301
+      },
+      "hint": {
+        "hit": 6,
+        "file": 7,
+        "wrongEmpty": 0,
+        "correctEmpty": 0,
+        "tokens": 62.733333333333334,
+        "ms": 4.764919999999923
+      },
+      "plain": {
+        "hit": 20,
+        "file": 20,
+        "wrongEmpty": 3,
+        "correctEmpty": 0,
+        "tokens": 39.833333333333336,
+        "ms": 4.719633333333271
+      },
+      "comparison": {
+        "gains": [],
+        "losses": [],
+        "gates": {
+          "gain": false,
+          "loss": true,
+          "empty": true,
+          "cost": true
+        },
+        "win": false
+      }
+    },
+    "E": {
+      "all": {
+        "hit": 28,
+        "file": 33,
+        "wrongEmpty": 3,
+        "correctEmpty": 2,
+        "tokens": 2739.5,
+        "ms": 6.7339966666665685
+      },
+      "hint": {
+        "hit": 8,
+        "file": 13,
+        "wrongEmpty": 0,
+        "correctEmpty": 0,
+        "tokens": 2752.733333333333,
+        "ms": 7.0381399999999
+      },
+      "plain": {
+        "hit": 20,
+        "file": 20,
+        "wrongEmpty": 3,
+        "correctEmpty": 0,
+        "tokens": 2729.9333333333334,
+        "ms": 6.423869999999988
+      },
+      "comparison": {
+        "gains": [
+          42,
+          53
+        ],
+        "losses": [],
+        "gates": {
+          "gain": false,
+          "loss": true,
+          "empty": true,
+          "cost": true
+        },
+        "win": false
+      }
+    }
+  },
+  "selected": "E",
+  "rows": {
+    "A": [
+      {
+        "q": 1,
+        "hint": false,
+        "target": "252-01",
+        "ids": [
+          "252-01",
+          "217-03",
+          "217-05",
+          "335-02",
+          "217-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 64,
+        "ms": 15.499300000000403
+      },
+      {
+        "q": 2,
+        "hint": true,
+        "target": "353-04",
+        "ids": [
+          "353-04",
+          "391-03",
+          "061-41",
+          "353-02",
+          "391-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 55,
+        "ms": 4.629500000000007
+      },
+      {
+        "q": 3,
+        "hint": false,
+        "target": "345-03",
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": true,
+        "correctEmpty": false,
+        "tokens": 0,
+        "ms": 4.290399999999863
+      },
+      {
+        "q": 4,
+        "hint": false,
+        "target": "030-03",
+        "ids": [
+          "030-03"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 9,
+        "ms": 5.481200000000172
+      },
+      {
+        "q": 5,
+        "hint": false,
+        "target": "377-02",
+        "ids": [
+          "362-01",
+          "004-16",
+          "377-02",
+          "150-02",
+          "312-20"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 56,
+        "ms": 3.5943999999999505
+      },
+      {
+        "q": 6,
+        "hint": false,
+        "target": "010-04",
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": true,
+        "correctEmpty": false,
+        "tokens": 0,
+        "ms": 3.482299999999668
+      },
+      {
+        "q": 7,
+        "hint": true,
+        "target": "026-04",
+        "ids": [
+          "382-26",
+          "382-32",
+          "265-02",
+          "382-48",
+          "034-16"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 66,
+        "ms": 4.697000000000116
+      },
+      {
+        "q": 8,
+        "hint": false,
+        "target": "136-36",
+        "ids": [
+          "136-36",
+          "141-01",
+          "046-03",
+          "136-25",
+          "045-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 63,
+        "ms": 4.559100000000399
+      },
+      {
+        "q": 9,
+        "hint": false,
+        "target": "005-04",
+        "ids": [
+          "096-01",
+          "201-31"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 17,
+        "ms": 3.5560000000004948
+      },
+      {
+        "q": 10,
+        "hint": false,
+        "target": "138-01",
+        "ids": [
+          "138-01",
+          "317-36",
+          "317-03",
+          "117-03",
+          "317-11"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 61,
+        "ms": 5.423900000000685
+      },
+      {
+        "q": 11,
+        "hint": false,
+        "target": "336-01",
+        "ids": [
+          "336-01",
+          "148-03",
+          "238-01",
+          "376-03",
+          "268-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 67,
+        "ms": 4.76929999999993
+      },
+      {
+        "q": 12,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "356-01",
+          "249-02",
+          "080-02",
+          "382-24",
+          "128-06"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 71,
+        "ms": 4.829800000000432
+      },
+      {
+        "q": 13,
+        "hint": false,
+        "target": "201-31",
+        "ids": [
+          "201-31",
+          "149-01",
+          "025-02",
+          "374-02",
+          "201-15"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 62,
+        "ms": 4.798099999999977
+      },
+      {
+        "q": 14,
+        "hint": false,
+        "target": "076-03",
+        "ids": [
+          "076-03",
+          "151-02",
+          "093-01",
+          "397-23",
+          "093-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 53,
+        "ms": 3.7888999999995576
+      },
+      {
+        "q": 15,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "074-03",
+          "230-05",
+          "004-02",
+          "347-01",
+          "100-04"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 55,
+        "ms": 3.6154999999998836
+      },
+      {
+        "q": 16,
+        "hint": true,
+        "target": "331-02",
+        "ids": [
+          "340-04",
+          "331-02",
+          "172-01",
+          "201-04",
+          "201-23"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 54,
+        "ms": 4.1216999999996915
+      },
+      {
+        "q": 17,
+        "hint": false,
+        "target": "216-05",
+        "ids": [
+          "362-06"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 15,
+        "ms": 4.026400000000649
+      },
+      {
+        "q": 18,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "045-02",
+          "042-04",
+          "045-07",
+          "141-01",
+          "136-19"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 70,
+        "ms": 4.007799999999406
+      },
+      {
+        "q": 19,
+        "hint": false,
+        "target": "280-45",
+        "ids": [
+          "049-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 10,
+        "ms": 4.257499999999709
+      },
+      {
+        "q": 20,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "267-03",
+          "267-04",
+          "218-03",
+          "139-01",
+          "056-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 61,
+        "ms": 4.365200000000186
+      },
+      {
+        "q": 21,
+        "hint": false,
+        "target": "062-05",
+        "ids": [
+          "062-05",
+          "195-01",
+          "250-02",
+          "368-03",
+          "029-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 65,
+        "ms": 5.143000000000029
+      },
+      {
+        "q": 22,
+        "hint": false,
+        "target": "303-02",
+        "ids": [
+          "303-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 11,
+        "ms": 4.356999999999971
+      },
+      {
+        "q": 23,
+        "hint": false,
+        "target": "001-02",
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": true,
+        "correctEmpty": false,
+        "tokens": 0,
+        "ms": 4.235499999998865
+      },
+      {
+        "q": 24,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "084-02",
+          "084-03",
+          "312-40",
+          "312-11",
+          "312-19"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 63,
+        "ms": 4.950800000000527
+      },
+      {
+        "q": 25,
+        "hint": false,
+        "target": "004-16",
+        "ids": [
+          "049-01",
+          "264-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 22,
+        "ms": 4.393600000001243
+      },
+      {
+        "q": 26,
+        "hint": false,
+        "target": "092-03",
+        "ids": [
+          "092-03",
+          "389-01",
+          "284-02",
+          "334-04",
+          "237-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 64,
+        "ms": 5.112600000000384
+      },
+      {
+        "q": 27,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "397-40",
+          "400-02",
+          "093-02",
+          "388-03",
+          "397-12"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 57,
+        "ms": 4.174299999998766
+      },
+      {
+        "q": 28,
+        "hint": false,
+        "target": "049-01",
+        "ids": [
+          "049-01",
+          "062-05",
+          "362-01",
+          "356-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 43,
+        "ms": 3.976599999999962
+      },
+      {
+        "q": 29,
+        "hint": false,
+        "target": "264-01",
+        "ids": [
+          "264-01",
+          "396-02",
+          "058-52",
+          "041-02",
+          "113-03"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 58,
+        "ms": 4.45889999999963
+      },
+      {
+        "q": 30,
+        "hint": false,
+        "target": "088-05",
+        "ids": [
+          "088-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 11,
+        "ms": 3.9989999999997963
+      },
+      {
+        "q": 31,
+        "hint": false,
+        "target": "358-05",
+        "ids": [
+          "358-05",
+          "191-48",
+          "191-42",
+          "191-14",
+          "191-08"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 59,
+        "ms": 4.375999999998385
+      },
+      {
+        "q": 32,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "362-06",
+          "270-41",
+          "196-39",
+          "196-06",
+          "031-04"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 71,
+        "ms": 3.821700000000419
+      },
+      {
+        "q": 33,
+        "hint": true,
+        "target": "070-02",
+        "ids": [
+          "303-05",
+          "382-36",
+          "090-04",
+          "128-11",
+          "382-10"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 63,
+        "ms": 5.0129999999990105
+      },
+      {
+        "q": 34,
+        "hint": false,
+        "target": "361-02",
+        "ids": [
+          "201-31"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 8,
+        "ms": 3.6794000000008964
+      },
+      {
+        "q": 35,
+        "hint": false,
+        "target": "356-04",
+        "ids": [
+          "356-04",
+          "382-16",
+          "382-50",
+          "382-22",
+          "327-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 62,
+        "ms": 4.195499999999811
+      },
+      {
+        "q": 36,
+        "hint": false,
+        "target": "378-01",
+        "ids": [
+          "150-04",
+          "378-01",
+          "150-29",
+          "360-01",
+          "059-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 52,
+        "ms": 4.55619999999908
+      },
+      {
+        "q": 37,
+        "hint": true,
+        "target": "096-01",
+        "ids": [
+          "096-01",
+          "317-23",
+          "064-03",
+          "300-01",
+          "376-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 59,
+        "ms": 5.198099999999613
+      },
+      {
+        "q": 38,
+        "hint": false,
+        "target": null,
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": true,
+        "tokens": 0,
+        "ms": 4.562400000000707
+      },
+      {
+        "q": 39,
+        "hint": true,
+        "target": "092-07",
+        "ids": [
+          "367-28",
+          "092-07",
+          "367-18",
+          "367-39",
+          "316-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 60,
+        "ms": 6.246399999999994
+      },
+      {
+        "q": 40,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "163-03",
+          "201-19",
+          "165-01",
+          "349-25",
+          "266-04"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 69,
+        "ms": 4.330700000000434
+      },
+      {
+        "q": 41,
+        "hint": true,
+        "target": "153-02",
+        "ids": [
+          "233-02",
+          "270-21",
+          "022-01",
+          "246-06",
+          "233-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 64,
+        "ms": 4.476200000000972
+      },
+      {
+        "q": 42,
+        "hint": true,
+        "target": "378-02",
+        "ids": [
+          "202-05",
+          "073-03",
+          "019-01",
+          "202-01",
+          "312-11"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 63,
+        "ms": 4.509200000000419
+      },
+      {
+        "q": 43,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "248-04",
+          "353-03",
+          "391-05",
+          "327-05",
+          "070-04"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 68,
+        "ms": 4.453600000000733
+      },
+      {
+        "q": 44,
+        "hint": true,
+        "target": "218-03",
+        "ids": [
+          "186-02",
+          "333-01",
+          "085-02",
+          "393-01",
+          "255-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 68,
+        "ms": 4.632400000000416
+      },
+      {
+        "q": 45,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "352-05",
+          "030-03",
+          "352-04",
+          "257-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 47,
+        "ms": 3.591099999999642
+      },
+      {
+        "q": 46,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "271-02",
+          "367-18",
+          "367-38",
+          "367-27",
+          "367-21"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 67,
+        "ms": 4.793299999999363
+      },
+      {
+        "q": 47,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "064-02",
+          "302-03",
+          "082-02",
+          "213-03",
+          "277-05"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 63,
+        "ms": 4.322200000000521
+      },
+      {
+        "q": 48,
+        "hint": true,
+        "target": "242-03",
+        "ids": [
+          "192-02",
+          "242-02",
+          "248-05",
+          "248-04",
+          "248-01"
+        ],
+        "hit": false,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 69,
+        "ms": 4.721199999999953
+      },
+      {
+        "q": 49,
+        "hint": false,
+        "target": "349-23",
+        "ids": [
+          "163-04",
+          "201-08",
+          "201-18",
+          "149-03",
+          "025-05"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 70,
+        "ms": 4.7348000000001775
+      },
+      {
+        "q": 50,
+        "hint": true,
+        "target": "399-03",
+        "ids": [
+          "399-03",
+          "397-21",
+          "308-03",
+          "388-25",
+          "397-07"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 57,
+        "ms": 4.6788999999989755
+      },
+      {
+        "q": 51,
+        "hint": true,
+        "target": "209-01",
+        "ids": [
+          "042-04",
+          "046-02",
+          "011-06",
+          "011-04",
+          "045-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 72,
+        "ms": 5.393000000000029
+      },
+      {
+        "q": 52,
+        "hint": false,
+        "target": null,
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": true,
+        "tokens": 0,
+        "ms": 3.6885000000002037
+      },
+      {
+        "q": 53,
+        "hint": true,
+        "target": "044-01",
+        "ids": [
+          "004-12",
+          "232-05",
+          "320-05",
+          "320-03",
+          "160-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 56,
+        "ms": 4.041999999999462
+      },
+      {
+        "q": 54,
+        "hint": true,
+        "target": "041-01",
+        "ids": [
+          "041-01",
+          "274-03",
+          "332-38",
+          "332-35",
+          "330-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 61,
+        "ms": 4.039099999999962
+      },
+      {
+        "q": 55,
+        "hint": false,
+        "target": "108-03",
+        "ids": [
+          "108-03",
+          "224-01",
+          "342-02",
+          "061-29",
+          "061-22"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 64,
+        "ms": 4.12749999999869
+      },
+      {
+        "q": 56,
+        "hint": false,
+        "target": "162-01",
+        "ids": [
+          "030-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 9,
+        "ms": 3.8401000000012573
+      },
+      {
+        "q": 57,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "293-04",
+          "034-23",
+          "371-02",
+          "185-45",
+          "030-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 61,
+        "ms": 5.16359999999986
+      },
+      {
+        "q": 58,
+        "hint": true,
+        "target": "336-02",
+        "ids": [
+          "379-01",
+          "172-03",
+          "148-03",
+          "294-04",
+          "201-16"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 74,
+        "ms": 5.076100000000224
+      },
+      {
+        "q": 59,
+        "hint": false,
+        "target": "362-01",
+        "ids": [
+          "362-01",
+          "196-02",
+          "246-03",
+          "309-03",
+          "212-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 60,
+        "ms": 4.711999999999534
+      },
+      {
+        "q": 60,
+        "hint": false,
+        "target": "002-43",
+        "ids": [
+          "002-43",
+          "320-04",
+          "004-37",
+          "272-01",
+          "198-06"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 60,
+        "ms": 4.164499999998952
+      }
+    ],
+    "E": [
+      {
+        "q": 1,
+        "hint": false,
+        "target": "252-01",
+        "ids": [
+          "252-01",
+          "217-03",
+          "217-05",
+          "365-01",
+          "365-03"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2756,
+        "ms": 11.341499999999542
+      },
+      {
+        "q": 2,
+        "hint": true,
+        "target": "353-04",
+        "ids": [
+          "353-04",
+          "391-03",
+          "061-41",
+          "353-02",
+          "391-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2745,
+        "ms": 6.762200000000121
+      },
+      {
+        "q": 3,
+        "hint": false,
+        "target": "345-03",
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": true,
+        "correctEmpty": false,
+        "tokens": 2690,
+        "ms": 6.640799999999217
+      },
+      {
+        "q": 4,
+        "hint": false,
+        "target": "030-03",
+        "ids": [
+          "030-03"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2699,
+        "ms": 6.812600000000202
+      },
+      {
+        "q": 5,
+        "hint": false,
+        "target": "377-02",
+        "ids": [
+          "362-01",
+          "004-16",
+          "377-02",
+          "150-02",
+          "312-20"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2746,
+        "ms": 5.57970000000023
+      },
+      {
+        "q": 6,
+        "hint": false,
+        "target": "010-04",
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": true,
+        "correctEmpty": false,
+        "tokens": 2690,
+        "ms": 5.389100000000326
+      },
+      {
+        "q": 7,
+        "hint": true,
+        "target": "026-04",
+        "ids": [
+          "382-26",
+          "382-32",
+          "265-02",
+          "026-02",
+          "304-04"
+        ],
+        "hit": false,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2756,
+        "ms": 6.822299999999814
+      },
+      {
+        "q": 8,
+        "hint": false,
+        "target": "136-36",
+        "ids": [
+          "136-36",
+          "141-01",
+          "046-03",
+          "136-25",
+          "136-31"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2755,
+        "ms": 6.381299999999101
+      },
+      {
+        "q": 9,
+        "hint": false,
+        "target": "005-04",
+        "ids": [
+          "096-01",
+          "201-31"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2707,
+        "ms": 3.5263999999997395
+      },
+      {
+        "q": 10,
+        "hint": false,
+        "target": "138-01",
+        "ids": [
+          "138-01",
+          "317-36",
+          "317-03",
+          "269-05",
+          "010-01"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2750,
+        "ms": 6.359100000000581
+      },
+      {
+        "q": 11,
+        "hint": false,
+        "target": "336-01",
+        "ids": [
+          "336-01",
+          "148-03",
+          "238-01",
+          "106-04",
+          "300-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2760,
+        "ms": 7.168499999999767
+      },
+      {
+        "q": 12,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "356-01",
+          "249-02",
+          "080-02",
+          "217-02",
+          "110-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2762,
+        "ms": 7.829999999999927
+      },
+      {
+        "q": 13,
+        "hint": false,
+        "target": "201-31",
+        "ids": [
+          "201-31",
+          "149-01",
+          "025-02",
+          "201-15",
+          "201-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2750,
+        "ms": 7.464100000001054
+      },
+      {
+        "q": 14,
+        "hint": false,
+        "target": "076-03",
+        "ids": [
+          "076-03",
+          "151-02",
+          "093-01",
+          "397-23",
+          "093-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2743,
+        "ms": 5.532100000000355
+      },
+      {
+        "q": 15,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "074-03",
+          "230-05",
+          "004-02",
+          "004-05",
+          "230-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2749,
+        "ms": 6.514800000000832
+      },
+      {
+        "q": 16,
+        "hint": true,
+        "target": "331-02",
+        "ids": [
+          "340-04",
+          "331-02",
+          "172-01",
+          "331-03",
+          "340-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2744,
+        "ms": 5.78440000000046
+      },
+      {
+        "q": 17,
+        "hint": false,
+        "target": "216-05",
+        "ids": [
+          "362-06"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2705,
+        "ms": 5.39890000000014
+      },
+      {
+        "q": 18,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "045-02",
+          "042-04",
+          "045-07",
+          "280-13",
+          "280-12"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2760,
+        "ms": 7.171900000001187
+      },
+      {
+        "q": 19,
+        "hint": false,
+        "target": "280-45",
+        "ids": [
+          "049-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2700,
+        "ms": 6.1239000000005035
+      },
+      {
+        "q": 20,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "267-03",
+          "267-04",
+          "218-03",
+          "061-19",
+          "077-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2751,
+        "ms": 8.921699999998964
+      },
+      {
+        "q": 21,
+        "hint": false,
+        "target": "062-05",
+        "ids": [
+          "062-05",
+          "195-01",
+          "250-02",
+          "029-02",
+          "034-47"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2755,
+        "ms": 7.004399999999805
+      },
+      {
+        "q": 22,
+        "hint": false,
+        "target": "303-02",
+        "ids": [
+          "303-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2701,
+        "ms": 6.307700000001205
+      },
+      {
+        "q": 23,
+        "hint": false,
+        "target": "001-02",
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": true,
+        "correctEmpty": false,
+        "tokens": 2690,
+        "ms": 6.966300000000047
+      },
+      {
+        "q": 24,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "084-02",
+          "084-03",
+          "312-40",
+          "312-11",
+          "312-19"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2753,
+        "ms": 8.002699999999095
+      },
+      {
+        "q": 25,
+        "hint": false,
+        "target": "004-16",
+        "ids": [
+          "049-01",
+          "264-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2712,
+        "ms": 6.000500000000102
+      },
+      {
+        "q": 26,
+        "hint": false,
+        "target": "092-03",
+        "ids": [
+          "092-03",
+          "389-01",
+          "284-02",
+          "216-04",
+          "334-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2755,
+        "ms": 7.645099999999729
+      },
+      {
+        "q": 27,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "397-40",
+          "400-02",
+          "093-02",
+          "388-03",
+          "397-12"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2747,
+        "ms": 6.720999999999549
+      },
+      {
+        "q": 28,
+        "hint": false,
+        "target": "049-01",
+        "ids": [
+          "049-01",
+          "062-05",
+          "362-01",
+          "356-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2733,
+        "ms": 6.479600000000573
+      },
+      {
+        "q": 29,
+        "hint": false,
+        "target": "264-01",
+        "ids": [
+          "264-01",
+          "396-02",
+          "058-52",
+          "396-01",
+          "058-29"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2749,
+        "ms": 6.670899999999165
+      },
+      {
+        "q": 30,
+        "hint": false,
+        "target": "088-05",
+        "ids": [
+          "088-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2701,
+        "ms": 5.66479999999865
+      },
+      {
+        "q": 31,
+        "hint": false,
+        "target": "358-05",
+        "ids": [
+          "358-05",
+          "191-48",
+          "191-42",
+          "191-14",
+          "191-08"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2749,
+        "ms": 6.485599999999977
+      },
+      {
+        "q": 32,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "362-06",
+          "270-41",
+          "196-39",
+          "196-06",
+          "196-05"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2761,
+        "ms": 6.499499999999898
+      },
+      {
+        "q": 33,
+        "hint": true,
+        "target": "070-02",
+        "ids": [
+          "303-05",
+          "382-36",
+          "090-04",
+          "070-04",
+          "206-03"
+        ],
+        "hit": false,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2752,
+        "ms": 6.350000000000364
+      },
+      {
+        "q": 34,
+        "hint": false,
+        "target": "361-02",
+        "ids": [
+          "201-31"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2698,
+        "ms": 6.744999999998981
+      },
+      {
+        "q": 35,
+        "hint": false,
+        "target": "356-04",
+        "ids": [
+          "356-04",
+          "382-16",
+          "382-50",
+          "327-04",
+          "197-04"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2751,
+        "ms": 6.228100000000268
+      },
+      {
+        "q": 36,
+        "hint": false,
+        "target": "378-01",
+        "ids": [
+          "150-04",
+          "378-01",
+          "150-29",
+          "150-33",
+          "359-01"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2743,
+        "ms": 6.404200000000856
+      },
+      {
+        "q": 37,
+        "hint": true,
+        "target": "096-01",
+        "ids": [
+          "096-01",
+          "317-23",
+          "064-03",
+          "300-01",
+          "376-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2749,
+        "ms": 7.244599999999991
+      },
+      {
+        "q": 38,
+        "hint": false,
+        "target": null,
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": true,
+        "tokens": 2690,
+        "ms": 7.141099999998914
+      },
+      {
+        "q": 39,
+        "hint": true,
+        "target": "092-07",
+        "ids": [
+          "367-28",
+          "092-07",
+          "367-18",
+          "013-05",
+          "092-01"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2754,
+        "ms": 8.838600000000952
+      },
+      {
+        "q": 40,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "163-03",
+          "201-19",
+          "165-01",
+          "266-04",
+          "266-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2760,
+        "ms": 6.570799999999508
+      },
+      {
+        "q": 41,
+        "hint": true,
+        "target": "153-02",
+        "ids": [
+          "233-02",
+          "270-21",
+          "022-01",
+          "246-06",
+          "233-01"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2754,
+        "ms": 8.226199999999153
+      },
+      {
+        "q": 42,
+        "hint": true,
+        "target": "378-02",
+        "ids": [
+          "202-05",
+          "073-03",
+          "019-01",
+          "378-02",
+          "202-01"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2751,
+        "ms": 7.155399999999645
+      },
+      {
+        "q": 43,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "248-04",
+          "353-03",
+          "391-05",
+          "242-04",
+          "248-05"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2760,
+        "ms": 5.813000000000102
+      },
+      {
+        "q": 44,
+        "hint": true,
+        "target": "218-03",
+        "ids": [
+          "186-02",
+          "333-01",
+          "085-02",
+          "086-03",
+          "218-05"
+        ],
+        "hit": false,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2762,
+        "ms": 7.4636999999984255
+      },
+      {
+        "q": 45,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "352-05",
+          "030-03",
+          "352-04",
+          "257-02"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2737,
+        "ms": 6.154399999999441
+      },
+      {
+        "q": 46,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "271-02",
+          "367-18",
+          "367-38",
+          "367-27",
+          "367-21"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2757,
+        "ms": 6.841399999999339
+      },
+      {
+        "q": 47,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "064-02",
+          "302-03",
+          "082-02",
+          "277-05",
+          "269-04"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2754,
+        "ms": 6.191999999999098
+      },
+      {
+        "q": 48,
+        "hint": true,
+        "target": "242-03",
+        "ids": [
+          "192-02",
+          "242-02",
+          "248-05",
+          "192-04",
+          "242-01"
+        ],
+        "hit": false,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2761,
+        "ms": 7.422900000001391
+      },
+      {
+        "q": 49,
+        "hint": false,
+        "target": "349-23",
+        "ids": [
+          "163-04",
+          "201-08",
+          "201-18",
+          "008-02",
+          "149-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2763,
+        "ms": 6.577100000000428
+      },
+      {
+        "q": 50,
+        "hint": true,
+        "target": "399-03",
+        "ids": [
+          "399-03",
+          "397-21",
+          "308-03",
+          "388-25",
+          "397-07"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2747,
+        "ms": 7.791999999999462
+      },
+      {
+        "q": 51,
+        "hint": true,
+        "target": "209-01",
+        "ids": [
+          "042-04",
+          "046-02",
+          "011-06",
+          "051-01",
+          "209-03"
+        ],
+        "hit": false,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2762,
+        "ms": 6.468699999999444
+      },
+      {
+        "q": 52,
+        "hint": false,
+        "target": null,
+        "ids": [],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": true,
+        "tokens": 2690,
+        "ms": 6.681599999999889
+      },
+      {
+        "q": 53,
+        "hint": true,
+        "target": "044-01",
+        "ids": [
+          "004-12",
+          "232-05",
+          "320-05",
+          "160-02",
+          "044-01"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2745,
+        "ms": 6.63550000000032
+      },
+      {
+        "q": 54,
+        "hint": true,
+        "target": "041-01",
+        "ids": [
+          "041-01",
+          "274-03",
+          "332-38",
+          "332-35",
+          "330-02"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2751,
+        "ms": 5.8945999999996275
+      },
+      {
+        "q": 55,
+        "hint": false,
+        "target": "108-03",
+        "ids": [
+          "108-03",
+          "224-01",
+          "342-02",
+          "061-29",
+          "061-22"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2754,
+        "ms": 5.945599999999104
+      },
+      {
+        "q": 56,
+        "hint": false,
+        "target": "162-01",
+        "ids": [
+          "030-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2699,
+        "ms": 6.155099999999948
+      },
+      {
+        "q": 57,
+        "hint": false,
+        "target": null,
+        "ids": [
+          "293-04",
+          "034-23",
+          "371-02",
+          "361-04",
+          "361-03"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2750,
+        "ms": 8.695700000000215
+      },
+      {
+        "q": 58,
+        "hint": true,
+        "target": "336-02",
+        "ids": [
+          "379-01",
+          "172-03",
+          "148-03",
+          "265-02",
+          "294-04"
+        ],
+        "hit": false,
+        "file": false,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2758,
+        "ms": 6.710999999999331
+      },
+      {
+        "q": 59,
+        "hint": false,
+        "target": "362-01",
+        "ids": [
+          "362-01",
+          "196-02",
+          "246-03",
+          "196-18",
+          "276-05"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2748,
+        "ms": 5.895199999999022
+      },
+      {
+        "q": 60,
+        "hint": false,
+        "target": "002-43",
+        "ids": [
+          "002-43",
+          "320-04",
+          "004-37",
+          "004-38",
+          "004-41"
+        ],
+        "hit": true,
+        "file": true,
+        "wrongEmpty": false,
+        "correctEmpty": false,
+        "tokens": 2746,
+        "ms": 5.822900000001027
+      }
+    ]
+  }
+}
