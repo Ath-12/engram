@@ -1,0 +1,475 @@
+File number, note count, untrusted title. Import date above each group.
+2026-01-08
+5 4 RX520
+16 3 Robotics survey
+33 51 Robotics audit
+36 6 Geology forms
+43 5 Dye trials
+46 4 Wetlands handbook
+49 2 Tailoring shop debrief
+52 2 Printing check
+58 52 Printing workshop
+100 7 Chocolate survey
+103 2 Textiles results
+112 5 Printing log
+113 3 Press run
+123 5 Geology survey
+129 4 Skating log
+163 6 Observatory handbook
+165 2 Observatory check
+166 4 Robotics sketches
+169 2 Lot 92
+170 4 Chess delivery
+179 5 Railway packing
+189 5 Ballet feedback
+198 6 RX878
+206 5 Ice roster
+222 3 RX545
+237 6 Chocolate forms
+243 2 Chess survey
+254 3 Railway log
+265 3 Festival plan
+267 4 Robotics tickets
+311 6 Fireworks sketches
+313 5 RX959
+368 5 Ballet packing
+386 4 Ballet delivery
+388 44 Chess audit
+394 3 Coffee feedback
+2026-02-08
+4 51 Chocolate workshop
+10 5 Railway list
+29 3 Ballet guide
+51 5 Marsh count
+54 4 Coffee dispatch
+56 4 Robotics dispatch
+82 4 Railway drawings
+86 5 Tower walk
+115 2 Geology debrief
+137 4 Wetlands check
+160 2 Truffle batch
+164 2 Fireworks debrief
+168 3 Chess repairs
+175 2 Printing handbook
+176 3 Skating sketches
+191 53 Wind farm audit
+199 4 Tailoring shop log
+215 3 Wetlands dispatch
+221 4 Fireworks results
+223 2 Chess tickets
+229 7 Wetlands guide
+241 3 Observatory changes
+262 4 Observatory survey
+264 3 RX515
+283 4 Geology log
+284 2 Tailoring shop forms
+300 5 Fireworks handbook
+302 3 Signal book
+308 3 Club minutes
+309 5 Textiles repairs
+321 3 Skating notes
+342 3 Robotics results
+352 5 Ballet notes
+354 5 Textiles guide
+374 2 Observatory guide
+393 3 Wind farm survey
+2026-03-08
+1 3 Fireworks guide
+13 7 Field map
+20 6 RX952
+25 6 Observatory sketches
+61 48 Robotics workshop
+76 5 RX768
+80 5 Skating delivery
+102 3 Observatory forms
+110 5 Skating guide
+124 4 Fireworks dispatch
+140 3 Chess debrief
+142 5 Railway changes
+158 6 Textiles check
+184 6 Printing list
+190 6 Textiles delivery
+192 4 Leather repair
+246 6 RX624
+253 4 Chocolate delivery
+292 6 Skating feedback
+304 6 Spring tour
+306 6 Tailoring shop feedback
+322 49 Tailoring shop workshop
+324 5 Railway debrief
+327 6 Skating repairs
+332 49 Printing audit
+334 4 Tailoring shop survey
+335 3 Ballet costs
+338 3 Observatory packing
+340 4 Sky watch
+341 7 Chocolate drawings
+343 6 Railway repairs
+362 6 RX919
+371 4 RX642
+373 5 Ballet forms
+382 53 Skating workshop
+383 2 Coffee debrief
+391 5 RX813
+2026-04-08
+30 4 Ballet results
+55 2 Robotics forms
+74 5 Chocolate packing
+108 7 Robotics list
+121 3 Geology changes
+194 4 Wind farm delivery
+201 46 Observatory workshop
+204 6 Tailoring shop sketches
+219 6 Wetlands repairs
+240 5 Geology drawings
+247 6 Fireworks check
+269 5 Railway guide
+271 2 Geology sketches
+282 3 Chocolate guide
+290 3 Fireworks repairs
+291 3 Coffee log
+294 4 Observatory results
+318 4 Wetlands costs
+320 5 Chocolate handbook
+323 3 RX878
+326 6 Wetlands delivery
+372 4 Wind farm debrief
+389 4 Tailoring shop packing
+2026-05-08
+12 3 Ballet list
+17 6 Robotics drawings
+21 5 Printing feedback
+24 7 Wind farm packing
+32 2 Skating check
+37 2 RX601
+62 6 Ballet debrief
+63 3 Ballet survey
+77 2 Robotics changes
+83 7 Wetlands sketches
+120 5 Textiles costs
+122 4 Wind farm check
+131 5 Geology packing
+136 52 Wetlands workshop
+143 5 Chocolate results
+145 4 Textiles sketches
+151 4 Chess guide
+154 2 Chess changes
+180 7 Skating packing
+182 3 Wind farm handbook
+213 3 Railway sketches
+217 6 Skating costs
+225 2 Wetlands log
+231 2 Textiles list
+234 2 Ballet log
+258 4 Coffee tickets
+299 3 Chess sketches
+312 42 Coffee audit
+325 6 Chocolate tickets
+387 5 Observatory delivery
+390 5 Wetlands debrief
+2026-06-08
+27 5 Textiles packing
+28 2 Printing guide
+39 4 Chess results
+60 2 Observatory debrief
+67 3 RX528
+88 5 RX827
+101 2 Coffee packing
+105 6 Fireworks delivery
+132 2 Textiles debrief
+138 3 RX512
+173 7 Chess costs
+187 3 Textiles survey
+188 2 Wind farm results
+193 4 Observatory drawings
+208 3 Ballet tickets
+210 5 Fireworks packing
+216 5 Geology guide
+226 5 Wetlands packing
+236 3 Wind farm changes
+238 4 Fireworks log
+257 3 RX561
+261 5 Wind farm guide
+274 5 Printing packing
+281 3 Observatory feedback
+307 2 Robotics log
+315 2 Fireworks forms
+337 4 Coffee sketches
+350 5 Tailoring shop changes
+355 2 Coffee delivery
+363 3 Geology notes
+365 3 Tailoring shop costs
+380 3 Railway forms
+385 5 Chocolate repairs
+395 2 Coffee drawings
+2026-07-08
+14 2 Printing forms
+34 54 Ballet workshop
+35 4 Observatory list
+40 3 Coffee forms
+57 4 Wind farm log
+93 5 Chess list
+95 3 Coffee changes
+104 4 Wetlands tickets
+109 6 Chocolate costs
+127 4 Wind farm forms
+130 5 Fireworks costs
+134 45 Railway audit
+141 2 Wetlands notes
+147 7 Tailoring shop list
+162 3 Chess drawings
+174 4 Railway feedback
+177 2 RX569
+220 2 Coffee survey
+259 5 Coffee check
+275 4 Printing results
+288 2 RX827
+289 49 Tailoring shop audit
+297 5 RX508
+314 6 Tailoring shop delivery
+316 4 RX640
+329 3 Wind farm sketches
+333 51 Wind farm workshop
+347 2 RX835
+360 6 Coffee repairs
+396 7 Printing repairs
+2026-08-08
+2 43 Chocolate audit
+6 6 Geology dispatch
+7 5 Printing debrief
+31 4 Textiles log
+66 4 Geology handbook
+69 5 Wetlands drawings
+79 5 Robotics costs
+84 5 Coffee results
+94 4 RX837
+97 6 Printing costs
+98 3 Robotics delivery
+106 6 Fireworks list
+126 5 Wind farm drawings
+155 5 Robotics notes
+156 4 Printing survey
+185 54 Ballet audit
+200 4 Wind farm tickets
+211 6 Wetlands feedback
+212 5 Textiles handbook
+214 5 Skating dispatch
+228 7 Printing notes
+232 5 Chocolate changes
+293 4 Ballet drawings
+296 5 RX555
+348 3 Skating drawings
+357 6 RX860
+2026-09-08
+15 4 Robotics packing
+53 6 Tailoring shop guide
+78 4 Printing changes
+85 6 Wind farm dispatch
+87 5 Railway costs
+111 4 Wind farm repairs
+139 7 Robotics repairs
+161 2 Geology delivery
+167 6 Chess packing
+171 6 Ballet sketches
+172 3 Observatory tickets
+178 49 Fireworks audit
+181 2 Wetlands survey
+183 3 RX516
+235 2 RX882
+250 4 Ballet repairs
+255 6 RX898
+273 6 Fireworks feedback
+277 5 Railway tickets
+328 3 Railway survey
+351 5 Chess feedback
+356 4 Skating debrief
+364 6 Fireworks drawings
+367 50 Geology workshop
+369 5 Coffee notes
+375 6 Skating tickets
+376 6 Fireworks changes
+400 3 Chess check
+2026-10-08
+3 2 Skating survey
+19 5 Coffee costs
+38 5 Observatory log
+42 5 Wetlands results
+50 3 Fireworks survey
+68 4 RX894
+70 5 Ice roster
+71 5 Printing sketches
+90 4 RX930
+116 4 Textiles forms
+117 3 Railway results
+128 42 Skating audit
+135 4 Robotics guide
+144 3 Tailoring shop drawings
+157 4 Wetlands changes
+209 5 Marsh count
+224 4 Robotics feedback
+227 5 Geology costs
+230 7 Chocolate list
+233 5 Textiles notes
+239 5 Railway check
+245 4 Tailoring shop handbook
+248 6 Tailoring shop repairs
+263 2 Robotics debrief
+266 7 Observatory costs
+268 4 RX866
+272 4 RX808
+285 6 Chess forms
+303 5 Skating results
+305 4 Chocolate check
+317 53 Railway workshop
+319 5 Printing dispatch
+330 4 RX972
+336 3 Festival plan
+345 3 Textiles drawings
+349 46 Observatory audit
+358 5 Wind farm list
+361 4 Printing drawings
+378 2 Lot 92
+384 4 Observatory dispatch
+392 2 Textiles dispatch
+397 45 Chess workshop
+2026-11-08
+9 4 Skating changes
+22 3 Textiles tickets
+23 5 Tailoring shop check
+41 3 Press run
+44 2 Truffle batch
+48 4 Railway notes
+59 3 RX924
+72 5 Railway dispatch
+81 5 Skating forms
+89 5 Printing tickets
+96 3 Signal book
+114 3 Robotics check
+119 4 Chocolate sketches
+133 4 Robotics handbook
+149 6 Observatory notes
+150 43 Coffee workshop
+186 2 Wind farm feedback
+196 45 Textiles workshop
+203 6 RX814
+205 4 Railway delivery
+244 3 Geology list
+251 6 Geology results
+252 5 Tailoring shop results
+256 2 Chocolate debrief
+278 2 Tailoring shop dispatch
+280 48 Wetlands audit
+298 5 Chocolate feedback
+301 5 RX617
+310 5 Geology repairs
+331 4 Sky watch
+344 6 RX773
+346 46 Geology audit
+353 5 RX813
+359 6 Coffee handbook
+366 5 RX943
+370 4 Geology feedback
+379 2 Fireworks tickets
+381 5 Printing delivery
+399 3 Club minutes
+2026-12-08
+8 6 Observatory repairs
+11 6 RX524
+18 2 Textiles changes
+26 6 Spring tour
+45 7 Wetlands list
+47 3 Tailoring shop tickets
+64 6 Railway handbook
+65 5 Ballet changes
+73 4 RX746
+75 3 Chess handbook
+91 6 Wind farm costs
+92 7 Field map
+99 5 Geology tickets
+107 5 RX639
+118 3 RX519
+125 2 Chocolate log
+146 6 Geology check
+148 6 RX594
+152 3 Chocolate dispatch
+153 5 Dye trials
+159 6 RX624
+195 5 Ballet handbook
+197 6 Skating handbook
+202 6 Coffee list
+207 2 Ballet dispatch
+218 5 Tower walk
+242 4 Leather repair
+249 5 Skating list
+260 45 Fireworks workshop
+270 43 Textiles audit
+276 5 Textiles feedback
+279 4 Chess dispatch
+286 2 RX665
+287 2 Wetlands forms
+295 3 RX658
+339 5 Ballet check
+377 2 Coffee guide
+398 4 Chess log
+
+Questions
+1 how much do they charge for a new heel?
+2 RX813 says what voltage for the motors these days?
+3 can I pour this down the drain?
+4 when can parents come in?
+5 what made it taste burnt?
+6 who oils the points?
+7 where are we warming up on the spring tour now?
+8 where are the duck nests?
+9 which way round does this thing go?
+10 which platform gets the steam train?
+11 when does the fireworks display end?
+12 is skate hire included in admission?
+13 how wide can we open the dome?
+14 which boards are for beginners?
+15 do we make any sugar free ones?
+16 did sky watch move the meteor meetup again?
+17 how come it's pink inside?
+18 are there otters in the marsh?
+19 what should I wear to cross the mud?
+20 can the robot climb stairs yet?
+21 how do I break in new pointe shoes?
+22 where can I leave my backpack?
+23 how do I find my kid if we get split up?
+24 did this coffee win an award?
+25 how come mine have white spots?
+26 what do I write on sample bags?
+27 do we have a grandmaster at the club?
+28 how do I get salt off my boots?
+29 how do I fix ink streaks?
+30 how can I keep my tools from falling?
+31 who signs off the ladder inspection?
+32 was that indigo grown nearby?
+33 who took over early mornings on the ice roster?
+34 which side goes face up?
+35 how often should blades be sharpened?
+36 how fine do I set the grinder?
+37 remind me what two blasts mean in the signal book?
+38 how much power did we sell last year?
+39 what grid square has the quarry on our revised field map?
+40 could I book a private stargazing hour?
+41 did the dye trials change the soak time?
+42 what's our target yield for espresso from lot 92?
+43 will they fix a suitcase handle?
+44 what's the new wind limit for the tower walk?
+45 are they playing music during the finale?
+46 which site has fossils?
+47 does my rail pass work on weekends?
+48 what glue is in the updated leather repair guide?
+49 any trick for a misty eyepiece?
+50 what time control won the vote in the club minutes?
+51 how many herons did the latest marsh count turn up?
+52 is there an understudy for the lead?
+53 did we bump up the cream in the truffle batch?
+54 from the press run update how many copies are we doing?
+55 why does the arm shake?
+56 what happens if we finish level?
+57 who drew the cover art?
+58 has the festival plan moved the viewing spot?
+59 why's the wool so scratchy?
+60 how long before the shells set?
