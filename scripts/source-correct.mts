@@ -1,7 +1,8 @@
 import { isAbsolute, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { formatImportCounts, formatNoteOutcome } from './ingest.mts';
-import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
+import { loadLocalEmbedder } from '../packages/core/src/embed.node.ts';
+import { describeFailure } from '../packages/core/src/failure.ts';
 import {
   CorrectionEmbeddingMismatchError,
   createIngestPool,
@@ -32,6 +33,7 @@ export async function runSourceCorrectCli(
   env = process.env,
   write = (line: string) => console.log(line),
   run = correctSource,
+  loadEmbedder = loadLocalEmbedder,
 ) {
   const [
     previousFlag,
@@ -61,6 +63,7 @@ export async function runSourceCorrectCli(
   const importRoot = env.ENGRAM_IMPORT_ROOT?.trim();
   if (!importRoot) throw new CorrectRootError();
   if (!env.DATABASE_URL?.trim()) throw new CorrectDatabaseError();
+  const embed = await loadEmbedder(env.MODEL_CACHE_DIR);
 
   const pool = createIngestPool(env);
   try {
@@ -68,7 +71,7 @@ export async function runSourceCorrectCli(
       { previousSourceId, sourceKey, relativePath, importRoot, reason },
       {
         pool,
-        embed: createLocalEmbedder(),
+        embed,
         createProvider: () =>
           createImportProvider(env, { onAttempt: () => {} }),
       },
@@ -107,14 +110,21 @@ export function formatCorrectError(error: unknown): string {
     if (error.cause instanceof CorrectionEmbeddingMismatchError)
       return `${staged}The replacement needs an active embedding matching the search configuration before a retry can succeed.`;
     const failure = describeProviderFailure(error.cause);
-    if (error.retryable)
-      return `${staged}Correction interrupted before publication${failure ? `: ${failure}` : ''}. Retry with the same arguments.`;
+    if (error.retryable) {
+      const cause = failure
+        ? `: ${failure}.`
+        : error.cause instanceof Error
+          ? `. ${describeFailure(error.cause)}`
+          : '.';
+      return `${staged}Correction interrupted before publication${cause} Retry with the same arguments.`;
+    }
     if (failure)
       return `${staged}Correction failed: ${failure}. Check the provider settings.`;
     if (error.cause instanceof EmptyCorrectionError)
       return `${staged}Correction has no searchable notes. Select a replacement with usable content.`;
+    return `${staged}Correction failed. ${describeFailure(error.cause)}`;
   }
-  return 'Correction failed. Check the runtime configuration.';
+  return `Correction failed. ${describeFailure(error)}`;
 }
 
 if (

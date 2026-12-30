@@ -65,6 +65,10 @@ export class LlmProviderError extends Error {
   }
 }
 
+export function reachedLimit(error: LlmProviderError): boolean {
+  return error.failures.some(({ status }) => status === 429);
+}
+
 const failureText: Partial<Record<ProviderFailure['status'], string>> = {
   401: 'access refused (401)',
   403: 'access refused (403)',

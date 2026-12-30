@@ -2,8 +2,10 @@ import { pathToFileURL } from 'node:url';
 import {
   createImportProvider,
   describeProviderFailure,
+  LlmProviderError,
 } from '../packages/core/src/provider.ts';
-import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
+import { loadLocalEmbedder } from '../packages/core/src/embed.node.ts';
+import { describeFailure } from '../packages/core/src/failure.ts';
 import { createIngestPool } from '../packages/core/src/ingest-store.ts';
 import {
   ingestSource,
@@ -66,6 +68,7 @@ export async function runIngestCli(
   env = process.env,
   write = (line: string) => console.log(line),
   run = ingestSource,
+  loadEmbedder = loadLocalEmbedder,
 ) {
   const [flag, sourceKey, relativePath] = args;
   if (
@@ -76,13 +79,15 @@ export async function runIngestCli(
   )
     throw new ImportInputError('arguments');
   if (!env.ENGRAM_IMPORT_ROOT?.trim()) throw new ImportInputError('root');
+  if (!env.DATABASE_URL?.trim()) throw new ImportInputError('database');
   const provider = createImportProvider(env);
+  const embed = await loadEmbedder(env.MODEL_CACHE_DIR);
   const pool = createIngestPool(env);
   try {
-    write(formatDestinations(provider.destinations, env.DATABASE_URL!));
+    write(formatDestinations(provider.destinations, env.DATABASE_URL));
     const result = await run(
       { sourceKey, relativePath, importRoot: env.ENGRAM_IMPORT_ROOT },
-      { pool, embed: createLocalEmbedder(), createProvider: () => provider },
+      { pool, embed, createProvider: () => provider },
     );
     write(
       formatImportCounts(result) + ' | flagged chunks ' + result.flaggedChunks,
@@ -98,14 +103,20 @@ export async function runIngestCli(
 export function formatImportError(error: unknown): string {
   if (error instanceof IngestError) {
     const failure = describeProviderFailure(error.cause);
-    return `Source ${error.sourceId}: ${error.message}${failure ? ` Cause: ${failure}.` : ''} Retryable: ${error.retryable}.`;
+    const cause = failure
+      ? ` Cause: ${failure}.`
+      : error.cause instanceof Error &&
+          !(error.cause instanceof LlmProviderError)
+        ? ` ${describeFailure(error.cause)}`
+        : '';
+    return `Source ${error.sourceId}: ${error.message}${cause} Retryable: ${error.retryable}.`;
   }
   if (
     error instanceof ImportInputError ||
     error instanceof ImportFileVerificationError
   )
     return error.message;
-  return 'Import failed. Check the CLI arguments, file, and runtime configuration.';
+  return `Import failed. ${describeFailure(error)}`;
 }
 
 if (

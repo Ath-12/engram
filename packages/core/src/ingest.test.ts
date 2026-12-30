@@ -176,7 +176,42 @@ test('prints a specific message for missing import root configuration', async ()
     ),
   ).resolves.toBe('Set ENGRAM_IMPORT_ROOT to an accessible import directory.');
   expect(formatImportError(new Error('synthetic-secret'))).toBe(
-    'Import failed. Check the CLI arguments, file, and runtime configuration.',
+    'Import failed. Unexpected error.',
+  );
+});
+test('checks the database setting and embedding model before an import starts', async () => {
+  const args = ['--source-key', 'fixture', 'file.md'];
+  const env = {
+    ENGRAM_IMPORT_ROOT: 'unused',
+    LLM_PROVIDERS: 'ollama',
+    OLLAMA_BASE_URL: 'http://127.0.0.1',
+    OLLAMA_MODEL: 'test',
+  };
+  const write = vi.fn();
+  const run = vi.fn();
+  const start = (extra: object) =>
+    runIngestCli(args, { ...env, ...extra }, write, run).catch(
+      formatImportError,
+    );
+  await expect(start({})).resolves.toBe(
+    'Set DATABASE_URL to the Engram app connection.',
+  );
+  await expect(
+    start({ DATABASE_URL: 'postgres://127.0.0.1:1/x' }),
+  ).resolves.toBe(
+    'Import failed. Embedding error: MODEL_CACHE_DIR must be set to an absolute directory path.',
+  );
+  expect(write).not.toHaveBeenCalled();
+  expect(run).not.toHaveBeenCalled();
+});
+test('names a safe category for an interrupted import', () => {
+  const cause = Object.assign(new Error('synthetic-secret'), {
+    code: 'ECONNREFUSED',
+  });
+  expect(
+    formatImportError(new IngestError('fixture', true, 'Stopped.', { cause })),
+  ).toBe(
+    'Source fixture: Stopped. Database error. Check DATABASE_URL, the connection and that migrations are applied. Retryable: true.',
   );
 });
 test('names the provider limit that stopped an import', () => {
@@ -225,6 +260,7 @@ test.each([false, true])(
           reused: false,
         };
       },
+      async () => async () => [1],
     );
     expect(events[0]).toContain('ollama');
     expect(events[0].includes('groq')).toBe(!local);

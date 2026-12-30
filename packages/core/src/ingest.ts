@@ -78,6 +78,7 @@ export class IngestError extends Error {
 const importInputMessages = {
   arguments: 'Usage: pnpm ingest --source-key <key> <relative-path>.',
   root: 'Set ENGRAM_IMPORT_ROOT to an accessible import directory.',
+  database: 'Set DATABASE_URL to the Engram app connection.',
   missing: 'The selected import file does not exist.',
   outside:
     'The selected file is outside ENGRAM_IMPORT_ROOT. Use a relative path inside it.',

@@ -17,6 +17,7 @@ import {
   checkRepairs,
   repairNotes,
   RepairMigrationMissingError,
+  RepairSourceError,
 } from '../../packages/core/src/repair.ts';
 import { applyMigrations } from './migrations.mts';
 
@@ -44,7 +45,7 @@ async function embed(text: string) {
 }
 
 type Reply = (name: string) => unknown;
-function answering(reply: Reply) {
+function answering(reply: Reply, retryLimited = false) {
   const asked: string[] = [];
   let attempts = 0;
   const provider: ImportProvider = {
@@ -58,6 +59,7 @@ function answering(reply: Reply) {
       const { content } = request.messages[1];
       const name = /Synthetic (\S+) rule/u.exec(content)![1];
       const isRetry = content.includes('<dropped-notes-json>');
+      if (isRetry && retryLimited) throw limited();
       if (!isRetry) asked.push(name);
       const value = isRetry ? [] : await reply(name);
       try {
@@ -257,10 +259,18 @@ export async function verifyNoteRepair(
     assert.deepEqual(outcome.droppedNotes, { quote_not_found: 1 });
     ids.set(name, outcome.sourceId);
   };
-  const repair = async (reply: Reply, maxChunks = 20, embedText = embed) => {
-    const { provider, asked } = answering(reply);
+  const repair = async (
+    reply: Reply,
+    maxChunks = 20,
+    embedText = embed,
+    {
+      sourcePrefix,
+      retryLimited,
+    }: { sourcePrefix?: string; retryLimited?: boolean } = {},
+  ) => {
+    const { provider, asked } = answering(reply, retryLimited);
     const outcome = await repairNotes(
-      { importRoot: root, maxChunks },
+      { importRoot: root, maxChunks, sourcePrefix },
       { pool, embed: embedText, createProvider: () => provider },
     );
     return { ...outcome, asked };
@@ -321,12 +331,25 @@ export async function verifyNoteRepair(
       chunks: 2,
       missingFiles: 0,
       missingChunks: 0,
+      sources: ['alpha', 'beta'].map((name) => ({
+        id: ids.get(name)!,
+        label: `${name}.txt`,
+        chunks: 1,
+        missing: false,
+      })),
     });
     const printed = runCommand('notes-repair', env);
     assert.equal(printed.status, 0);
     assert.equal(printed.stderr, '');
     assert.match(printed.stdout, /\nFiles to repair 2 \| chunks 2\n/u);
-    for (const secret of ['Synthetic', 'alpha', '.txt', ids.get('alpha')!])
+    // Labels and short IDs are for the owner's terminal. Text and paths are not.
+    for (const name of ['alpha', 'beta'])
+      assert.ok(
+        printed.stdout.includes(
+          `\n  ${ids.get(name)!.slice(0, 8)} | 1 | ${name}.txt\n`,
+        ),
+      );
+    for (const secret of ['Synthetic', 'nested', root, ids.get('alpha')!])
       assert.ok(!printed.stdout.includes(secret));
     assert.deepEqual(await snapshot(owner), untouched);
 
@@ -352,7 +375,7 @@ export async function verifyNoteRepair(
       start,
       end: start + Buffer.byteLength(lost('alpha')),
       brain: 'Inbox',
-      prompt: 'distillation-repair-v1',
+      prompt: 'distillation-repair-v2',
     });
     const repaired = await snapshot(owner);
     assertOnlyAdded(untouched, repaired, 1);
@@ -412,6 +435,71 @@ export async function verifyNoteRepair(
       WHERE completed_at IS NULL`,
     );
     assert.equal((await repair((name) => [note(lost(name))])).addedNotes, 1);
+
+    // A limit on the quote retry leaves the whole chunk open. The next run asks
+    // again and saves each note once.
+    await addDamaged('omega');
+    const beforeLimit = await snapshot(owner);
+    const reply: Reply = (name) => [
+      note(lost(name)),
+      note(extra(name), 'Invented.'),
+    ];
+    const cut = await repair(reply, 20, embed, { retryLimited: true });
+    assert.deepEqual(cut.asked, ['omega']);
+    assert.ok(cut.stopped?.resumable);
+    assert.equal(cut.finishedChunks, 0);
+    assert.equal(cut.addedNotes, 0);
+    assert.equal(cut.chunksLeft, 1);
+    const afterLimit = await snapshot(owner);
+    assertOnlyAdded(beforeLimit, afterLimit, 0);
+    assert.deepEqual(
+      afterLimit.get('library_state'),
+      beforeLimit.get('library_state'),
+    );
+    const resumed = await repair((name) => [
+      note(lost(name)),
+      note(lost(name)),
+      note(kept(name)),
+      note(extra(name)),
+    ]);
+    assert.deepEqual(resumed.asked, ['omega']);
+    assert.equal(resumed.addedNotes, 2);
+    assert.equal(resumed.repeatedNotes, 2);
+    assert.deepEqual((await repair(reply)).asked, []);
+    assert.deepEqual(await texts('omega'), [
+      kept('omega'),
+      lost('omega'),
+      extra('omega'),
+    ]);
+    assertOnlyAdded(beforeLimit, await snapshot(owner), 2);
+
+    // One file can be repaired alone. A wrong or shared prefix changes nothing.
+    for (const name of ['sigma', 'tau']) await addDamaged(name);
+    const beforeChoice = await snapshot(owner);
+    const choose = (sourcePrefix: string) =>
+      repair((name) => [note(lost(name))], 20, embed, { sourcePrefix });
+    for (const [prefix, matches] of [
+      ['', 2],
+      ['ffffffff-ffff-ffff-ffff-ffffffffffff', 0],
+      // A finished file is no longer waiting.
+      [ids.get('omega')!, 0],
+    ] as const)
+      await assert.rejects(
+        choose(prefix),
+        (error) =>
+          error instanceof RepairSourceError && error.matches === matches,
+      );
+    assert.deepEqual(await snapshot(owner), beforeChoice);
+    let length = 1;
+    while (ids.get('sigma')!.startsWith(ids.get('tau')!.slice(0, length)))
+      length++;
+    const chosen = await choose(ids.get('tau')!.slice(0, length));
+    assert.deepEqual(chosen.asked, ['tau']);
+    assert.equal(chosen.chunksLeft, 0);
+    assert.deepEqual(await texts('sigma'), [kept('sigma')]);
+    assert.deepEqual((await repair((name) => [note(lost(name))])).asked, [
+      'sigma',
+    ]);
 
     // Two runs share the work without asking or saving twice.
     const pair = ['eta', 'theta'];
@@ -487,7 +575,16 @@ export async function verifyNoteRepair(
       missingFiles: 2,
       missingChunks: 2,
     };
-    assert.deepEqual(await check(), counted);
+    const { sources, ...counts } = await check();
+    assert.deepEqual(counts, counted);
+    assert.deepEqual(
+      sources.map(({ label, missing }) => [label, missing]),
+      [
+        ['mu.txt', true],
+        ['nu.txt', true],
+        ['xi.txt', false],
+      ],
+    );
     const partial = await repair((name) => [note(lost(name))]);
     assert.deepEqual(partial.asked, ['xi']);
     assert.equal(partial.missingFiles, 2);
@@ -495,25 +592,26 @@ export async function verifyNoteRepair(
     assert.equal(partial.chunksLeft, 0);
 
     const { rows, repairs } = await countLostNotes({ pool });
-    // Repaired: alpha, beta, gamma, delta, epsilon, zeta, eta, theta and xi.
+    // Repaired: alpha, beta, gamma, delta, epsilon, zeta, omega, sigma, tau,
+    // eta, theta and xi.
     assert.deepEqual(repairs, {
-      repairedChunks: 9,
-      addedNotes: 8,
+      repairedChunks: 12,
+      addedNotes: 12,
       droppedNotes: 1,
       unusableChunks: 1,
       remainingChunks: 2,
     });
     const total = rows.find(({ reason }) => reason === 'total')!;
-    assert.equal(total.droppedNotes, 12);
+    assert.equal(total.droppedNotes, 15);
     assert.match(
       runCommand('notes-lost', env).stdout,
-      /^Dropped notes 12 [\s\S]*\nRepaired chunks 9 \| notes added 8 \| dropped again 1\n/u,
+      /^Dropped notes 15 [\s\S]*\nRepaired chunks 12 \| notes added 12 \| dropped again 1\n/u,
     );
     await verifyRepairRoles(pool, owner, databaseUrl);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
   console.log(
-    'Repair checks passed: check mode, added notes, repeats, limits, crashes, two runs, retired and missing files, roles and a library without 0020.',
+    'Repair checks passed: check mode, added notes, repeats, limits, one chosen file, crashes, two runs, retired and missing files, roles and a library without 0020.',
   );
 }
