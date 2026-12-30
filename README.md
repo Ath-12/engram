@@ -199,9 +199,14 @@ Without flags it only checks. It changes nothing and calls no provider.
 ```text
 Check only. Nothing was changed and no provider was called.
 Files to repair 41 | chunks 120
-Files missing or changed 2 | chunks 5
-Estimated provider calls 120 to 240 | at most 360 per provider before length rewrites
+Files missing or changed 1 | chunks 5
+Files waiting, largest first (ID | chunks | file):
+  3f2a9c1b | 18 | depot-guide.md
+  c07d51e2 | 5 | crate-labels.txt (original missing or changed)
+  ...
+Estimated provider calls 120 to 240 | at most 360 before length rewrites
 Next: pnpm notes:repair --run --max-chunks 20
+One file: pnpm notes:repair --run --source 3f2a9c1b --max-chunks 20
 ```
 
 Then repair a few chunks at a time:
@@ -217,10 +222,18 @@ Chunks left 100 | in missing or changed files 5
 Provider calls this run 27
 ```
 
+To repair a single file, copy its ID from the list. An ID that matches no waiting file, or more than one, is refused before any provider call.
+
+```powershell
+pnpm notes:repair --run --source 3f2a9c1b --max-chunks 20
+```
+
+- **What it asks for:** claims someone could later search for, with every fact in the quote. It tells the provider to skip promotion, scene-setting and truisms, and that an empty answer is fine. The provider may not always follow this, so read the new notes.
 - **What it repairs:** chunks of current sources that lost notes to quote matching or had no usable answer. Notes dropped as clutter, repeats or the wrong shape are not looked for on their own.
 - **Files:** it finds each original under `ENGRAM_IMPORT_ROOT` by its exact content, even if the file was moved or renamed. It never edits files. Changed or missing files are counted and skipped.
 - **Existing notes stay as they are.** New notes go to Inbox until the next dream. A new note is skipped if its text repeats a saved note, or if it is at least 0.90 similar to a note from the same chunk. Similar notes with different numbers or an added "not" are both kept.
-- **Limits:** if the provider reaches a limit, the run stops, names the cause and keeps finished chunks. Run the same command later to continue. If a run is killed, its last chunk becomes available again after five minutes.
+- **Provider:** it uses only the first provider in `LLM_PROVIDERS`, or the first local one with `LLM_LOCAL_ONLY=true`. Imports still use the fallbacks.
+- **Limits:** if the provider reaches a limit, the run stops, names the cause and keeps finished chunks. The chunk it was working on stays open, and nothing from it is saved. Run the same command later to continue. If a run is killed, its last chunk becomes available again after five minutes.
 - **One try per chunk:** a finished chunk is not asked again, even if the answer was empty or unusable. The provider writes new wording, so an old note may come back in different words or not at all.
 
 `pnpm notes:lost` shows the history and the progress. It is read-only and needs migration `0019`.
@@ -233,7 +246,11 @@ Repaired chunks 20 | notes added 31 | dropped again 2
 Chunks left to repair 105. Run pnpm notes:repair to check them.
 ```
 
-The first lines never go down, because the drop history is kept. "Chunks left to repair" includes missing and changed files. Retired versions are not counted. Neither command prints note text, quotes, IDs, file names or keys.
+The first lines never go down, because the drop history is kept. "Chunks left to repair" includes missing and changed files. Retired versions are not counted. `pnpm notes:lost` never prints IDs or file names. Neither command prints note text, quotes, paths or keys.
+
+#### When a command stops
+
+`pnpm ingest`, `pnpm source:correct` and `pnpm notes:repair --run` load the embedding model before they open the database or call a provider. If it cannot load, they stop and say so. Other failures are named as a database, embedding, file or unexpected error, without the raw error text.
 
 If the original file has changed, import the new version with `pnpm source:correct` instead.
 

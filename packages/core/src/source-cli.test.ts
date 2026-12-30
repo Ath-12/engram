@@ -33,6 +33,7 @@ const correctArgs = [
   '--reason',
   reason,
 ];
+const loadEmbedder = async () => async () => [1];
 const retireUsage =
   'Usage: pnpm source:retire --source-id <id> --reason "<text>".';
 const correctUsage =
@@ -119,6 +120,7 @@ test.each(['complete', 'processing'] as const)(
           retiredAt: status === 'complete' ? retiredAt : null,
         };
       },
+      loadEmbedder,
     );
     const date =
       status === 'complete' ? ' | retired at 2026-12-12T10:00:00.000Z' : '';
@@ -149,6 +151,25 @@ test('names the provider problem that stopped a correction', () => {
   );
 });
 
+test('checks the embedding model before a correction starts', async () => {
+  const run = vi.fn();
+  await expect(
+    runSourceCorrectCli(correctArgs, env, vi.fn(), run).catch(
+      formatCorrectError,
+    ),
+  ).resolves.toBe(
+    'Correction failed. Embedding error: MODEL_CACHE_DIR must be set to an absolute directory path.',
+  );
+  expect(run).not.toHaveBeenCalled();
+});
+
+test('names a provider setting that stopped a correction', () => {
+  const cause = new LlmProviderError('configuration', 'X_MODEL is required.');
+  expect(
+    formatCorrectError(new IngestError(newId, false, reason, { cause })),
+  ).toBe(`Staged source ${newId}. Correction failed. X_MODEL is required.`);
+});
+
 test('formats only fixed errors and closes the pool on failures', async () => {
   const marker = `${reason} ${env.DATABASE_URL} ${env.ENGRAM_IMPORT_ROOT} upstream-error-marker`;
   const write = vi.fn();
@@ -162,12 +183,20 @@ test('formats only fixed errors and closes the pool on failures', async () => {
     'Retirement rejected. Check the source version and retirement history.',
   );
   await expect(
-    runSourceCorrectCli(correctArgs, env, write, async (_, { pool }) => {
-      pool.end = close;
-      throw new IngestError(marker, true, marker, { cause: new Error(marker) });
-    }).catch(formatCorrectError),
+    runSourceCorrectCli(
+      correctArgs,
+      env,
+      write,
+      async (_, { pool }) => {
+        pool.end = close;
+        throw new IngestError(marker, true, marker, {
+          cause: new Error(marker),
+        });
+      },
+      loadEmbedder,
+    ).catch(formatCorrectError),
   ).resolves.toBe(
-    'Correction interrupted before publication. Retry with the same arguments.',
+    'Correction interrupted before publication. Unexpected error. Retry with the same arguments.',
   );
   expect(formatCorrectError(new IngestError(newId, true, marker))).toBe(
     `Staged source ${newId}. Correction interrupted before publication. Retry with the same arguments.`,
@@ -176,7 +205,7 @@ test('formats only fixed errors and closes the pool on failures', async () => {
     'Retirement failed. Check the runtime configuration.',
   );
   expect(formatCorrectError(new Error(marker))).toBe(
-    'Correction failed. Check the runtime configuration.',
+    'Correction failed. Unexpected error.',
   );
   expect(write).not.toHaveBeenCalled();
   expect(close).toHaveBeenCalledTimes(2);

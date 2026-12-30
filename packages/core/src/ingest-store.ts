@@ -22,7 +22,11 @@ export function createIngestPool(
   env: Record<string, string | undefined> = process.env,
 ) {
   if (!env.DATABASE_URL?.trim()) throw new Error('DATABASE_URL is required.');
-  return new pg.Pool({ connectionString: env.DATABASE_URL });
+  const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
+  // Without a listener, a dropped idle connection crashes with raw driver text.
+  // The pool replaces that connection, and a failing query still rejects.
+  pool.on('error', () => {});
+  return pool;
 }
 
 export async function withTransaction<T>(

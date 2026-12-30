@@ -1,6 +1,11 @@
 import { realpath } from 'node:fs/promises';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createLocalEmbedder, embeddingModel } from './embed.node.ts';
+import {
+  createLocalEmbedder,
+  EmbeddingError,
+  embeddingModel,
+  loadLocalEmbedder,
+} from './embed.node.ts';
 import {
   embedDistilledNote,
   EmbeddingLengthError,
@@ -128,6 +133,63 @@ test.each([
     expect(runtime.tokenizerLoader).not.toHaveBeenCalled();
   },
 );
+
+test.each([
+  ['tokenizer', runtime.tokenizerLoader],
+  ['model', runtime.modelLoader],
+])('reports a %s that cannot load, then tries again', async (_name, load) => {
+  vi.stubEnv('MODEL_CACHE_DIR', import.meta.dirname);
+  vi.stubEnv('HF_HOME', undefined);
+  load.mockRejectedValueOnce(new Error('synthetic-secret'));
+  const embed = createLocalEmbedder();
+  const error = await embed('Synthetic.').catch((e: unknown) => e);
+  expect(error).toBeInstanceOf(EmbeddingError);
+  expect(error).toMatchObject({
+    message: 'The local embedding model could not load.',
+  });
+  await expect(embed('Synthetic.')).resolves.toHaveLength(384);
+});
+
+test('reports a model that loads but cannot embed', async () => {
+  vi.stubEnv('MODEL_CACHE_DIR', import.meta.dirname);
+  vi.stubEnv('HF_HOME', undefined);
+  runtime.model.mockRejectedValueOnce(new Error('synthetic-secret'));
+  await expect(createLocalEmbedder()('Synthetic.')).rejects.toEqual(
+    new EmbeddingError('The local embedding model could not embed a text.'),
+  );
+});
+
+test('checks the setting and runs the model before returning an embedder', async () => {
+  await expect(loadLocalEmbedder(undefined)).rejects.toThrow(EmbeddingError);
+  await expect(loadLocalEmbedder(' ')).rejects.toThrow(
+    'MODEL_CACHE_DIR must be set to an absolute directory path.',
+  );
+  expect(runtime.tokenizerLoader).not.toHaveBeenCalled();
+  vi.stubEnv('MODEL_CACHE_DIR', import.meta.dirname);
+  vi.stubEnv('HF_HOME', undefined);
+  await loadLocalEmbedder(import.meta.dirname);
+  expect(runtime.model).toHaveBeenCalledOnce();
+});
+
+test('hides raw library warnings while checking the model', async () => {
+  vi.stubEnv('MODEL_CACHE_DIR', import.meta.dirname);
+  vi.stubEnv('HF_HOME', undefined);
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    const active = console.warn;
+    runtime.tokenizerLoader.mockImplementationOnce(async () => {
+      console.warn('synthetic-secret');
+      throw new Error('synthetic-secret');
+    });
+    await expect(loadLocalEmbedder(import.meta.dirname)).rejects.toThrow(
+      'The local embedding model could not load.',
+    );
+    expect(warn).not.toHaveBeenCalled();
+    expect(console.warn).toBe(active);
+  } finally {
+    warn.mockRestore();
+  }
+});
 
 test('embeds a fitting note without a rewrite', async () => {
   const embed = vi.fn(async () => [1]);

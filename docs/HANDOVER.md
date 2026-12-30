@@ -1,28 +1,27 @@
 # Engram handover · 30 December 2026
 
-## Repair lost notes
+## Better repair
 
-`claude/repair-notes` starts at `origin/next` commit `7aa68bf`, the merge of [#62](https://github.com/Ath-12/engram/pull/62). The worktree is `E:\Projects\Engram-notes`. [Evidence](../evidence/EVIDENCE.md#2026-12-30--repair-lost-notes). Leave the original checkout, `main` and `contest-submission` alone. Not merged. Nothing was run on Neon, the private library or a real provider.
+`claude/better-repair` starts at `origin/next` commit `c6af4d0`, the merge of [#63](https://github.com/Ath-12/engram/pull/63). The worktree is `E:\Projects\Engram-better-repair`. [Evidence](../evidence/EVIDENCE.md#2026-12-30--choosier-repair-and-clear-errors). [Draft #64](https://github.com/Ath-12/engram/pull/64) is open into `next`. The agent ran nothing on Neon, the private library or a real provider.
 
 Done:
 
-- [`pnpm notes:repair`](../README.md#recover-lost-notes) checks by default. `--run --max-chunks <n>` repairs chunks of current sources that lost notes to quote matching or had no usable answer.
-- [Repair](../packages/core/src/repair.ts) finds originals by content hash, sends the chunk with its saved notes, uses the normal import checks and only adds notes to Inbox.
-- [Migration 0020](../db/migrations/0020_chunk_repairs.sql) records finished chunks. `engram_app` reads only the IDs of chunks left to repair. Other roles get nothing.
-- Each chunk is claimed before the provider call and saved in one transaction. The save takes the same source lock as retirement.
-- `pnpm notes:lost` shows repaired and remaining chunks beside the unchanged drop history.
-- `pnpm ingest`, `pnpm source:correct` and repair name the provider problem, such as "Groq limit (429)".
+- [The repair prompt](../packages/core/src/distil.ts) is now `distillation-repair-v2`. It asks only for claims worth searching for and applies to every repaired chunk. The import prompt is unchanged.
+- [`pnpm notes:repair`](../README.md#recover-lost-notes) lists waiting files, largest first. `--run --source <id prefix>` repairs one of them.
+- Repair uses only the first configured provider. A limit, even during the quote retry, leaves the chunk open for the next run.
+- Import, correction and repair load the embedding model first and [name the kind of error](../packages/core/src/failure.ts) that stopped them.
+- No migration was added. Existing notes never change.
 
 ## Private results from Atharva
 
-`pnpm notes:lost` found 819 notes dropped as `quote_not_found` in 329 chunks, plus 6 chunks without a usable answer. One file imported again with the new matcher went from 82 to 99 notes.
+The first repair of 5 real chunks added 15 notes. All were new and close to the source, but only about half were worth keeping. The agent did not see or verify these notes.
 
 ## Limits
 
-- A chunk gets one repair. The provider may not find every old note, and its wording can differ.
-- Notes dropped for other reasons are not targeted. Changed or missing originals are skipped.
-- A normal import can still finish a chunk with a fallback's unusable answer while the main provider is limited. Repair avoids this, but import behaviour is unchanged.
+- Tests only show that the new rules are sent. Atharva's own test is in the [evidence entry](../evidence/EVIDENCE.md#2026-12-30--choosier-repair-and-clear-errors).
+- A chunk gets one repair. The 5 chunks already repaired are finished and will not be asked again.
+- If a run stops at a limit, the open chunk is asked again in full, which costs one more request.
 
 ## Exact next task
 
-Atharva reviews the draft PR. After it is merged into `next`, he applies `0020`, runs `pnpm notes:repair`, repairs a small batch and checks the new Inbox notes before continuing. Then he runs `pnpm eval`.
+Bulk repair is stopped. Known gap: an exact quote does not prove that the note's claim is right.

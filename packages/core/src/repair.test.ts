@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
+import { EmbeddingError } from './embed.node.ts';
 import {
   formatRepairError,
   runRepairCli,
@@ -14,6 +15,7 @@ import {
   isRepeat,
   nearRepeatCosine,
   RepairMigrationMissingError,
+  RepairSourceError,
   type RepairPlan,
   type RepairResult,
 } from './repair.ts';
@@ -27,10 +29,15 @@ const env = {
   GROQ_MODEL: 'fixture',
 };
 const plan: RepairPlan = {
-  files: 3,
+  files: 2,
   chunks: 25,
   missingFiles: 1,
   missingChunks: 4,
+  sources: [
+    { id: 'aaaaaaaa-1', label: 'small.md', chunks: 5, missing: false },
+    { id: 'bbbbbbbb-1', label: 'large.txt', chunks: 20, missing: false },
+    { id: 'cccccccc-1', label: 'gone.md', chunks: 4, missing: true },
+  ],
 };
 const result: RepairResult = {
   finishedChunks: 20,
@@ -99,13 +106,18 @@ describe('asks only for what is missing', () => {
     sourceLabel: 'Fixture',
     chunkId: 'chunk',
   };
+  const limit = new LlmProviderError('providers_exhausted', 'Limit.', false, [
+    { provider: 'groq', status: 429 },
+  ]);
   function answering(...answers: unknown[]) {
     const requests: GenerateRequest<unknown>['messages'][] = [];
     const provider: LlmProvider = {
       async generate<T>(request: GenerateRequest<T>) {
         requests.push(request.messages);
+        const answer = answers[requests.length - 1];
+        if (answer instanceof LlmProviderError) throw answer;
         return {
-          value: request.validate(answers[requests.length - 1]),
+          value: request.validate(answer),
           provider: 'fake',
           model: 'fixture',
         };
@@ -121,7 +133,7 @@ describe('asks only for what is missing', () => {
     const outcome = await distilChunk(chunk, provider, [saved]);
     expect(outcome.notes[0]).toMatchObject({
       text: quote,
-      promptVersion: 'distillation-repair-v1',
+      promptVersion: 'distillation-repair-v2',
       citation: { locator: { startByte: 32, endByte: 65 } },
     });
     expect(requests).toHaveLength(1);
@@ -152,21 +164,78 @@ describe('asks only for what is missing', () => {
     });
   });
 
-  test('uses the normal prompt when nothing was saved', async () => {
-    const { provider, requests } = answering([]);
-    await distilChunk(chunk, provider, []);
-    expect(requests[0][1].content).not.toContain('saved-notes');
+  // These checks only prove what is sent, not that the notes get better.
+  test.each([
+    'only if someone could later search for it: a specific fact, number, comparison, definition, method or decision, or the reason for one.',
+    'Skip promotion of any course, event, community, product offer or bonus, including its schedule, price, seats, ratings and trainers.',
+    'Skip scene-setting, reactions, transitions and truisms.',
+    'Every fact in a note must appear in its supportingQuote. The subject may instead be named elsewhere in the same chunk, but only when the chunk makes clear what the quote refers to. If the quote needs more context, copy a longer contiguous quote. Otherwise leave the detail out.',
+    'There is no target number of notes. [] is a good answer and is better than a weak note.',
+  ])('sends the repair rule "%s"', async (rule) => {
+    const { provider, requests } = answering([], []);
+    await distilChunk(chunk, provider, [saved]);
+    await distilChunk(chunk, provider);
+    expect(requests[0][0].content).toContain(rule);
+    expect(requests[1][0].content).not.toContain(rule);
+  });
+
+  test('uses the repair prompt when no note was saved, unlike an import', async () => {
+    const answer = [{ text: quote, supportingQuote: quote }];
+    const { provider, requests } = answering(answer, answer);
+    const repaired = await distilChunk(chunk, provider, []);
+    const imported = await distilChunk(chunk, provider);
+    expect(requests[0][0].content).toContain('do not already cover');
+    expect(requests[0][1].content).toContain('<saved-notes-json>\n[]\n');
+    expect(repaired.notes[0].promptVersion).toBe('distillation-repair-v2');
+    expect(requests[1][0].content).not.toContain('saved-notes');
+    expect(requests[1][1].content).not.toContain('saved-notes');
+    expect(imported.notes[0].promptVersion).toBe('distillation-v2');
+  });
+
+  test('stops a repair, but not an import, when the quote retry hits a limit', async () => {
+    const answer = [
+      { text: quote, supportingQuote: quote },
+      { text: 'Weigh the pallet.', supportingQuote: 'Invented.' },
+    ];
+    await expect(
+      distilChunk(chunk, answering(answer, limit).provider, [saved]),
+    ).rejects.toBe(limit);
+    await expect(
+      distilChunk(chunk, answering(answer, limit).provider),
+    ).resolves.toMatchObject({
+      notes: [{ text: quote }],
+      review: { droppedNotes: [{ index: 1, reason: 'quote_not_found' }] },
+    });
+  });
+
+  test('keeps accepted notes when the quote retry fails for another reason', async () => {
+    const answer = [
+      { text: quote, supportingQuote: quote },
+      { text: 'Weigh the pallet.', supportingQuote: 'Invented.' },
+    ];
+    const invalid = new LlmProviderError('providers_exhausted', 'Bad.', true, [
+      { provider: 'groq', status: 'invalid_response' },
+    ]);
+    await expect(
+      distilChunk(chunk, answering(answer, invalid).provider, [saved]),
+    ).resolves.toMatchObject({ notes: [{ text: quote }] });
   });
 });
 
 describe('pnpm notes:repair', () => {
-  async function run(args: string[], outcome: Partial<RepairResult> = {}) {
+  const loadEmbedder = vi.fn(async () => async () => [1]);
+  async function run(
+    args: string[],
+    outcome: Partial<RepairResult> = {},
+    found: RepairPlan = plan,
+  ) {
     const lines: string[] = [];
-    const check = vi.fn(async () => plan);
+    const check = vi.fn(async () => found);
     const repair = vi.fn(async () => ({ ...result, ...outcome }));
     const exitCode = await runRepairCli(args, env, (line) => lines.push(line), {
       check,
       repair,
+      loadEmbedder,
     });
     return { lines, check, repair, exitCode };
   }
@@ -175,13 +244,133 @@ describe('pnpm notes:repair', () => {
     const { lines, repair, exitCode } = await run([]);
     expect(lines).toEqual([
       'Check only. Nothing was changed and no provider was called.',
-      'Files to repair 3 | chunks 25',
+      'Files to repair 2 | chunks 25',
       'Files missing or changed 1 | chunks 4',
-      'Estimated provider calls 25 to 50 | at most 75 per provider before length rewrites',
+      'Files waiting, largest first (ID | chunks | file):',
+      '  bbbbbbbb | 20 | large.txt',
+      '  aaaaaaaa | 5 | small.md',
+      '  cccccccc | 4 | gone.md (original missing or changed)',
+      'Estimated provider calls 25 to 50 | at most 75 before length rewrites',
       'Next: pnpm notes:repair --run --max-chunks 20',
+      'One file: pnpm notes:repair --run --source bbbbbbbb --max-chunks 20',
     ]);
     expect(repair).not.toHaveBeenCalled();
     expect(exitCode).toBe(0);
+  });
+
+  test('lengthens short IDs that look the same and prints no path or control character', async () => {
+    const { lines } = await run(
+      [],
+      {},
+      {
+        ...plan,
+        sources: [
+          {
+            id: 'aaaaaaaa-1b',
+            label: 'E:\\private\\one\u001b[2J\u202e.md',
+            chunks: 2,
+            missing: false,
+          },
+          {
+            id: 'aaaaaaaa-1c',
+            label: '/private/two\n.md',
+            chunks: 1,
+            missing: false,
+          },
+        ],
+      },
+    );
+    expect(lines.slice(4, 6)).toEqual([
+      '  aaaaaaaa-1b | 2 | one[2J.md',
+      '  aaaaaaaa-1c | 1 | two.md',
+    ]);
+    expect(lines.join()).not.toContain('private');
+  });
+
+  test.each([
+    [['--run', '--source', 'BBBBBBBB', '--max-chunks', '7'], 7],
+    [['--run', '--max-chunks', '7', '--source', 'BBBBBBBB'], 7],
+    [['--run', '--source', 'BBBBBBBB'], 20],
+  ])('repairs one file with %j', async (args, maxChunks) => {
+    const { lines, repair } = await run(args);
+    expect(repair).toHaveBeenCalledWith(
+      {
+        importRoot: env.ENGRAM_IMPORT_ROOT,
+        maxChunks,
+        sourcePrefix: 'bbbbbbbb',
+      },
+      expect.anything(),
+    );
+    expect(lines[2]).toBe(
+      'Chunks left in this file 5 | in missing or changed files 4',
+    );
+  });
+
+  test('explains a source ID that does not select one file', () => {
+    expect(formatRepairError(new RepairSourceError(0))).toBe(
+      'No file waiting for repair has that source ID. Run pnpm notes:repair to list them.',
+    );
+    expect(formatRepairError(new RepairSourceError(2))).toBe(
+      'That source ID matches 2 files. Use more of its characters.',
+    );
+  });
+
+  test('uses only the first provider, or the first local one in local-only mode', async () => {
+    const destination = async (localOnly: string) => {
+      const lines: string[] = [];
+      await runRepairCli(
+        ['--run'],
+        {
+          ...env,
+          LLM_PROVIDERS: 'groq,ollama,spare',
+          OLLAMA_BASE_URL: 'http://127.0.0.1:1',
+          OLLAMA_MODEL: 'fixture',
+          SPARE_BASE_URL: 'http://127.0.0.1:2',
+          SPARE_MODEL: 'fixture',
+          LLM_LOCAL_ONLY: localOnly,
+        },
+        (line) => lines.push(line),
+        { repair: async () => result, loadEmbedder },
+      );
+      return /^Before repair: (.*) may receive/u.exec(lines[0])?.[1];
+    };
+    await expect(destination('false')).resolves.toBe('groq (fixture.invalid)');
+    await expect(destination('true')).resolves.toBe('ollama (127.0.0.1)');
+  });
+
+  test('loads the embedding model before repairing, but not for a check', async () => {
+    const repair = vi.fn(async () => result);
+    const failing = vi.fn(async () => {
+      throw new EmbeddingError('The local embedding model could not load.', {
+        cause: new Error(marker),
+      });
+    });
+    const lines: string[] = [];
+    const start = (args: string[]) =>
+      runRepairCli(args, env, (line) => lines.push(line), {
+        check: async () => plan,
+        repair,
+        loadEmbedder: failing,
+      }).catch(formatRepairError);
+    await expect(start(['--run'])).resolves.toBe(
+      'Repair stopped. Embedding error: The local embedding model could not load. Finished chunks are saved.',
+    );
+    expect(repair).not.toHaveBeenCalled();
+    expect(lines).toEqual([]);
+    await expect(start([])).resolves.toBe(0);
+    expect(failing).toHaveBeenCalledOnce();
+  });
+
+  test('names a missing MODEL_CACHE_DIR', async () => {
+    const repair = vi.fn(async () => result);
+    await expect(
+      runRepairCli(['--run'], env, () => {}, { repair }).catch(
+        formatRepairError,
+      ),
+    ).resolves.toBe(
+      'Repair stopped. Embedding error: MODEL_CACHE_DIR must be set to an absolute directory path. Finished chunks are saved.',
+    );
+    expect(repair).not.toHaveBeenCalled();
   });
 
   test('names the provider before repairing and prints counts', async () => {
@@ -237,6 +426,7 @@ describe('pnpm notes:repair', () => {
         chunks: 0,
         missingFiles: 0,
         missingChunks: 0,
+        sources: [],
       }),
     });
     expect(lines).toEqual([
@@ -252,9 +442,16 @@ describe('pnpm notes:repair', () => {
     [['--run', '--max-chunks', '1.5']],
     [['--run', '--max-chunks', '1001']],
     [['--run', marker]],
+    [['--source', 'bbbbbbbb']],
+    [['--run', '--source']],
+    [['--run', '--source', '']],
+    [['--run', '--source', 'not-an-id']],
+    [['--run', '--source', '--max-chunks', '5']],
+    [['--run', '--source', 'bbbb', '--source', 'cccc']],
+    [['--run', '--max-chunks', '5', '--max-chunks', '5']],
   ])('refuses %j', async (args) => {
     await expect(run(args).catch(formatRepairError)).resolves.toBe(
-      'Usage: pnpm notes:repair [--run [--max-chunks <1-1000>]]',
+      'Usage: pnpm notes:repair [--run [--source <id prefix>] [--max-chunks <1-1000>]]',
     );
   });
 
@@ -271,7 +468,7 @@ describe('pnpm notes:repair', () => {
       'run pnpm db:migrate first',
     );
     expect(formatRepairError(new Error(marker))).toBe(
-      'Repair stopped. Finished chunks are saved. Check the runtime configuration.',
+      'Repair stopped. Unexpected error. Finished chunks are saved.',
     );
   });
 });

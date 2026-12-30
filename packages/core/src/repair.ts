@@ -21,10 +21,19 @@ import {
   withClaimRenewal,
   type IngestRuntime,
 } from './ingest.ts';
-import { LlmProviderError, type ImportProvider } from './provider.ts';
+import {
+  LlmProviderError,
+  reachedLimit,
+  type ImportProvider,
+} from './provider.ts';
 import { prepareSource } from './source.ts';
 
 export class RepairMigrationMissingError extends Error {}
+export class RepairSourceError extends Error {
+  constructor(readonly matches: number) {
+    super('The source ID must select one file that is waiting for repair.');
+  }
+}
 class SourceWithdrawnError extends Error {}
 
 // The dream cycle treats two notes this close as merge candidates.
@@ -129,11 +138,20 @@ async function findOriginals(root: string, hashes: ReadonlySet<string>) {
   return found;
 }
 
+export interface RepairSource {
+  id: string;
+  label: string;
+  chunks: number;
+  // The original is missing or changed, so these chunks cannot be repaired.
+  missing: boolean;
+}
+
 export interface RepairPlan {
   files: number;
   chunks: number;
   missingFiles: number;
   missingChunks: number;
+  sources: RepairSource[];
 }
 
 interface ReadyChunk {
@@ -141,8 +159,22 @@ interface ReadyChunk {
   chunk: SourceChunk;
 }
 
-async function planRepairs(pool: Pool, importRoot: string) {
-  const rows = await listRepairChunks(pool);
+function selectSource(rows: RepairChunk[], prefix: string) {
+  const matches = new Set(
+    rows.map(({ sourceId }) => sourceId).filter((id) => id.startsWith(prefix)),
+  );
+  if (matches.size !== 1) throw new RepairSourceError(matches.size);
+  return rows.filter(({ sourceId }) => matches.has(sourceId));
+}
+
+async function planRepairs(
+  pool: Pool,
+  importRoot: string,
+  sourcePrefix?: string,
+) {
+  const waiting = await listRepairChunks(pool);
+  const rows =
+    sourcePrefix === undefined ? waiting : selectSource(waiting, sourcePrefix);
   const root = await resolveImportRoot(importRoot);
   const originals = rows.length
     ? await findOriginals(root, new Set(rows.map(({ fileHash }) => fileHash)))
@@ -151,25 +183,32 @@ async function planRepairs(pool: Pool, importRoot: string) {
   for (const row of rows)
     sources.set(row.sourceId, [...(sources.get(row.sourceId) ?? []), row]);
   const found = new Map<string, SourceChunk>();
-  let missingFiles = 0;
-  for (const sourceRows of sources.values()) {
+  const planned: RepairSource[] = [];
+  for (const [id, sourceRows] of sources) {
     const copies = originals.get(sourceRows[0].fileHash) ?? [];
     const match = [...copies]
       .map(([format, bytes]) => prepareSource('repair', format, bytes))
       .map((source) => sourceRows.map((row) => findStoredChunk(source, row)))
       .find((chunks) => chunks.every(Boolean));
-    if (!match) missingFiles++;
+    planned.push({
+      id,
+      label: sourceRows[0].sourceLabel,
+      chunks: sourceRows.length,
+      missing: !match,
+    });
     match?.forEach((chunk, i) => found.set(sourceRows[i].id, chunk!));
   }
   const ready = rows.flatMap((row): ReadyChunk[] => {
     const chunk = found.get(row.id);
     return chunk ? [{ row, chunk }] : [];
   });
+  const missingFiles = planned.filter(({ missing }) => missing).length;
   const plan: RepairPlan = {
     files: sources.size - missingFiles,
     chunks: ready.length,
     missingFiles,
     missingChunks: rows.length - ready.length,
+    sources: planned,
   };
   return { plan, ready };
 }
@@ -339,8 +378,8 @@ async function saveRepair(
   });
 }
 
-// A fallback's bad answer must not finish a chunk that a limited provider could
-// still answer later.
+// A bad answer must not finish a chunk that a limited provider could still
+// answer later.
 function stopAtLimit(provider: ImportProvider): ImportProvider {
   return {
     destinations: provider.destinations,
@@ -355,7 +394,7 @@ function stopAtLimit(provider: ImportProvider): ImportProvider {
         if (
           error instanceof LlmProviderError &&
           error.invalidResponse &&
-          error.failures.some(({ status }) => status === 429)
+          reachedLimit(error)
         )
           throw new LlmProviderError(
             error.code,
@@ -372,6 +411,8 @@ function stopAtLimit(provider: ImportProvider): ImportProvider {
 export interface RepairInput {
   importRoot: string;
   maxChunks: number;
+  // The start of one source ID. Without it, every waiting file is repaired.
+  sourcePrefix?: string;
 }
 
 export interface RepairResult {
@@ -389,10 +430,10 @@ export interface RepairResult {
 }
 
 export async function repairNotes(
-  { importRoot, maxChunks }: RepairInput,
+  { importRoot, maxChunks, sourcePrefix }: RepairInput,
   { pool, embed, createProvider }: IngestRuntime & { embed: Embedder },
 ): Promise<RepairResult> {
-  const { plan, ready } = await planRepairs(pool, importRoot);
+  const { plan, ready } = await planRepairs(pool, importRoot, sourcePrefix);
   const outcome = emptyNoteOutcome();
   let provider: ImportProvider | undefined;
   let stopped: LlmProviderError | undefined;
