@@ -2,7 +2,7 @@
 
 ## Better repair
 
-`claude/better-repair` starts at `origin/next` commit `c6af4d0`, the merge of [#63](https://github.com/Ath-12/engram/pull/63). The worktree is `E:\Projects\Engram-better-repair`. [Evidence](../evidence/EVIDENCE.md#2026-12-30--choosier-repair-and-clear-errors). The branch is pushed without a pull request, as Atharva asked. Nothing was run on Neon, the private library or a real provider.
+`claude/better-repair` starts at `origin/next` commit `c6af4d0`, the merge of [#63](https://github.com/Ath-12/engram/pull/63). The worktree is `E:\Projects\Engram-better-repair`. [Evidence](../evidence/EVIDENCE.md#2026-12-30--choosier-repair-and-clear-errors). [Draft #64](https://github.com/Ath-12/engram/pull/64) is open into `next`. The agent ran nothing on Neon, the private library or a real provider.
 
 Done:
 
@@ -18,10 +18,10 @@ The first repair of 5 real chunks added 15 notes. All were new and close to the 
 
 ## Limits
 
-- Tests only show that the new rules are sent. Whether the notes get better is not measured.
+- Tests only show that the new rules are sent. Atharva's own test is in the [evidence entry](../evidence/EVIDENCE.md#2026-12-30--choosier-repair-and-clear-errors).
 - A chunk gets one repair. The 5 chunks already repaired are finished and will not be asked again.
 - If a run stops at a limit, the open chunk is asked again in full, which costs one more request.
 
 ## Exact next task
 
-Atharva runs `pnpm notes:repair`, picks one file, repairs about 5 chunks with `--source` and compares the share of useful notes with the first run. If it is better, open a pull request into `next`. After the repairs, run `pnpm eval`.
+Bulk repair is stopped. Known gap: an exact quote does not prove that the note's claim is right.
