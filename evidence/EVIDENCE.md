@@ -1585,3 +1585,17 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Commits / PR: [f9e0e73](https://github.com/Ath-12/engram/commit/f9e0e73) · [260ff23](https://github.com/Ath-12/engram/commit/260ff23) · [#63](https://github.com/Ath-12/engram/pull/63)
 - My judgement: I asked for a repair that only adds notes, because importing whole files again would replace good notes and use up my Groq limit. One file tested earlier went from 82 to 99 notes, so the lost notes are worth recovering. I haven't run this repair on my real library yet, so I'll start with 5 chunks and read the new notes first.
 - Screenshot:
+
+## 2026-12-30 — Choosier repair and clear errors
+
+- Date: 2026-12-30
+- Stage: Build and Test
+- Title: Ask repair only for useful notes and say what stopped it
+- Model / effort: claude-opus-5-6 / high
+- Why: Atharva's own result from repairing 5 real chunks: 15 notes were added, all new and close to the source, but only about half were worth keeping. The rest were course adverts, scene-setting or truisms, and a few added details that their quote did not contain. A missing `MODEL_CACHE_DIR` also gave only a vague error. The agent did not see or verify these notes.
+- Codex features used: None. Built with Claude Code using a separate Git worktree, an approved plan, failing tests first and disposable Docker Postgres.
+- What was asked: Change only the repair prompt, list the waiting files and repair one by ID, name errors safely in three commands and use only the first provider during repair. No migration, pull request, private data or real provider.
+- What was produced: Repair prompt `distillation-repair-v2`, a file list and `--source` in `pnpm notes:repair`, an embedding check before any provider call and four safe error categories. Reading the code showed two gaps, and Atharva approved fixing both. Chunks with no saved notes got the import prompt, and a limit on the quote retry used up a chunk's only try. Atharva also wrote the rule that lets a subject come from elsewhere in the chunk. 41 tests failed before the change. All 457 core tests, 18 MCP tests, lint and the disposable Postgres checks passed. A new check stops a chunk at a limit, runs again and finds each note saved once. Turning that rule off on purpose made it fail. Running the real commands without a model showed that the model library printed raw paths, which is now silenced. The tests prove only that the new rules are sent, not that the notes get better.
+- Commits / PR: [ea6ffc6](https://github.com/Ath-12/engram/commit/ea6ffc6)
+- My judgement:
+- Screenshot:
