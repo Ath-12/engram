@@ -16,6 +16,7 @@ import {
 
 import { benchmarkLibrary } from './library-benchmark.mts';
 import { verifyLostNotes } from './lost-notes-checks.mts';
+import { verifyNoteRepair } from './repair-checks.mts';
 import { verifySearchScopes } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
 import { seedDreamFixture, verifyDreamRunner } from './dream-checks.mts';
@@ -55,6 +56,7 @@ async function runIsolatedStorageChecks(
   target:
     | 'engram_library_fixture'
     | 'engram_lost_fixture'
+    | 'engram_repair_fixture'
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
@@ -279,6 +281,7 @@ async function runIsolatedStorageChecks(
         assert.deepEqual(await applyMigrations(owner), [
           '0018_note_layout.sql',
           '0019_lost_note_counts.sql',
+          '0020_chunk_repairs.sql',
         ]);
         assert.deepEqual(await applyMigrations(owner), []);
         assert.equal(
@@ -362,6 +365,7 @@ async function verifyMigrations(owner: Client) {
     '0017_brain_naming_privacy.sql',
     '0018_note_layout.sql',
     '0019_lost_note_counts.sql',
+    '0020_chunk_repairs.sql',
   ];
   try {
     const result = await Promise.all([
@@ -695,6 +699,12 @@ try {
     bootstrap,
     'engram_lost_fixture',
     verifyLostNotes,
+  );
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_repair_fixture',
+    verifyNoteRepair,
   );
   await runIsolatedStorageChecks(
     admin,

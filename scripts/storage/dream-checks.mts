@@ -87,6 +87,19 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
      WHERE table_schema='engram' AND table_type='BASE TABLE'
      GROUP BY table_schema, table_name ORDER BY table_name`);
   const appUpdates = new Map([
+    [
+      'chunk_repairs',
+      [
+        'claim_token',
+        'claim_expires_at',
+        'completed_at',
+        'added_notes',
+        'dropped_notes',
+        'usable_answer',
+        'provider',
+        'model',
+      ],
+    ],
     ['sources', ['ingest_state', 'published_at']],
     [
       'chunks',

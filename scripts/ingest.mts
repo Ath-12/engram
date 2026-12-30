@@ -1,5 +1,8 @@
 import { pathToFileURL } from 'node:url';
-import { createImportProvider } from '../packages/core/src/provider.ts';
+import {
+  createImportProvider,
+  describeProviderFailure,
+} from '../packages/core/src/provider.ts';
 import { createLocalEmbedder } from '../packages/core/src/embed.node.ts';
 import { createIngestPool } from '../packages/core/src/ingest-store.ts';
 import {
@@ -93,8 +96,10 @@ export async function runIngestCli(
 }
 
 export function formatImportError(error: unknown): string {
-  if (error instanceof IngestError)
-    return `Source ${error.sourceId}: ${error.message} Retryable: ${error.retryable}.`;
+  if (error instanceof IngestError) {
+    const failure = describeProviderFailure(error.cause);
+    return `Source ${error.sourceId}: ${error.message}${failure ? ` Cause: ${failure}.` : ''} Retryable: ${error.retryable}.`;
+  }
   if (
     error instanceof ImportInputError ||
     error instanceof ImportFileVerificationError

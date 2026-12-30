@@ -1,4 +1,4 @@
-import { createImportProvider } from './provider.ts';
+import { createImportProvider, describeProviderFailure } from './provider.ts';
 import { execFile } from 'node:child_process';
 import http from 'node:http';
 import https from 'node:https';
@@ -123,6 +123,55 @@ test('an outage following invalid output stays retryable for ingest', async () =
   });
   expect(provider.attempts).toBe(3);
 });
+
+test.each([
+  [429, 'Limited limit (429)'],
+  [413, 'Limited request too large (413)'],
+  [503, 'Limited error (503)'],
+  [401, 'Limited access refused (401)'],
+])('names the provider and cause of HTTP %s', async (status, cause) => {
+  const limited = await startFakeProvider((res) => {
+    res.writeHead(status).end();
+  });
+  const provider = createImportProvider({
+    LLM_PROVIDERS: 'limited',
+    LIMITED_BASE_URL: limited.origin,
+    LIMITED_MODEL: 'test',
+  });
+  const error = await provider.generate(request).catch((e: unknown) => e);
+  expect(describeProviderFailure(error)).toBe(cause);
+});
+
+test('still names the limit while a provider is cooling down', async () => {
+  const limited = await startFakeProvider((res) => {
+    res.writeHead(429, { 'Retry-After': '120' }).end();
+  });
+  const broken = await startFakeProvider((res) => {
+    res.end('invalid');
+  });
+  const provider = createImportProvider({
+    LLM_PROVIDERS: 'groq,my_local',
+    GROQ_BASE_URL: limited.origin,
+    GROQ_MODEL: 'test',
+    MY_LOCAL_BASE_URL: broken.origin,
+    MY_LOCAL_MODEL: 'test',
+  });
+  for (const attempt of [1, 2]) {
+    const error = await provider.generate(request).catch((e: unknown) => e);
+    expect(describeProviderFailure(error)).toBe(
+      'Groq limit (429); My local unusable answer',
+    );
+    expect(limited.requests, `request ${attempt}`).toHaveLength(1);
+  }
+});
+
+test('describes only provider failures', () => {
+  expect(describeProviderFailure(new Error('synthetic'))).toBeUndefined();
+  expect(
+    describeProviderFailure(new LlmProviderError('providers_exhausted', 'x')),
+  ).toBeUndefined();
+});
+
 const request: GenerateRequest<typeof outcome> = {
   messages: [{ role: 'user', content: sourceText }],
   validate: validateNote,

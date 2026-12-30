@@ -34,6 +34,12 @@ export interface LlmProviderAttempt {
   elapsedMs: number;
 }
 
+// The last problem each provider had during one request.
+export interface ProviderFailure {
+  provider: string;
+  status: LlmProviderAttempt['status'] | 'busy';
+}
+
 type AttemptObserver = (event: LlmProviderAttempt) => void | Promise<void>;
 
 type ErrorCode =
@@ -51,11 +57,34 @@ export class LlmProviderError extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly invalidResponse = false,
+    readonly failures: readonly ProviderFailure[] = [],
   ) {
     super(message);
     this.name = 'LlmProviderError';
     this.resumable = code === 'providers_exhausted';
   }
+}
+
+const failureText: Partial<Record<ProviderFailure['status'], string>> = {
+  401: 'access refused (401)',
+  403: 'access refused (403)',
+  413: 'request too large (413)',
+  429: 'limit (429)',
+  busy: 'busy',
+  timeout: 'timeout',
+  transport_error: 'unreachable',
+  invalid_response: 'unusable answer',
+};
+
+// Uses configured provider names and status codes only, never response text.
+export function describeProviderFailure(error: unknown): string | undefined {
+  if (!(error instanceof LlmProviderError) || !error.failures.length) return;
+  return error.failures
+    .map(({ provider, status }) => {
+      const name = provider.replaceAll('_', ' ');
+      return `${name[0].toUpperCase()}${name.slice(1)} ${failureText[status] ?? `error (${status})`}`;
+    })
+    .join('; ');
 }
 
 interface ProviderConfig {
@@ -69,6 +98,7 @@ interface EndpointState {
   busy: boolean;
   waiters: Set<() => boolean>;
   retryNotBefore: number;
+  cooldownStatus?: number;
 }
 
 interface RetryBudget {
@@ -409,6 +439,7 @@ async function runProvider<T>(
   onAttempt: AttemptObserver,
   warmup = false,
   beforeAttempt?: () => void,
+  onUnavailable?: (status: ProviderFailure['status']) => void,
 ): Promise<GenerateResult<T> | undefined> {
   const maxAttempts = warmup ? 1 : retryBackoffMs.length + 1;
   const { attemptsUsed } = request;
@@ -423,14 +454,22 @@ async function runProvider<T>(
   }
 
   // The endpoint has one active caller and shares cooldown across clients.
-  if (!(await acquireEndpoint(state, retryBudget))) return undefined;
+  if (!(await acquireEndpoint(state, retryBudget))) {
+    onUnavailable?.('busy');
+    return undefined;
+  }
   try {
     let retryAt = 0;
     for (let attempt = firstAttempt; attempt < maxAttempts; attempt++) {
       const deadline = Math.max(state.retryNotBefore, retryAt);
       const waitStarted = performance.now();
       let wait = Math.ceil(deadline - waitStarted);
-      if (wait > retryBudget.remainingMs) return undefined;
+      if (wait > retryBudget.remainingMs) {
+        // Keep naming the limit when a cooldown prevents any new attempt.
+        if (state.retryNotBefore >= deadline && state.cooldownStatus)
+          onUnavailable?.(state.cooldownStatus);
+        return undefined;
+      }
       if (wait > 0) {
         // Timers can wake just short of a fractional millisecond deadline.
         while (wait > 0) {
@@ -518,6 +557,7 @@ async function runProvider<T>(
       if (status === 429 || retryDelay !== undefined) {
         retryAt = performance.now() + (retryDelay ?? backoff);
         state.retryNotBefore = retryAt;
+        state.cooldownStatus = status;
       }
       void reportAttempt(status);
       const fatal = fatalHttpErrors.get(status);
@@ -525,6 +565,8 @@ async function runProvider<T>(
         throw new LlmProviderError(
           fatal[0],
           `Provider ${provider.name} ${fatal[1]} (HTTP ${status}).`,
+          false,
+          [{ provider: provider.name, status }],
         );
       }
       if (status !== 429 && status !== 408 && (status < 500 || status > 599)) {
@@ -576,6 +618,11 @@ export function createImportProvider(
     },
     async warmLocalProviders() {
       const ready: ProviderConfig[] = [];
+      const failures = new Map<string, ProviderFailure>();
+      const observeWarmup: AttemptObserver = (event) => {
+        failures.set(event.provider, event);
+        return countAttempt(event);
+      };
       for (const provider of providers) {
         if (isLoopbackHost(provider.endpoint.hostname)) {
           try {
@@ -589,7 +636,7 @@ export function createImportProvider(
               },
               { remainingMs: maxRetryWaitMs },
               responseByteLimit,
-              countAttempt,
+              observeWarmup,
               true,
               beforeAttempt,
             );
@@ -606,13 +653,17 @@ export function createImportProvider(
         throw new LlmProviderError(
           'providers_exhausted',
           'No eligible provider after local warm-up.',
+          false,
+          [...failures.values()],
         );
     },
     async generate<T>(request: GenerateRequest<T>): Promise<GenerateResult<T>> {
       const retryBudget = { remainingMs: maxRetryWaitMs };
       let invalidResponse = false;
+      const failures = new Map<string, ProviderFailure>();
       const observeAttempt: AttemptObserver = (event) => {
         invalidResponse = event.status === 'invalid_response';
+        failures.set(event.provider, event);
         return countAttempt(event);
       };
       for (const provider of eligible) {
@@ -624,6 +675,8 @@ export function createImportProvider(
           observeAttempt,
           false,
           beforeAttempt,
+          (status) =>
+            failures.set(provider.name, { provider: provider.name, status }),
         );
         if (result) return result;
       }
@@ -631,6 +684,7 @@ export function createImportProvider(
         'providers_exhausted',
         'All eligible LLM providers failed or are cooling down. The operation can be resumed.',
         invalidResponse,
+        [...failures.values()],
       );
     },
   };

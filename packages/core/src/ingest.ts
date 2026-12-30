@@ -7,7 +7,7 @@ import {
   SourceLifecycleError,
   validateRetirement,
 } from './source-lifecycle.ts';
-import { prepareSource, sourceFormat } from './source.ts';
+import { prepareSource, sourceFormat, type PreparedSource } from './source.ts';
 import { openedFilePath } from './open-file-path.ts';
 import {
   distilChunk,
@@ -48,7 +48,6 @@ import {
   renewChunkClaim,
   storeManualRequest,
   withTransaction,
-  type ChunkClaim,
   type ChunkOutput,
   type CorrectionIntent,
   type EmbeddedNote,
@@ -101,7 +100,7 @@ function importFileError(error: unknown): ImportInputError {
   );
 }
 
-async function resolveImportRoot(root: string) {
+export async function resolveImportRoot(root: string) {
   if (!root.trim()) throw new ImportInputError('root');
   const base = await realpath(root).catch(() => {
     throw new ImportInputError('root');
@@ -179,16 +178,15 @@ export async function readImportSource(input: IngestInput) {
   }
 }
 
-async function withClaimRenewal<T>(
-  pool: Pool,
-  claim: ChunkClaim,
+export async function withClaimRenewal<T>(
+  renew: () => Promise<boolean>,
   work: (check: () => void) => Promise<T>,
 ) {
   let lost = false;
   let renewing: Promise<void> | undefined;
   const timer = setInterval(() => {
     if (!renewing)
-      renewing = renewChunkClaim(pool, claim)
+      renewing = renew()
         .then(
           (ok) => {
             if (!ok) lost = true;
@@ -215,11 +213,12 @@ async function withClaimRenewal<T>(
   }
 }
 
-async function processClaimedChunk(
+export async function processClaimedChunk(
   input: DistillationInput,
   provider: ImportProvider,
   embed: Embedder,
   check: () => void,
+  savedNotes?: readonly string[],
 ): Promise<ChunkOutput> {
   const guardedProvider = {
     generate<T>(request: GenerateRequest<T>) {
@@ -227,7 +226,7 @@ async function processClaimedChunk(
       return provider.generate(request);
     },
   };
-  const result = await distilChunk(input, guardedProvider);
+  const result = await distilChunk(input, guardedProvider, savedNotes);
   const output: ChunkOutput = { notes: [], flags: [] };
   if (result.review) {
     for (const entry of result.review.droppedNotes)
@@ -275,11 +274,11 @@ export interface NoteOutcome {
   unusableAnswers: number;
 }
 
-function emptyNoteOutcome(): NoteOutcome {
+export function emptyNoteOutcome(): NoteOutcome {
   return { keptNotes: 0, droppedNotes: {}, unusableAnswers: 0 };
 }
 
-function countNoteOutcome(outcome: NoteOutcome, output: ChunkOutput) {
+export function countNoteOutcome(outcome: NoteOutcome, output: ChunkOutput) {
   outcome.keptNotes += output.notes.length;
   for (const { reason } of output.flags) {
     // This flag marks a whole answer that held no identifiable notes.
@@ -355,7 +354,8 @@ async function runSourceImport(
             false,
             'Saved chunks differ from the current input. Restore the original file and chunking version before retrying.',
           );
-        const output = await withClaimRenewal(pool, claim, async (check) => {
+        const renew = () => renewChunkClaim(pool, claim);
+        const output = await withClaimRenewal(renew, async (check) => {
           if (!provider) {
             provider = createProvider();
             await provider.warmLocalProviders();
@@ -464,18 +464,25 @@ export class AgentImportError extends Error {
   }
 }
 
-function matchStoredChunk(
-  source: Awaited<ReturnType<typeof readImportSource>>,
+export function findStoredChunk(
+  source: Pick<PreparedSource, 'chunks'>,
   row: StoredChunk,
 ) {
   const chunk = source.chunks[row.ordinal];
   if (
-    !chunk ||
-    chunk.fingerprintSha256 !== row.fingerprint ||
-    String(chunk.locator.startByte) !== row.startByte ||
-    String(chunk.locator.endByte) !== row.endByte
+    chunk?.fingerprintSha256 === row.fingerprint &&
+    String(chunk.locator.startByte) === row.startByte &&
+    String(chunk.locator.endByte) === row.endByte
   )
-    throw new AgentImportError('source_changed');
+    return chunk;
+}
+
+function matchStoredChunk(
+  source: Pick<PreparedSource, 'chunks'>,
+  row: StoredChunk,
+) {
+  const chunk = findStoredChunk(source, row);
+  if (!chunk) throw new AgentImportError('source_changed');
   return chunk;
 }
 
@@ -570,7 +577,8 @@ export async function submitAgentNotes(
   const claim = await claimNextChunk(pool, sourceId, chunkId);
   if (!claim) return agentClaimUnavailable(pool, sourceId, chunkId);
   try {
-    const embedded = await withClaimRenewal(pool, claim, async (check) => {
+    const renew = () => renewChunkClaim(pool, claim);
+    const embedded = await withClaimRenewal(renew, async (check) => {
       const output: EmbeddedNote[] = [];
       for (const [index, note] of notes.entries()) {
         check();
