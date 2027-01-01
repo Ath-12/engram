@@ -2,7 +2,7 @@
 
 Engram was built with Codex up to the contest submission. From 30 December, development continues on a separate branch with other AI agents as well.
 
-Use this log to record how Codex was used at each stage of the Engram build challenge. Atharva supplies the judgement and screenshots.
+The contest is over. Since 1 January 2027 this is a short log of finished work. Older entries keep their original form.
 
 ## Historical trailer reconciliation
 
@@ -11,16 +11,9 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 ## Entry template
 
 - Date:
-- Stage:
-- Title:
-- Model / effort:
-- Why:
-- Codex features used:
-- What was asked:
-- What was produced:
-- Commits / PR:
-- My judgement:
-- Screenshot:
+- What was done:
+- Result:
+- Pull request:
 
 ## 2026-12-04 — Repository setup
 

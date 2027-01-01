@@ -1,15 +1,5 @@
-## What this PR does
+## What changed
 
-## Stage
-
-## Model / effort and why
-
-## Codex features used
+## Why
 
 ## How it was tested
-
-Evaluation commit, fixture or P4 coverage, and cited phrase recall@5 result (or reason the evaluation was not run).
-
-## Evidence (entry + screenshots)
-
-## My judgement
