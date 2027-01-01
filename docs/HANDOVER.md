@@ -1,33 +1,35 @@
 # Engram handover · 1 January 2027
 
-## Compact search replies
+## One search for a whole task
 
-`claude/compact-search` starts at `origin/next` commit `19c0cdd`, the merge of [#65](https://github.com/Ath-12/engram/pull/65). The worktree is `E:\Projects\Engram-compact-search`. [Draft #66](https://github.com/Ath-12/engram/pull/66) is open into `next`. [Evidence](../evidence/EVIDENCE.md#2027-01-01--compact-search-replies-with-ten-notes). The agent ran nothing on Neon, the private library, Groq or Ollama.
+`claude/task-search` starts at `origin/next` commit `c1d08b1`, the merge of [#66](https://github.com/Ath-12/engram/pull/66). The worktree is `E:\Projects\Engram-task-search`. The branch is pushed and has no pull request. [Evidence](../evidence/EVIDENCE.md#2027-01-01--one-search-for-a-whole-task). The agent ran nothing on Neon, the private library, Groq or Ollama.
 
 Done:
 
-- `search_memory` returns a compact reply with 10 notes by default. `full: true` gives the earlier reply. [Contract](adr/0003-mcp-contract.md#result-fields-and-behavior). No migration, new dependency or version bump.
-- [Results](../eval/compact-search/RESULTS.md): 10 compact notes cost 758 tokens on average. Five in the earlier format cost 1,256. Ten reached the key chunk for 77 of 96 questions, five for 69.
-- Neither a limit of 2 notes per file nor a keyword ranking earned a holdout. None was run.
-- [`private.ts`](../eval/compact-search/private.ts) compares 5 notes, 10 notes and the per-file limit on the real library. It is tested on made-up data only.
-- AGENTS.md, the pull request template and the evidence log have simpler rules.
+- `search_memory` accepts `query` or 2 to 4 `needs`, and replies with one short text. `full: true` is unchanged and works with `query` only. [Format](../packages/mcp/README.md#search-replies) · [Contract](adr/0003-mcp-contract.md#result-fields-and-behavior). No migration, new dependency, or change to ranking or the cutoff.
+- `read_source_passage` accepts the 8-character IDs from the reply.
+- [Results](../eval/task-search/RESULTS.md): 10 notes cost 433 tokens on average, against 758 before. One `needs` call covered 29 of 31 needs, one search 22. The test was not blind.
+- The tool description and the [skill](../.agents/skills/engram-memory/SKILL.md) tell agents to split a task and to check whether the notes answer each need.
+- `pnpm library:counts` counts notes and files in Devanagari. It is tested on made-up data only.
 
 ## Decisions
 
-- Core search, the dashboard, retrieval history and evaluations keep their default of 5 notes and their own token count. That count is not comparable with the compact one.
-- The sets in `eval/source-reading` and `eval/compact-search` are used data. A new method needs a fresh holdout.
+- One call writes one retrieval log. It does not record which need found which note, because that needs a migration.
+- Core search, the dashboard, retrieval history and evaluations keep their own token count. It is not comparable with the one in the reply.
+- The sets in `eval/source-reading`, `eval/compact-search` and `eval/task-search` are used data.
 
 ## Open
 
-- Ten notes did not reach more right files than five on the public sets. The private check shows whether they do on real files.
-- The private worksheet from #65 has not been graded, and `read_source_passage` has not been tried on the real library.
-- The agents use the new reply only after this branch is merged and their MCP servers restart.
+- No live agent has used `needs` yet. The test used needs that Claude wrote by hand.
+- The low cutoff almost always returns some notes, so a missing subject rarely shows as `nothing found`.
+- `read_source_passage` has not been tried on the real library, and the private worksheet from #65 has not been graded.
+- Agents use the new reply only after this branch is merged and their MCP servers restart. Anything that reads the JSON fields from #66 must switch.
 - On this PC `pnpm test` can fail when all packages run at once. `pnpm -r --workspace-concurrency=1 test` avoids that.
 
 ## Exact next task
 
-Atharva runs the private check and decides whether to merge [#66](https://github.com/Ath-12/engram/pull/66):
+Atharva runs the count and decides whether to open a pull request into `next`:
 
 ```powershell
-node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-compact-search/eval/compact-search/private.ts
+node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-task-search/scripts/library-counts.mts
 ```

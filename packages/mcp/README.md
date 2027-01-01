@@ -4,37 +4,56 @@ Engram exposes `search_memory`, `read_source_passage`, `list_brains`, `get_brain
 
 ## Search replies
 
-`search_memory` returns the 10 best notes (`k` can be 1 to 20). Omit `brain_id` to rank notes across the library, or pass it to search one brain.
+`search_memory` takes one of these:
+
+- `query`: one question. Add `brain_id` to search one brain.
+- `needs`: 2 to 4 short questions for one task, each with an optional `brain_id`. Each is searched on its own, so a strong subject cannot push out a weak one.
+
+`k` is the total number of notes, 10 by default and 20 at most. Needs take turns to fill the places. A need that runs out of notes leaves its places to the others, and a note that two needs found takes one place.
 
 ```json
 {
-  "notes": [
-    {
-      "id": "5f0c…",
-      "text": "The hall costs 40 per hour.",
-      "sources": [{ "label": "venue-call.txt", "time": "1:02-1:30" }]
-    }
-  ],
-  "proof": {
-    "tokens_returned": 87,
-    "whole_library_tokens": 90000,
-    "contributing_brains_tokens": 20000
-  }
+  "needs": [
+    { "query": "How do I open an email to a new client?" },
+    { "query": "Which projects have I finished for clients?" },
+    { "query": "How long does a landing page take me?" }
+  ]
 }
 ```
 
-- A source can also have a `heading`, or the `locator` of a note written by hand. When a note has several sources, each has a `chunk_id` for `read_source_passage`.
-- `open_contradictions` appears only when there are any. It gives the other claim's ID, text and sources, or `outside_search` when that claim is outside the chosen brain.
-- `brain` names the chosen brain. An empty result explains itself in `empty_reason`.
-- `tokens_returned` counts the whole reply, including the proof. Compare it with `whole_library_tokens` first. The second number covers the brains that supplied notes, or the chosen brain (`searched_brain_tokens`).
+The reply is one text:
 
-Pass `full: true` for debugging. It returns the earlier format with scores, ranks, byte positions, routing and `search_id`. Its `tokens_returned` counts only note text, citations and contradictions, so never compare it with the compact count.
+```text
+4 closest notes, 223 tokens. Whole library: 90000 tokens.
+Need 1: 3 closest notes. Need 2: 1 closest note. Need 3: 1 closest note.
+# Cold email lessons.txt
+## 1:02-1:30
+- 5f0c1a2b (1) Open with one detail from the client's own site.
+## 5:05-5:31
+- e2b6f810 (1) Keep the first email under 120 words and ask one question.
+# Past projects.md
+## Hollin Yoga
+- 77ab01de (1,2) Built a booking site for Hollin Yoga. Bookings rose by a third.
+## How long work takes
+- 0d3e9c44 (3) A landing page takes two weeks.
+  contradicts c81d22f0 in "2025 plan.md", "Schedule": A landing page takes three weeks.
+These are the closest notes and may not contain the answer. If they do not, say so.
+```
 
-Agents that read `source_references` or `whole_library_baseline` from a search must switch to the new fields or pass `full: true`. `get_brain` is unchanged.
+- `#` is a file and `##` a heading, time or place in it. A note line has the first 8 characters of its ID, the needs it serves, and its text.
+- A need without notes says `nothing found`. That is rare, because the similarity cutoff is low. **Closest notes are not answers**, so check whether they answer each need.
+- A note with several sources has a `sources:` line with a chunk ID for each. `read_source_passage` accepts these short IDs.
+- `contradicts` gives the other claim, or says that it is outside the chosen brain.
+- Line breaks in notes and names are removed, so stored text cannot start a line that looks like another note or file.
+- The token count covers the whole reply. Each call writes one row to the retrieval history, whatever the number of needs. That row uses the full format's count, so the two numbers differ.
+
+Pass `full: true` with `query` for debugging. It returns JSON with scores, ranks, byte positions, routing and `search_id`. Its `tokens_returned` counts only note text, citations and contradictions. It does not work with `needs`.
+
+Clients that read JSON fields from a normal search must switch to the text or pass `full: true`. The tool no longer has an output schema. `get_brain` is unchanged.
 
 ## Opening a source
 
-Call `read_source_passage` with a `note_id` to read the original text around a note's quote. It returns up to 300 tokens by default and 800 at most (`max_tokens`). Pass `source_id` or `chunk_id` to choose between several citations. The text comes from your file at the time of the call, and Engram does not save it. The connected agent's host or model provider may process or retain it. If the file is missing or has changed since the import, the tool returns `source_unavailable`. Notes written by hand return `no_original_file`.
+Call `read_source_passage` with a `note_id`, short or full, to read the original text around a note's quote. It returns up to 300 tokens by default and 800 at most (`max_tokens`). Pass `source_id` or `chunk_id` to choose between several citations. The text comes from your file at the time of the call, and Engram does not save it. The connected agent's host or model provider may process or retain it. If the file is missing or has changed since the import, the tool returns `source_unavailable`. Notes written by hand return `no_original_file`. If two notes share a short ID, it returns `ambiguous_id`. Pass the full ID from a `full: true` search.
 
 ## Register in Codex
 
