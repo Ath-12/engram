@@ -1633,4 +1633,18 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Date: 2027-01-02
 - What was done: Removed six finished worktrees and two unused embedding models, after saving the results and notes that a re-run would not reproduce. Then removed the project settings and setup lines that gave each worktree its own pnpm store and caches, and added a rule to remove a worktree after its pull request is merged. Built with Claude Code (claude-sonnet-5-6).
 - Result: Free disk space rose from 8.34 GB to 19.86 GB. `git worktree remove` left files behind in all six, so the leftovers were checked against each branch's commit before they were deleted. The main checkout still uses its old store until it is reinstalled.
-- Pull request: [compare](https://github.com/Ath-12/engram/compare/next...claude/shared-caches), not opened yet
+- Pull request: [#69](https://github.com/Ath-12/engram/pull/69)
+
+## 2027-01-02 — Test searching the original text
+
+- Date: 2027-01-02
+- What was done: Compared today's 10 notes with two mixes of notes and original text, with the scorer and pass marks committed first and one check run. Wrote a private check for the real library. Also corrected the pull request of the entry above. Built with Claude Code (claude-opus-5-6).
+- Result: Five notes and two passages held the evidence for 38 of 48 questions, against 30 for 10 notes, with 9 gained and 1 lost, at 1.29 times the tokens. All three pass marks were met. On Atharva's 19 real questions it stated the expected fact for 8 against 7 (2 gained, 1 lost), graded with the key already seen. The rule needed at least 4 more, so it is not built. [Results](../eval/original-text/RESULTS.md)
+- Pull request: [draft #70](https://github.com/Ath-12/engram/pull/70)
+
+## 2027-01-02 — Teach agents to reword a question
+
+- Date: 2027-01-02
+- What was done: Changed the `search_memory` description, the `engram-memory` skill and the MCP README. Agents now pass 2 to 4 wordings of one question, search once more if the notes don't answer, and check that a note is about the same thing. Built with Claude Code (claude-opus-5-6).
+- Result: Before the change, a fresh Claude chat that worked this way got 13 of 19 real questions right, 2 partly right and 1 wrong, with 3 "Not found". It was one run, graded by Atharva's coach. The description went from 59 to 77 tokens. No chat has used the new text yet. [Results](../eval/original-text/RESULTS.md#the-same-questions-in-a-chat)
+- Pull request: [draft #70](https://github.com/Ath-12/engram/pull/70)

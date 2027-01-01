@@ -33,7 +33,7 @@ const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });
 
 // Cuts the production chunks at line and sentence ends, so that the embedding
 // model can read each passage completely.
-function cutPassages(file: LibraryFile): Span[] {
+export function cutPassages(file: LibraryFile): Span[] {
   const bytes = Buffer.from(file.text);
   const offset = (byte: number) => bytes.subarray(0, byte).toString().length;
   const size = (start: number, end: number) =>

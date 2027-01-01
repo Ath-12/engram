@@ -15,6 +15,7 @@ The published npm package remains at 0.1.0 and excludes these unreleased changes
 - Added the read-only MCP tool `read_source_passage`, which opens the original text around a note's quote. It found more answers than more notes did in a [frozen public test](eval/source-reading/RESULTS.md).
 - **Breaking for MCP clients:** `search_memory` returns 10 notes by default as one short text, without JSON fields or an output schema. Notes are grouped under their file, with 8-character IDs that `read_source_passage` accepts. Pass `full: true` for the earlier fields. On [public questions](eval/task-search/RESULTS.md), 10 notes cost 433 tokens on average. Five notes in the earlier format cost 1,256.
 - `search_memory` accepts `needs`: 2 to 4 questions for one task, searched separately in one call. It covered 29 of 31 needs in [twelve made-up tasks](eval/task-search/RESULTS.md), against 22 for one search with the whole task.
+- The `search_memory` description and the `engram-memory` skill now ask agents to pass 2 to 4 wordings of one question in `needs`, and to search once more before they say that something was not found. The search itself is unchanged.
 - Added `pnpm library:counts`, a read-only count of searchable notes, and of the notes and files in Devanagari.
 
 ## v0.1.0

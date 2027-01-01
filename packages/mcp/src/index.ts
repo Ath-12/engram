@@ -212,7 +212,7 @@ export function createEngramServer(actions: Actions) {
       'search_memory',
       defineTool(
         'search_memory',
-        'Search the person’s saved notes. If a task needs several things, such as a technique, past work and an offer, pass each as a short question in needs. Results are only the closest notes. Check that they answer each need, and tell the person which needs have no useful notes.',
+        'Search the person’s saved notes. For one question, pass 2 to 4 different wordings in needs, phrased the way the source might say it. For a task that needs several things, pass one question per thing. Results are only the closest notes. If they don’t clearly answer, search once more with new wording, then tell the person what was not found.',
         schemas.search_memory,
         actions.search_memory,
       ),
