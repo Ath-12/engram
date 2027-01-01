@@ -28,6 +28,7 @@ A shared, self-maintaining memory brain for AI agents. Sources (transcripts, doc
 - Keep changes small: one feature or fix per branch and per pull request. Never push directly to main after the first setup commit.
 - When something is ambiguous, ask me instead of guessing.
 - Codex and Claude Code may both write code here. Each works on its own branch.
+- After a pull request is merged, remove its worktree, once any files that can't be rebuilt are saved.
 - Explain in plain language what you changed and why at the end of every task. I am learning, so name any new concept you used in one sentence.
 
 ## Sessions and handover
@@ -42,10 +43,6 @@ Use Node `22.17.0`, pnpm `12.26.0`, and CPython `3.13.6`. The pins are in `.nvmr
 New-Item -ItemType Directory -Force .cache/tmp | Out-Null
 $env:TEMP = "$PWD/.cache/tmp"
 $env:TMP = $env:TEMP
-$env:PNPM_HOME = "$PWD/.cache/pnpm-home"
-$env:COREPACK_HOME = "$PWD/.cache/corepack"
-$env:npm_config_cache = "$PWD/.cache/npm"
-$env:PIP_CACHE_DIR = "$PWD/.cache/pip"
 $env:NEXT_TELEMETRY_DISABLED = '1'
 pnpm install --frozen-lockfile
 py -3.13 -m venv workers/dream/.venv
@@ -70,7 +67,7 @@ py -3.13 -m venv workers/dream/.venv
 - Follow the [private dashboard startup](README.md#5-open-the-private-dashboard-and-search) to start the App Router dashboard on the loopback interface. The pinned Node version requires the documented workaround for the dev script.
 - `node scripts/check-gitignore.mjs` checks ignore rules and tracked paths without opening any private files. Keep the real corpus in `E:\engram-data` outside the checkout.
 
-pnpm keeps the dependency store in `.pnpm-store` and its cache in `.cache/pnpm`. On Linux or macOS, create the worker environment with `python3.13 -m venv workers/dream/.venv` and run `workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test`.
+pnpm, Corepack, npm and pip keep their stores and caches where your own user settings put them, so every checkout and worktree shares them. If your system drive is short of space, set these once for your user to folders on another drive: pnpm `storeDir` and `cacheDir`, `PNPM_HOME`, `COREPACK_HOME`, npm `cache` and `PIP_CACHE_DIR`. On Linux or macOS, create the worker environment with `python3.13 -m venv workers/dream/.venv` and run `workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test`.
 
 ## Commit format
 Conventional commits (feat, fix, test, docs, refactor, chore, ci) with a short body, ending in trailers that name the tool and model that were really used:

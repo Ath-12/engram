@@ -1627,3 +1627,10 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - What was done: Compared three embedding models, each with and without the file title and section heading, with rules committed first and one holdout run. Wrote a private check for the real library. Built with Claude Code (claude-opus-5-6). A claude-sonnet-5-6 subagent wrote the 48 new questions.
 - Result: Today's model with the title and heading reached the key chunk for 45 of 48 questions, against 41 without them. Neither new model did better on tuning. Atharva's private check on 19 real questions went the other way: a right file in the top 5 for 7 against 10 today (2 gained, 5 lost), and in the top 10 for 10 against 12 (1 gained, 3 lost). The rule Atharva set before the check needed at least 3 gained and at most 1 lost in the top 10, so nothing was built and search stays as it is. [Results](../eval/better-matching/RESULTS.md)
 - Pull request: [draft #68](https://github.com/Ath-12/engram/pull/68)
+
+## 2027-01-02 — Remove finished worktrees and share caches
+
+- Date: 2027-01-02
+- What was done: Removed six finished worktrees and two unused embedding models, after saving the results and notes that a re-run would not reproduce. Then removed the project settings and setup lines that gave each worktree its own pnpm store and caches, and added a rule to remove a worktree after its pull request is merged. Built with Claude Code (claude-sonnet-5-6).
+- Result: Free disk space rose from 8.34 GB to 19.86 GB. `git worktree remove` left files behind in all six, so the leftovers were checked against each branch's commit before they were deleted. The main checkout still uses its old store until it is reinstalled.
+- Pull request: [compare](https://github.com/Ath-12/engram/compare/next...claude/shared-caches), not opened yet
