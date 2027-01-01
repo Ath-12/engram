@@ -4,6 +4,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Client, Pool } from 'pg';
+import type { TestEmbedder } from '../../eval/better-matching/models.ts';
+import {
+  readLibrary,
+  runPrivateCheck as compareMatching,
+} from '../../eval/better-matching/private.ts';
 import { compareOnLibrary } from '../../eval/compact-search/private.ts';
 import { runPrivateCheck } from '../../eval/source-reading/private.ts';
 import {
@@ -222,6 +227,82 @@ export async function verifySourcePassages(pool: Pool, owner: Client) {
       { pool, embed },
     );
     await fails(open(manual.note_id), 'no_original_file');
+
+    // The matching check embeds in memory, prints counts only and saves nothing.
+    const saved = async () =>
+      (
+        await owner.query(
+          `SELECT (SELECT count(*) FROM engram.embeddings)
+             + (SELECT count(*) FROM engram.memory_notes)
+             + (SELECT count(*) FROM engram.retrieval_logs) AS total`,
+        )
+      ).rows[0].total as string;
+    const before = await saved();
+    await writeFile(
+      join(root, 'boat.md'),
+      `# Lake prices\n\n${claim('boat')} In winter it is free.\n`,
+    );
+    await ingestSource(
+      { sourceKey: 'boat', relativePath: 'boat.md', importRoot: root },
+      { pool, embed, createProvider: () => provider },
+    );
+    const afterImport = await saved();
+    assert.notEqual(afterImport, before);
+    const library = await readLibrary(pool);
+    const boat = library.find(({ text }) => text === claim('boat'))!;
+    assert.deepEqual(
+      boat.refs.map(({ label, heading, manual }) => [label, heading, manual]),
+      [['boat.md', 'Lake prices', false]],
+    );
+    assert.deepEqual(
+      library
+        .find(({ id }) => id === manual.note_id)!
+        .refs.map((r) => r.manual),
+      [true],
+    );
+    // Retired files and the notes that cite them stay out.
+    assert.ok(
+      !library.some(({ id }) => [bike.noteId, van.noteId].includes(id)),
+    );
+    const embedded: string[] = [];
+    const embedder: TestEmbedder = {
+      question: async () => vector,
+      note: async ([first]) => {
+        embedded.push(first);
+        return { vector, used: 0 };
+      },
+    };
+    const lines: string[] = [];
+    await compareMatching(
+      pool,
+      {
+        entries: [
+          {
+            id: 'T01',
+            query: 'what does boat hire cost?',
+            expected: [{ fact: claim('boat'), sources: ['file-01'] }],
+          },
+        ],
+        hashes: new Map([[boat.refs[0].hash, 'file-01']]),
+        candidate: 'B',
+      },
+      {
+        load: async () => embedder,
+        missing: async () => 0,
+        print: (line) => lines.push(line),
+      },
+    );
+    assert.ok(embedded.includes(claim('boat')));
+    assert.ok(embedded.includes(`boat\nLake prices\n${claim('boat')}`));
+    assert.equal(
+      embedded.filter((text) => text === 'Keep the spare key at the depot.')
+        .length,
+      2,
+    );
+    const shown = lines.join('\n');
+    assert.match(shown, /^A right file in the top 10 \| 1 \| 1 \| 0 \| 0$/mu);
+    assert.ok(!/boat|lake|spare|\.md|T01/iu.test(shown));
+    assert.equal(await saved(), afterImport);
     console.log('Source passage checks passed.');
   } finally {
     await rm(root, { recursive: true, force: true });

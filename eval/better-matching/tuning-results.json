@@ -1,0 +1,5765 @@
+{
+ "candidate": "B",
+ "rows": [
+  {
+   "question": "tuning Q01",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q02",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "tuning Q03",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q04",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q05",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "tuning Q06",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.8
+  },
+  {
+   "question": "tuning Q07",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "tuning Q08",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "tuning Q09",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.6
+  },
+  {
+   "question": "tuning Q10",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q11",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "tuning Q12",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "tuning Q13",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q14",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2
+  },
+  {
+   "question": "tuning Q15",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q16",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q17",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "tuning Q18",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q19",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "tuning Q20",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q21",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q22",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q23",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q24",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "tuning Q25",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q26",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q27",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q28",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q29",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.8
+  },
+  {
+   "question": "tuning Q30",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q31",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q32",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q33",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "tuning Q34",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q35",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q36",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "tuning Q37",
+   "group": "linked",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.2
+  },
+  {
+   "question": "tuning Q38",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q39",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q40",
+   "group": "linked",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.1
+  },
+  {
+   "question": "tuning Q41",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "tuning Q42",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q43",
+   "group": "linked",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q44",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2
+  },
+  {
+   "question": "tuning Q45",
+   "group": "linked",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q46",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q47",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q48",
+   "group": "linked",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.4
+  },
+  {
+   "question": "holdout Q01",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4
+  },
+  {
+   "question": "holdout Q02",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.2
+  },
+  {
+   "question": "holdout Q03",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.6
+  },
+  {
+   "question": "holdout Q04",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q05",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 13.3
+  },
+  {
+   "question": "holdout Q06",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q07",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5
+  },
+  {
+   "question": "holdout Q08",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "holdout Q09",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.4
+  },
+  {
+   "question": "holdout Q10",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "holdout Q11",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q12",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "holdout Q13",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.5
+  },
+  {
+   "question": "holdout Q14",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "holdout Q15",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "holdout Q16",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "holdout Q17",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q18",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "holdout Q19",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.4
+  },
+  {
+   "question": "holdout Q20",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q21",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.6
+  },
+  {
+   "question": "holdout Q22",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.5
+  },
+  {
+   "question": "holdout Q23",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.4
+  },
+  {
+   "question": "holdout Q24",
+   "group": "transcript",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.8
+  },
+  {
+   "question": "holdout Q25",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.9
+  },
+  {
+   "question": "holdout Q26",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "holdout Q27",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q28",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "holdout Q29",
+   "group": "transcript",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.9
+  },
+  {
+   "question": "holdout Q30",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "holdout Q31",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.2
+  },
+  {
+   "question": "holdout Q32",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.6
+  },
+  {
+   "question": "holdout Q33",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.4
+  },
+  {
+   "question": "holdout Q34",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q35",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q36",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q37",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "holdout Q38",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.1
+  },
+  {
+   "question": "holdout Q39",
+   "group": "linked",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.4
+  },
+  {
+   "question": "holdout Q40",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "holdout Q41",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "holdout Q42",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "holdout Q43",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "holdout Q44",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "holdout Q45",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "holdout Q46",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "holdout Q47",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "holdout Q48",
+   "group": "linked",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "tuning Q01",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q02",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q03",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q04",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.8
+  },
+  {
+   "question": "tuning Q05",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q06",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "tuning Q07",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q08",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "tuning Q09",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q10",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q11",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "tuning Q12",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.3
+  },
+  {
+   "question": "tuning Q13",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q14",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2
+  },
+  {
+   "question": "tuning Q15",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q16",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "tuning Q17",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "tuning Q18",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.6
+  },
+  {
+   "question": "tuning Q19",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "tuning Q20",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "tuning Q21",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "tuning Q22",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "tuning Q23",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.5
+  },
+  {
+   "question": "tuning Q24",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "tuning Q25",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q26",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q27",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q28",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "tuning Q29",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.6
+  },
+  {
+   "question": "tuning Q30",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q31",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "tuning Q32",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "tuning Q33",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q34",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q35",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "tuning Q36",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "tuning Q37",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 1.8
+  },
+  {
+   "question": "tuning Q38",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q39",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "tuning Q40",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.6
+  },
+  {
+   "question": "tuning Q41",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2
+  },
+  {
+   "question": "tuning Q42",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "tuning Q43",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "tuning Q44",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q45",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.3
+  },
+  {
+   "question": "tuning Q46",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "tuning Q47",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "tuning Q48",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q01",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.6
+  },
+  {
+   "question": "holdout Q02",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q03",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q04",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "holdout Q05",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q06",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2
+  },
+  {
+   "question": "holdout Q07",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q08",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q09",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q10",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "holdout Q11",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.1
+  },
+  {
+   "question": "holdout Q12",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "holdout Q13",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "holdout Q14",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q15",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "holdout Q16",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "holdout Q17",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "holdout Q18",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "holdout Q19",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.8
+  },
+  {
+   "question": "holdout Q20",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q21",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "holdout Q22",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "holdout Q23",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "holdout Q24",
+   "group": "transcript",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q25",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "holdout Q26",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "holdout Q27",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q28",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "holdout Q29",
+   "group": "transcript",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 1.8
+  },
+  {
+   "question": "holdout Q30",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "holdout Q31",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "holdout Q32",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.6
+  },
+  {
+   "question": "holdout Q33",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "holdout Q34",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "holdout Q35",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.5
+  },
+  {
+   "question": "holdout Q36",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "holdout Q37",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 1.9
+  },
+  {
+   "question": "holdout Q38",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "holdout Q39",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q40",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "holdout Q41",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.1
+  },
+  {
+   "question": "holdout Q42",
+   "group": "linked",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.1
+  },
+  {
+   "question": "holdout Q43",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 1.9
+  },
+  {
+   "question": "holdout Q44",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "holdout Q45",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 1.9
+  },
+  {
+   "question": "holdout Q46",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 1.9
+  },
+  {
+   "question": "holdout Q47",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "holdout Q48",
+   "group": "linked",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "tuning Q01",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "tuning Q02",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q03",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.3
+  },
+  {
+   "question": "tuning Q04",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q05",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q06",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.8
+  },
+  {
+   "question": "tuning Q07",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.4
+  },
+  {
+   "question": "tuning Q08",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "tuning Q09",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q10",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.8
+  },
+  {
+   "question": "tuning Q11",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.9
+  },
+  {
+   "question": "tuning Q12",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.3
+  },
+  {
+   "question": "tuning Q13",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "tuning Q14",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q15",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "tuning Q16",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q17",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.2
+  },
+  {
+   "question": "tuning Q18",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.8
+  },
+  {
+   "question": "tuning Q19",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "tuning Q20",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q21",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q22",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q23",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q24",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.7
+  },
+  {
+   "question": "tuning Q25",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q26",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "tuning Q27",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q28",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.6
+  },
+  {
+   "question": "tuning Q29",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.4
+  },
+  {
+   "question": "tuning Q30",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q31",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.4
+  },
+  {
+   "question": "tuning Q32",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q33",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q34",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q35",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.1
+  },
+  {
+   "question": "tuning Q36",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "tuning Q37",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.7
+  },
+  {
+   "question": "tuning Q38",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "tuning Q39",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8
+  },
+  {
+   "question": "tuning Q40",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q41",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.7
+  },
+  {
+   "question": "tuning Q42",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q43",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.5
+  },
+  {
+   "question": "tuning Q44",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "tuning Q45",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.5
+  },
+  {
+   "question": "tuning Q46",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q47",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "tuning Q48",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.6
+  },
+  {
+   "question": "holdout Q01",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.7
+  },
+  {
+   "question": "holdout Q02",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.8
+  },
+  {
+   "question": "holdout Q03",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q04",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q05",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.4
+  },
+  {
+   "question": "holdout Q06",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q07",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q08",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.6
+  },
+  {
+   "question": "holdout Q09",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q10",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q11",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7
+  },
+  {
+   "question": "holdout Q12",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "holdout Q13",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "holdout Q14",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q15",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "holdout Q16",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q17",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "holdout Q18",
+   "group": "structured",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.8
+  },
+  {
+   "question": "holdout Q19",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 10.2
+  },
+  {
+   "question": "holdout Q20",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 8.3
+  },
+  {
+   "question": "holdout Q21",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.9
+  },
+  {
+   "question": "holdout Q22",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "holdout Q23",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.3
+  },
+  {
+   "question": "holdout Q24",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q25",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "holdout Q26",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.5
+  },
+  {
+   "question": "holdout Q27",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "holdout Q28",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q29",
+   "group": "transcript",
+   "index": "C",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.9
+  },
+  {
+   "question": "holdout Q30",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "holdout Q31",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "holdout Q32",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 8.8
+  },
+  {
+   "question": "holdout Q33",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7
+  },
+  {
+   "question": "holdout Q34",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "holdout Q35",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.4
+  },
+  {
+   "question": "holdout Q36",
+   "group": "transcript",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "holdout Q37",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.3
+  },
+  {
+   "question": "holdout Q38",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "holdout Q39",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.6
+  },
+  {
+   "question": "holdout Q40",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q41",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "holdout Q42",
+   "group": "linked",
+   "index": "C",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.2
+  },
+  {
+   "question": "holdout Q43",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q44",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q45",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q46",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "holdout Q47",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.3
+  },
+  {
+   "question": "holdout Q48",
+   "group": "linked",
+   "index": "C",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.5
+  },
+  {
+   "question": "tuning Q01",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7
+  },
+  {
+   "question": "tuning Q02",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "tuning Q03",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q04",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.5
+  },
+  {
+   "question": "tuning Q05",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q06",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "tuning Q07",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q08",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.3
+  },
+  {
+   "question": "tuning Q09",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "tuning Q10",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.4
+  },
+  {
+   "question": "tuning Q11",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9
+  },
+  {
+   "question": "tuning Q12",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.3
+  },
+  {
+   "question": "tuning Q13",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "tuning Q14",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q15",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.1
+  },
+  {
+   "question": "tuning Q16",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "tuning Q17",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "tuning Q18",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.6
+  },
+  {
+   "question": "tuning Q19",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q20",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "tuning Q21",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q22",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 4.6
+  },
+  {
+   "question": "tuning Q23",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.2
+  },
+  {
+   "question": "tuning Q24",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.4
+  },
+  {
+   "question": "tuning Q25",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "tuning Q26",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "tuning Q27",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "tuning Q28",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q29",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 8.7
+  },
+  {
+   "question": "tuning Q30",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "tuning Q31",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q32",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.3
+  },
+  {
+   "question": "tuning Q33",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q34",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q35",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q36",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.8
+  },
+  {
+   "question": "tuning Q37",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.8
+  },
+  {
+   "question": "tuning Q38",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5
+  },
+  {
+   "question": "tuning Q39",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q40",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.7
+  },
+  {
+   "question": "tuning Q41",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.3
+  },
+  {
+   "question": "tuning Q42",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q43",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "tuning Q44",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "tuning Q45",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.6
+  },
+  {
+   "question": "tuning Q46",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q47",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "tuning Q48",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.4
+  },
+  {
+   "question": "holdout Q01",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.1
+  },
+  {
+   "question": "holdout Q02",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q03",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7
+  },
+  {
+   "question": "holdout Q04",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q05",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.3
+  },
+  {
+   "question": "holdout Q06",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.3
+  },
+  {
+   "question": "holdout Q07",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10.3
+  },
+  {
+   "question": "holdout Q08",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.3
+  },
+  {
+   "question": "holdout Q09",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "holdout Q10",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.7
+  },
+  {
+   "question": "holdout Q11",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7.3
+  },
+  {
+   "question": "holdout Q12",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.5
+  },
+  {
+   "question": "holdout Q13",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.9
+  },
+  {
+   "question": "holdout Q14",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.6
+  },
+  {
+   "question": "holdout Q15",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "holdout Q16",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q17",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q18",
+   "group": "structured",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.2
+  },
+  {
+   "question": "holdout Q19",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 10
+  },
+  {
+   "question": "holdout Q20",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8
+  },
+  {
+   "question": "holdout Q21",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.4
+  },
+  {
+   "question": "holdout Q22",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 8.8
+  },
+  {
+   "question": "holdout Q23",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.5
+  },
+  {
+   "question": "holdout Q24",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.9
+  },
+  {
+   "question": "holdout Q25",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10
+  },
+  {
+   "question": "holdout Q26",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q27",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q28",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.6
+  },
+  {
+   "question": "holdout Q29",
+   "group": "transcript",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q30",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q31",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q32",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.4
+  },
+  {
+   "question": "holdout Q33",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q34",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "holdout Q35",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q36",
+   "group": "transcript",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.3
+  },
+  {
+   "question": "holdout Q37",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.1
+  },
+  {
+   "question": "holdout Q38",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q39",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.8
+  },
+  {
+   "question": "holdout Q40",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "holdout Q41",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.7
+  },
+  {
+   "question": "holdout Q42",
+   "group": "linked",
+   "index": "D",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.9
+  },
+  {
+   "question": "holdout Q43",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.9
+  },
+  {
+   "question": "holdout Q44",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "holdout Q45",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.9
+  },
+  {
+   "question": "holdout Q46",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5
+  },
+  {
+   "question": "holdout Q47",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.9
+  },
+  {
+   "question": "holdout Q48",
+   "group": "linked",
+   "index": "D",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.5
+  },
+  {
+   "question": "tuning Q01",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q02",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q03",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "tuning Q04",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q05",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6
+  },
+  {
+   "question": "tuning Q06",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9
+  },
+  {
+   "question": "tuning Q07",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "tuning Q08",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "tuning Q09",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q10",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.3
+  },
+  {
+   "question": "tuning Q11",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q12",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q13",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q14",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.6
+  },
+  {
+   "question": "tuning Q15",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "tuning Q16",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "tuning Q17",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q18",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q19",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "tuning Q20",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q21",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q22",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.2
+  },
+  {
+   "question": "tuning Q23",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.2
+  },
+  {
+   "question": "tuning Q24",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "tuning Q25",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.5
+  },
+  {
+   "question": "tuning Q26",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q27",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q28",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q29",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q30",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.5
+  },
+  {
+   "question": "tuning Q31",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "tuning Q32",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q33",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.9
+  },
+  {
+   "question": "tuning Q34",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.1
+  },
+  {
+   "question": "tuning Q35",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "tuning Q36",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "tuning Q37",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.5
+  },
+  {
+   "question": "tuning Q38",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "tuning Q39",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.2
+  },
+  {
+   "question": "tuning Q40",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.3
+  },
+  {
+   "question": "tuning Q41",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "tuning Q42",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.9
+  },
+  {
+   "question": "tuning Q43",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "tuning Q44",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q45",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "tuning Q46",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q47",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "tuning Q48",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q01",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.7
+  },
+  {
+   "question": "holdout Q02",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.1
+  },
+  {
+   "question": "holdout Q03",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.7
+  },
+  {
+   "question": "holdout Q04",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.1
+  },
+  {
+   "question": "holdout Q05",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "holdout Q06",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "holdout Q07",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "holdout Q08",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.6
+  },
+  {
+   "question": "holdout Q09",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "holdout Q10",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q11",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5
+  },
+  {
+   "question": "holdout Q12",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 8
+  },
+  {
+   "question": "holdout Q13",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q14",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q15",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.5
+  },
+  {
+   "question": "holdout Q16",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q17",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q18",
+   "group": "structured",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q19",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.7
+  },
+  {
+   "question": "holdout Q20",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7
+  },
+  {
+   "question": "holdout Q21",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q22",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.7
+  },
+  {
+   "question": "holdout Q23",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "holdout Q24",
+   "group": "transcript",
+   "index": "E",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q25",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q26",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q27",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.3
+  },
+  {
+   "question": "holdout Q28",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "holdout Q29",
+   "group": "transcript",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.6
+  },
+  {
+   "question": "holdout Q30",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q31",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q32",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.1
+  },
+  {
+   "question": "holdout Q33",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "holdout Q34",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q35",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 4.6
+  },
+  {
+   "question": "holdout Q36",
+   "group": "transcript",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q37",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.9
+  },
+  {
+   "question": "holdout Q38",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.1
+  },
+  {
+   "question": "holdout Q39",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.6
+  },
+  {
+   "question": "holdout Q40",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.2
+  },
+  {
+   "question": "holdout Q41",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.8
+  },
+  {
+   "question": "holdout Q42",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 4.6
+  },
+  {
+   "question": "holdout Q43",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.2
+  },
+  {
+   "question": "holdout Q44",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.1
+  },
+  {
+   "question": "holdout Q45",
+   "group": "linked",
+   "index": "E",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.9
+  },
+  {
+   "question": "holdout Q46",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.7
+  },
+  {
+   "question": "holdout Q47",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.9
+  },
+  {
+   "question": "holdout Q48",
+   "group": "linked",
+   "index": "E",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.9
+  },
+  {
+   "question": "tuning Q01",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q02",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.1
+  },
+  {
+   "question": "tuning Q03",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.3
+  },
+  {
+   "question": "tuning Q04",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.1
+  },
+  {
+   "question": "tuning Q05",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.4
+  },
+  {
+   "question": "tuning Q06",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "tuning Q07",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 19.4
+  },
+  {
+   "question": "tuning Q08",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.4
+  },
+  {
+   "question": "tuning Q09",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.1
+  },
+  {
+   "question": "tuning Q10",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.6
+  },
+  {
+   "question": "tuning Q11",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.2
+  },
+  {
+   "question": "tuning Q12",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.4
+  },
+  {
+   "question": "tuning Q13",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.2
+  },
+  {
+   "question": "tuning Q14",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.6
+  },
+  {
+   "question": "tuning Q15",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10.8
+  },
+  {
+   "question": "tuning Q16",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10.6
+  },
+  {
+   "question": "tuning Q17",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 8.7
+  },
+  {
+   "question": "tuning Q18",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.7
+  },
+  {
+   "question": "tuning Q19",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q20",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.9
+  },
+  {
+   "question": "tuning Q21",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10.6
+  },
+  {
+   "question": "tuning Q22",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 8.3
+  },
+  {
+   "question": "tuning Q23",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 12.6
+  },
+  {
+   "question": "tuning Q24",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 11.5
+  },
+  {
+   "question": "tuning Q25",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.5
+  },
+  {
+   "question": "tuning Q26",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q27",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.3
+  },
+  {
+   "question": "tuning Q28",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "tuning Q29",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 8.9
+  },
+  {
+   "question": "tuning Q30",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10
+  },
+  {
+   "question": "tuning Q31",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "tuning Q32",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.8
+  },
+  {
+   "question": "tuning Q33",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8
+  },
+  {
+   "question": "tuning Q34",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.5
+  },
+  {
+   "question": "tuning Q35",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.4
+  },
+  {
+   "question": "tuning Q36",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.8
+  },
+  {
+   "question": "tuning Q37",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 5.5
+  },
+  {
+   "question": "tuning Q38",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "tuning Q39",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.9
+  },
+  {
+   "question": "tuning Q40",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q41",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.1
+  },
+  {
+   "question": "tuning Q42",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.8
+  },
+  {
+   "question": "tuning Q43",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.5
+  },
+  {
+   "question": "tuning Q44",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "tuning Q45",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q46",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.9
+  },
+  {
+   "question": "tuning Q47",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.4
+  },
+  {
+   "question": "tuning Q48",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 7.9
+  },
+  {
+   "question": "holdout Q01",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.4
+  },
+  {
+   "question": "holdout Q02",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 11.3
+  },
+  {
+   "question": "holdout Q03",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 11.1
+  },
+  {
+   "question": "holdout Q04",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.1
+  },
+  {
+   "question": "holdout Q05",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.8
+  },
+  {
+   "question": "holdout Q06",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.5
+  },
+  {
+   "question": "holdout Q07",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9
+  },
+  {
+   "question": "holdout Q08",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 7.5
+  },
+  {
+   "question": "holdout Q09",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q10",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "holdout Q11",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.4
+  },
+  {
+   "question": "holdout Q12",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.3
+  },
+  {
+   "question": "holdout Q13",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q14",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.4
+  },
+  {
+   "question": "holdout Q15",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.7
+  },
+  {
+   "question": "holdout Q16",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.6
+  },
+  {
+   "question": "holdout Q17",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.8
+  },
+  {
+   "question": "holdout Q18",
+   "group": "structured",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.7
+  },
+  {
+   "question": "holdout Q19",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9
+  },
+  {
+   "question": "holdout Q20",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.7
+  },
+  {
+   "question": "holdout Q21",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.9
+  },
+  {
+   "question": "holdout Q22",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 6.4
+  },
+  {
+   "question": "holdout Q23",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.4
+  },
+  {
+   "question": "holdout Q24",
+   "group": "transcript",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.8
+  },
+  {
+   "question": "holdout Q25",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.1
+  },
+  {
+   "question": "holdout Q26",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10.4
+  },
+  {
+   "question": "holdout Q27",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.7
+  },
+  {
+   "question": "holdout Q28",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 9.8
+  },
+  {
+   "question": "holdout Q29",
+   "group": "transcript",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.5
+  },
+  {
+   "question": "holdout Q30",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 7.2
+  },
+  {
+   "question": "holdout Q31",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 13.3
+  },
+  {
+   "question": "holdout Q32",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 11.1
+  },
+  {
+   "question": "holdout Q33",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 12.6
+  },
+  {
+   "question": "holdout Q34",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 11.4
+  },
+  {
+   "question": "holdout Q35",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 12
+  },
+  {
+   "question": "holdout Q36",
+   "group": "transcript",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 11.2
+  },
+  {
+   "question": "holdout Q37",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 10.2
+  },
+  {
+   "question": "holdout Q38",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 9.3
+  },
+  {
+   "question": "holdout Q39",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 19.9
+  },
+  {
+   "question": "holdout Q40",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.1
+  },
+  {
+   "question": "holdout Q41",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 8.5
+  },
+  {
+   "question": "holdout Q42",
+   "group": "linked",
+   "index": "F",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 9.1
+  },
+  {
+   "question": "holdout Q43",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 12.9
+  },
+  {
+   "question": "holdout Q44",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q45",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 5.1
+  },
+  {
+   "question": "holdout Q46",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6
+  },
+  {
+   "question": "holdout Q47",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  },
+  {
+   "question": "holdout Q48",
+   "group": "linked",
+   "index": "F",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 6.3
+  }
+ ]
+}
