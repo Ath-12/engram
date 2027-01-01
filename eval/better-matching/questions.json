@@ -1,0 +1,434 @@
+[
+ {
+  "id": "N01",
+  "group": "transcript",
+  "detail": false,
+  "question": "that open source fundraising writeup - how did they suggest selling an OSS product to investors compared with a normal hosted subscription tool?",
+  "answer": "Open source is easier to get into production and creates less feeling of vendor lock-in.",
+  "file": "T4",
+  "quote": "The way to pitch open source to VCs is that it is easier to get into production, and there is less of a sense of vendor lock in, which puts off many developers from trying out a new SaaS product."
+ },
+ {
+  "id": "N02",
+  "group": "transcript",
+  "detail": true,
+  "question": "in the story about raising a seed round, what share of people picked the version the company ran for them instead of running it themselves?",
+  "answer": "Around 60% of users.",
+  "file": "T4",
+  "quote": "it turned out around 60% of our users go for that route to try it out."
+ },
+ {
+  "id": "N03",
+  "group": "transcript",
+  "detail": true,
+  "question": "how much cash did the founders have in the account around when covid pushed them out of california?",
+  "answer": "$205K.",
+  "file": "T4",
+  "quote": "Everything seemed to slow down at this point for 3 weeks. Our bank balance was $205K this day."
+ },
+ {
+  "id": "N04",
+  "group": "transcript",
+  "detail": true,
+  "question": "I'm telling a UK founder friend about switching to an American parent company. What did it cost the people in that fundraising post?",
+  "answer": "It cost them $10k.",
+  "file": "T4",
+  "quote": "You can \"flip\" your existing company to have a US parent - this cost us $10k, which was a frustrating expense, but a necessary one that was far outweighed in financial terms by raising in a more competitive market."
+ },
+ {
+  "id": "N05",
+  "group": "transcript",
+  "detail": false,
+  "question": "the support sales playbook mentioned something that watches lots of user recordings automatically. what outcomes does it label them with?",
+  "answer": "Task completed, abandoned, or blocked by an error.",
+  "file": "T6",
+  "quote": "Instead of a human watching recordings one at a time, a scanner reads all of them and tags what happened: task completed, abandoned, blocked by an error."
+ },
+ {
+  "id": "N06",
+  "group": "transcript",
+  "detail": true,
+  "question": "in the customer support pitch doc, if the chat box is installed but hardly anyone writes in, what's the likely cause?",
+  "answer": "The widget is hard to find or identification isn't configured.",
+  "file": "T6",
+  "quote": "The widget is installed but hard to find, or identification isn't configured. Worth a config review."
+ },
+ {
+  "id": "N07",
+  "group": "transcript",
+  "detail": true,
+  "question": "client wants to hang on to server logs for ages. how long are they kept out of the box and what's the charge for keeping them longer",
+  "answer": "14 days by default, with longer retention at $0.05 per GB per month.",
+  "file": "T6",
+  "quote": "Log retention is 14 days by default, Teams with compliance-driven long-tail retention needs will ask, Logs is generally available and billed per GB, with custom retention billed per month ($0.05/GB per month retained), set per service or per source, and not capped by the Logs billing limit."
+ },
+ {
+  "id": "N08",
+  "group": "transcript",
+  "detail": true,
+  "question": "how many recorded website visits can you get each month without paying, and is the phone app number different? from the helpdesk replacement material",
+  "answer": "5K web recordings a month, and mobile has a separate 2,500.",
+  "file": "T6",
+  "quote": "Session Replay free tier covers 5K web recordings/month (mobile has its own 2,500)."
+ },
+ {
+  "id": "N09",
+  "group": "transcript",
+  "detail": true,
+  "question": "that guide on finding product market fit had a stat from the author's old phone business about ringing leads back fast. what was it",
+  "answer": "Calling back within 5 minutes gave a 90% greater chance of booking time.",
+  "file": "H4",
+  "quote": "We had a 90% greater chance of booking time if we called back potential customers within 5 minutes."
+ },
+ {
+  "id": "N10",
+  "group": "transcript",
+  "detail": true,
+  "question": "The founder told a story where lots of firms said they were keen but almost nobody actually logged in. what were the numbers?",
+  "answer": "15 companies wanted to try it and only one clicked the link and used it.",
+  "file": "H4",
+  "quote": "we had 15 companies who \"wanted to try it\". We built a product, sent the invite link, and only one clicked the link and started using it."
+ },
+ {
+  "id": "N11",
+  "group": "transcript",
+  "detail": true,
+  "question": "how much yearly revenue should I close myself before handing selling to others, according to the startup PMF advice?",
+  "answer": "At least $500K ARR if selling feels easy and repeatable, and more than $1M if it does not.",
+  "file": "H4",
+  "quote": "I'd advocate for a minimum of $500K if you are confident at sales and everything is feeling easy and repeatable, more than $1M if you are still feeling things are different every time you sell, or it's proving tough."
+ },
+ {
+  "id": "N12",
+  "group": "transcript",
+  "detail": true,
+  "question": "what everyday habit did the two founders say helped them step back and see the whole picture during their accelerator days",
+  "answer": "The regular downtime driving to and from YC dinners.",
+  "file": "H4",
+  "quote": "In hindsight, a vital element of PostHog's success was the regular downtime Tim and I shared when driving to and from YC dinners a few times each week."
+ },
+ {
+  "id": "N13",
+  "group": "transcript",
+  "detail": false,
+  "question": "why would i bother with containers instead of just a package manager for making research repeatable?",
+  "answer": "Containers reproduce the entire system used, not only the packages explicitly used.",
+  "file": "T5",
+  "quote": "In summary, containers are a more robust way of sharing reproducible research than package management systems or Binder because they reproduce the entire system used for the research, not just the packages explicitly used by it."
+ },
+ {
+  "id": "N14",
+  "group": "transcript",
+  "detail": true,
+  "question": "my dockerfile changes folder with cd but the next step ends up in the wrong place. what did that tutorial say was going on?",
+  "answer": "The image is saved after each RUN and later commands are applied to it afresh.",
+  "file": "T5",
+  "quote": "After each RUN statement in a Dockerfile, the image is saved, and any following commands are applied to the image anew."
+ },
+ {
+  "id": "N15",
+  "group": "transcript",
+  "detail": true,
+  "question": "careful one - which extra flag when removing a docker container also wipes the saved data attached to it?",
+  "answer": "Adding -v after rm deletes the associated volumes too.",
+  "file": "T5",
+  "quote": "If, when deleting a container, a -v is included after rm in sudo docker rm container_ID, any volumes associated with the container will also be deleted."
+ },
+ {
+  "id": "N16",
+  "group": "transcript",
+  "detail": true,
+  "question": "where did the containers chapter suggest parking big image files so they can be cited, and how large can they be",
+  "answer": "zenodo.org, which allows up to 50 GB per repository.",
+  "file": "T5",
+  "quote": "A free, citable, and long-term solution to storing container images is zenodo.org which allows up to 50 Gb per repository."
+ },
+ {
+  "id": "N17",
+  "group": "transcript",
+  "detail": false,
+  "question": "remote team comms rules - when a colleague requests something from me, what sort of answer am I meant to give?",
+  "answer": "Reply with a deadline or say you have already done it.",
+  "file": "H5",
+  "quote": "When someone asks for something, reply back with a deadline or by noting that you already did it."
+ },
+ {
+  "id": "N18",
+  "group": "transcript",
+  "detail": true,
+  "question": "why do they kick people off the slide presentation tool when they only use it now and then?",
+  "answer": "Because Pitch charges per seat.",
+  "file": "H5",
+  "quote": "Because Pitch charges per seat, we remove users who only need periodic access but can easily re-add when needed."
+ },
+ {
+  "id": "N19",
+  "group": "transcript",
+  "detail": true,
+  "question": "for a small change proposal, how long is considered enough before making the call, per the written communication guide",
+  "answer": "Two days, if the relevant input is in and you are confident.",
+  "file": "H5",
+  "quote": "You don't need to have a long decision-making time - 2 days is fine for smaller changes if you receive the relevant input and are confident in your decision."
+ },
+ {
+  "id": "N20",
+  "group": "transcript",
+  "detail": true,
+  "question": "our main chat app is down. what does the company handbook say everyone switches over to?",
+  "answer": "Google Chat.",
+  "file": "H5",
+  "quote": "If Slack has an outage, we use Google Chat as our backup."
+ },
+ {
+  "id": "N21",
+  "group": "transcript",
+  "detail": true,
+  "question": "I changed an account owner in the analytics tool, how many minutes before the CRM catches up?",
+  "answer": "5 to 10 minutes.",
+  "file": "H6",
+  "quote": "A change shows in Salesforce in 5-10 minutes."
+ },
+ {
+  "id": "N22",
+  "group": "transcript",
+  "detail": true,
+  "question": "what portion of an account manager's portfolio revenue needs to be paying month by month",
+  "answer": "At least 40% of book ARR.",
+  "file": "H6",
+  "quote": "At least 40% of book ARR on monthly billing."
+ },
+ {
+  "id": "N23",
+  "group": "transcript",
+  "detail": true,
+  "question": "if I'm handed a brand new customer nobody had before and they leave early, is there a window where it doesn't hurt my numbers?",
+  "answer": "Yes, churn in a 3 month grace period doesn't count against quota.",
+  "file": "H6",
+  "quote": "New accounts with no previous owner come with a 3 month grace period – if they churn in that initial period, they won't count against your quota."
+ },
+ {
+  "id": "N24",
+  "group": "transcript",
+  "detail": true,
+  "question": "customer success taking over an account: at what number of active people is it considered risky that so few use it?",
+  "answer": "Fewer than 3 users.",
+  "file": "H6",
+  "quote": "User concentration — is usage concentrated among fewer than 3 users? That's inherently risky."
+ },
+ {
+  "id": "N25",
+  "group": "structured",
+  "detail": false,
+  "question": "expense policy - how quickly do I have to get the proof of purchase and note in for bigger charges?",
+  "answer": "Within 14 days of the charge, for expenses over $75 or £75.",
+  "file": "H3",
+  "quote": "All expenses over $75 or £75 must have itemized receipts attached and memo updated within 14 days of the charge, as this is what our auditors require."
+ },
+ {
+  "id": "N26",
+  "group": "structured",
+  "detail": false,
+  "question": "when am i allowed to ask for a replacement work computer?",
+  "answer": "If it is over 4 years old, an engineering machine has under 48GB RAM, or it badly hurts productivity.",
+  "file": "H3",
+  "quote": "You can request a new laptop in `#team-people-and-ops` if it is over 4 years old, (for engineering machines) has less than 48GB of RAM, or is significantly impacting your productivity."
+ },
+ {
+  "id": "N27",
+  "group": "structured",
+  "detail": false,
+  "question": "drove my own car to a work thing, can I put the petrol on expenses?",
+  "answer": "Claim mileage through Brex and do not expense fuel separately.",
+  "file": "H3",
+  "quote": "You can claim a mileage reimbursement through Brex. **Do not** separately expense fuel."
+ },
+ {
+  "id": "N28",
+  "group": "structured",
+  "detail": false,
+  "question": "for a 3d printed part in an open hardware project, which kinds of files should I put up?",
+  "answer": "Print-ready .stl files and also modifiable 3D object files.",
+  "file": "H2",
+  "quote": "For instance, 3D object designs should be shared as print-ready files (.stl), but also as modifiable 3D objects (the format of these files will depend on the software used)."
+ },
+ {
+  "id": "N29",
+  "group": "structured",
+  "detail": false,
+  "question": "if someone posts their device design online with no licence attached, can people legally build on it?",
+  "answer": "No, without an open licence others cannot legally use, copy, distribute or modify it.",
+  "file": "H2",
+  "quote": "Without an open license, others cannot legally use, copy, distribute, or modify that project."
+ },
+ {
+  "id": "N30",
+  "group": "structured",
+  "detail": false,
+  "question": "why mustn't you load a customer's prepaid balance before their bill has gone out?",
+  "answer": "The credits would pay the purchase invoice itself, leaving the customer nothing to pay.",
+  "file": "T3",
+  "quote": "If you add credits before sending, they pay the purchase invoice itself, and the customer has nothing to pay."
+ },
+ {
+  "id": "N31",
+  "group": "structured",
+  "detail": false,
+  "question": "when do bank transfer customers get nudged by email ahead of the payment deadline",
+  "answer": "7 days and 3 days before the due date.",
+  "file": "T3",
+  "quote": "For an open invoice that the customer pays by bank transfer, the customer gets an email 7 days and 3 days before the due date."
+ },
+ {
+  "id": "N32",
+  "group": "structured",
+  "detail": false,
+  "question": "A client in India says their card keeps getting declined on our billing. what's the likely reason?",
+  "answer": "Indian banks require a 3DS one-time password, and the payment fails if the customer doesn't complete it.",
+  "file": "T3",
+  "quote": "Indian banks require 3DS (one time password) for international card payments. The customer is responsible for completing the 3DS step (our billing system sends a couple of reminders) without which the payment will fail."
+ },
+ {
+  "id": "N33",
+  "group": "structured",
+  "detail": false,
+  "question": "in the truck tracking lesson, how big can each item be if I use the azure queue option",
+  "answer": "Up to 64KB.",
+  "file": "T2",
+  "quote": "Queue storage allows you to store messages of up to 64KB in size in a queue."
+ },
+ {
+  "id": "N34",
+  "group": "structured",
+  "detail": false,
+  "question": "when saving location readings from the hub, why not just stamp them with the time my function runs?",
+  "answer": "The message may have waited on the hub, so the enqueued time shows when it was actually sent.",
+  "file": "T2",
+  "quote": "It is important to use the enqueued time of the message as opposed to the current time to get the time that the message was sent. It could be sitting on the hub for a while before being picked up if the Functions App is not running."
+ },
+ {
+  "id": "N35",
+  "group": "structured",
+  "detail": false,
+  "question": "organising a public involvement day and people are coming from other cities. what kick-off time was suggested?",
+  "answer": "10:30 a.m.",
+  "file": "T1",
+  "quote": "For example, having your event start at 10:30 a.m. allows for inter-city travel the morning of the event."
+ },
+ {
+  "id": "N36",
+  "group": "structured",
+  "detail": false,
+  "question": "how should lanyard labels be done so researchers don't seem more important than patients",
+  "answer": "Show only names and pronouns, not profession or affiliation.",
+  "file": "T1",
+  "quote": "putting only names and pronouns on name badges instead of including someone's name, profession, and university affiliation or workplace."
+ },
+ {
+  "id": "N37",
+  "group": "structured",
+  "detail": false,
+  "question": "ethereum blob proposal - roughly how long do nodes have to hang on to that data?",
+  "answer": "Around 18 days.",
+  "file": "H1",
+  "quote": "The specific value chosen is `MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS` epochs, which is around 18 days,"
+ },
+ {
+  "id": "N38",
+  "group": "structured",
+  "detail": false,
+  "question": "how many blobs per block is the ethereum upgrade aiming for, and what's the ceiling?",
+  "answer": "A target of 3 blobs and a maximum of 6 per block.",
+  "file": "H1",
+  "quote": "chosen to correspond to a target of 3 blobs (0.375 MB) and maximum of 6 blobs (0.75 MB) per block."
+ },
+ {
+  "id": "N39",
+  "group": "short",
+  "detail": false,
+  "question": "cargo bikes, over the xmas break - what's the most weight we can put on the tow-behind cart?",
+  "answer": "60 kg.",
+  "file": "TS23",
+  "quote": "Max load on it 60 kg, don't push it."
+ },
+ {
+  "id": "N40",
+  "group": "short",
+  "detail": false,
+  "question": "when we first added the village outside town to our bike drop-offs, what did going over the lease distance limit cost?",
+  "answer": "0.18 per mile over.",
+  "file": "TS07",
+  "quote": "Van is leased from Coldbrook Garage at 260 a month, mileage cap 600 a month, 0.18 per mile over."
+ },
+ {
+  "id": "N41",
+  "group": "short",
+  "detail": false,
+  "question": "the florist who was late paying for a bike - what was the cutoff and what happens if they miss it",
+  "answer": "If unpaid by 15 November, stop the rental and keep the deposit against the debt.",
+  "file": "TS17",
+  "quote": "If not paid by 15 Nov, stop the rental and keep the deposit against it."
+ },
+ {
+  "id": "N42",
+  "group": "short",
+  "detail": false,
+  "question": "after we switched bike insurance companies, how much do we pay ourselves on each claim?",
+  "answer": "350 per claim.",
+  "file": "TS14",
+  "quote": "Excess 350 per claim"
+ },
+ {
+  "id": "N43",
+  "group": "short",
+  "detail": false,
+  "question": "what pressure should the freelance mechanic pump the bike tires to in cold months?",
+  "answer": "3.0 bar.",
+  "file": "TS19",
+  "quote": "tyres **3.0 bar in winter** (studded)"
+ },
+ {
+  "id": "N44",
+  "group": "short",
+  "detail": false,
+  "question": "theatre decided to wash outfits themselves - what did the used machine and steaming kit set us back?",
+  "answer": "430.",
+  "file": "HS23",
+  "quote": "plus a second-hand washer and steamer bought for 430."
+ },
+ {
+  "id": "N45",
+  "group": "short",
+  "detail": false,
+  "question": "why did the theatre get fed up with the old online ticket seller? something about our money",
+  "answer": "They held the spring payout for 19 days without explanation and then announced a fee rise.",
+  "file": "HS07",
+  "quote": "They held our spring payout for 19 days and couldn't say why, then told us the fee goes to 1.20 a ticket in June."
+ },
+ {
+  "id": "N46",
+  "group": "short",
+  "detail": false,
+  "question": "front of house for the autumn play: is there a chair we shouldn't be selling?",
+  "answer": "Row A seat 1, which wobbles until Osric fixes it.",
+  "file": "HS18",
+  "quote": "Row A seat 1 has a wobble, don't sell it until Osric fixes it (so 147 really)."
+ },
+ {
+  "id": "N47",
+  "group": "short",
+  "detail": false,
+  "question": "im covering the kids drama group, is there a child with a food allergy?",
+  "answer": "Yes, Poppy F. has a nut allergy, so there are no shared snacks.",
+  "file": "HS09",
+  "quote": "Poppy F. has a nut allergy - no shared snacks, full stop."
+ },
+ {
+  "id": "N48",
+  "group": "short",
+  "detail": false,
+  "question": "after moving to the new wood supplier, how much can Osric spend on set stuff before needing a sign-off?",
+  "answer": "Up to 350 before Bryony must sign.",
+  "file": "HS12",
+  "quote": "Order limit before Bryony signs is raised from 250 to 350"
+ }
+]

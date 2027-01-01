@@ -27,7 +27,12 @@ export const models = {
     queryPrefix: '',
     passagePrefix: '',
     maxPieces: 256,
-    files: {},
+    files: {
+      'onnx/model_quantized.onnx': 22_972_370,
+      'tokenizer.json': 711_661,
+      'tokenizer_config.json': 366,
+      'config.json': 650,
+    },
   },
   e5: {
     id: 'Xenova/multilingual-e5-small',
