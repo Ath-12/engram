@@ -1625,5 +1625,5 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 
 - Date: 2027-01-02
 - What was done: Compared three embedding models, each with and without the file title and section heading, with rules committed first and one holdout run. Wrote a private check for the real library. Built with Claude Code (claude-opus-5-6). A claude-sonnet-5-6 subagent wrote the 48 new questions.
-- Result: Today's model with the title and heading reached the key chunk for 45 of 48 questions, against 41 without them. Neither new model did better on tuning. Nothing was built. [Results](../eval/better-matching/RESULTS.md)
-- Pull request: None. The branch is `claude/better-matching`.
+- Result: Today's model with the title and heading reached the key chunk for 45 of 48 questions, against 41 without them. Neither new model did better on tuning. Atharva's private check on 19 real questions went the other way: a right file in the top 5 for 7 against 10 today (2 gained, 5 lost), and in the top 10 for 10 against 12 (1 gained, 3 lost). The rule Atharva set before the check needed at least 3 gained and at most 1 lost in the top 10, so nothing was built and search stays as it is. [Results](../eval/better-matching/RESULTS.md)
+- Pull request: [draft #68](https://github.com/Ath-12/engram/pull/68)

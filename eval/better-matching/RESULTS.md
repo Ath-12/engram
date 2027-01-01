@@ -2,7 +2,9 @@
 
 Run on 2 January 2027. The [rules](README.md) were committed in `0ca91aa` before any index was scored, the choice in `4f4ca54` and the unread questions in `ae9c97c`. The holdout ran once.
 
-**B passed: today's model, with the file title and section heading embedded above the note.** In the top 10 it reached the key chunk for 45 of 48 new questions, against 41 today. It gained 5 and lost 1. That is exactly the 4 more that it needed, so the margin is thin. Neither new model earned its place.
+**B is not built. It passed this test but lost on Atharva's real library**, where 10 notes reached a right file for 10 of 19 questions, against 12 today. See the [private check](#private-check). Search stays as it is. Pull request: [draft #68](https://github.com/Ath-12/engram/pull/68).
+
+**B on the holdout:** today's model, with the file title and section heading embedded above the note. In the top 10 it reached the key chunk for 45 of 48 new questions, against 41 today. It gained 5 and lost 1. That is exactly the 4 more that it needed, so the margin is thin. Neither new model earned its place.
 
 Nothing was built. Production search, the database, the stored embeddings and the dream are unchanged.
 
@@ -68,7 +70,7 @@ These numbers explain the result. They were not in the rules and change nothing.
 
 ## Limits
 
-- **Small numbers.** 5 gained and 1 lost can happen by chance. The private check on the real library matters more.
+- **Small numbers.** 5 gained and 1 lost can happen by chance. The [private check](#private-check) on the real library went the other way.
 - **The files and notes are not new**, only the questions.
 - **Right files were already easy here:** A found 45 of 48. The problem on the real library is the wrong file, so this test could barely show that gain. Two of the three files that A missed were found by B.
 - **Titles here are clear**, such as "Decision - insurance". A vague title on a real file would help less, or do harm.
@@ -79,9 +81,9 @@ These numbers explain the result. They were not in the rules and change nothing.
 - Times are for embedding one question on this PC, without the database.
 - Without a cutoff, nothing here says when a search should return nothing.
 
-## If you decide to switch to B
+## What switching to B would have needed
 
-None of this has been started.
+This is a record only. B is not built.
 
 1. **Embed all 3,701 notes again.** On this PC that took about 12 seconds for 3,701 made-up notes, without the database.
 2. **A way to tell old vectors from new ones, which needs a migration.** The table knows a vector by its note, model, revision and pooling. All of these stay the same with B. Old and new vectors must never be searched together.
@@ -93,7 +95,16 @@ None of this has been started.
 
 ## Private check
 
-[`private.ts`](private.ts) compares A and B on the real library for the covered questions in `eval/golden.yaml`. It only reads, embeds in memory, saves nothing and prints counts. It needs no download, because B uses today's model. It was tested on made-up data only.
+Atharva ran it on the real library for the 19 covered questions in `eval/golden.yaml`. The agent saw only these counts.
+
+| A right file in the | A   | B   | Gained | Lost |
+| ------------------- | --- | --- | ------ | ---- |
+| Top 5               | 10  | 7   | 2      | 5    |
+| Top 10              | 12  | 10  | 1      | 3    |
+
+Atharva's rule, set before the check, needed at least 3 gained and at most 1 lost in the top 10. **B failed both parts, so it is not built.** The counts don't show why B did worse there.
+
+[`private.ts`](private.ts) compares A and B on the real library for the covered questions in `eval/golden.yaml`. It only reads, embeds in memory, saves nothing and prints counts. It needs no download, because B uses today's model. Its tests use made-up data.
 
 ```powershell
 node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-better-matching/eval/better-matching/private.ts
