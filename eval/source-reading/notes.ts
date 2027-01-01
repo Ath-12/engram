@@ -70,8 +70,8 @@ const chunks: Chunk[] = loadLibrary(set).flatMap((file) =>
 async function captureRequest(
   input: DistillationInput,
   answers: unknown[] = [],
-): Promise<ChatMessage[]> {
-  let captured: ChatMessage[] = [];
+): Promise<readonly ChatMessage[]> {
+  let captured: readonly ChatMessage[] = [];
   const pending = [...answers];
   await distilChunk(input, {
     generate({ messages, validate }) {
