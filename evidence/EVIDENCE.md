@@ -1612,4 +1612,4 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Date: 2027-01-01
 - What was done: Shortened the `search_memory` reply, compared four ways to choose notes on used public data, made 10 notes the MCP default and simplified the working rules. Built with Claude Code (claude-opus-5-6).
 - Result: 10 notes cost 758 tokens on average, against 1,256 for 5 before. They reached the key chunk for 77 of 96 questions, against 69. The other two methods did not earn a holdout. [Results](../eval/compact-search/RESULTS.md)
-- Pull request: none yet. Branch `claude/compact-search`.
+- Pull request: [draft #66](https://github.com/Ath-12/engram/pull/66)

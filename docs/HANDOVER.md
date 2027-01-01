@@ -2,7 +2,7 @@
 
 ## Compact search replies
 
-`claude/compact-search` starts at `origin/next` commit `19c0cdd`, the merge of [#65](https://github.com/Ath-12/engram/pull/65). The worktree is `E:\Projects\Engram-compact-search`. It is pushed, without a pull request. [Evidence](../evidence/EVIDENCE.md#2027-01-01--compact-search-replies-with-ten-notes). The agent ran nothing on Neon, the private library, Groq or Ollama.
+`claude/compact-search` starts at `origin/next` commit `19c0cdd`, the merge of [#65](https://github.com/Ath-12/engram/pull/65). The worktree is `E:\Projects\Engram-compact-search`. [Draft #66](https://github.com/Ath-12/engram/pull/66) is open into `next`. [Evidence](../evidence/EVIDENCE.md#2027-01-01--compact-search-replies-with-ten-notes). The agent ran nothing on Neon, the private library, Groq or Ollama.
 
 Done:
 
@@ -26,7 +26,7 @@ Done:
 
 ## Exact next task
 
-Atharva runs the private check and decides whether to open a pull request into `next`:
+Atharva runs the private check and decides whether to merge [#66](https://github.com/Ath-12/engram/pull/66):
 
 ```powershell
 node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-compact-search/eval/compact-search/private.ts
