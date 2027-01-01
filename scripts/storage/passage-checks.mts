@@ -157,6 +157,38 @@ export async function verifySourcePassages(pool: Pool, owner: Client) {
       0,
     );
 
+    // Short IDs open the same text until a second note shares one.
+    const short = bike.noteId.slice(0, 8);
+    assert.deepEqual(await open(short), passage);
+    assert.deepEqual(
+      await open(short, undefined, bike.chunkId.slice(0, 8)),
+      passage,
+    );
+    await fails(open(short, undefined, '00000000'), 'unknown_id');
+    await fails(open('00000000'), 'unknown_id');
+    const twin = `${short}-0000-4000-8000-000000000000`;
+    const copies = [
+      `INSERT INTO engram.memory_notes (id,text,creation_method)
+       SELECT $2,text,creation_method FROM engram.memory_notes WHERE id=$1`,
+      `INSERT INTO engram.note_provenance (note_id,source_id,chunk_id,span_start_byte,span_end_byte)
+       SELECT $2,source_id,chunk_id,span_start_byte,span_end_byte
+       FROM engram.note_provenance WHERE note_id=$1`,
+      `INSERT INTO engram.embeddings (note_id,model_id,model_revision,pooling,embedding)
+       SELECT $2,model_id,model_revision,pooling,embedding
+       FROM engram.embeddings WHERE note_id=$1`,
+      `INSERT INTO engram.note_brain_memberships (note_id,brain_id)
+       SELECT $2,brain_id FROM engram.note_brain_memberships WHERE note_id=$1`,
+    ];
+    for (const copy of copies) await owner.query(copy, [bike.noteId, twin]);
+    await fails(open(short), 'ambiguous_id');
+    assert.deepEqual(await open(bike.noteId), passage);
+    await owner.query(
+      'DELETE FROM engram.note_brain_memberships WHERE note_id=$1',
+      [twin],
+    );
+    await fails(open(twin), 'unknown_id');
+    assert.deepEqual(await open(short), passage);
+
     // One note backed by two files: each can be opened by its own ID.
     await owner.query(
       `INSERT INTO engram.note_provenance (note_id,source_id,chunk_id,span_start_byte,span_end_byte)

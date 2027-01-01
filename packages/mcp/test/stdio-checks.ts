@@ -15,11 +15,7 @@ import {
   searchMemory,
 } from '../../core/src/index.ts';
 import { countTokens } from '../../core/src/tokenizer.ts';
-import {
-  compactSearchOutput,
-  fullSearchOutput,
-  schemas,
-} from '../src/schemas.ts';
+import { fullSearchOutput, schemas } from '../src/schemas.ts';
 import { fixtureEmbed, fixtureProvider } from './stdio-server.ts';
 
 const repo = new URL('../../../', import.meta.url);
@@ -102,17 +98,20 @@ async function searchFull(client: Client, args: Record<string, unknown>) {
   );
 }
 
-// The default reply. Its own count must match the text that was sent.
-async function searchCompact(client: Client, args: Record<string, unknown>) {
-  const wire = await call(client, 'search_memory', args);
-  const reply = compactSearchOutput.parse(wire);
-  assert.equal(
-    reply.proof.tokens_returned,
-    countTokens(JSON.stringify(wire)),
-    'The proof counts the whole reply',
+// The default reply is one text. Its own count must match what was sent.
+async function searchText(client: Client, args: Record<string, unknown>) {
+  const { content, ...rest } = await client.callTool(
+    { name: 'search_memory', arguments: args },
+    undefined,
+    { timeout: 15_000 },
   );
-  return reply;
+  assert.deepEqual(rest, {}, 'The reply has no second copy and no error');
+  const [{ text }, ...more] = content as { text: string }[];
+  assert.equal(more.length, 0);
+  assert.match(text, new RegExp(`^.*, ${countTokens(text)} tokens\\.`, 'u'));
+  return text;
 }
+const short = (id: string) => id.slice(0, 8);
 
 export async function searchFixtureMcp(
   url: string,
@@ -931,10 +930,10 @@ export async function verifyHandoff(url: string, root: string) {
         source_label: 'Windmill project handoff',
         request_id: `windmill-extra-${i}`,
       });
-    const byDefault = await searchCompact(reader.client, {
+    const byDefault = await searchText(reader.client, {
       query: 'Windmill handoff',
     });
-    assert.equal(byDefault.notes.length, 10, 'Ten notes without k');
+    assert.match(byDefault, /^10 closest notes, /u, 'Ten notes without k');
     console.log(
       'Handoff passed: second MCP client retrieved the cited goal and next step after writer shutdown.',
     );
@@ -1134,20 +1133,16 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       tokens_saved: 0,
       percent_saved: null,
     });
-    const compactEmpty = await searchCompact(b, {
+    const emptyText = await searchText(b, {
       query: searchArgs.query,
       brain_id: emptyBrain.id,
     });
-    assert.deepEqual(compactEmpty, {
-      brain: 'Empty',
-      notes: [],
-      empty_reason: empty.empty_reason,
-      proof: {
-        tokens_returned: compactEmpty.proof.tokens_returned,
-        whole_library_tokens: scoped + countTokens(unrelated),
-        searched_brain_tokens: 0,
-      },
-    });
+    assert.match(emptyText, /^0 closest notes in "Empty", /u);
+    assert.ok(
+      emptyText.includes(
+        `Whole library: ${scoped + countTokens(unrelated)} tokens.\nNothing found. ${empty.empty_reason}\n`,
+      ),
+    );
     const firstBrains = schemas.list_brains.output.parse(
       await call(a, 'list_brains', { limit: 2 }),
     );
@@ -1246,37 +1241,43 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       'unknown_id',
     );
 
-    const compact = await searchCompact(b, searchArgs);
-    const noteSources = [{ label: 'transcript.txt', time: '0:02-0:04' }];
-    const manualSources = [
-      { label: 'Synthetic author', locator: 'Call notes' },
-    ];
-    assert.deepEqual(
-      compact.notes.find(({ id }) => id === note.id),
-      {
-        id: note.id,
-        text: advice,
-        sources: noteSources,
-        open_contradictions: [
-          {
-            id: manual.note_id,
-            text: manualArgs.text,
-            sources: manualSources,
-          },
-        ],
-      },
-    );
-    assert.deepEqual(
-      compact.notes.find(({ id }) => id === manual.note_id)?.sources,
-      manualSources,
-    );
+    const text = await searchText(b, searchArgs);
+    for (const line of [
+      '# transcript.txt',
+      '## 0:02-0:04',
+      `- ${short(note.id)} ${advice}`,
+      `  contradicts ${short(manual.note_id)} in "Synthetic author", "Call notes": ${manualArgs.text}`,
+      '# Synthetic author',
+      '## Call notes',
+      `- ${short(manual.note_id)} ${manualArgs.text}`,
+    ])
+      assert.ok(text.split('\n').includes(line), line);
     assert.equal(
       schemas.read_source_passage.output.parse(
-        await call(b, 'read_source_passage', { note_id: compact.notes[0].id }),
+        await call(b, 'read_source_passage', { note_id: short(note.id) }),
       ).source_id,
       ingested.source_id,
-      'A note ID from the compact reply is enough to open its source',
+      'A note ID from the reply is enough to open its source',
     );
+    const needs = await searchText(b, {
+      needs: [
+        searchArgs,
+        { query: 'Unrelated guidance', brain_id: otherBrain.id },
+        { ...searchArgs, brain_id: emptyBrain.id },
+      ],
+    });
+    assert.match(
+      needs,
+      /^Need 1: 2 closest notes\. Need 2: 1 closest note in "Other"\. Need 3: nothing found in "Empty"\.$/mu,
+    );
+    assert.ok(needs.includes(`- ${short(other.note_id)} (2) ${unrelated}`));
+    const unknown = await assertToolError(
+      b,
+      'search_memory',
+      { needs: [searchArgs, { ...searchArgs, brain_id: randomUUID() }] },
+      'unknown_id',
+    );
+    assert.ok(JSON.stringify(unknown).includes('Unknown brain ID in need 2.'));
 
     // Give the note a second file, as a merge does, and open each one.
     await writeFile(join(root, 'second.txt'), `Later call.\n\n${advice}\n`);
@@ -1293,19 +1294,25 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
        FROM engram.note_provenance WHERE source_id=$2`,
       [note.id, second.source_id],
     );
-    const shared = (await searchCompact(b, searchArgs)).notes.find(
-      ({ id }) => id === note.id,
+    const lines = (await searchText(b, searchArgs)).split('\n');
+    const shared = lines.findIndex((line) =>
+      line.startsWith(`- ${short(note.id)}`),
     );
-    assert.deepEqual(shared?.sources.map(({ label }) => label).sort(), [
+    const sources = [
+      ...lines[shared + 1].matchAll(/"([^"]+)"[^;]*, chunk ([0-9a-f]{8})/gu),
+    ];
+    assert.deepEqual(sources.map(([, label]) => label).sort(), [
       'second.txt',
       'transcript.txt',
     ]);
-    for (const { label, chunk_id } of shared!.sources) {
-      assert.ok(chunk_id);
+    for (const [, label, chunk_id] of sources) {
       const passage = schemas.read_source_passage.output.parse(
-        await call(b, 'read_source_passage', { note_id: note.id, chunk_id }),
+        await call(b, 'read_source_passage', {
+          note_id: short(note.id),
+          chunk_id,
+        }),
       );
-      assert.equal(passage.chunk_id, chunk_id);
+      assert.equal(short(passage.chunk_id), chunk_id);
       assert.equal(passage.source_label, label);
     }
 

@@ -25,7 +25,8 @@ export type BrainSummary = {
   searchable_note_count: number;
 };
 export class UnknownBrainError extends Error {
-  constructor() {
+  /** The need that named the brain, counted from 1, when there are several. */
+  constructor(readonly need?: number) {
     super('Unknown brain ID.');
   }
 }
@@ -161,6 +162,7 @@ export async function fetchCandidates(
 }
 
 export type PassageReference = {
+  note_id: string;
   source_id: string;
   chunk_id: string;
   source_label: string;
@@ -174,7 +176,14 @@ export type PassageReference = {
   end_byte: number;
 };
 
+// The first 8 characters stand for every ID that starts with them.
+const idRange = (id: string) =>
+  id.length === 8
+    ? [`${id}-0000-0000-0000-000000000000`, `${id}-ffff-ffff-ffff-ffffffffffff`]
+    : [id, id];
+
 // Uses the same rules and order as search, so only citable quotes can be opened.
+// Short IDs can match several notes or chunks. The caller must check.
 export async function loadPassageReferences(
   db: PoolClient,
   noteId: string,
@@ -183,16 +192,21 @@ export async function loadPassageReferences(
 ) {
   const { rows } = await db.query<PassageReference>(
     `WITH ${eligible}
-     SELECT r.source_id,r.chunk_id,r.display_label AS source_label,
+     SELECT r.note_id,r.source_id,r.chunk_id,r.display_label AS source_label,
        encode(s.content_sha256,'hex') AS content_sha256,
        EXISTS(SELECT FROM engram.manual_requests m WHERE m.source_id=r.source_id) AS manual,
        r.ordinal,r.heading,r.start_ms::float8 AS start_ms,r.end_ms::float8 AS end_ms,
        r.span_start_byte::float8 AS start_byte,r.span_end_byte::float8 AS end_byte
      FROM active_refs r JOIN eligible e USING(note_id) JOIN engram.sources s ON s.id=r.source_id
-     WHERE r.note_id=$4 AND ($5::uuid IS NULL OR r.source_id=$5)
-       AND ($6::uuid IS NULL OR r.chunk_id=$6)
+     WHERE r.note_id BETWEEN $4 AND $5 AND ($6::uuid IS NULL OR r.source_id=$6)
+       AND ($7::uuid IS NULL OR r.chunk_id BETWEEN $7 AND $8)
      ORDER BY r.source_id,r.ordinal,r.span_start_byte,r.span_end_byte`,
-    [...model, noteId, sourceId, chunkId],
+    [
+      ...model,
+      ...idRange(noteId),
+      sourceId,
+      ...(chunkId === null ? [null, null] : idRange(chunkId)),
+    ],
   );
   return rows;
 }

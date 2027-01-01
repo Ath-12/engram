@@ -8,8 +8,10 @@ export type {
   ContradictionSummary,
 } from './contradictions.ts';
 export const projectName = 'Engram';
-export { searchMemory } from './search.ts';
+export { needLimits } from './needs.ts';
+export { searchMemory, searchNeeds } from './search.ts';
 export type {
+  SearchNeed,
   SearchInput,
   SearchRuntime,
   SearchResult,

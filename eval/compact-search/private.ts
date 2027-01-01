@@ -10,8 +10,8 @@ import { describeFailure } from '../../packages/core/src/failure.ts';
 import { createIngestPool } from '../../packages/core/src/ingest-store.ts';
 import { searchMemory } from '../../packages/core/src/search.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
-import { compactSearch } from '../../packages/mcp/src/compact.ts';
 import { loadGoldenSet, loadSnapshotSources } from '../run.ts';
+import { compactSearch } from './compact.ts';
 import { spreadOverFiles } from './methods.ts';
 
 class SettingsError extends Error {}

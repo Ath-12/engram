@@ -30,6 +30,7 @@ function reference(
 ): PassageReference {
   const start = Buffer.byteLength(text.slice(0, text.indexOf(quoted)));
   return {
+    note_id: '00000000-0000-4000-8000-00000000000c',
     source_id: '00000000-0000-4000-8000-00000000000a',
     chunk_id: '00000000-0000-4000-8000-00000000000b',
     source_label: 'Deposits.md',
@@ -127,4 +128,13 @@ test('opens the first file reference and refuses notes without a file', async ()
   );
   expect(await code(open([manual]))).toBe('no_original_file');
   expect(await code(open([]))).toBe('unknown_id');
+  const row = reference(original, quote);
+  const twin = { ...row, note_id: '00000000-0000-4000-8000-00000000000d' };
+  expect(await code(open([row, twin]))).toBe('ambiguous_id');
+  const chunk = { ...row, chunk_id: '00000000-0000-4000-8000-00000000000e' };
+  expect(await code(open([row, chunk], { chunkId: '00000000' }))).toBe(
+    'ambiguous_id',
+  );
+  // Without a chunk ID, several chunks are normal and the first one opens.
+  expect((await open([row, chunk])).chunk_id).toBe(row.chunk_id);
 });

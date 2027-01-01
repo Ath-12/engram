@@ -258,9 +258,8 @@ try {
       );
       assert.ok(!result.isError, 'Tool failed during ' + phase);
       if (phase === 'find')
-        assert.equal(
-          (result.structuredContent?.notes as { text: string }[])[0]?.text,
-          text,
+        assert.ok(
+          (result.content as { text: string }[])[0].text.includes(text),
         );
     } finally {
       await client.close();

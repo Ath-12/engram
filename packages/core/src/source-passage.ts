@@ -10,6 +10,8 @@ export const passageTokens = { default: 300, min: 50, max: 800 } as const;
 
 const messages = {
   unknown_id: 'No searchable note matches these IDs.',
+  ambiguous_id:
+    'Two notes or chunks start with this short ID. Search again with query and full: true, then pass the full ID.',
   no_original_file:
     'This note was written by hand, so it has no original file to open.',
   source_unavailable:
@@ -72,6 +74,10 @@ export async function readSourcePassage(
     loadPassageReferences(db, noteId, sourceId ?? null, chunkId ?? null),
   );
   if (!references.length) throw new PassageError('unknown_id');
+  const different = (key: 'note_id' | 'chunk_id') =>
+    new Set(references.map((reference) => reference[key])).size > 1;
+  if (different('note_id') || (chunkId && different('chunk_id')))
+    throw new PassageError('ambiguous_id');
   const reference = references.find(({ manual }) => !manual);
   if (!reference) throw new PassageError('no_original_file');
 

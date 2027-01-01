@@ -7,7 +7,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import type { ReadOnlySearchResult } from '../../packages/core/src/index.ts';
 import { buildTokenProof } from '../../packages/core/src/token-proof.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
-import { compactSearch } from '../../packages/mcp/src/compact.ts';
 import { loadLibrary, type SetName } from '../source-reading/library.ts';
 import type { SavedNote } from '../source-reading/notes.ts';
 import type { Question } from '../source-reading/run.ts';
@@ -16,6 +15,7 @@ import {
   type NoteItem,
   type Ranked,
 } from '../source-reading/search.ts';
+import { compactSearch } from './compact.ts';
 import {
   bestCandidate,
   joinRankings,
