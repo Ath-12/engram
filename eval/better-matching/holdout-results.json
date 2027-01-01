@@ -1,0 +1,976 @@
+{
+ "verdict": {
+  "candidate": "B",
+  "marks": {
+   "B": {
+    "atLeast4MoreChunks": true,
+    "atMost2Lost": true,
+    "noFewerFiles": true,
+    "atMost300Ms": true
+   }
+  },
+  "winner": "B"
+ },
+ "rows": [
+  {
+   "question": "N01",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N02",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N03",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.3
+  },
+  {
+   "question": "N04",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4.1
+  },
+  {
+   "question": "N05",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N06",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.5
+  },
+  {
+   "question": "N07",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "N08",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N09",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.6
+  },
+  {
+   "question": "N10",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "N11",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N12",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "N13",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "N14",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "N15",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "N16",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "N17",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "N18",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "N19",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "N20",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N21",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N22",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 4.1
+  },
+  {
+   "question": "N23",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "N24",
+   "group": "transcript",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "N25",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N26",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N27",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N28",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N29",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "N30",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "N31",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "N32",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N33",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "N34",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N35",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N36",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N37",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "N38",
+   "group": "structured",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "N39",
+   "group": "short",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "N40",
+   "group": "short",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "N41",
+   "group": "short",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.5
+  },
+  {
+   "question": "N42",
+   "group": "short",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3
+  },
+  {
+   "question": "N43",
+   "group": "short",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2
+  },
+  {
+   "question": "N44",
+   "group": "short",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "N45",
+   "group": "short",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N46",
+   "group": "short",
+   "index": "A",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 3.8
+  },
+  {
+   "question": "N47",
+   "group": "short",
+   "index": "A",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N48",
+   "group": "short",
+   "index": "A",
+   "file5": false,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N01",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.8
+  },
+  {
+   "question": "N02",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "N03",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.5
+  },
+  {
+   "question": "N04",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.9
+  },
+  {
+   "question": "N05",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.3
+  },
+  {
+   "question": "N06",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N07",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "N08",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.5
+  },
+  {
+   "question": "N09",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.1
+  },
+  {
+   "question": "N10",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N11",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "N12",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N13",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "N14",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "N15",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.4
+  },
+  {
+   "question": "N16",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "N17",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3
+  },
+  {
+   "question": "N18",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.3
+  },
+  {
+   "question": "N19",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "N20",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N21",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N22",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": false,
+   "chunk10": true,
+   "ms": 2.1
+  },
+  {
+   "question": "N23",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N24",
+   "group": "transcript",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "N25",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N26",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N27",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N28",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "N29",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N30",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N31",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 4
+  },
+  {
+   "question": "N32",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.4
+  },
+  {
+   "question": "N33",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N34",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.8
+  },
+  {
+   "question": "N35",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N36",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.9
+  },
+  {
+   "question": "N37",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N38",
+   "group": "structured",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.7
+  },
+  {
+   "question": "N39",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N40",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.8
+  },
+  {
+   "question": "N41",
+   "group": "short",
+   "index": "B",
+   "file5": false,
+   "file10": false,
+   "chunk5": false,
+   "chunk10": false,
+   "ms": 2.7
+  },
+  {
+   "question": "N42",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.2
+  },
+  {
+   "question": "N43",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 1.9
+  },
+  {
+   "question": "N44",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.2
+  },
+  {
+   "question": "N45",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.7
+  },
+  {
+   "question": "N46",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.6
+  },
+  {
+   "question": "N47",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 2.5
+  },
+  {
+   "question": "N48",
+   "group": "short",
+   "index": "B",
+   "file5": true,
+   "file10": true,
+   "chunk5": true,
+   "chunk10": true,
+   "ms": 3.6
+  }
+ ]
+}
