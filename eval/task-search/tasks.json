@@ -1,0 +1,105 @@
+[
+  {
+    "id": "K01",
+    "task": "Write an email to a theatre group that wants to rent costumes for their show. Tell them what it costs, what they have to agree to and how cleaning works.",
+    "needs": [
+      { "query": "How much does it cost to hire a costume?" },
+      { "query": "What are our terms when we lend out costumes?" },
+      { "query": "Who cleans the costumes after a hire?" }
+    ]
+  },
+  {
+    "id": "K02",
+    "task": "A family wants to rent bikes for a week this summer and have them brought to their hotel. Draft a reply with the price, the delivery and what our insurance covers.",
+    "needs": [
+      { "query": "What does it cost to rent a bike in summer?" },
+      { "query": "Do we deliver bikes, and what do we charge for it?" },
+      { "query": "What insurance do we have for the bikes?" }
+    ]
+  },
+  {
+    "id": "K03",
+    "task": "Help me get our open source startup ready to talk to investors. I want to know how others raised money and how to tell that people really want the product.",
+    "needs": [
+      { "query": "How do you raise money for an open source startup?" },
+      { "query": "How can I tell that people really want my product?" }
+    ]
+  },
+  {
+    "id": "K04",
+    "task": "Plan a day where patients can comment on our research, and check that what we buy for it follows the company's spending rules.",
+    "needs": [
+      { "query": "How do I plan an event that involves patients?" },
+      { "query": "What are the rules for spending company money?" }
+    ]
+  },
+  {
+    "id": "K05",
+    "task": "Write a first week guide for a new salesperson. Cover who gets which accounts, how customers are billed and how to sell to teams that look after customer experience.",
+    "needs": [
+      { "query": "How do we decide which salesperson owns an account?" },
+      { "query": "How does billing work for our customers?" },
+      { "query": "How do I sell to a customer experience team?" }
+    ]
+  },
+  {
+    "id": "K06",
+    "task": "I'm writing advice for our lab about publishing the designs of the instruments we build and making sure that others can rerun our analysis on their own computers.",
+    "needs": [
+      { "query": "How do I publish a hardware design so others can build it?" },
+      { "query": "How can other people rerun our analysis on their own computer?" }
+    ]
+  },
+  {
+    "id": "K07",
+    "task": "Make a one page sheet for the person looking after the bike shop over Christmas. Include what they must do, the winter prices and who to call about batteries.",
+    "needs": [
+      { "query": "What has to be done in the shop over Christmas?" },
+      { "query": "What are the winter rental prices?" },
+      { "query": "Which supplier do we buy batteries from?" }
+    ]
+  },
+  {
+    "id": "K08",
+    "task": "Someone wants our hall for a birthday party that may run late. Answer with the price, what we ask for up front and who they should contact to book.",
+    "needs": [
+      { "query": "How much does it cost to hire the hall?" },
+      { "query": "What deposit do we ask for, and what if an event finishes late?" },
+      { "query": "Who handles bookings for the hall?" }
+    ]
+  },
+  {
+    "id": "K09",
+    "task": "Prepare the to-do list for the pantomime. We need the ticket prices, the company that prints the programmes and a place to buy wood for the set.",
+    "needs": [
+      { "query": "What do tickets for the pantomime cost?" },
+      { "query": "Who prints our programmes?" },
+      { "query": "Where do we buy wood for the set?" }
+    ]
+  },
+  {
+    "id": "K10",
+    "task": "Write a welcome page for remote staff about how we talk to each other and make decisions, and what they may buy with company money.",
+    "needs": [
+      { "query": "How do we communicate and make decisions at work?" },
+      { "query": "What can staff buy with company money?" }
+    ]
+  },
+  {
+    "id": "K11",
+    "task": "Sketch a system that keeps the positions our vans send in and runs the same way on every machine.",
+    "needs": [
+      { "query": "How should I store location data sent by vehicles?" },
+      { "query": "How do I package software so it runs the same everywhere?" }
+    ]
+  },
+  {
+    "id": "K12",
+    "task": "Explain to a new theatre volunteer how the box office works, what to do when somebody wants their money back and how the children's classes are run.",
+    "needs": [
+      { "query": "What does someone taking over the box office need to know?" },
+      { "query": "When do we give ticket buyers their money back?" },
+      { "query": "How are the classes for children run?" }
+    ]
+  }
+]
