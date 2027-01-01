@@ -1,0 +1,473 @@
+{
+ "verdict": {
+  "total": 31,
+  "single": 22,
+  "needs": 29,
+  "gained": 8,
+  "lost": 1,
+  "recommended": true
+ },
+ "tokens": {
+  "single": 413,
+  "needs": 483
+ },
+ "results": [
+  {
+   "id": "K01.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K01.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K01.3",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K02.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K02.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K02.3",
+   "single": true,
+   "needs": false
+  },
+  {
+   "id": "K03.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K03.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K04.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K04.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K05.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K05.2",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K05.3",
+   "single": false,
+   "needs": false
+  },
+  {
+   "id": "K06.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K06.2",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K07.1",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K07.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K07.3",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K08.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K08.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K08.3",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K09.1",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K09.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K09.3",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K10.1",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K10.2",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K11.1",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K11.2",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K12.1",
+   "single": false,
+   "needs": true
+  },
+  {
+   "id": "K12.2",
+   "single": true,
+   "needs": true
+  },
+  {
+   "id": "K12.3",
+   "single": true,
+   "needs": true
+  }
+ ],
+ "replies": [
+  {
+   "id": "K01",
+   "single": {
+    "notes": 10,
+    "tokens": 355,
+    "files": [
+     "holdout/2026-06-30 Price list - costume hire.md",
+     "holdout/2026-12-16 Decision - costume cleaning.md",
+     "holdout/2026-02-20 Decision - costume hire terms.md",
+     "holdout/2026-03-24 Weekly meeting.md",
+     "holdout/2026-10-07 Handoff - wardrobe.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 380,
+    "files": [
+     "holdout/2026-06-30 Price list - costume hire.md",
+     "holdout/2026-02-20 Decision - costume hire terms.md",
+     "holdout/2026-12-16 Decision - costume cleaning.md",
+     "holdout/2026-10-07 Handoff - wardrobe.md"
+    ]
+   }
+  },
+  {
+   "id": "K02",
+   "single": {
+    "notes": 10,
+    "tokens": 477,
+    "files": [
+     "tuning/2026-04-21 Decision - delivery area and fee.md",
+     "tuning/2026-02-11 Rental price list spring.md",
+     "tuning/2026-10-01 Weekly meeting.md",
+     "tuning/2026-02-03 Weekly meeting.md",
+     "tuning/2026-07-08 Handoff - Marek leave cover.md",
+     "tuning/2026-03-05 Handoff - June to Priya bookings.md",
+     "tuning/2026-06-15 Summer price list.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 458,
+    "files": [
+     "tuning/2026-06-15 Summer price list.md",
+     "tuning/2026-04-21 Decision - delivery area and fee.md",
+     "tuning/2026-08-12 Weekly meeting.md",
+     "tuning/2026-11-11 Decision - delivery by trailer.md",
+     "tuning/2026-12-15 Handoff - Christmas cover.md",
+     "tuning/2026-05-06 Weekly meeting.md",
+     "tuning/2026-10-19 Winter price list.md"
+    ]
+   }
+  },
+  {
+   "id": "K03",
+   "single": {
+    "notes": 10,
+    "tokens": 483,
+    "files": [
+     "tuning/How we raised 3 million for an open source project.txt",
+     "holdout/Spending money policy.md",
+     "holdout/The product market fit game.txt"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 506,
+    "files": [
+     "tuning/How we raised 3 million for an open source project.txt",
+     "holdout/The product market fit game.txt",
+     "holdout/Spending money policy.md"
+    ]
+   }
+  },
+  {
+   "id": "K04",
+   "single": {
+    "notes": 10,
+    "tokens": 434,
+    "files": [
+     "holdout/The product market fit game.txt",
+     "tuning/Planning patient involvement events.md",
+     "tuning/Selling the customer experience use case.txt",
+     "holdout/Spending money policy.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 507,
+    "files": [
+     "tuning/Planning patient involvement events.md",
+     "holdout/Spending money policy.md",
+     "tuning/How we raised 3 million for an open source project.txt"
+    ]
+   }
+  },
+  {
+   "id": "K05",
+   "single": {
+    "notes": 10,
+    "tokens": 451,
+    "files": [
+     "holdout/The product market fit game.txt",
+     "tuning/How we raised 3 million for an open source project.txt",
+     "holdout/Account allocation rules.txt",
+     "holdout/Spending money policy.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 536,
+    "files": [
+     "holdout/Account allocation rules.txt",
+     "tuning/Billing handbook.md",
+     "holdout/The product market fit game.txt"
+    ]
+   }
+  },
+  {
+   "id": "K06",
+   "single": {
+    "notes": 10,
+    "tokens": 372,
+    "files": [
+     "holdout/Open hardware guide.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 503,
+    "files": [
+     "holdout/Open hardware guide.md",
+     "tuning/Selling the customer experience use case.txt",
+     "tuning/Planning patient involvement events.md",
+     "tuning/Containers for reproducible research.txt"
+    ]
+   }
+  },
+  {
+   "id": "K07",
+   "single": {
+    "notes": 10,
+    "tokens": 556,
+    "files": [
+     "tuning/2026-10-19 Winter price list.md",
+     "tuning/2026-11-18 Handoff - workshop Marek to Ivo.md",
+     "tuning/2026-02-24 Decision - battery supplier.md",
+     "tuning/2026-04-21 Decision - delivery area and fee.md",
+     "tuning/2026-05-06 Weekly meeting.md",
+     "tuning/2026-11-11 Decision - delivery by trailer.md",
+     "tuning/2026-10-01 Weekly meeting.md",
+     "tuning/2026-03-18 Weekly meeting.md",
+     "tuning/2026-03-05 Handoff - June to Priya bookings.md",
+     "tuning/2026-02-11 Rental price list spring.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 484,
+    "files": [
+     "holdout/2026-02-20 Decision - costume hire terms.md",
+     "tuning/2026-10-19 Winter price list.md",
+     "tuning/2026-05-27 Decision - new battery supplier.md",
+     "tuning/2026-12-15 Handoff - Christmas cover.md",
+     "tuning/2026-02-24 Decision - battery supplier.md",
+     "holdout/2026-06-30 Price list - costume hire.md",
+     "holdout/2026-12-16 Decision - costume cleaning.md"
+    ]
+   }
+  },
+  {
+   "id": "K08",
+   "single": {
+    "notes": 10,
+    "tokens": 413,
+    "files": [
+     "holdout/2026-05-21 Decision - hall deposit and late finishes.md",
+     "holdout/2026-12-08 Handoff - hall bookings.md",
+     "holdout/2026-06-09 Handoff - youth classes.md",
+     "holdout/2026-09-02 Price list - hall and rooms autumn.md",
+     "holdout/2026-02-03 Weekly meeting.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 489,
+    "files": [
+     "holdout/2026-12-08 Handoff - hall bookings.md",
+     "holdout/2026-02-12 Price list - hall and rooms.md",
+     "holdout/2026-05-21 Decision - hall deposit and late finishes.md",
+     "holdout/2026-09-02 Price list - hall and rooms autumn.md",
+     "holdout/2026-12-22 Weekly meeting.md",
+     "tuning/2026-09-23 Decision - insurance.md",
+     "holdout/2026-02-03 Weekly meeting.md"
+    ]
+   }
+  },
+  {
+   "id": "K09",
+   "single": {
+    "notes": 10,
+    "tokens": 319,
+    "files": [
+     "holdout/2026-11-04 Weekly meeting.md",
+     "holdout/2026-12-22 Weekly meeting.md",
+     "holdout/2026-11-27 Price list - panto and concessions.md",
+     "holdout/2026-05-21 Decision - hall deposit and late finishes.md",
+     "holdout/2026-08-14 Decision - timber supplier.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 438,
+    "files": [
+     "holdout/2026-11-27 Price list - panto and concessions.md",
+     "holdout/2026-09-29 Decision - printer and programmes.md",
+     "holdout/2026-04-08 Decision - set timber and paint.md",
+     "holdout/2026-02-03 Weekly meeting.md",
+     "holdout/2026-08-14 Decision - timber supplier.md",
+     "holdout/2026-11-04 Weekly meeting.md",
+     "holdout/2026-10-20 Handoff - front of house.md"
+    ]
+   }
+  },
+  {
+   "id": "K10",
+   "single": {
+    "notes": 10,
+    "tokens": 479,
+    "files": [
+     "holdout/The product market fit game.txt",
+     "tuning/Planning patient involvement events.md",
+     "tuning/How we raised 3 million for an open source project.txt"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 536,
+    "files": [
+     "holdout/How we communicate at work.txt",
+     "holdout/Spending money policy.md",
+     "holdout/The product market fit game.txt",
+     "tuning/Billing handbook.md",
+     "tuning/How we raised 3 million for an open source project.txt",
+     "holdout/2026-06-30 Price list - costume hire.md"
+    ]
+   }
+  },
+  {
+   "id": "K11",
+   "single": {
+    "notes": 2,
+    "tokens": 144,
+    "files": [
+     "tuning/2026-09-09 Decision - booking system.md",
+     "tuning/2026-04-21 Decision - delivery area and fee.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 484,
+    "files": [
+     "tuning/Storing GPS location data.md",
+     "tuning/Containers for reproducible research.txt",
+     "holdout/Open hardware guide.md"
+    ]
+   }
+  },
+  {
+   "id": "K12",
+   "single": {
+    "notes": 10,
+    "tokens": 472,
+    "files": [
+     "holdout/2026-06-30 Price list - costume hire.md",
+     "holdout/2026-06-09 Handoff - youth classes.md",
+     "tuning/Planning patient involvement events.md",
+     "holdout/2026-02-20 Decision - costume hire terms.md",
+     "holdout/2026-12-22 Weekly meeting.md",
+     "holdout/2026-12-16 Decision - costume cleaning.md",
+     "tuning/How we raised 3 million for an open source project.txt",
+     "holdout/The product market fit game.txt",
+     "holdout/Account allocation rules.txt",
+     "holdout/2026-10-20 Handoff - front of house.md"
+    ]
+   },
+   "needs": {
+    "notes": 10,
+    "tokens": 471,
+    "files": [
+     "holdout/2026-08-26 Weekly meeting.md",
+     "holdout/2026-11-18 Decision - refunds and exchanges.md",
+     "holdout/2026-09-16 Weekly meeting.md",
+     "holdout/2026-03-05 Handoff - box office.md",
+     "holdout/2026-12-22 Weekly meeting.md",
+     "holdout/2026-07-22 Weekly meeting.md",
+     "holdout/2026-06-09 Handoff - youth classes.md"
+    ]
+   }
+  }
+ ]
+}
