@@ -102,6 +102,22 @@ It reads the library and the originals, embeds passages in memory, changes nothi
 
 It was tested end to end on a made-up library in a throwaway database: 12 public files, one of them retired, one original missing and one note typed by hand.
 
+## The same questions in a chat
+
+Atharva then asked a fresh Claude chat with Engram the same 19 questions, with today's search and no passages. It put 2 to 4 wordings of each question in one search, searched once more if needed and opened up to two sources with `read_source_passage`.
+
+| Right | Partly right | Wrong | "Not found" |
+| ----- | ------------ | ----- | ----------- |
+| 13    | 2            | 1     | 3           |
+
+It used 29 searches and opened 10 sources. Atharva's rule was at least 11 right and at most 1 wrong, so **it passed**. The tool description and the `engram-memory` skill now teach this. The one wrong answer came from a different video about a different app, so the skill also says to check that a note is about the same thing.
+
+Read this with care:
+
+- It was one run, graded by Atharva's coach.
+- It can't be compared directly with the 7 of 19 for N10 above. That was graded from the notes of one plain search, not from an AI's answers.
+- Rewording, the second search and the opened sources were used together, so the test does not show how much each one helped.
+
 ## What building it would need
 
 This is a record only. It is not built.

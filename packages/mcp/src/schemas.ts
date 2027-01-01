@@ -111,14 +111,14 @@ export const schemas = {
       .strictObject({
         query: nonblank
           .optional()
-          .describe('One question. Pass this or needs.'),
+          .describe('One search text, used as it is. Pass this or needs.'),
         needs: z
           .array(z.strictObject({ query: nonblank, brain_id: id.optional() }))
           .min(needLimits.min)
           .max(needLimits.max)
           .optional()
           .describe(
-            'Short questions for one task. Each is searched on its own. They share k.',
+            'Wordings of one question, or one question per thing. Each is searched on its own. They share k.',
           ),
         brain_id: id.optional().describe('Omit to search all brains.'),
         k: z

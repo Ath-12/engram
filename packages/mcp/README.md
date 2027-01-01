@@ -6,8 +6,15 @@ Engram exposes `search_memory`, `read_source_passage`, `list_brains`, `get_brain
 
 `search_memory` takes one of these:
 
-- `query`: one question. Add `brain_id` to search one brain.
-- `needs`: 2 to 4 short questions for one task, each with an optional `brain_id`. Each is searched on its own, so a strong subject cannot push out a weak one.
+- `query`: one search text, used as it is. Add `brain_id` to search one brain.
+- `needs`: 2 to 4 short texts, each with an optional `brain_id`. Each is searched on its own, so a strong subject cannot push out a weak one.
+
+The tool description asks agents to use `needs` in two ways:
+
+- **One question:** 2 to 4 different wordings of it, phrased the way the source might say it.
+- **A task that needs several things:** one question per thing, as in the example below.
+
+If the notes don't clearly answer, the agent searches once more with new wording and then says what was not found.
 
 `k` is the total number of notes, 10 by default and 20 at most. Needs take turns to fill the places. A need that runs out of notes leaves its places to the others, and a note that two needs found takes one place.
 
@@ -41,7 +48,7 @@ These are the closest notes and may not contain the answer. If they do not, say 
 ```
 
 - `#` is a file and `##` a heading, time or place in it. A note line has the first 8 characters of its ID, the needs it serves, and its text.
-- A need without notes says `nothing found`. That is rare, because the similarity cutoff is low. **Closest notes are not answers**, so check whether they answer each need.
+- A need without notes says `nothing found`. That is rare, because the similarity cutoff is low. **Closest notes are not answers**, so check whether they answer the question and are about the same thing.
 - A note with several sources has a `sources:` line with a chunk ID for each. `read_source_passage` accepts these short IDs.
 - `contradicts` gives the other claim, or says that it is outside the chosen brain.
 - Line breaks in notes and names are removed, so stored text cannot start a line that looks like another note or file.
