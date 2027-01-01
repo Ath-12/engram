@@ -1620,3 +1620,10 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - What was done: Let `search_memory` search up to four needs in one call, turned its reply into one short text, updated the tool description and skill, and added `pnpm library:counts`. Built with Claude Code (claude-opus-5-6).
 - Result: 10 notes cost 433 tokens on average, against 758 before. In twelve made-up tasks, one `needs` call covered 29 of 31 needs and one search covered 22. The test was not blind. [Results](../eval/task-search/RESULTS.md)
 - Pull request: [#67](https://github.com/Ath-12/engram/pull/67)
+
+## 2027-01-02 — Test better matching
+
+- Date: 2027-01-02
+- What was done: Compared three embedding models, each with and without the file title and section heading, with rules committed first and one holdout run. Wrote a private check for the real library. Built with Claude Code (claude-opus-5-6). A claude-sonnet-5-6 subagent wrote the 48 new questions.
+- Result: Today's model with the title and heading reached the key chunk for 45 of 48 questions, against 41 without them. Neither new model did better on tuning. Nothing was built. [Results](../eval/better-matching/RESULTS.md)
+- Pull request: None. The branch is `claude/better-matching`.
