@@ -1,0 +1,377 @@
+{
+ "Q01": [
+  "found",
+  "found",
+  "not found",
+  "found",
+  "found"
+ ],
+ "Q02": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q03": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q04": [
+  "not found",
+  "not found",
+  "not found",
+  "found",
+  "not found",
+  "found"
+ ],
+ "Q05": [
+  "partly",
+  "found",
+  "found",
+  "found",
+  "found",
+  "partly"
+ ],
+ "Q06": [
+  "partly",
+  "found",
+  "found",
+  "partly",
+  "partly",
+  "partly"
+ ],
+ "Q07": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q08": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q09": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q10": [
+  "found",
+  "found",
+  "found",
+  "partly",
+  "partly"
+ ],
+ "Q11": [
+  "found",
+  "partly",
+  "partly",
+  "found",
+  "partly",
+  "found"
+ ],
+ "Q12": [
+  "partly",
+  "partly",
+  "partly",
+  "found",
+  "partly"
+ ],
+ "Q13": [
+  "partly",
+  "found",
+  "found",
+  "found",
+  "found",
+  "partly"
+ ],
+ "Q14": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q15": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q16": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q17": [
+  "partly",
+  "partly",
+  "partly",
+  "found",
+  "partly",
+  "found"
+ ],
+ "Q18": [
+  "partly",
+  "found",
+  "partly",
+  "partly",
+  "partly",
+  "partly"
+ ],
+ "Q19": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q20": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q21": [
+  "not found",
+  "not found",
+  "not found",
+  "not found",
+  "not found",
+  "found"
+ ],
+ "Q22": [
+  "not found",
+  "not found",
+  "not found",
+  "not found",
+  "found"
+ ],
+ "Q23": [
+  "found",
+  "partly",
+  "partly",
+  "partly",
+  "partly"
+ ],
+ "Q24": [
+  "found",
+  "partly",
+  "found",
+  "partly",
+  "partly"
+ ],
+ "Q25": [
+  "found",
+  "found",
+  "partly",
+  "found",
+  "partly"
+ ],
+ "Q26": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q27": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q28": [
+  "partly",
+  "found",
+  "found",
+  "partly",
+  "found"
+ ],
+ "Q29": [
+  "found",
+  "partly",
+  "partly",
+  "partly",
+  "partly",
+  "found"
+ ],
+ "Q30": [
+  "partly",
+  "found",
+  "partly",
+  "found",
+  "found"
+ ],
+ "Q31": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "not found",
+  "found"
+ ],
+ "Q32": [
+  "not found",
+  "partly",
+  "partly",
+  "partly",
+  "partly"
+ ],
+ "Q33": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q34": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q35": [
+  "partly",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q36": [
+  "found",
+  "found",
+  "partly",
+  "found",
+  "partly",
+  "found"
+ ],
+ "Q37": [
+  "not found",
+  "found",
+  "not found",
+  "not found",
+  "found",
+  "not found",
+  "not found"
+ ],
+ "Q38": [
+  "partly",
+  "found",
+  "partly",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q39": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q40": [
+  "not found",
+  "not found",
+  "not found",
+  "partly",
+  "not found",
+  "not found",
+  "partly"
+ ],
+ "Q41": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q42": [
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "partly",
+  "found"
+ ],
+ "Q43": [
+  "found",
+  "partly",
+  "partly",
+  "partly",
+  "partly",
+  "found",
+  "partly"
+ ],
+ "Q44": [
+  "partly",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found",
+  "found"
+ ],
+ "Q45": [
+  "found",
+  "found",
+  "contradicts",
+  "found",
+  "contradicts",
+  "contradicts",
+  "found"
+ ],
+ "Q46": [
+  "found",
+  "found",
+  "contradicts",
+  "not found",
+  "contradicts",
+  "contradicts",
+  "found"
+ ],
+ "Q47": [
+  "found",
+  "found",
+  "found",
+  "not found",
+  "found",
+  "found"
+ ],
+ "Q48": [
+  "found",
+  "found",
+  "partly",
+  "found",
+  "found",
+  "partly",
+  "found"
+ ]
+}

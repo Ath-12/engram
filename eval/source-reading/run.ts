@@ -420,7 +420,8 @@ function shuffledTexts(id: string, results: Results) {
   );
 }
 
-const packetCount = 8;
+// Holdout has fewer methods, so four packets hold as many tokens as eight on tuning.
+const packetCount = set === 'holdout' ? 4 : 8;
 function grade() {
   const results = loadResults();
   for (let part = 0; part < packetCount; part++) {
