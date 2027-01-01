@@ -319,16 +319,14 @@ Ask a connected agent to call `search_memory` with the fictional query from step
 
 Use any absolute local drive path for `MODEL_CACHE_DIR`, such as `E:/model-cache` or `E:\model-cache`. On this development machine keep caches on E: and confirm Docker Desktop's disk image is on E: if using Docker.
 
-Set the cache paths from the repository root in PowerShell before installing dependencies.
+pnpm, Corepack, npm and pip use the stores and caches set in your own user settings, so every checkout shares them. If your system drive is short of space, set these once for your user to folders on another drive before installing dependencies: pnpm `storeDir` and `cacheDir`, `PNPM_HOME`, `COREPACK_HOME`, npm `cache` and `PIP_CACHE_DIR`.
+
+Then run this from the repository root in PowerShell.
 
 ```powershell
 New-Item -ItemType Directory -Force .cache/tmp | Out-Null
 $env:TEMP = "$PWD/.cache/tmp"
 $env:TMP = $env:TEMP
-$env:COREPACK_HOME = "$PWD/.cache/corepack"
-$env:PNPM_HOME = "$PWD/.cache/pnpm-home"
-$env:npm_config_cache = "$PWD/.cache/npm"
-$env:PIP_CACHE_DIR = "$PWD/.cache/pip"
 $env:NEXT_TELEMETRY_DISABLED = '1'
 ```
 

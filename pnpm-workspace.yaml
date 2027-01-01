@@ -5,8 +5,6 @@ packages:
   - eval
 
 registry: https://registry.npmjs.org/
-storeDir: .pnpm-store
-cacheDir: .cache/pnpm
 # Keep source lifecycle arguments out of pnpm's script banner.
 reporter: silent
 engineStrict: true
