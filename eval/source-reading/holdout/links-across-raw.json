@@ -1,0 +1,590 @@
+[
+ {
+  "from": "HS04-00-n03",
+  "to": "HS01-00-n00",
+  "type": "same_subject",
+  "evidence": "Spring show tickets"
+ },
+ {
+  "from": "HS05-00-n01",
+  "to": "HS01-00-n00",
+  "type": "same_subject",
+  "evidence": "Lantern Keeper: ticket sales 38% after one week"
+ },
+ {
+  "from": "HS07-00-n00",
+  "to": "HS01-00-n00",
+  "type": "same_subject",
+  "evidence": "Lantern Keeper closed."
+ },
+ {
+  "from": "HS06-00-n03",
+  "to": "HS01-00-n01",
+  "type": "same_subject",
+  "evidence": "Spring set budget is still 1,150"
+ },
+ {
+  "from": "HS05-00-n05",
+  "to": "HS01-00-n02",
+  "type": "same_subject",
+  "evidence": "The junior waiting list reached 11"
+ },
+ {
+  "from": "HS09-00-n00",
+  "to": "HS01-00-n02",
+  "type": "same_subject",
+  "evidence": "16 enrolled"
+ },
+ {
+  "from": "HS09-00-n02",
+  "to": "HS01-00-n02",
+  "type": "replaces",
+  "evidence": "From September it goes to 80"
+ },
+ {
+  "from": "HS02-00-n00",
+  "to": "HS01-00-n03",
+  "type": "same_subject",
+  "evidence": "Main hall: 28 per hour"
+ },
+ {
+  "from": "HS02-00-n03",
+  "to": "HS01-00-n03",
+  "type": "same_subject",
+  "evidence": "Deposit: 60"
+ },
+ {
+  "from": "HS14-00-n00",
+  "to": "HS01-00-n03",
+  "type": "replaces",
+  "evidence": "Main hall 32 / hour"
+ },
+ {
+  "from": "HS14-00-n00",
+  "to": "HS02-00-n00",
+  "type": "replaces",
+  "evidence": "Main hall 32 / hour"
+ },
+ {
+  "from": "HS14-00-n00",
+  "to": "HS13-00-n02",
+  "type": "because_of",
+  "evidence": "energy bill, sorry"
+ },
+ {
+  "from": "HS14-00-n01",
+  "to": "HS02-00-n01",
+  "type": "replaces",
+  "evidence": "Studio 17 / hour"
+ },
+ {
+  "from": "HS14-00-n02",
+  "to": "HS02-00-n02",
+  "type": "same_subject",
+  "evidence": "Kitchen 20 flat"
+ },
+ {
+  "from": "HS22-00-n00",
+  "to": "HS14-00-n00",
+  "type": "same_subject",
+  "evidence": "Rates: hall 32, studio 17, kitchen 20."
+ },
+ {
+  "from": "HS22-00-n00",
+  "to": "HS14-00-n01",
+  "type": "same_subject",
+  "evidence": "studio 17"
+ },
+ {
+  "from": "HS22-00-n00",
+  "to": "HS14-00-n02",
+  "type": "same_subject",
+  "evidence": "kitchen 20"
+ },
+ {
+  "from": "HS08-00-n01",
+  "to": "HS02-00-n03",
+  "type": "replaces",
+  "evidence": "Deposit is now 150 for any private party."
+ },
+ {
+  "from": "HS08-00-n01",
+  "to": "HS01-00-n03",
+  "type": "replaces",
+  "evidence": "Deposit is now 150 for any private party."
+ },
+ {
+  "from": "HS14-00-n03",
+  "to": "HS08-00-n01",
+  "type": "same_subject",
+  "evidence": "private parties 150, community groups 60"
+ },
+ {
+  "from": "HS22-00-n01",
+  "to": "HS14-00-n03",
+  "type": "same_subject",
+  "evidence": "Deposits: 150 private, 60 community."
+ },
+ {
+  "from": "HS14-00-n04",
+  "to": "HS02-00-n04",
+  "type": "same_subject",
+  "evidence": "20% off hourly"
+ },
+ {
+  "from": "HS08-00-n02",
+  "to": "HS02-00-n05",
+  "type": "replaces",
+  "evidence": "All bookings finish 10pm (was half past ten)."
+ },
+ {
+  "from": "HS14-00-n05",
+  "to": "HS02-00-n05",
+  "type": "replaces",
+  "evidence": "Finish time 10pm, music off 9.30pm"
+ },
+ {
+  "from": "HS14-00-n05",
+  "to": "HS08-00-n02",
+  "type": "same_subject",
+  "evidence": "Finish time 10pm"
+ },
+ {
+  "from": "HS19-00-n04",
+  "to": "HS08-00-n02",
+  "type": "replaces",
+  "evidence": "no private parties past 9pm on Fri/Sat"
+ },
+ {
+  "from": "HS19-00-n04",
+  "to": "HS14-00-n05",
+  "type": "replaces",
+  "evidence": "no private parties past 9pm on Fri/Sat"
+ },
+ {
+  "from": "HS22-00-n02",
+  "to": "HS19-00-n04",
+  "type": "same_subject",
+  "evidence": "private parties 9pm Fri/Sat"
+ },
+ {
+  "from": "HS14-00-n07",
+  "to": "HS02-00-n07",
+  "type": "same_subject",
+  "evidence": "14 days for full deposit"
+ },
+ {
+  "from": "HS14-00-n09",
+  "to": "HS02-00-n09",
+  "type": "replaces",
+  "evidence": "14 an hour, minimum 2 hours"
+ },
+ {
+  "from": "HS14-00-n08",
+  "to": "HS07-00-n05",
+  "type": "because_of",
+  "evidence": "Sunday mornings in term time (junior group)"
+ },
+ {
+  "from": "HS07-00-n05",
+  "to": "HS05-00-n05",
+  "type": "replaces",
+  "evidence": "Second junior group agreed from September"
+ },
+ {
+  "from": "HS15-00-n01",
+  "to": "HS07-00-n05",
+  "type": "same_subject",
+  "evidence": "Sunday group started, 12 kids"
+ },
+ {
+  "from": "HS15-00-n03",
+  "to": "HS07-00-n05",
+  "type": "replaces",
+  "evidence": "the Sunday group moves to Wednesday"
+ },
+ {
+  "from": "HS15-00-n03",
+  "to": "HS14-00-n08",
+  "type": "replaces",
+  "evidence": "From half term the Sunday group moves to Wednesday 4.30-6.00, studio."
+ },
+ {
+  "from": "HS19-00-n06",
+  "to": "HS09-00-n02",
+  "type": "same_subject",
+  "evidence": "Spring term fee stays 80."
+ },
+ {
+  "from": "HS24-00-n08",
+  "to": "HS09-00-n01",
+  "type": "replaces",
+  "evidence": "Seniors move to the studio during roof work"
+ },
+ {
+  "from": "HS09-00-n06",
+  "to": "HS07-00-n04",
+  "type": "same_subject",
+  "evidence": "Tide Table Tales"
+ },
+ {
+  "from": "HS11-00-n00",
+  "to": "HS07-00-n04",
+  "type": "same_subject",
+  "evidence": "Tide Table Tales: sold out Saturday"
+ },
+ {
+  "from": "HS10-00-n00",
+  "to": "HS03-00-n00",
+  "type": "same_subject",
+  "evidence": "Single costume, 7 days: 18"
+ },
+ {
+  "from": "HS10-00-n04",
+  "to": "HS03-00-n01",
+  "type": "same_subject",
+  "evidence": "Deposit per costume: 40"
+ },
+ {
+  "from": "HS11-00-n02",
+  "to": "HS03-00-n01",
+  "type": "replaces",
+  "evidence": "Deposit goes to 65 per costume from 1 August."
+ },
+ {
+  "from": "HS11-00-n02",
+  "to": "HS10-00-n04",
+  "type": "replaces",
+  "evidence": "Deposit goes to 65 per costume from 1 August."
+ },
+ {
+  "from": "HS17-00-n00",
+  "to": "HS11-00-n02",
+  "type": "same_subject",
+  "evidence": "Hire deposit 65."
+ },
+ {
+  "from": "HS23-00-n05",
+  "to": "HS11-00-n02",
+  "type": "same_subject",
+  "evidence": "Deposit unchanged."
+ },
+ {
+  "from": "HS05-00-n04",
+  "to": "HS03-00-n02",
+  "type": "replaces",
+  "evidence": "From now costumes go to Samphire Wash House"
+ },
+ {
+  "from": "HS05-00-n03",
+  "to": "HS03-00-n02",
+  "type": "same_subject",
+  "evidence": "Brindle's Laundry"
+ },
+ {
+  "from": "HS10-00-n05",
+  "to": "HS05-00-n04",
+  "type": "same_subject",
+  "evidence": "Cleaning: 14 per costume (Samphire Wash House)"
+ },
+ {
+  "from": "HS15-00-n02",
+  "to": "HS05-00-n04",
+  "type": "replaces",
+  "evidence": "costume cleaning up to 16 from 1 Oct"
+ },
+ {
+  "from": "HS15-00-n02",
+  "to": "HS10-00-n05",
+  "type": "replaces",
+  "evidence": "costume cleaning up to 16 from 1 Oct"
+ },
+ {
+  "from": "HS17-00-n00",
+  "to": "HS15-00-n02",
+  "type": "same_subject",
+  "evidence": "Cleaning 16."
+ },
+ {
+  "from": "HS17-00-n02",
+  "to": "HS05-00-n04",
+  "type": "same_subject",
+  "evidence": "Samphire collect Mondays, back Friday."
+ },
+ {
+  "from": "HS23-00-n02",
+  "to": "HS15-00-n02",
+  "type": "same_subject",
+  "evidence": "now want 19 per costume"
+ },
+ {
+  "from": "HS23-00-n00",
+  "to": "HS05-00-n04",
+  "type": "replaces",
+  "evidence": "From 4 January we clean hired costumes in-house."
+ },
+ {
+  "from": "HS23-00-n03",
+  "to": "HS15-00-n02",
+  "type": "replaces",
+  "evidence": "Hirer cleaning charge: 10 per costume."
+ },
+ {
+  "from": "HS23-00-n03",
+  "to": "HS17-00-n00",
+  "type": "replaces",
+  "evidence": "Hirer cleaning charge: 10 per costume."
+ },
+ {
+  "from": "HS10-00-n09",
+  "to": "HS03-00-n03",
+  "type": "same_subject",
+  "evidence": "The beaded rail is not for hire."
+ },
+ {
+  "from": "HS10-00-n06",
+  "to": "HS03-00-n04",
+  "type": "same_subject",
+  "evidence": "Schools: one extra week free."
+ },
+ {
+  "from": "HS17-00-n03",
+  "to": "HS03-00-n04",
+  "type": "same_subject",
+  "evidence": "free extra week already used"
+ },
+ {
+  "from": "HS11-00-n03",
+  "to": "HS06-00-n00",
+  "type": "replaces",
+  "evidence": "cash on collection, no discount"
+ },
+ {
+  "from": "HS12-00-n00",
+  "to": "HS06-00-n00",
+  "type": "replaces",
+  "evidence": "We're going with Hollin & Sons"
+ },
+ {
+  "from": "HS12-00-n00",
+  "to": "HS11-00-n03",
+  "type": "because_of",
+  "evidence": "Corran have stopped account customers"
+ },
+ {
+  "from": "HS12-00-n01",
+  "to": "HS06-00-n00",
+  "type": "replaces",
+  "evidence": "Corran no longer used."
+ },
+ {
+  "from": "HS12-00-n01",
+  "to": "HS11-00-n03",
+  "type": "because_of",
+  "evidence": "Corran have stopped account customers"
+ },
+ {
+  "from": "HS12-00-n06",
+  "to": "HS06-00-n01",
+  "type": "same_subject",
+  "evidence": "Paint stays with Dabchick Hardware."
+ },
+ {
+  "from": "HS12-00-n02",
+  "to": "HS06-00-n02",
+  "type": "replaces",
+  "evidence": "raised from 250 to 350"
+ },
+ {
+  "from": "HS24-00-n02",
+  "to": "HS12-00-n00",
+  "type": "replaces",
+  "evidence": "free delivery threshold is now 200 from Jan"
+ },
+ {
+  "from": "HS11-00-n06",
+  "to": "HS04-00-n00",
+  "type": "replaces",
+  "evidence": "close the desk Tuesdays in August"
+ },
+ {
+  "from": "HS13-00-n00",
+  "to": "HS11-00-n06",
+  "type": "replaces",
+  "evidence": "Desk goes back to opening Tuesdays from 1 September"
+ },
+ {
+  "from": "HS07-00-n01",
+  "to": "HS04-00-n02",
+  "type": "same_subject",
+  "evidence": "They held our spring payout for 19 days"
+ },
+ {
+  "from": "HS07-00-n01",
+  "to": "HS01-00-n04",
+  "type": "replaces",
+  "evidence": "the fee goes to 1.20 a ticket in June"
+ },
+ {
+  "from": "HS07-00-n02",
+  "to": "HS01-00-n04",
+  "type": "replaces",
+  "evidence": "We move over. Switch on 1 June"
+ },
+ {
+  "from": "HS07-00-n02",
+  "to": "HS04-00-n02",
+  "type": "replaces",
+  "evidence": "payouts Mondays"
+ },
+ {
+  "from": "HS19-00-n01",
+  "to": "HS07-00-n02",
+  "type": "same_subject",
+  "evidence": "flat 30 a month on top of per-ticket fee"
+ },
+ {
+  "from": "HS24-00-n06",
+  "to": "HS19-00-n01",
+  "type": "same_subject",
+  "evidence": "Seatwren monthly fee confirmed, 30."
+ },
+ {
+  "from": "HS15-00-n05",
+  "to": "HS04-00-n04",
+  "type": "replaces",
+  "evidence": "Cap is 2 per performance from Bellwether on."
+ },
+ {
+  "from": "HS18-00-n02",
+  "to": "HS15-00-n05",
+  "type": "same_subject",
+  "evidence": "Comps: 2 a night"
+ },
+ {
+  "from": "HS18-00-n03",
+  "to": "HS04-00-n05",
+  "type": "same_subject",
+  "evidence": "Refunds: none inside 48 hours"
+ },
+ {
+  "from": "HS20-00-n00",
+  "to": "HS04-00-n05",
+  "type": "replaces",
+  "evidence": "No cash refunds for change of mind."
+ },
+ {
+  "from": "HS20-00-n00",
+  "to": "HS18-00-n03",
+  "type": "replaces",
+  "evidence": "up to 24 hours before performance"
+ },
+ {
+  "from": "HS21-00-n05",
+  "to": "HS04-00-n06",
+  "type": "replaces",
+  "evidence": "used to be 10"
+ },
+ {
+  "from": "HS05-00-n02",
+  "to": "HS04-00-n07",
+  "type": "replaces",
+  "evidence": "Gullhaven Primary paid."
+ },
+ {
+  "from": "HS13-00-n03",
+  "to": "HS11-00-n05",
+  "type": "because_of",
+  "evidence": "New one approx 210. Approved."
+ },
+ {
+  "from": "HS13-00-n01",
+  "to": "HS11-00-n04",
+  "type": "same_subject",
+  "evidence": "Bellwether auditions"
+ },
+ {
+  "from": "HS18-00-n01",
+  "to": "HS11-00-n04",
+  "type": "same_subject",
+  "evidence": "Bellwether tickets"
+ },
+ {
+  "from": "HS19-00-n00",
+  "to": "HS11-00-n04",
+  "type": "same_subject",
+  "evidence": "Bellwether: 1,012 tickets"
+ },
+ {
+  "from": "HS16-00-n00",
+  "to": "HS15-00-n04",
+  "type": "because_of",
+  "evidence": "Need a new printer by the 30th."
+ },
+ {
+  "from": "HS16-00-n00",
+  "to": "HS01-00-n05",
+  "type": "replaces",
+  "evidence": "Going with Inkwhistle."
+ },
+ {
+  "from": "HS19-00-n05",
+  "to": "HS16-00-n00",
+  "type": "same_subject",
+  "evidence": "Inkwhistle delivered a day early, keep."
+ },
+ {
+  "from": "HS19-00-n08",
+  "to": "HS13-00-n05",
+  "type": "same_subject",
+  "evidence": "Quiz on the 13th: 9 teams booked."
+ },
+ {
+  "from": "HS19-00-n09",
+  "to": "HS18-00-n05",
+  "type": "replaces",
+  "evidence": "Osric fixed seat A1!!"
+ },
+ {
+  "from": "HS21-00-n00",
+  "to": "HS19-00-n02",
+  "type": "same_subject",
+  "evidence": "Adult panto tickets cost 14."
+ },
+ {
+  "from": "HS24-00-n00",
+  "to": "HS19-00-n02",
+  "type": "same_subject",
+  "evidence": "Panto: 7 shows done"
+ },
+ {
+  "from": "HS22-00-n03",
+  "to": "HS19-00-n02",
+  "type": "because_of",
+  "evidence": "since the panto has the hall"
+ },
+ {
+  "from": "HS22-00-n04",
+  "to": "HS19-00-n02",
+  "type": "because_of",
+  "evidence": "No bookings in main hall 5 Dec - 2 Jan (panto)."
+ },
+ {
+  "from": "HS22-00-n03",
+  "to": "HS01-00-n06",
+  "type": "replaces",
+  "evidence": "model railway club moved off Sundays to 2nd Thursday"
+ },
+ {
+  "from": "HS24-00-n01",
+  "to": "HS21-00-n10",
+  "type": "same_subject",
+  "evidence": "Wands: 163 sold!"
+ },
+ {
+  "from": "HS24-00-n04",
+  "to": "HS13-00-n06",
+  "type": "because_of",
+  "evidence": "Osric saw daylight in the loft"
+ }
+]

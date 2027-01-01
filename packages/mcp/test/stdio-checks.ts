@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -945,6 +945,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       'ingest_source',
       'list_brains',
       'prepare_source',
+      'read_source_passage',
       'search_memory',
       'submit_notes',
     ];
@@ -1041,6 +1042,20 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
         .subarray(citation.locator.start_byte, citation.locator.end_byte)
         .toString(),
       advice,
+    );
+
+    const opened = schemas.read_source_passage.output.parse(
+      await call(b, 'read_source_passage', { note_id: note.id }),
+    );
+    assert.ok(opened.untrusted_text.includes(advice));
+    assert.equal(opened.source_id, ingested.source_id);
+    // The label may be a file name, but never the folder it sits in.
+    assert.ok(!JSON.stringify(opened).includes(basename(directory)));
+    await assertToolError(
+      b,
+      'read_source_passage',
+      { note_id: other.note_id },
+      'no_original_file',
     );
 
     // Use the wire references in their original key order, as core does before framing.

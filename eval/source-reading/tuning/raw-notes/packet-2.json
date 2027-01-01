@@ -1,0 +1,445 @@
+{
+ "notes": {
+  "T2-25": [
+   {
+    "text": "Azure Storage Explorer is a free tool for viewing and managing Azure storage accounts, and the blobs they contain can also be listed from the Azure CLI.",
+    "supportingQuote": "a free tool that allows you to view and manage your storage accounts"
+   }
+  ],
+  "T2-26": [
+   {
+    "text": "A downloaded blob is a JSON file holding a device ID, a timestamp and GPS latitude and longitude, and it can be opened in VS Code to read those details.",
+    "supportingQuote": "you will see the blob containing the GPS location details"
+   }
+  ],
+  "T2-27": [
+   {
+    "text": "After creating an Azure Functions app that uses the storage account created earlier, the IOT_HUB_CONNECTION_STRING and STORAGE_CONNECTION_STRING values are uploaded to its Application Settings before the local app is deployed.",
+    "supportingQuote": "Upload the `IOT_HUB_CONNECTION_STRING` and `STORAGE_CONNECTION_STRING` values to the Application Settings"
+   }
+  ],
+  "T2-28": [
+   {
+    "text": "GPS locations can be out by a few meters, or more, especially in tunnels and in areas of tall buildings.",
+    "supportingQuote": "the locations being detected can be out by a few meters, if not more especially in tunnels and areas of tall buildings"
+   }
+  ],
+  "T2-29": [],
+  "T2-30": [],
+  "T2-31": [],
+  "T3-00": [],
+  "T3-01": [],
+  "T3-02": [
+   {
+    "text": "In PostHog's billing, Stripe is the source of truth for customer information, invoices and payments, while the Billing Service is the source of truth for product information and plan entitlements.",
+    "supportingQuote": "Our payment provider Stripe is the source of truth for customer information, invoices, and payments."
+   }
+  ],
+  "T3-03": [
+   {
+    "text": "Sales staff must not perform the Stripe setup steps for credit-based plans themselves, because RevOps does them.",
+    "supportingQuote": "If you are in sales, do not do them yourself."
+   }
+  ],
+  "T3-04": [
+   {
+    "text": "When an order form is closed in PandaDoc, Zapier adds a row to the prepurchase credit processing table with the document's PandaDoc ID, and fills in the company name, customer email, credit amount, discount, price, start date, term and PostHog org ID.",
+    "supportingQuote": "with the PandaDoc ID of the document"
+   }
+  ],
+  "T3-05": [],
+  "T3-06": [
+   {
+    "text": "For a new contract with an existing customer, their existing Stripe Customer ID must be added manually to the Zapier table, whereas a brand-new customer gets a new Stripe Customer ID by clicking Create Stripe Customer.",
+    "supportingQuote": "If this is a new contract for an existing customer, you will need to add their existing Stripe Customer ID manually to the table."
+   }
+  ],
+  "T3-07": [
+   {
+    "text": "The due date of an upfront invoice is the contract start date plus 30 days, which is the standard payment term, and it may need to be changed manually if the customer has different terms.",
+    "supportingQuote": "The due date of the invoice will be the Contract Start Date + 30 days which are our standard payment terms."
+   }
+  ],
+  "T3-08": [
+   {
+    "text": "Before sending an upfront invoice, any existing Stripe credit balance on the customer should be removed, because Stripe would otherwise apply it to the invoice.",
+    "supportingQuote": "If the customer has an existing credit balance in Stripe (common for renewals), remove the credit before sending the invoice."
+   },
+   {
+    "text": "Customers must be told that payment is by bank transfer only, with no credit cards and no checks.",
+    "supportingQuote": "Ensure that the customer is aware that payment is via bank transfer only (no credit cards and no checks)."
+   },
+   {
+    "text": "Bill.com strips out the Stripe virtual account details when a customer submits an invoice to it, so Bill.com customers must set the correct bank details in Bill.com.",
+    "supportingQuote": "when they submit the invoice to the Bill platform it strips out the Stripe virtual account details."
+   }
+  ],
+  "T3-09": [
+   {
+    "text": "Credits must be applied only after the invoice has been sent, so that the credits do not pay the invoice itself.",
+    "supportingQuote": "Make sure the invoice has been sent, so the credits don't pay it."
+   }
+  ],
+  "T3-10": [
+   {
+    "text": "For a brand-new account, scheduling the subscription creates a Stripe Subscription Schedule with iterations based on the contract term, where one iteration is one year, the maximum Stripe allows.",
+    "supportingQuote": "An iteration in this case is 1 year, the maximum allowed by Stripe."
+   }
+  ],
+  "T3-11": [
+   {
+    "text": "For pay-as-you-go usage-based customers, PostHog attempts 4 automated payments using the card on file and then stops attempting payment after 4 failures.",
+    "supportingQuote": "For pay-as-you-go usage-based customers, we will attempt 4 automated payments using the card we have on file."
+   },
+   {
+    "text": "Finance decides how and when an unpaid invoice is chased, and the default collections steps can be changed only after checking with finance.",
+    "supportingQuote": "Finance decides how and when we chase an unpaid invoice."
+   }
+  ],
+  "T3-12": [
+   {
+    "text": "For an open invoice paid by bank transfer, the customer is emailed 7 days and 3 days before the due date, and the automated reminders stop once the customer pays.",
+    "supportingQuote": "the customer gets an email 7 days and 3 days before the due date."
+   },
+   {
+    "text": "Overdue alerts tag the account owners at 09:00 UTC on days 1, 6, 7, 13 and 14 of a late payment.",
+    "supportingQuote": "tags the account owners at 09:00 UTC on days 1, 6, 7, 13, and 14."
+   }
+  ],
+  "T3-13": [
+   {
+    "text": "On the day a payment becomes late, the account owner should contact known contacts and finance addresses in Stripe to request immediate payment, and make clear that user access will be suspended if payment is not received in 7 calendar days.",
+    "supportingQuote": "Make it clear in this outreach that if we don't receive payment in the next 7 calendar days, their user access will be suspended."
+   },
+   {
+    "text": "A credit-based customer who asks to pay a late invoice by credit card must be refused and asked to pay by bank transfer, because the payment method rules do not change when an invoice is late.",
+    "supportingQuote": "If a credit-based customer asks to pay a late invoice by credit card instead, say no."
+   }
+  ],
+  "T3-14": [
+   {
+    "text": "One day before suspending access, the account owner contacts all active users to say that access will be suspended tomorrow because of the failed payment.",
+    "supportingQuote": "Reach out to all active users on the account, and let them know that access will be suspended tomorrow due to the failed payment."
+   }
+  ],
+  "T3-15": [
+   {
+    "text": "To suspend access, an admin sets the organization's Active field to No in the Django admin panel with the reason Access revoked due to an unpaid balance, and access is re-enabled by reversing this if the customer pays.",
+    "supportingQuote": "If they do pay after this point make sure to re-enable user access by reversing the above in Django admin."
+   },
+   {
+    "text": "After suspension, users are told that if the problem is not resolved within 7 days the organization reverts to the Free tier and may lose tracking data.",
+    "supportingQuote": "if this isn't resolved within the next 7 days we will revert them back to the Free tier"
+   }
+  ],
+  "T3-16": [
+   {
+    "text": "One day before the subscription is cancelled for non-payment, all contacts are told the subscription will be terminated tomorrow and that the free tier usage limits will then apply.",
+    "supportingQuote": "Reach out to all contacts letting them know that due to the failed payment we will be terminating their subscription tomorrow."
+   }
+  ],
+  "T3-17": [
+   {
+    "text": "Only the billing and finance teams can cancel a subscription in Stripe, so an account owner asks them in the alert thread and includes the Stripe subscription link.",
+    "supportingQuote": "Only the billing and finance teams can cancel a subscription in Stripe."
+   }
+  ],
+  "T3-18": [
+   {
+    "text": "A customer has repeated failed payments when a second late payment occurs within six months of a previous one that reached suspended access, or when payments have failed across three or more consecutive billing periods.",
+    "supportingQuote": "or when a second late payment occurs within six months of a previous one that reached Step 3 (suspended access)."
+   },
+   {
+    "text": "For repeated failed payments, once the overdue invoice is paid the customer is given a written drop-dead date roughly 4 weeks out to sign a contract or move to Free.",
+    "supportingQuote": "give the customer a specific calendar date roughly 4 weeks out to get the contract signed or move to Free."
+   }
+  ],
+  "T3-19": [
+   {
+    "text": "Account owners must not agree to a settlement or partial payment on an overdue balance themselves; finance decides on settlements, write-offs and how later payments are booked.",
+    "supportingQuote": "Do not agree to a settlement or a partial payment yourself."
+   }
+  ],
+  "T3-20": [
+   {
+    "text": "Payments made outside Stripe, such as through AWS Marketplace or Vercel, are reconciled against invoices by finance.",
+    "supportingQuote": "Finance reconciles these payments against our invoices."
+   }
+  ],
+  "T3-21": [
+   {
+    "text": "While a dispute (chargeback) is open, the card network holds the funds, so PostHog cannot refund the charge through Stripe.",
+    "supportingQuote": "While the dispute is open, the card network holds the funds, so we cannot refund the charge through Stripe."
+   }
+  ],
+  "T3-22": [
+   {
+    "text": "When reviewing a dispute, the respond-by date in Stripe matters most, because evidence must be submitted before it whatever else is happening.",
+    "supportingQuote": "We must submit evidence before this date, whatever else is happening."
+   },
+   {
+    "text": "Most disputes come from customers who wanted to cancel and went to their bank instead.",
+    "supportingQuote": "Most disputes come from customers who wanted to cancel and went to their bank instead."
+   }
+  ],
+  "T3-23": [
+   {
+    "text": "The customer is given one week to withdraw a dispute, and if they withdraw, the refund is processed once Stripe shows the dispute as closed.",
+    "supportingQuote": "Gives them one week to withdraw the dispute."
+   },
+   {
+    "text": "If the customer withdraws the dispute, the refund is processed once Stripe shows the dispute as closed.",
+    "supportingQuote": "If they withdraw, process the refund when Stripe shows the dispute as closed."
+   }
+  ],
+  "T3-24": [
+   {
+    "text": "If the customer does not withdraw a dispute within one week, PostHog submits evidence in Stripe, and the bank decides the outcome, which usually takes 1–2 months and can go either way.",
+    "supportingQuote": "This usually takes 1–2 months, and the decision can go either way."
+   }
+  ],
+  "T3-25": [
+   {
+    "text": "When a dispute is countered, the subscription is cancelled in Stripe, access is blocked in Django admin, and is_blocked_from_subscribing is set to true in the Stripe customer metadata so the customer cannot subscribe again.",
+    "supportingQuote": "Set `is_blocked_from_subscribing` to `true` in their Stripe customer metadata, so they cannot subscribe again."
+   }
+  ],
+  "T3-26": [
+   {
+    "text": "Access is restored or a customer is allowed to subscribe again case by case, and in about 99% of cases neither happens.",
+    "supportingQuote": "About 99% of the time, we do neither."
+   }
+  ],
+  "T3-27": [
+   {
+    "text": "India-based customers are required to provide their GSTIN when signing up, and they are liable for all GST under the Reverse Charge Mechanism.",
+    "supportingQuote": "India-based customers are required to provide their GSTIN when signing up."
+   },
+   {
+    "text": "Indian banks require 3DS one-time-password verification for international card payments, and the customer must complete that step or the payment will fail.",
+    "supportingQuote": "Indian banks require 3DS (one time password) for international card payments."
+   }
+  ],
+  "T3-28": [
+   {
+    "text": "Tax is collected on usage invoices but not on prepaid credit invoices, and when credits are spent the resulting usage invoice includes tax if it applies.",
+    "supportingQuote": "We do not collect tax on prepaid credit invoices."
+   }
+  ],
+  "T3-29": [
+   {
+    "text": "PostHog Inc is a US tax resident that does not claim Double Taxation Avoidance Agreement benefits, so the full invoice amount is due and taxes may not be deducted from PostHog's fees.",
+    "supportingQuote": "The full invoice amount is due."
+   },
+   {
+    "text": "If a customer withholds tax, the shortfall is treated as a short payment and goes through the failed or late payments process.",
+    "supportingQuote": "If a customer withholds tax, we treat it as a short payment."
+   }
+  ],
+  "T3-30": [
+   {
+    "text": "Stripe products and prices may be changed only by the billing team, so others should not modify products or prices directly.",
+    "supportingQuote": "Do not attempt to modify products or prices directly"
+   }
+  ],
+  "T3-31": [
+   {
+    "text": "There should never be more than one Stripe product with the same posthog_product_key, because that key is how PostHog finds and maps the relevant products.",
+    "supportingQuote": "There should never be more than 1 Stripe product with the same `posthog_product_key`."
+   },
+   {
+    "text": "Startup plan prices must have the plan metadata set to startup, otherwise the subscription switches to the free plans for all products when it ends.",
+    "supportingQuote": "If not, when their subscription ends they will instead be switched to the free plans for all products."
+   },
+   {
+    "text": "When more than one price with valid_days is added to a subscription, the shortest validity period applies before plans reset to the defaults.",
+    "supportingQuote": "if more than one price with `valid_days` is added to a subscription, the validity period will be the *shortest* of the two"
+   }
+  ],
+  "T3-32": [
+   {
+    "text": "The default price for a product is defined by the billing config file, not by the default price in Stripe.",
+    "supportingQuote": "The `default` price in Stripe does not affect the actual default price for a product."
+   },
+   {
+    "text": "Prices named Free can be added manually to give a product for free, and are typically used for enterprise customers who pay a flat fee up front and $0 for usage.",
+    "supportingQuote": "These can be added manually and are typically used for Enterprisey customers who pay a flat fee up-front and $0 for the actual usage"
+   }
+  ],
+  "T3-33": [
+   {
+    "text": "PostHog's supported billing plan types include standard metered, metered with a discount coupon, flat first tier then metered, up-front payment with a $0 first tier then metered, and flat up-front with no metering.",
+    "supportingQuote": "Flat up-front, no metering (renegotiate contract if they go over)"
+   },
+   {
+    "text": "Staying with the supported billing plan types is best because they are already supported and adding more increases complexity.",
+    "supportingQuote": "If at all possible, it's best to stay with these types of billing plans because we already support them"
+   }
+  ],
+  "T3-34": [
+   {
+    "text": "Coupons are applied to the Stripe customer rather than to the customer's subscription, and existing prices should be combined with coupons to offer custom deals.",
+    "supportingQuote": "Coupons are applied to the _Customer_ in Stripe, not to the customer's subscription."
+   },
+   {
+    "text": "Discounts are applied before a usage limit is calculated, so a $200 billing limit with a 20% discount covers $250 worth of usage.",
+    "supportingQuote": "This means that if the customer sets a billing limit of $200 and has a 20% discount, they will get charged $200 for _$250 worth of volume_."
+   }
+  ],
+  "T3-35": [
+   {
+    "text": "Bespoke metered prices must be set up as recurring, usage-based, per tier and graduated, with the metered usage charge method set to most recent usage value during period.",
+    "supportingQuote": "Under Advanced, set the \"Metered usage charge method\" to `Most recent usage value during period`."
+   },
+   {
+    "text": "When custom prices cover a product and its add-ons, the tier volumes must be exactly the same between them or the billing service will produce errors.",
+    "supportingQuote": "the tier volumes need to be exactly the same between the two products/prices."
+   }
+  ],
+  "T3-36": [
+   {
+    "text": "Editing a customer's plans_map changes feature access in PostHog only and does not change billing.",
+    "supportingQuote": "Editing a customer's `plans_map` changes feature access in PostHog only."
+   }
+  ],
+  "T3-37": [
+   {
+    "text": "Members of the Sales/CS/Support group in Billing admin can switch a customer with one existing platform package and a direct Stripe subscription to Boost, Scale or Enterprise at the standard price.",
+    "supportingQuote": "Members of the `Sales/CS/Support` group in Billing admin can switch a customer with one existing platform package and a direct Stripe subscription to Boost, Scale, or Enterprise at the standard price."
+   },
+   {
+    "text": "An upgrade through a package switch is invoiced as a prorated difference immediately, while a downgrade adds a credit to the next invoice.",
+    "supportingQuote": "Stripe invoices the prorated difference immediately for an upgrade."
+   }
+  ],
+  "T3-38": [
+   {
+    "text": "Employees can get paid features on side projects through a special billing-only plan, which grants features without a Stripe subscription, or through a long trial that does not auto-convert.",
+    "supportingQuote": "These plans exist only in the billing system and grant features without a Stripe subscription."
+   },
+   {
+    "text": "Adding an organization to the billing-trial-expanded-free-allocation feature flag gives a side project ten times each product's free allocation instead of twice it.",
+    "supportingQuote": "That gives the side project ten times each product's free allocation instead of twice it."
+   }
+  ],
+  "T3-39": [
+   {
+    "text": "Manual Stripe subscription updates must be applied immediately, because a scheduled update can have unintended side effects.",
+    "supportingQuote": "Do not schedule the update for a later time."
+   },
+   {
+    "text": "Subscription updates made in Stripe should not be prorated.",
+    "supportingQuote": "Do not prorate the subscription."
+   },
+   {
+    "text": "Removing a metered product price and adding a new one will likely reset its usage, which the Billing Service corrects at the next sync.",
+    "supportingQuote": "Removing a metered product price (events, recordings) and adding a new price will likely reset the usage."
+   }
+  ],
+  "T3-40": [
+   {
+    "text": "Self-hosted billing is no longer supported, except for legacy customers who were using the paid Kubernetes deployment.",
+    "supportingQuote": "Self-hosted billing is no longer supported except for legacy customers who were using the paid kubernetes deployment."
+   }
+  ],
+  "T3-41": [],
+  "T4-00": [
+   {
+    "text": "Many open source projects do not want to become businesses, and a project that is only a hobby can simply keep going as it is.",
+    "supportingQuote": "Many projects don't ever want to become businesses"
+   },
+   {
+    "text": "Venture capital gives an open source project far more cash to fuel its growth, as long as the money is spent wisely.",
+    "supportingQuote": "VC means you have way, way more cash to fuel your project's growth, if you spend the money wisely."
+   }
+  ],
+  "T4-01": [
+   {
+    "text": "Taking venture capital risks hype-reality dissonance, and if results are not achieved with the money raised while burn rate rises, the company is at the mercy of its funders to survive.",
+    "supportingQuote": "If you can't achieve results with the money you raised, whilst increasing your burn rate, you are at the mercy of those funding you if you will survive."
+   },
+   {
+    "text": "Choosing VC means committing to an exit or a failure, so the company cannot later decide to take things more steadily.",
+    "supportingQuote": "Going for VC means you are committing to an exit or a failure"
+   },
+   {
+    "text": "A founder should prioritise their own team and its performance first, then users, then customers, and investors come after these.",
+    "supportingQuote": "you must prioritize your own team and their performance, then users then customers, in that order."
+   }
+  ],
+  "T4-02": [
+   {
+    "text": "Donations through Patreon are a weak way to fund an open source project, because companies have little incentive to donate and the amounts are usually a fraction of what they would spend on paid software.",
+    "supportingQuote": "The fundamental problem with this is there's not a strong incentive for companies to donate money"
+   },
+   {
+    "text": "Funding a project only through donations makes it very hard to support yourself full time, let alone grow a team.",
+    "supportingQuote": "That means it will be very hard to support yourself to go fulltime, let alone to grow a team to go even further with the project."
+   },
+   {
+    "text": "The authors advocate getting an open source project to ubiquity before anything else when aiming for an ambitious, fundable project.",
+    "supportingQuote": "We'd advocate that the best way to build a really ambitious, fundable open source project is to get something to ubiquity before anything else."
+   }
+  ],
+  "T4-03": [
+   {
+    "text": "PostHog received one or two paid enquiries per week at its scale, and most of those enquiries did not lead to a sale.",
+    "supportingQuote": "PostHog, even at our current scale, get one or two paid enquiries per week inbound."
+   },
+   {
+    "text": "Inbound interest is much easier to close than cold outreach, so an open source company can focus on its free product rather than sending many cold emails.",
+    "supportingQuote": "The good news is that inbound interest is much, much easier to close, and you don't have to waste time sending hundreds of cold emails to generate it"
+   },
+   {
+    "text": "A business can run out of cash before it reaches product-market fit, and may accidentally build a free product with no viable commercial route.",
+    "supportingQuote": "This can definitely go wrong - you could run out of cash before you reach product"
+   }
+  ],
+  "T4-04": [
+   {
+    "text": "Around 60% of PostHog's users chose its hosted version to try it out, which the authors took as a great sign.",
+    "supportingQuote": "it turned out around 60% of our users go for that route to try it out."
+   },
+   {
+    "text": "In the open core model, a community edition is built first, and a source available version with premium features is then charged monthly.",
+    "supportingQuote": "You can then build a \"source available\" version that you charge monthly for"
+   },
+   {
+    "text": "PostHog launched on Hacker News on February 21st 2020, in the months after the company started its Y Combinator batch.",
+    "supportingQuote": "February 21st: PostHog launched on Hacker News."
+   },
+   {
+    "text": "PostHog's seed round completed at $3.025M on April 26th 2020.",
+    "supportingQuote": "April 26th: Seed round completed at $3.025M"
+   }
+  ],
+  "T4-05": [
+   {
+    "text": "PostHog received offers for more money than it needed and could have raised $5.5M.",
+    "supportingQuote": "and could have raised $5.5M."
+   },
+   {
+    "text": "The money PostHog had already raised was enough to reach a good series A, so it did not want to sell more of the company.",
+    "supportingQuote": "the money raised already was enough we felt to get to a really good series A."
+   },
+   {
+    "text": "Fundraising halted for about three weeks after the lockdown began, and several late-stage firms pulled out.",
+    "supportingQuote": "The first three weeks after lockdown, the process came to a halt"
+   }
+  ],
+  "T4-06": [
+   {
+    "text": "Successful open source companies often start with a popular open source project, so the project must find product-community fit before it monetises.",
+    "supportingQuote": "you'll need to find product-community fit first."
+   },
+   {
+    "text": "PostHog is by default opposed to introducing new software, which is why the founders used a Google Sheet to track investors.",
+    "supportingQuote": "PostHog are by default opposed to introducing new software."
+   },
+   {
+    "text": "Keeping a physical notepad during investor video calls helps note questions to return to, and it feels less rude than typing.",
+    "supportingQuote": "The physical notepad helps during calls"
+   }
+  ]
+ }
+}

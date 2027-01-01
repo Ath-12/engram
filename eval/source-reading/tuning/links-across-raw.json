@@ -1,0 +1,962 @@
+[
+ {
+  "from": "TS15-00-n02",
+  "to": "TS01-01-n00",
+  "type": "replaces",
+  "evidence": "21 of 23 bikes"
+ },
+ {
+  "from": "TS06-00-n00",
+  "to": "TS01-01-n02",
+  "type": "replaces",
+  "evidence": "Brackenford Components replaced Dunmore as the supplier for brake pads and tyres"
+ },
+ {
+  "from": "TS06-00-n01",
+  "to": "TS01-01-n02",
+  "type": "replaces",
+  "evidence": "Brake pads (pair): 9.50"
+ },
+ {
+  "from": "TS05-00-n06",
+  "to": "TS01-01-n02",
+  "type": "same_subject",
+  "evidence": "Dunmore's delivery slipped to 9 days twice this month."
+ },
+ {
+  "from": "TS06-00-n00",
+  "to": "TS05-00-n06",
+  "type": "because_of",
+  "evidence": "Dunmore kept missing delivery dates."
+ },
+ {
+  "from": "TS02-00-n08",
+  "to": "TS01-02-n00",
+  "type": "same_subject",
+  "evidence": "Deposit 150 per bike"
+ },
+ {
+  "from": "TS05-00-n04",
+  "to": "TS01-02-n00",
+  "type": "replaces",
+  "evidence": "Deposit goes up to 200 per bike for new bookings from 1 April."
+ },
+ {
+  "from": "TS05-00-n04",
+  "to": "TS02-00-n08",
+  "type": "replaces",
+  "evidence": "Deposit goes up to 200 per bike for new bookings from 1 April."
+ },
+ {
+  "from": "TS10-00-n09",
+  "to": "TS02-00-n08",
+  "type": "replaces",
+  "evidence": "The summer deposit is 200 per bike"
+ },
+ {
+  "from": "TS10-00-n09",
+  "to": "TS05-00-n04",
+  "type": "same_subject",
+  "evidence": "Deposit 200 per bike."
+ },
+ {
+  "from": "TS15-00-n01",
+  "to": "TS05-00-n04",
+  "type": "replaces",
+  "evidence": "Deposit: 250 per bike for new bookings from today."
+ },
+ {
+  "from": "TS15-00-n01",
+  "to": "TS10-00-n09",
+  "type": "replaces",
+  "evidence": "Deposit: 250 per bike for new bookings from today."
+ },
+ {
+  "from": "TS16-00-n11",
+  "to": "TS10-00-n09",
+  "type": "replaces",
+  "evidence": "The winter deposit is 250"
+ },
+ {
+  "from": "TS16-00-n11",
+  "to": "TS15-00-n01",
+  "type": "same_subject",
+  "evidence": "Deposit 250."
+ },
+ {
+  "from": "TS22-00-n01",
+  "to": "TS15-00-n01",
+  "type": "replaces",
+  "evidence": "Deposit drops to 180 per bike from 1 January."
+ },
+ {
+  "from": "TS22-00-n01",
+  "to": "TS16-00-n11",
+  "type": "replaces",
+  "evidence": "Deposit drops to 180 per bike from 1 January."
+ },
+ {
+  "from": "TS15-00-n01",
+  "to": "TS14-00-n06",
+  "type": "same_subject",
+  "evidence": "the deposit is to be looked at again"
+ },
+ {
+  "from": "TS20-00-n01",
+  "to": "TS15-00-n01",
+  "type": "same_subject",
+  "evidence": "skip the deposit top-up"
+ },
+ {
+  "from": "TS08-00-n04",
+  "to": "TS01-02-n01",
+  "type": "replaces",
+  "evidence": "Now it's a 30 minute grace period, then 8 per hour, cap stays 40."
+ },
+ {
+  "from": "TS20-00-n06",
+  "to": "TS08-00-n04",
+  "type": "same_subject",
+  "evidence": "don't pay late fees if returned on the 28th"
+ },
+ {
+  "from": "TS23-00-n01",
+  "to": "TS20-00-n06",
+  "type": "same_subject",
+  "evidence": "No late fees if back that day."
+ },
+ {
+  "from": "TS23-00-n00",
+  "to": "TS20-00-n06",
+  "type": "same_subject",
+  "evidence": "Closed those days."
+ },
+ {
+  "from": "TS22-00-n04",
+  "to": "TS01-02-n02",
+  "type": "replaces",
+  "evidence": "Invoice terms for business go from 14 days to 10"
+ },
+ {
+  "from": "TS13-00-n03",
+  "to": "TS01-02-n02",
+  "type": "same_subject",
+  "evidence": "Priya sends business invoices by hand on the 1st"
+ },
+ {
+  "from": "TS17-00-n01",
+  "to": "TS13-00-n03",
+  "type": "same_subject",
+  "evidence": "Send on the 1st by hand."
+ },
+ {
+  "from": "TS24-00-n01",
+  "to": "TS13-00-n03",
+  "type": "replaces",
+  "evidence": "Priya stops doing them by hand from January."
+ },
+ {
+  "from": "TS24-00-n01",
+  "to": "TS17-00-n01",
+  "type": "replaces",
+  "evidence": "Priya stops doing them by hand from January."
+ },
+ {
+  "from": "TS22-00-n04",
+  "to": "TS17-00-n02",
+  "type": "because_of",
+  "evidence": "after the Petalhouse mess"
+ },
+ {
+  "from": "TS14-00-n00",
+  "to": "TS01-03-n00",
+  "type": "replaces",
+  "evidence": "Not renewing with Hollin Mutual."
+ },
+ {
+  "from": "TS14-00-n01",
+  "to": "TS01-03-n00",
+  "type": "replaces",
+  "evidence": "Premium 2,150 a year"
+ },
+ {
+  "from": "TS14-00-n02",
+  "to": "TS01-03-n00",
+  "type": "replaces",
+  "evidence": "Excess 350 per claim"
+ },
+ {
+  "from": "TS14-00-n03",
+  "to": "TS01-03-n01",
+  "type": "replaces",
+  "evidence": "Theft covered with any D-lock approved by them AND the bike's GPS tag switched on"
+ },
+ {
+  "from": "TS05-00-n02",
+  "to": "TS01-03-n01",
+  "type": "because_of",
+  "evidence": "the policy wants a D-lock to something fixed"
+ },
+ {
+  "from": "TS05-00-n03",
+  "to": "TS01-03-n01",
+  "type": "because_of",
+  "evidence": "theft covered only if bike was D-locked to a fixed object."
+ },
+ {
+  "from": "TS12-00-n03",
+  "to": "TS01-03-n00",
+  "type": "same_subject",
+  "evidence": "raise the premium to 2,600 at renewal"
+ },
+ {
+  "from": "TS12-00-n03",
+  "to": "TS05-00-n02",
+  "type": "because_of",
+  "evidence": "because of the bike 14 claim attempt"
+ },
+ {
+  "from": "TS14-00-n00",
+  "to": "TS12-00-n03",
+  "type": "because_of",
+  "evidence": "Hollin wanted 2,600"
+ },
+ {
+  "from": "TS17-00-n05",
+  "to": "TS14-00-n01",
+  "type": "same_subject",
+  "evidence": "Carrow & Finch annual paid in full"
+ },
+ {
+  "from": "TS24-00-n02",
+  "to": "TS14-00-n03",
+  "type": "replaces",
+  "evidence": "theft cover now also needs the bike stored indoors overnight"
+ },
+ {
+  "from": "TS15-00-n02",
+  "to": "TS14-00-n03",
+  "type": "because_of",
+  "evidence": "Bikes 5 and 17 can't go out until tagged."
+ },
+ {
+  "from": "TS19-00-n01",
+  "to": "TS14-00-n03",
+  "type": "because_of",
+  "evidence": "GPS tag blinking"
+ },
+ {
+  "from": "TS19-00-n01",
+  "to": "TS05-00-n03",
+  "type": "because_of",
+  "evidence": "D-lock and key present"
+ },
+ {
+  "from": "TS19-00-n01",
+  "to": "TS05-00-n07",
+  "type": "replaces",
+  "evidence": "tyres at 3.0 bar (studded)"
+ },
+ {
+  "from": "TS04-00-n00",
+  "to": "TS01-04-n00",
+  "type": "replaces",
+  "evidence": "We picked"
+ },
+ {
+  "from": "TS04-00-n00",
+  "to": "TS01-04-n02",
+  "type": "because_of",
+  "evidence": "June to look at booking tools before spring."
+ },
+ {
+  "from": "TS04-00-n00",
+  "to": "TS01-05-n00",
+  "type": "same_subject",
+  "evidence": "booking tool shortlist by end of Feb"
+ },
+ {
+  "from": "TS08-00-n00",
+  "to": "TS04-00-n00",
+  "type": "same_subject",
+  "evidence": "Customers cannot book half days in Slotwise"
+ },
+ {
+  "from": "TS10-00-n00",
+  "to": "TS08-00-n00",
+  "type": "replaces",
+  "evidence": "now bookable online!"
+ },
+ {
+  "from": "TS12-00-n01",
+  "to": "TS04-00-n00",
+  "type": "replaces",
+  "evidence": "from 1 October it goes to 69 a month"
+ },
+ {
+  "from": "TS13-00-n00",
+  "to": "TS04-00-n00",
+  "type": "replaces",
+  "evidence": "Move from Slotwise to"
+ },
+ {
+  "from": "TS13-00-n00",
+  "to": "TS12-00-n01",
+  "type": "because_of",
+  "evidence": "Slotwise price rise and deposits locked behind the 99 tier"
+ },
+ {
+  "from": "TS13-00-n01",
+  "to": "TS12-00-n01",
+  "type": "because_of",
+  "evidence": "Slotwise price rise and deposits locked behind the 99 tier."
+ },
+ {
+  "from": "TS17-00-n07",
+  "to": "TS13-00-n02",
+  "type": "same_subject",
+  "evidence": "Pedalbook 45 on the card"
+ },
+ {
+  "from": "TS15-00-n00",
+  "to": "TS13-00-n00",
+  "type": "depends_on",
+  "evidence": "Pedalbook is live."
+ },
+ {
+  "from": "TS15-00-n00",
+  "to": "TS13-00-n05",
+  "type": "same_subject",
+  "evidence": "Two customers couldn't re-enter cards"
+ },
+ {
+  "from": "TS17-00-n02",
+  "to": "TS04-00-n03",
+  "type": "same_subject",
+  "evidence": "Petalhouse is 34 days overdue on September, 360."
+ },
+ {
+  "from": "TS20-00-n00",
+  "to": "TS17-00-n02",
+  "type": "replaces",
+  "evidence": "Paid on the 13th, rental continues."
+ },
+ {
+  "from": "TS20-00-n00",
+  "to": "TS17-00-n03",
+  "type": "same_subject",
+  "evidence": "If not paid by 15 Nov, stop the rental"
+ },
+ {
+  "from": "TS20-00-n01",
+  "to": "TS04-00-n03",
+  "type": "same_subject",
+  "evidence": "Petalhouse (florist, Rosa Ingram) pays monthly"
+ },
+ {
+  "from": "TS08-00-n05",
+  "to": "TS04-00-n04",
+  "type": "same_subject",
+  "evidence": "Dele wants a fourth bike for Crumb & Kettle from June."
+ },
+ {
+  "from": "TS12-00-n04",
+  "to": "TS04-00-n04",
+  "type": "replaces",
+  "evidence": "Crumb & Kettle now at 4 bikes"
+ },
+ {
+  "from": "TS12-00-n04",
+  "to": "TS07-00-n03",
+  "type": "because_of",
+  "evidence": "Free delivery for business monthly customers with 3 or more bikes"
+ },
+ {
+  "from": "TS12-00-n04",
+  "to": "TS08-00-n05",
+  "type": "same_subject",
+  "evidence": "Crumb & Kettle now at 4 bikes"
+ },
+ {
+  "from": "TS11-00-n07",
+  "to": "TS04-00-n04",
+  "type": "same_subject",
+  "evidence": "Dele collects at 6am Mondays."
+ },
+ {
+  "from": "TS12-00-n06",
+  "to": "TS11-00-n07",
+  "type": "replaces",
+  "evidence": "Sam takes over the 6am handover once trained"
+ },
+ {
+  "from": "TS23-00-n08",
+  "to": "TS04-00-n04",
+  "type": "replaces",
+  "evidence": "Dele now collects at 7am not 6"
+ },
+ {
+  "from": "TS23-00-n08",
+  "to": "TS11-00-n07",
+  "type": "replaces",
+  "evidence": "Dele now collects at 7am not 6"
+ },
+ {
+  "from": "TS22-00-n06",
+  "to": "TS18-00-n02",
+  "type": "same_subject",
+  "evidence": "The delivery trailer is kept in the bakery yard"
+ },
+ {
+  "from": "TS11-00-n06",
+  "to": "TS05-00-n05",
+  "type": "replaces",
+  "evidence": "since the summer rush we allow pickups before 9am"
+ },
+ {
+  "from": "TS19-00-n06",
+  "to": "TS05-00-n05",
+  "type": "replaces",
+  "evidence": "Wednesday is no longer service day"
+ },
+ {
+  "from": "TS19-00-n06",
+  "to": "TS11-00-n06",
+  "type": "replaces",
+  "evidence": "Wednesday is no longer service day"
+ },
+ {
+  "from": "TS08-00-n02",
+  "to": "TS03-01-n00",
+  "type": "same_subject",
+  "evidence": "batteries B03 and B06 failed within 9 weeks"
+ },
+ {
+  "from": "TS08-00-n03",
+  "to": "TS03-01-n00",
+  "type": "replaces",
+  "evidence": "Don't order more from them until sorted."
+ },
+ {
+  "from": "TS09-00-n00",
+  "to": "TS03-01-n00",
+  "type": "replaces",
+  "evidence": "We stop buying from Voltmere."
+ },
+ {
+  "from": "TS09-00-n01",
+  "to": "TS03-01-n00",
+  "type": "replaces",
+  "evidence": "The new battery supplier is Ostrey Energy"
+ },
+ {
+  "from": "TS09-00-n00",
+  "to": "TS08-00-n02",
+  "type": "because_of",
+  "evidence": "Third failure (B07)"
+ },
+ {
+  "from": "TS09-00-n04",
+  "to": "TS08-00-n02",
+  "type": "because_of",
+  "evidence": "one swelled"
+ },
+ {
+  "from": "TS09-00-n05",
+  "to": "TS03-03-n00",
+  "type": "replaces",
+  "evidence": "Charging: now only between 8am and 6pm."
+ },
+ {
+  "from": "TS09-00-n06",
+  "to": "TS03-03-n04",
+  "type": "replaces",
+  "evidence": "Also bought the second charger rack after all (130)."
+ },
+ {
+  "from": "TS11-00-n05",
+  "to": "TS09-00-n04",
+  "type": "same_subject",
+  "evidence": "Check the Voltmere ones (B01, B02, B04, B05, B08)"
+ },
+ {
+  "from": "TS11-00-n08",
+  "to": "TS09-00-n04",
+  "type": "same_subject",
+  "evidence": "If a battery swells: sand bin, outside"
+ },
+ {
+  "from": "TS15-00-n03",
+  "to": "TS03-03-n02",
+  "type": "replaces",
+  "evidence": "don't wait for 70 percent"
+ },
+ {
+  "from": "TS15-00-n03",
+  "to": "TS09-00-n04",
+  "type": "replaces",
+  "evidence": "retire all remaining Voltmere ones now"
+ },
+ {
+  "from": "TS15-00-n03",
+  "to": "TS11-00-n05",
+  "type": "replaces",
+  "evidence": "retire all remaining Voltmere ones now"
+ },
+ {
+  "from": "TS15-00-n04",
+  "to": "TS09-00-n01",
+  "type": "replaces",
+  "evidence": "Ostrey, who have gone to 362"
+ },
+ {
+  "from": "TS21-00-n07",
+  "to": "TS15-00-n04",
+  "type": "same_subject",
+  "evidence": "Battery (Ostrey) 362 each."
+ },
+ {
+  "from": "TS24-00-n04",
+  "to": "TS09-00-n01",
+  "type": "replaces",
+  "evidence": "Ostrey lead time now 5 weeks"
+ },
+ {
+  "from": "TS19-00-n02",
+  "to": "TS09-00-n05",
+  "type": "same_subject",
+  "evidence": "Charge 8 to 6 only, someone must be in the building."
+ },
+ {
+  "from": "TS19-00-n02",
+  "to": "TS15-00-n03",
+  "type": "because_of",
+  "evidence": "Batteries: all Ostrey now."
+ },
+ {
+  "from": "TS19-00-n02",
+  "to": "TS03-03-n01",
+  "type": "same_subject",
+  "evidence": "Log in the blue folder."
+ },
+ {
+  "from": "TS20-00-n02",
+  "to": "TS19-00-n02",
+  "type": "same_subject",
+  "evidence": "do not charge below 5 degrees"
+ },
+ {
+  "from": "TS22-00-n00",
+  "to": "TS03-03-n03",
+  "type": "replaces",
+  "evidence": "Equipment budget 2027: 8,500 (was 6,000)."
+ },
+ {
+  "from": "TS10-00-n00",
+  "to": "TS02-00-n00",
+  "type": "replaces",
+  "evidence": "Half day: 20"
+ },
+ {
+  "from": "TS10-00-n01",
+  "to": "TS02-00-n01",
+  "type": "replaces",
+  "evidence": "Full day: 34"
+ },
+ {
+  "from": "TS10-00-n02",
+  "to": "TS02-00-n02",
+  "type": "replaces",
+  "evidence": "Week: 140"
+ },
+ {
+  "from": "TS10-00-n03",
+  "to": "TS02-00-n03",
+  "type": "same_subject",
+  "evidence": "Month, business: 360"
+ },
+ {
+  "from": "TS10-00-n04",
+  "to": "TS02-00-n04",
+  "type": "same_subject",
+  "evidence": "Month, family: 290"
+ },
+ {
+  "from": "TS10-00-n06",
+  "to": "TS02-00-n06",
+  "type": "same_subject",
+  "evidence": "Child seat: 3 per day"
+ },
+ {
+  "from": "TS10-00-n07",
+  "to": "TS02-00-n05",
+  "type": "same_subject",
+  "evidence": "Sun/rain canopy: 4 per day"
+ },
+ {
+  "from": "TS10-00-n11",
+  "to": "TS02-00-n07",
+  "type": "same_subject",
+  "evidence": "Delivery: 12 in town, 20 Fennick."
+ },
+ {
+  "from": "TS10-00-n11",
+  "to": "TS07-00-n02",
+  "type": "same_subject",
+  "evidence": "Fennick: 20 each way"
+ },
+ {
+  "from": "TS10-00-n12",
+  "to": "TS02-00-n01",
+  "type": "same_subject",
+  "evidence": "the old day price is still showing"
+ },
+ {
+  "from": "TS10-00-n12",
+  "to": "TS08-00-n06",
+  "type": "same_subject",
+  "evidence": "fixed before the fair"
+ },
+ {
+  "from": "TS16-00-n00",
+  "to": "TS10-00-n00",
+  "type": "replaces",
+  "evidence": "Half day ........ 16"
+ },
+ {
+  "from": "TS16-00-n01",
+  "to": "TS10-00-n01",
+  "type": "replaces",
+  "evidence": "Full day ........ 26"
+ },
+ {
+  "from": "TS16-00-n02",
+  "to": "TS10-00-n02",
+  "type": "replaces",
+  "evidence": "Week ............ 110"
+ },
+ {
+  "from": "TS16-00-n03",
+  "to": "TS10-00-n05",
+  "type": "replaces",
+  "evidence": "Weekend bundle .. 49"
+ },
+ {
+  "from": "TS15-00-n06",
+  "to": "TS10-00-n05",
+  "type": "replaces",
+  "evidence": "keep it over winter at 49"
+ },
+ {
+  "from": "TS16-00-n03",
+  "to": "TS15-00-n06",
+  "type": "because_of",
+  "evidence": "keep it over winter at 49"
+ },
+ {
+  "from": "TS16-00-n04",
+  "to": "TS10-00-n03",
+  "type": "replaces",
+  "evidence": "Month business .. 375"
+ },
+ {
+  "from": "TS16-00-n05",
+  "to": "TS10-00-n04",
+  "type": "replaces",
+  "evidence": "Month family .... 270"
+ },
+ {
+  "from": "TS16-00-n08",
+  "to": "TS10-00-n07",
+  "type": "replaces",
+  "evidence": "canopy free on all winter rentals"
+ },
+ {
+  "from": "TS16-00-n09",
+  "to": "TS10-00-n06",
+  "type": "same_subject",
+  "evidence": "Child seat 3/day."
+ },
+ {
+  "from": "TS16-00-n11",
+  "to": "TS10-00-n11",
+  "type": "replaces",
+  "evidence": "Delivery 14 in town, 22 Fennick (fuel)."
+ },
+ {
+  "from": "TS16-00-n07",
+  "to": "TS02-00-n12",
+  "type": "replaces",
+  "evidence": "swap bike within 48 hours"
+ },
+ {
+  "from": "TS16-00-n12",
+  "to": "TS10-00-n10",
+  "type": "same_subject",
+  "evidence": "otherwise the 48 hour rule"
+ },
+ {
+  "from": "TS24-00-n05",
+  "to": "TS16-00-n12",
+  "type": "same_subject",
+  "evidence": "Ice warnings twice last week, 11 cancellations, refunded in full."
+ },
+ {
+  "from": "TS23-00-n02",
+  "to": "TS16-00-n07",
+  "type": "same_subject",
+  "evidence": "48 hours normally, but over the break it's next open day"
+ },
+ {
+  "from": "TS20-00-n04",
+  "to": "TS02-00-n06",
+  "type": "replaces",
+  "evidence": "Max is now 1 child seat per bike"
+ },
+ {
+  "from": "TS23-00-n06",
+  "to": "TS20-00-n04",
+  "type": "replaces",
+  "evidence": "back to 2 per bike"
+ },
+ {
+  "from": "TS07-00-n00",
+  "to": "TS02-00-n07",
+  "type": "replaces",
+  "evidence": "We extend delivery to Fennick village (just outside the ring road)"
+ },
+ {
+  "from": "TS07-00-n01",
+  "to": "TS02-00-n07",
+  "type": "same_subject",
+  "evidence": "In town: 12 each way (unchanged)"
+ },
+ {
+  "from": "TS08-00-n01",
+  "to": "TS07-00-n00",
+  "type": "same_subject",
+  "evidence": "Fennick nursery signed, 2 bikes"
+ },
+ {
+  "from": "TS15-00-n05",
+  "to": "TS08-00-n01",
+  "type": "same_subject",
+  "evidence": "Fennick nursery asks for a third bike."
+ },
+ {
+  "from": "TS18-00-n03",
+  "to": "TS07-00-n00",
+  "type": "replaces",
+  "evidence": "Fennick delivery stops."
+ },
+ {
+  "from": "TS18-00-n03",
+  "to": "TS07-00-n02",
+  "type": "replaces",
+  "evidence": "Fennick delivery stops."
+ },
+ {
+  "from": "TS16-00-n11",
+  "to": "TS07-00-n01",
+  "type": "replaces",
+  "evidence": "Delivery 14 in town"
+ },
+ {
+  "from": "TS18-00-n05",
+  "to": "TS16-00-n11",
+  "type": "replaces",
+  "evidence": "In-town fee 10 each way"
+ },
+ {
+  "from": "TS18-00-n06",
+  "to": "TS07-00-n04",
+  "type": "same_subject",
+  "evidence": "Delivery days stay Tue and Thu."
+ },
+ {
+  "from": "TS24-00-n03",
+  "to": "TS18-00-n06",
+  "type": "replaces",
+  "evidence": "Tuesdays dropped till March"
+ },
+ {
+  "from": "TS18-00-n02",
+  "to": "TS07-00-n04",
+  "type": "replaces",
+  "evidence": "In-town delivery by e-bike with trailer"
+ },
+ {
+  "from": "TS17-00-n04",
+  "to": "TS07-00-n06",
+  "type": "replaces",
+  "evidence": "now 285 since the October renewal"
+ },
+ {
+  "from": "TS18-00-n00",
+  "to": "TS07-00-n06",
+  "type": "replaces",
+  "evidence": "We end the van lease with Coldbrook on 31 December."
+ },
+ {
+  "from": "TS18-00-n01",
+  "to": "TS17-00-n04",
+  "type": "because_of",
+  "evidence": "Since the lease went to 285"
+ },
+ {
+  "from": "TS18-00-n01",
+  "to": "TS07-00-n06",
+  "type": "same_subject",
+  "evidence": "Sam went over the mileage cap two months running"
+ },
+ {
+  "from": "TS23-00-n04",
+  "to": "TS18-00-n00",
+  "type": "same_subject",
+  "evidence": "Coldbrook collects it on the 31st"
+ },
+ {
+  "from": "TS23-00-n05",
+  "to": "TS18-00-n02",
+  "type": "same_subject",
+  "evidence": "The trailer's maximum load is 60 kg."
+ },
+ {
+  "from": "TS12-00-n06",
+  "to": "TS07-00-n07",
+  "type": "replaces",
+  "evidence": "Sam goes up to 4 days a week from September"
+ },
+ {
+  "from": "TS19-00-n00",
+  "to": "TS11-00-n00",
+  "type": "replaces",
+  "evidence": "rate is now 31/hour, up to 16 hours a week"
+ },
+ {
+  "from": "TS19-00-n05",
+  "to": "TS11-00-n03",
+  "type": "replaces",
+  "evidence": "Bike 9 came back from the maker with a new motor"
+ },
+ {
+  "from": "TS19-00-n05",
+  "to": "TS11-00-n04",
+  "type": "same_subject",
+  "evidence": "Motor goes back to maker under warranty"
+ },
+ {
+  "from": "TS19-00-n04",
+  "to": "TS12-00-n05",
+  "type": "because_of",
+  "evidence": "Marek says buy the better ones."
+ },
+ {
+  "from": "TS21-00-n00",
+  "to": "TS06-00-n01",
+  "type": "replaces",
+  "evidence": "Brake pads: 10.50"
+ },
+ {
+  "from": "TS21-00-n01",
+  "to": "TS06-00-n04",
+  "type": "replaces",
+  "evidence": "Chain: 21"
+ },
+ {
+  "from": "TS21-00-n02",
+  "to": "TS06-00-n03",
+  "type": "replaces",
+  "evidence": "Inner tube: 6.50"
+ },
+ {
+  "from": "TS21-00-n03",
+  "to": "TS06-00-n06",
+  "type": "replaces",
+  "evidence": "Kickstand: 49"
+ },
+ {
+  "from": "TS21-00-n04",
+  "to": "TS06-00-n05",
+  "type": "same_subject",
+  "evidence": "Rear light: 14"
+ },
+ {
+  "from": "TS21-00-n06",
+  "to": "TS06-00-n02",
+  "type": "replaces",
+  "evidence": "Cheaper than Brackenford and one less order."
+ },
+ {
+  "from": "TS21-00-n05",
+  "to": "TS19-00-n03",
+  "type": "same_subject",
+  "evidence": "Studded tyres come from Tamsel Tyres, 39 each"
+ },
+ {
+  "from": "TS19-00-n07",
+  "to": "TS06-00-n00",
+  "type": "same_subject",
+  "evidence": "Brackenford for pads, chains, tubes."
+ },
+ {
+  "from": "TS21-01-n08",
+  "to": "TS06-00-n08",
+  "type": "replaces",
+  "evidence": "Brackenford free delivery threshold is now 200."
+ },
+ {
+  "from": "TS17-00-n06",
+  "to": "TS06-00-n09",
+  "type": "same_subject",
+  "evidence": "Brackenford, pay within 30 days"
+ },
+ {
+  "from": "TS21-01-n00",
+  "to": "TS06-01-n00",
+  "type": "same_subject",
+  "evidence": "Puncture: 12 summer tyre, 18 studded"
+ },
+ {
+  "from": "TS21-01-n00",
+  "to": "TS20-00-n05",
+  "type": "same_subject",
+  "evidence": "studded puncture we charge 18"
+ },
+ {
+  "from": "TS21-01-n01",
+  "to": "TS06-01-n01",
+  "type": "same_subject",
+  "evidence": "Broken light: 20"
+ },
+ {
+  "from": "TS21-01-n02",
+  "to": "TS06-01-n02",
+  "type": "same_subject",
+  "evidence": "Torn canopy: 60"
+ },
+ {
+  "from": "TS21-01-n03",
+  "to": "TS06-01-n03",
+  "type": "replaces",
+  "evidence": "Bent wheel: 95"
+ },
+ {
+  "from": "TS21-01-n04",
+  "to": "TS06-01-n04",
+  "type": "same_subject",
+  "evidence": "Lost D-lock: 30"
+ },
+ {
+  "from": "TS21-01-n05",
+  "to": "TS06-01-n05",
+  "type": "same_subject",
+  "evidence": "Lost key: 25"
+ },
+ {
+  "from": "TS22-00-n03",
+  "to": "TS17-00-n09",
+  "type": "replaces",
+  "evidence": "staff can spend up to 750 without Nadia"
+ }
+]

@@ -1,0 +1,842 @@
+[
+ {
+  "id": "Q01",
+  "group": "structured",
+  "two_places": true,
+  "question": "for the ethereum blob proposal, roughly how long do nodes have to hang on to blob data, and what's the actual epoch number behind that?",
+  "key_fact": "About 18 days, which is 4096 epochs.",
+  "quotes": [
+   {
+    "file": "H1",
+    "text": "| [`MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS`](https://github.com/ethereum/consensus-specs/blob/4de1d156c78b555421b72d6067c73b614ab55584/configs/mainnet.yaml#L148) | `4096` |"
+   },
+   {
+    "file": "H1",
+    "text": "The specific value chosen is `MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS` epochs, which is around 18 days,"
+   }
+  ]
+ },
+ {
+  "id": "Q02",
+  "group": "structured",
+  "two_places": true,
+  "question": "that precompile for checking blob proofs in the ethereum spec - how much gas is it, and what extra stuff does it hand back to the caller?",
+  "key_fact": "It costs 50000 gas and returns the field modulus and the polynomial degree.",
+  "quotes": [
+   {
+    "file": "H1",
+    "text": "| `POINT_EVALUATION_PRECOMPILE_GAS` | `50000` |"
+   },
+   {
+    "file": "H1",
+    "text": "we return the modulus and the polynomial degree directly from the point evaluation precompile."
+   }
+  ]
+ },
+ {
+  "id": "Q03",
+  "group": "structured",
+  "two_places": false,
+  "question": "with the new blob-style ethereum transactions, what's the catch about the recipient address field, and what can't you do because of it?",
+  "key_fact": "The 'to' field must not be empty (must be a 20-byte address), so a blob transaction cannot create a contract.",
+  "quotes": [
+   {
+    "file": "H1",
+    "text": "it MUST NOT be `nil` and therefore must always represent a 20-byte address. This means that blob transactions cannot have the form of a create transaction."
+   }
+  ]
+ },
+ {
+  "id": "Q04",
+  "group": "structured",
+  "two_places": false,
+  "question": "if an ethereum transaction carrying blobs fails, what happens to the money paid for the blob space?",
+  "key_fact": "The blob fee is deducted before execution and burned, and is not refunded on failure.",
+  "quotes": [
+   {
+    "file": "H1",
+    "text": "is deducted from the sender balance before transaction execution and burned, and is not refunded in case of transaction failure."
+   }
+  ]
+ },
+ {
+  "id": "Q05",
+  "group": "structured",
+  "two_places": false,
+  "question": "how do nodes pass blob transactions around to each other in the mempool? I remember they don't just blast them out",
+  "key_fact": "They are not broadcast automatically; they are only announced with NewPooledTransactionHashes and then requested with GetPooledTransactions.",
+  "quotes": [
+   {
+    "file": "H1",
+    "text": "Nodes MUST NOT automatically broadcast blob transactions to their peers."
+   },
+   {
+    "file": "H1",
+    "text": "those transactions are only announced using `NewPooledTransactionHashes` messages, and can then be manually requested via `GetPooledTransactions`."
+   }
+  ]
+ },
+ {
+  "id": "Q06",
+  "group": "structured",
+  "two_places": false,
+  "question": "why does the blob proposal point at blobs using a versioned hash rather than the commitment itself?",
+  "key_fact": "For forward compatibility: if the scheme must change (e.g. to STARKs for quantum safety), a new version can be added.",
+  "quotes": [
+   {
+    "file": "H1",
+    "text": "We use versioned hashes (rather than commitments) as references to blobs in the execution layer to ensure forward compatibility with future changes."
+   },
+   {
+    "file": "H1",
+    "text": "if we need to switch to Merkle trees + STARKs for quantum-safety reasons, then we would add a new version,"
+   }
+  ]
+ },
+ {
+  "id": "Q07",
+  "group": "structured",
+  "two_places": true,
+  "question": "in the open hardware guide, who looks after the official definition, and which community reworked it for science back in 2016?",
+  "key_fact": "The Open Source Hardware Association (OSHWA) maintains it, and the Global Open Science Hardware community adapted it for science.",
+  "quotes": [
+   {
+    "file": "H2",
+    "text": "is maintained by the [Open Source Hardware Association (OSHWA)](https://oshwa.org), a US-based non-profit."
+   },
+   {
+    "file": "H2",
+    "text": "In 2016, the [Global Open Science Hardware](https://openhardware.science) community took the OSHWA definition and tailored it"
+   }
+  ]
+ },
+ {
+  "id": "Q08",
+  "group": "structured",
+  "two_places": true,
+  "question": "for sharing a hardware design openly, what's the bare minimum paperwork I need, and why does the legal bit matter so much?",
+  "key_fact": "At minimum a license and a README; without an open license others cannot legally use, copy, distribute or modify the project.",
+  "quotes": [
+   {
+    "file": "H2",
+    "text": "Your OSH project should at a minimum provide a license {ref}`rr-licensing-hardware` together with a README file"
+   },
+   {
+    "file": "H2",
+    "text": "Without an open license, others cannot legally use, copy, distribute, or modify that project."
+   }
+  ]
+ },
+ {
+  "id": "Q09",
+  "group": "structured",
+  "two_places": false,
+  "question": "what did the open hardware write-up call a version that works for you but isn't ready for others to copy yet?",
+  "key_fact": "A demonstrator.",
+  "quotes": [
+   {
+    "file": "H2",
+    "text": "The design that solves your need but is not yet complete nor ready to be replicated"
+   },
+   {
+    "file": "H2",
+    "text": "requires a lot of manual adjustments) is called a **demonstrator**."
+   }
+  ]
+ },
+ {
+  "id": "Q10",
+  "group": "structured",
+  "two_places": false,
+  "question": "why should I bother publishing the original CAD files for my gadget if people would need paid software just to open them?",
+  "key_fact": "Raw files are needed so others can modify the design; derived versions build the hardware but often aren't suited to modification.",
+  "quotes": [
+   {
+    "file": "H2",
+    "text": "It is necessary to provide the raw files to enable modification, even if they can often only be opened in proprietary software"
+   },
+   {
+    "file": "H2",
+    "text": "The derived versions are used to build the hardware, but often are not suited for modification."
+   }
+  ]
+ },
+ {
+  "id": "Q11",
+  "group": "structured",
+  "two_places": false,
+  "question": "any tip from the open hardware stuff on helping people match items on the parts list to the design?",
+  "key_fact": "Use matching reference designators in both, provide a diagram of which part goes where, or otherwise explain the correspondence.",
+  "quotes": [
+   {
+    "file": "H2",
+    "text": "use matching reference designators in both places, provide a diagram indicating which part goes where, or otherwise explain the correspondence."
+   }
+  ]
+ },
+ {
+  "id": "Q12",
+  "group": "structured",
+  "two_places": false,
+  "question": "how were outside add-ons supposed to be handled in a hardware community, according to the lessons-learned box?",
+  "key_fact": "Label them 'external and unsupported by mainline development' but still encourage them.",
+  "quotes": [
+   {
+    "file": "H2",
+    "text": "3rd-party plugins should be labeled as \"external and unsupported by mainline development\" but still encouraged."
+   }
+  ]
+ },
+ {
+  "id": "Q13",
+  "group": "structured",
+  "two_places": true,
+  "question": "under the company spending rules, how many days to get a receipt onto a work card charge, and how long to claim back if I used my own card by mistake?",
+  "key_fact": "14 days to attach the receipt and memo; 90 days to claim reimbursement for a personal card expense.",
+  "quotes": [
+   {
+    "file": "H3",
+    "text": "must have itemized receipts attached and memo updated within 14 days of the charge"
+   },
+   {
+    "file": "H3",
+    "text": "Claim a reimbursement with an itemized receipt on Brex within 90 days of incurring the expense"
+   }
+  ]
+ },
+ {
+  "id": "Q14",
+  "group": "structured",
+  "two_places": true,
+  "question": "what's the monthly cap on my Brex spending, and above what amount does finance check every single expense?",
+  "key_fact": "$5,000 per month; finance reviews all Brex expenses over $1000.",
+  "quotes": [
+   {
+    "file": "H3",
+    "text": "You'll be assigned a single `User Limit` of $5,000 per month in Brex"
+   },
+   {
+    "file": "H3",
+    "text": "All expenses over $1000 (Brex)"
+   }
+  ]
+ },
+ {
+  "id": "Q15",
+  "group": "structured",
+  "two_places": false,
+  "question": "I'm on the UK team - when am I meant to pay with Revolut rather than Brex?",
+  "key_fact": "When the expense is over £75 and has UK VAT on it.",
+  "quotes": [
+   {
+    "file": "H3",
+    "text": "Use your Revolut if the expense is over £75 _and_ has UK VAT on it. If not, use your Brex."
+   }
+  ]
+ },
+ {
+  "id": "Q16",
+  "group": "structured",
+  "two_places": false,
+  "question": "drove to a work thing - what do I claim for, and what mustn't I put in separately?",
+  "key_fact": "Claim mileage reimbursement through Brex and do not expense fuel separately.",
+  "quotes": [
+   {
+    "file": "H3",
+    "text": "You can claim a mileage reimbursement through Brex. **Do not** separately expense fuel."
+   }
+  ]
+ },
+ {
+  "id": "Q17",
+  "group": "structured",
+  "two_places": false,
+  "question": "when booking a pricey work flight, over what amount should I pick money back instead of airline credit?",
+  "key_fact": "For flights over $1,000, choose the refund back to Brex rather than travel credits.",
+  "quotes": [
+   {
+    "file": "H3",
+    "text": "When booking flights over $1,000, choose the option to have the refund back to your Brex instead of travel credits."
+   }
+  ]
+ },
+ {
+  "id": "Q18",
+  "group": "structured",
+  "two_places": false,
+  "question": "one of our team's big vendor contracts is looking like it'll blow past its limits - who do I tag on Slack and why them?",
+  "key_fact": "Ping @finance-folks as soon as the overage looks material, so Finance can forecast it accurately.",
+  "quotes": [
+   {
+    "file": "H3",
+    "text": "Ping `@finance-folks` in Slack as soon as the overage looks material, and take it from there."
+   },
+   {
+    "file": "H3",
+    "text": "it keeps Finance in the loop so they can forecast it accurately."
+   }
+  ]
+ },
+ {
+  "id": "Q19",
+  "group": "transcript",
+  "two_places": true,
+  "question": "in that product-market fit talk, how many times did they change direction and over what period, and how long did the two founders usually give each idea while just talking to people?",
+  "key_fact": "Six pivots in the first six months, and typically one week per idea in level 2.",
+  "quotes": [
+   {
+    "file": "H4",
+    "text": "Tim and I typically spent one week per idea in level 2."
+   },
+   {
+    "file": "H4",
+    "text": "At PostHog, we pivoted six times in the first six months!"
+   }
+  ]
+ },
+ {
+  "id": "Q20",
+  "group": "transcript",
+  "two_places": true,
+  "question": "from the startup game guide: what simple one-liner did they use to describe what they were making, and what tech did they build it with early on?",
+  "key_fact": "'Open source product analytics', built with Django and React.",
+  "quotes": [
+   {
+    "file": "H4",
+    "text": "We were working on \"open source product analytics\", so people could \"self-host their product analytics\"."
+   },
+   {
+    "file": "H4",
+    "text": "We used Django and React in the early days."
+   }
+  ]
+ },
+ {
+  "id": "Q21",
+  "group": "transcript",
+  "two_places": false,
+  "question": "there was a story about lots of firms saying they'd try an early idea - how many said so and how many actually did?",
+  "key_fact": "15 companies said they wanted to try it, but only one clicked the link and started using it.",
+  "quotes": [
+   {
+    "file": "H4",
+    "text": "we had 15 companies who \"wanted to try it\". We built a product, sent the invite link, and only one clicked the link"
+   }
+  ]
+ },
+ {
+  "id": "Q22",
+  "group": "transcript",
+  "two_places": false,
+  "question": "according to the founder's advice on pricing, when is it ok to let customers just pay on their own without a sales chat?",
+  "key_fact": "Only after pricing has been made transparent online (step 2), and only if it suits the go-to-market.",
+  "quotes": [
+   {
+    "file": "H4",
+    "text": "Step 2 may be to make this transparent online."
+   },
+   {
+    "file": "H4",
+    "text": "is to enable people to pay without talking to you. Do this only after step 2, and only if it suits your go to market."
+   }
+  ]
+ },
+ {
+  "id": "Q23",
+  "group": "transcript",
+  "two_places": false,
+  "question": "how much yearly revenue should I sell myself before letting others run my sales playbook, per the product-market fit guide?",
+  "key_fact": "Around $1M ARR: at least $500K if selling feels easy and repeatable, more than $1M if each sale still feels different.",
+  "quotes": [
+   {
+    "file": "H4",
+    "text": "Repeat your formula to around $1M in ARR, by yourself."
+   },
+   {
+    "file": "H4",
+    "text": "I'd advocate for a minimum of $500K if you are confident at sales and everything is feeling easy and repeatable, more than $1M if you are still feeling things are different every time you sell, or it's proving tough."
+   }
+  ]
+ },
+ {
+  "id": "Q24",
+  "group": "transcript",
+  "two_places": false,
+  "question": "what was that early tool they tried for tracking technical debt, how did it collect info?",
+  "key_fact": "It inserted a survey as a GitHub check asking engineers where they hit problems and how much time was wasted.",
+  "quotes": [
+   {
+    "file": "H4",
+    "text": "it inserted a survey as a GitHub check asking the engineer where they encountered problems, and how much time was wasted."
+   }
+  ]
+ },
+ {
+  "id": "Q25",
+  "group": "transcript",
+  "two_places": true,
+  "question": "from our remote comms rules: am I expected to answer messages after hours, and where do I actually record what my hours are?",
+  "key_fact": "No response is expected outside planned working hours; set them in Google Calendar under Settings > Working Hours.",
+  "quotes": [
+   {
+    "file": "H5",
+    "text": "There is no expectation to respond to messages outside of your planned working hours."
+   },
+   {
+    "file": "H5",
+    "text": "Set your working hours in your Google Calendar - you can do this under Settings > Working Hours."
+   }
+  ]
+ },
+ {
+  "id": "Q26",
+  "group": "transcript",
+  "two_places": true,
+  "question": "at work, what's internal email actually allowed for, and which sender address should I trust if one lands in my inbox?",
+  "key_fact": "Email is for legal approvals, some official documents and external partners; only trust @posthog.com senders.",
+  "quotes": [
+   {
+    "file": "H5",
+    "text": "The only uses we have for internal email are: Obtaining approvals for legal things. Sending some types of more official company documents (e.g. job offers, payroll forms) Communicating with external partners."
+   },
+   {
+    "file": "H5",
+    "text": "By email: Only trust @posthog.com senders. Verify via the company directory."
+   }
+  ]
+ },
+ {
+  "id": "Q27",
+  "group": "transcript",
+  "two_places": false,
+  "question": "if I really have to make a closed Slack channel at work, how should I name it and why?",
+  "key_fact": "Prefix it with #private- so people don't accidentally add external parties.",
+  "quotes": [
+   {
+    "file": "H5",
+    "text": "it's probably worth sticking #private-xxxxx in front so people don't accidentally add external parties who shouldn't be in there."
+   }
+  ]
+ },
+ {
+  "id": "Q28",
+  "group": "transcript",
+  "two_places": false,
+  "question": "the channel that announces what we've shipped - which unreleased work gets left out of it?",
+  "key_fact": "PRs that are still behind a feature flag are left out of #changelog.",
+  "quotes": [
+   {
+    "file": "H5",
+    "text": "PRs that are still behind a feature flag stay out, based on the Release status section"
+   }
+  ]
+ },
+ {
+  "id": "Q29",
+  "group": "transcript",
+  "two_places": false,
+  "question": "why might I find myself removed from the company's slide tool account?",
+  "key_fact": "Pitch charges per seat, so people who only need it occasionally are removed and re-added when needed.",
+  "quotes": [
+   {
+    "file": "H5",
+    "text": "Because Pitch charges per seat, we remove users who only need periodic access but can easily re-add when needed."
+   }
+  ]
+ },
+ {
+  "id": "Q30",
+  "group": "transcript",
+  "two_places": false,
+  "question": "I want to propose something that hits another team hard - why did our guidelines say not to start with an RFC, and what instead?",
+  "key_fact": "It can draw a long, antagonistic comment thread and a lot of work; a single call is likely much faster.",
+  "quotes": [
+   {
+    "file": "H5",
+    "text": "we've seen that RFCS can lead to 10 to 25+ comments, which feels antagonistic"
+   },
+   {
+    "file": "H5",
+    "text": "A single call in this instance is likely much faster than lots of frustrated people in 1/1s talking about it and the energy/time needed to respond to everything in a long thread."
+   }
+  ]
+ },
+ {
+  "id": "Q31",
+  "group": "transcript",
+  "two_places": true,
+  "question": "for the account allocation rules: what share of a TAM's book has to pay monthly, and who gets to decide adding or pulling a TAM on our very biggest customers?",
+  "key_fact": "At least 40% of book ARR on monthly billing; Ben and team leads decide for Top 40 accounts.",
+  "quotes": [
+   {
+    "file": "H6",
+    "text": "At least 40% of book ARR on monthly billing."
+   },
+   {
+    "file": "H6",
+    "text": "Adding or removing a TAM on a Top 40 account is decided directly by Ben and team leads"
+   }
+  ]
+ },
+ {
+  "id": "Q32",
+  "group": "transcript",
+  "two_places": true,
+  "question": "how much revenue should one technical account manager carry, and when a CSM is taking over an account, how few active users counts as risky?",
+  "key_fact": "Around $1.5M to $2M ARR per TAM; usage concentrated in fewer than 3 users is risky.",
+  "quotes": [
+   {
+    "file": "H6",
+    "text": "Target: Around $1.5M to $2M ARR per TAM. This usually works out to 12-18 accounts."
+   },
+   {
+    "file": "H6",
+    "text": "is usage concentrated among fewer than 3 users? That's inherently risky."
+   }
+  ]
+ },
+ {
+  "id": "Q33",
+  "group": "transcript",
+  "two_places": false,
+  "question": "a customer on a CSM account might be shopping around before renewing - how early should those renewal chats start?",
+  "key_fact": "Three months before the renewal date.",
+  "quotes": [
+   {
+    "file": "H6",
+    "text": "CSMs should be having renewal conversations early (3 months out from the renewal date)"
+   }
+  ]
+ },
+ {
+  "id": "Q34",
+  "group": "transcript",
+  "two_places": false,
+  "question": "after I change an account owner in Customer Analytics, which systems pick it up in what order and how long till Salesforce shows it?",
+  "key_fact": "It syncs one way from Customer Analytics to billing to Salesforce, appearing in Salesforce in 5-10 minutes.",
+  "quotes": [
+   {
+    "file": "H6",
+    "text": "The sync goes in one direction only: Customer Analytics to billing to Salesforce. A change shows in Salesforce in 5-10 minutes."
+   }
+  ]
+ },
+ {
+  "id": "Q35",
+  "group": "transcript",
+  "two_places": false,
+  "question": "when the round robin hands me an account automatically, what happens to my ownership if I bin the task?",
+  "key_fact": "It is only temporary ownership: disqualifying the task or unassigning in Salesforce makes Customer Analytics remove you.",
+  "quotes": [
+   {
+    "file": "H6",
+    "text": "If you disqualify the task or unassign yourself in Salesforce, Customer Analytics removes you from the account."
+   }
+  ]
+ },
+ {
+  "id": "Q36",
+  "group": "transcript",
+  "two_places": false,
+  "question": "when a TAM rolls off an account, what do we do with the customer's Slack channel?",
+  "key_fact": "It stays open, the CSM keeps it, and it is not archived.",
+  "quotes": [
+   {
+    "file": "H6",
+    "text": "The Slack channel stays open. The CSM keeps it. Don't archive it."
+   }
+  ]
+ },
+ {
+  "id": "Q37",
+  "group": "linked",
+  "two_places": false,
+  "question": "why did the theatre group ditch Ticketmoth?",
+  "key_fact": "It held the spring payout for 19 days without explanation and was raising the fee to 1.20 a ticket.",
+  "quotes": [
+   {
+    "file": "HS07",
+    "text": "They held our spring payout for 19 days and couldn't say why, then told us the fee goes to 1.20 a ticket in June."
+   }
+  ]
+ },
+ {
+  "id": "Q38",
+  "group": "linked",
+  "two_places": false,
+  "question": "what went wrong with the first laundry we used for hire costumes, and who took over from them?",
+  "key_fact": "Brindle's scorched tailcoat lapels and took 16 days on a 4-day batch; Samphire Wash House took over.",
+  "quotes": [
+   {
+    "file": "HS05",
+    "text": "two tailcoats back from Brindle's with scorched lapels, and the laundry took 16 days over a batch promised in 4."
+   },
+   {
+    "file": "HS05",
+    "text": "From now costumes go to Samphire Wash House, 14 per costume, 5 day turnaround."
+   }
+  ]
+ },
+ {
+  "id": "Q39",
+  "group": "linked",
+  "two_places": true,
+  "question": "how many free tickets a night could we give out back in spring, and what did that drop to for the autumn play?",
+  "key_fact": "4 per performance, cut to 2 from Bellwether.",
+  "quotes": [
+   {
+    "file": "HS04",
+    "text": "Comps: max 4 per performance, Bryony signs."
+   },
+   {
+    "file": "HS15",
+    "text": "Cap is 2 per performance from Bellwether on."
+   }
+  ]
+ },
+ {
+  "id": "Q40",
+  "group": "linked",
+  "two_places": false,
+  "question": "why are we washing the hire costumes ourselves now instead of sending them out?",
+  "key_fact": "Samphire lost a waistcoat and two cravats and wanted 19 per costume with a 10 day turnaround, too slow for back-to-back hires.",
+  "quotes": [
+   {
+    "file": "HS23",
+    "text": "Why: Samphire lost a waistcoat and two cravats in November and now want 19 per costume with a 10 day turnaround. Too slow for back-to-back hires."
+   }
+  ]
+ },
+ {
+  "id": "Q41",
+  "group": "linked",
+  "two_places": true,
+  "question": "what was the deposit on a hired costume before August, and why did we put it up?",
+  "key_fact": "It was 40; it rose to 65 because a Regency set came back with two torn and 40 didn't cover one bodice.",
+  "quotes": [
+   {
+    "file": "HS03",
+    "text": "2. Deposit 40 per costume."
+   },
+   {
+    "file": "HS11",
+    "text": "two came back torn; 40 deposit didn't cover one bodice. Deposit goes to 65 per costume from 1 August."
+   }
+  ]
+ },
+ {
+  "id": "Q42",
+  "group": "linked",
+  "two_places": true,
+  "question": "what did the main hall cost per hour before September, and what pushed the price up?",
+  "key_fact": "28 an hour; the monthly energy bill rose from 310 to 405.",
+  "quotes": [
+   {
+    "file": "HS02",
+    "text": "Main hall: 28 per hour"
+   },
+   {
+    "file": "HS13",
+    "text": "Energy bill went from 310 to 405 a month."
+   }
+  ]
+ },
+ {
+  "id": "Q43",
+  "group": "linked",
+  "two_places": false,
+  "question": "what happened that made us charge private parties a much bigger hall deposit?",
+  "key_fact": "The 16 May birthday booking left a cracked sink, confetti in the lighting bar and a 140 bill against a 60 deposit.",
+  "quotes": [
+   {
+    "file": "HS08",
+    "text": "the 16 May birthday booking left a cracked sink, confetti in the lighting bar and a bill of 140, against a 60 deposit."
+   }
+  ]
+ },
+ {
+  "id": "Q44",
+  "group": "linked",
+  "two_places": true,
+  "question": "why did we stop buying set wood from Corran, and who do we get it from instead?",
+  "key_fact": "Corran stopped account customers (cash only, no discount) after changing hands; Hollin & Sons replaced them.",
+  "quotes": [
+   {
+    "file": "HS11",
+    "text": "Timber: Corran have stopped account customers after changing hands - cash on collection, no discount."
+   },
+   {
+    "file": "HS12",
+    "text": "We're going with Hollin & Sons of Marram Road: 5% off, monthly invoice, free delivery over 120."
+   }
+  ]
+ },
+ {
+  "id": "Q45",
+  "group": "linked",
+  "two_places": false,
+  "question": "why was the amount Osric can spend on timber without asking Bryony raised?",
+  "key_fact": "It went from 250 to 350 because Hollin's delivers full sheets in bigger lots and Osric kept having to ring her mid-shop.",
+  "quotes": [
+   {
+    "file": "HS12",
+    "text": "Order limit before Bryony signs is raised from 250 to 350, because Hollin's delivers full sheets in bigger lots and Osric was having to ring her mid-shop."
+   }
+  ]
+ },
+ {
+  "id": "Q46",
+  "group": "linked",
+  "two_places": false,
+  "question": "why did the Sunday kids' drama group move, and what slot did it go to?",
+  "key_fact": "Sunday mornings clashed with the church car park; it moved to Wednesday 4.30-6.00 in the studio.",
+  "quotes": [
+   {
+    "file": "HS15",
+    "text": "Ines: Sunday mornings clash with the church car park, parents circling."
+   },
+   {
+    "file": "HS15",
+    "text": "From half term the Sunday group moves to Wednesday 4.30-6.00, studio."
+   }
+  ]
+ },
+ {
+  "id": "Q47",
+  "group": "linked",
+  "two_places": false,
+  "question": "why isn't the 2027 spring show opening in April, and when does it open?",
+  "key_fact": "Hall roof work is booked 6-24 April, so Harbour Lights opens 14 May.",
+  "quotes": [
+   {
+    "file": "HS24",
+    "text": "but it moves from April to 14 May because the hall roof work is booked 6-24 April."
+   }
+  ]
+ },
+ {
+  "id": "Q48",
+  "group": "linked",
+  "two_places": false,
+  "question": "what do ticket buyers get now instead of money back if they change their minds, and what made us drop the old way?",
+  "key_fact": "An exchange or a 12-month credit voucher, because of 41 refunds during Bellwether with fewer than half resold and a fiddly, too generous 48-hour window.",
+  "quotes": [
+   {
+    "file": "HS20",
+    "text": "No cash refunds for change of mind. Instead: exchange or credit voucher, valid 12 months, up to 24 hours before performance."
+   },
+   {
+    "file": "HS20",
+    "text": "Reason: during Bellwether we processed 41 refunds and resold fewer than half; the 48-hour window was too generous and fiddly at the desk."
+   }
+  ]
+ },
+ {
+  "id": "Q49",
+  "group": "none",
+  "two_places": false,
+  "question": "for the ethereum blob proposal, how many people took part in the setup ceremony that generated the KZG parameters?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H1"
+ },
+ {
+  "id": "Q50",
+  "group": "none",
+  "two_places": false,
+  "question": "what does it cost to get a project officially certified by the open source hardware association?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H2"
+ },
+ {
+  "id": "Q51",
+  "group": "none",
+  "two_places": false,
+  "question": "what's the per-mile rate we get back when driving for work?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H3"
+ },
+ {
+  "id": "Q52",
+  "group": "none",
+  "two_places": false,
+  "question": "under our work expense rules, what's the most I can spend per night on a hotel?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H3"
+ },
+ {
+  "id": "Q53",
+  "group": "none",
+  "two_places": false,
+  "question": "in the product-market fit guide, what monthly price did they charge their very first paying customer?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H4"
+ },
+ {
+  "id": "Q54",
+  "group": "none",
+  "two_places": false,
+  "question": "which day of the week is the company All Hands video call held?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H5"
+ },
+ {
+  "id": "Q55",
+  "group": "none",
+  "two_places": false,
+  "question": "how many days of holiday are we allowed to take a year at the remote company with the comms handbook?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H5"
+ },
+ {
+  "id": "Q56",
+  "group": "none",
+  "two_places": false,
+  "question": "what commission percentage does a TAM earn on an annual conversion?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "H6"
+ },
+ {
+  "id": "Q57",
+  "group": "none",
+  "two_places": false,
+  "question": "how much did Kester quote for the September wedding in the hall?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "HS08"
+ },
+ {
+  "id": "Q58",
+  "group": "none",
+  "two_places": false,
+  "question": "which company insures the theatre group?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "HS05"
+ },
+ {
+  "id": "Q59",
+  "group": "none",
+  "two_places": false,
+  "question": "how much money did the November fundraising quiz end up making?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "HS19"
+ },
+ {
+  "id": "Q60",
+  "group": "none",
+  "two_places": false,
+  "question": "what's the name of the roofer doing the hall roof?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "HS24"
+ }
+]

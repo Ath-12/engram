@@ -1,0 +1,1045 @@
+{
+ "notes": {
+  "TS01-00": [],
+  "TS01-01": [
+   {
+    "text": "The fleet has 22 bikes, with 18 out on rental and 3 in the workshop.",
+    "supportingQuote": "We have 22 bikes. 18 are out on rental, 3 in the workshop."
+   },
+   {
+    "text": "Brake pads wear fast on the florist routes, especially on the hill at Quarry Rise.",
+    "supportingQuote": "Marek says brake pads are wearing fast on the florist routes (hill on Quarry Rise)."
+   },
+   {
+    "text": "Brake pads are bought from Dunmore Cycle Supply at about 11 a pair, with 4 working days delivery.",
+    "supportingQuote": "He buys from Dunmore Cycle Supply, about 11 a pair, delivery 4 working days."
+   }
+  ],
+  "TS01-02": [
+   {
+    "text": "The rental deposit is 150 per bike, taken on card at pickup.",
+    "supportingQuote": "Deposit stays at 150 per bike, taken on card at pickup."
+   },
+   {
+    "text": "The late return fee is 10 per hour, capped at 40 a day.",
+    "supportingQuote": "Late return fee 10 per hour, capped at 40 a day."
+   },
+   {
+    "text": "Priya wants invoicing done on the 1st of each month, with payment due in 14 days.",
+    "supportingQuote": "Priya wants invoicing done on the 1st of each month, payment due in 14 days."
+   }
+  ],
+  "TS01-03": [
+   {
+    "text": "Tobin renewed the insurance with Hollin Mutual at 1,840 a year, with a 250 excess per claim.",
+    "supportingQuote": "Tobin renewed with Hollin Mutual: 1,840 a year, excess 250 per claim, theft covered only if bike was D-locked to a fixed object."
+   },
+   {
+    "text": "Hollin Mutual covers theft only if the bike was D-locked to a fixed object.",
+    "supportingQuote": "theft covered only if bike was D-locked to a fixed object."
+   }
+  ],
+  "TS01-04": [
+   {
+    "text": "Bookings were still kept in a shared spreadsheet at this point.",
+    "supportingQuote": "Still using the shared spreadsheet."
+   },
+   {
+    "text": "There were two double bookings in the week before the meeting, involving Crumb & Kettle bakery and the Vey family.",
+    "supportingQuote": "Two double bookings last week (Crumb & Kettle bakery, and the Vey family)."
+   },
+   {
+    "text": "June was to look at booking tools before spring.",
+    "supportingQuote": "June to look at booking tools before spring."
+   }
+  ],
+  "TS01-05": [
+   {
+    "text": "June's booking tool shortlist was due by the end of February.",
+    "supportingQuote": "June: booking tool shortlist by end of Feb"
+   },
+   {
+    "text": "Marek was to count the spare batteries.",
+    "supportingQuote": "Marek: count spare batteries"
+   }
+  ],
+  "TS02-00": [
+   {
+    "text": "From 1 March 2026, a half-day (4 hours) rental at Larkfield Cargo Bikes costs 18.",
+    "supportingQuote": "| Half day (4 h) | 18 |"
+   },
+   {
+    "text": "From 1 March 2026, a full-day rental at Larkfield Cargo Bikes costs 29.",
+    "supportingQuote": "| Full day | 29 |"
+   },
+   {
+    "text": "From 1 March 2026, a one-week rental at Larkfield Cargo Bikes costs 125.",
+    "supportingQuote": "| Week | 125 |"
+   },
+   {
+    "text": "The business monthly plan costs 360 from 1 March 2026.",
+    "supportingQuote": "| Month, business | 360 |"
+   },
+   {
+    "text": "The family monthly plan costs 290 from 1 March 2026.",
+    "supportingQuote": "| Month, family | 290 |"
+   },
+   {
+    "text": "The rain canopy extra costs 4 per day or 15 per month.",
+    "supportingQuote": "Rain canopy: 4 per day, 15 per month"
+   },
+   {
+    "text": "A child seat costs 3 per day, with a maximum of 2 per bike.",
+    "supportingQuote": "Child seat (max 2 per bike): 3 per day"
+   },
+   {
+    "text": "Delivery within town costs 12 each way, and Larkfield does not deliver outside the ring road.",
+    "supportingQuote": "Delivery within town: 12 each way. Outside the ring road we don't deliver."
+   },
+   {
+    "text": "The deposit at Larkfield Cargo Bikes is 150 per bike.",
+    "supportingQuote": "Deposit 150 per bike"
+   },
+   {
+    "text": "The maximum load in the front box is 100 kg, including children.",
+    "supportingQuote": "Max load 100 kg in the front box including children"
+   },
+   {
+    "text": "Riders must be 18 or over to rent a Larkfield Cargo Bike.",
+    "supportingQuote": "Riders must be 18 or over"
+   },
+   {
+    "text": "Helmets are lent free and are not included in the deposit.",
+    "supportingQuote": "Helmets lent free, not included in the deposit"
+   },
+   {
+    "text": "Business monthly includes one free service visit a month, and a swap bike within 24 hours if the rented bike breaks.",
+    "supportingQuote": "Business monthly includes one free service visit a month and a swap bike within 24 hours if yours breaks."
+   },
+   {
+    "text": "Family monthly does not include the swap bike.",
+    "supportingQuote": "Family monthly does not include the swap bike."
+   }
+  ],
+  "TS03-00": [
+   {
+    "text": "The battery supplier decision was recorded on 24 February 2026 by Marek and Nadia.",
+    "supportingQuote": "**Date:** 24 Feb 2026"
+   }
+  ],
+  "TS03-01": [
+   {
+    "text": "Replacement batteries are to be bought from Voltmere Packs: 520 Wh packs at 310 each, with an 18 month warranty and a 2 week lead time.",
+    "supportingQuote": "Buy replacement batteries from Voltmere Packs. 520 Wh packs at 310 each, 18 month warranty, lead time 2 weeks."
+   },
+   {
+    "text": "Eight replacement packs were to be ordered immediately.",
+    "supportingQuote": "Order 8 now."
+   }
+  ],
+  "TS03-02": [
+   {
+    "text": "The old battery packs bought with the first bikes were down to roughly 60 percent range after two winters.",
+    "supportingQuote": "The old packs we bought with the first bikes are down to roughly 60 percent range after two winters."
+   },
+   {
+    "text": "Voltmere quoted the lowest of three suppliers, while Dunmore could only offer 400 Wh packs.",
+    "supportingQuote": "Voltmere quoted lowest of three. Dunmore could only offer 400 Wh."
+   }
+  ],
+  "TS03-03": [
+   {
+    "text": "Battery packs must be charged indoors only, on the metal shelf, and never overnight without someone in the building.",
+    "supportingQuote": "Charge indoors only, on the metal shelf, never overnight without someone in the building."
+   },
+   {
+    "text": "Each battery pack is labelled with a number from B01 onwards, and Marek keeps the log.",
+    "supportingQuote": "Label each pack with a number (B01 onwards). Marek keeps the log."
+   },
+   {
+    "text": "A battery pack below 70 percent capacity is taken out of rental.",
+    "supportingQuote": "A pack below 70 percent capacity comes out of rental."
+   },
+   {
+    "text": "The first 8 battery packs cost 2,480, paid from the equipment budget of 6,000 for the year.",
+    "supportingQuote": "Cost: 2,480 for the first 8, from the equipment budget (6,000 for the year)."
+   },
+   {
+    "text": "Whether a second charger rack is needed was still open, with Marek for it and Nadia wanting to wait.",
+    "supportingQuote": "Open: do we need a second charger rack? Marek thinks yes, Nadia says wait."
+   }
+  ],
+  "TS04-00": [
+   {
+    "text": "Slotwise was picked as the booking tool at 39 a month for up to 40 bikes, with card deposits built in.",
+    "supportingQuote": "We picked **Slotwise** for the booking tool. 39 a month, up to 40 bikes, card deposits built in."
+   },
+   {
+    "text": "The Slotwise trial ends 31 March, so the first charge is on 1 April.",
+    "supportingQuote": "Trial ends 31 March so the first charge is 1 April."
+   },
+   {
+    "text": "The Vey family asked for a second bike for April, and it was provisionally agreed.",
+    "supportingQuote": "Vey family want a second bike for April. I said yes provisionally."
+   },
+   {
+    "text": "Petalhouse pays monthly, and its invoices go to the email address of Rosa Ingram's sister.",
+    "supportingQuote": "Petalhouse (florist, Rosa Ingram) pays monthly, invoice goes to her sister's email, it's in the contact card."
+   },
+   {
+    "text": "Crumb & Kettle rent 3 bikes on business monthly, and their owner Dele collects them on Mondays at 6am, with someone needed on site.",
+    "supportingQuote": "Crumb & Kettle have 3 bikes on business monthly. Owner is Dele. He collects Mondays 6am, someone needs to be there."
+   },
+   {
+    "text": "The demo bike's rear light was dead and had not yet been fixed.",
+    "supportingQuote": "Also the demo bike's rear light is dead, I didn't get to it."
+   }
+  ],
+  "TS05-00": [
+   {
+    "text": "Bike 14 was stolen from outside the library on a Saturday, and it had only a cable lock.",
+    "supportingQuote": "Bike 14 was taken outside the library on Saturday. Cable lock only."
+   },
+   {
+    "text": "The loss from the bike 14 theft was about 2,900.",
+    "supportingQuote": "Loss about 2,900."
+   },
+   {
+    "text": "Hollin will not pay the theft claim, since the policy requires a D-lock fixed to something.",
+    "supportingQuote": "Hollin will not pay, since the policy wants a D-lock to something fixed."
+   },
+   {
+    "text": "Every rental now goes out with a D-lock, and 25 locks are being ordered at 22 each.",
+    "supportingQuote": "From now every rental goes out with a D-lock (Tobin ordering 25 at 22 each)."
+   },
+   {
+    "text": "From 1 April the deposit for new bookings rises to 200 per bike.",
+    "supportingQuote": "Deposit goes up to 200 per bike for new bookings from 1 April."
+   },
+   {
+    "text": "Wednesdays are blocked for servicing with no pickups, and the meeting agreed.",
+    "supportingQuote": "Marek wants Wednesdays blocked for servicing, no pickups. Agreed."
+   },
+   {
+    "text": "Brake pad supply was still poor, with Dunmore's delivery slipping to 9 days twice that month.",
+    "supportingQuote": "Dunmore's delivery slipped to 9 days twice this month."
+   },
+   {
+    "text": "The pre-ride check for new staff covers brakes, tyres at 3.5 bar, lights, and a battery above 80 percent.",
+    "supportingQuote": "Marek shows the pre-ride check (brakes, tyres 3.5 bar, lights, battery above 80 percent)."
+   }
+  ],
+  "TS06-00": [
+   {
+    "text": "Brackenford Components replaced Dunmore as the supplier for brake pads and tyres, because Dunmore kept missing delivery dates.",
+    "supportingQuote": "Supplier changed for pads and tyres: **Brackenford Components** from now. Dunmore kept missing delivery dates."
+   },
+   {
+    "text": "A pair of brake pads cost 9.50 in April 2026.",
+    "supportingQuote": "Brake pads (pair): 9.50"
+   },
+   {
+    "text": "An outer 20-inch tyre cost 27 in April 2026.",
+    "supportingQuote": "Outer tyre 20\": 27"
+   },
+   {
+    "text": "An inner tube cost 6 in April 2026.",
+    "supportingQuote": "Inner tube: 6"
+   },
+   {
+    "text": "A chain cost 18 in April 2026.",
+    "supportingQuote": "Chain: 18"
+   },
+   {
+    "text": "A rear light cost 14 in April 2026.",
+    "supportingQuote": "Rear light: 14"
+   },
+   {
+    "text": "A double heavy kickstand cost 46 in April 2026.",
+    "supportingQuote": "Kickstand (double, heavy): 46"
+   },
+   {
+    "text": "A rain canopy cost 72 in April 2026.",
+    "supportingQuote": "Rain canopy: 72"
+   },
+   {
+    "text": "Brackenford delivers in 3 working days, free over 150, otherwise 8.",
+    "supportingQuote": "Brackenford: delivery 3 working days, free over 150, otherwise 8."
+   },
+   {
+    "text": "Brackenford payment terms are 30 days.",
+    "supportingQuote": "Payment 30 days."
+   }
+  ],
+  "TS06-01": [
+   {
+    "text": "Renters are charged 12 for a puncture.",
+    "supportingQuote": "Puncture: 12"
+   },
+   {
+    "text": "Renters are charged 20 for a broken light.",
+    "supportingQuote": "Broken light: 20"
+   },
+   {
+    "text": "Renters are charged 60 for a torn canopy.",
+    "supportingQuote": "Torn canopy: 60"
+   },
+   {
+    "text": "Renters are charged 85 for a bent wheel.",
+    "supportingQuote": "Bent wheel: 85"
+   },
+   {
+    "text": "Renters are charged 30 for a lost D-lock.",
+    "supportingQuote": "Lost D-lock: 30"
+   },
+   {
+    "text": "Renters are charged 25 for a lost key.",
+    "supportingQuote": "Lost key: 25"
+   },
+   {
+    "text": "Damage charges are taken out of the renter's deposit.",
+    "supportingQuote": "Damage charges come out of the deposit."
+   },
+   {
+    "text": "Normal wear is not charged, and staff should ask Marek if unsure before adding a charge to the bill.",
+    "supportingQuote": "Normal wear is not charged. If in doubt, ask Marek before adding it to the bill."
+   }
+  ],
+  "TS07-00": [
+   {
+    "text": "Delivery is extended to Fennick village, just outside the ring road, because a new nursery there wants 2 bikes on business monthly.",
+    "supportingQuote": "We extend delivery to Fennick village (just outside the ring road) because the new nursery there wants 2 bikes on business monthly."
+   },
+   {
+    "text": "In-town delivery stays at 12 each way.",
+    "supportingQuote": "In town: 12 each way (unchanged)"
+   },
+   {
+    "text": "Delivery to Fennick costs 20 each way.",
+    "supportingQuote": "Fennick: 20 each way"
+   },
+   {
+    "text": "Business monthly customers with 3 or more bikes get free delivery.",
+    "supportingQuote": "Free delivery for business monthly customers with 3 or more bikes"
+   },
+   {
+    "text": "Deliveries run only on Tuesday and Thursday afternoons, with Sam driving the van.",
+    "supportingQuote": "Deliveries Tue and Thu afternoons only, Sam drives the van"
+   },
+   {
+    "text": "Delivery will not extend beyond Fennick.",
+    "supportingQuote": "We are not going further than Fennick."
+   },
+   {
+    "text": "The delivery van is leased from Coldbrook Garage at 260 a month, with a mileage cap of 600 a month and 0.18 per mile over the cap.",
+    "supportingQuote": "Van is leased from Coldbrook Garage at 260 a month, mileage cap 600 a month, 0.18 per mile over."
+   },
+   {
+    "text": "Sam is the only weekday driver, so if Sam is sick there is no driver, and Tobin is the backup (he has a licence).",
+    "supportingQuote": "Sam only works 2 weekdays, if Sam is sick there's no driver. Tobin is the backup (has licence)."
+   },
+   {
+    "text": "The delivery arrangement is to be revisited at the end of summer.",
+    "supportingQuote": "Revisit end of summer."
+   }
+  ],
+  "TS08-00": [
+   {
+    "text": "Customers cannot book half days in Slotwise, and June raised a ticket about it.",
+    "supportingQuote": "One complaint: customers can't book half days. June raised a ticket."
+   },
+   {
+    "text": "The Fennick nursery signed for 2 bikes at 360 each per month.",
+    "supportingQuote": "Fennick nursery signed, 2 bikes, 360 each per month."
+   },
+   {
+    "text": "Voltmere batteries B03 and B06 failed within 9 weeks, and one of them swelled.",
+    "supportingQuote": "Voltmere: batteries B03 and B06 failed within 9 weeks, one swelled."
+   },
+   {
+    "text": "No more batteries should be ordered from Voltmere until the dispute over the failures is resolved.",
+    "supportingQuote": "Don't order more from them until sorted."
+   },
+   {
+    "text": "The late fee changed to a 30 minute grace period, then 8 per hour, with the daily cap of 40 unchanged.",
+    "supportingQuote": "Now it's a 30 minute grace period, then 8 per hour, cap stays 40."
+   },
+   {
+    "text": "Dele wants a fourth bike for Crumb & Kettle from June.",
+    "supportingQuote": "Dele wants a fourth bike for Crumb & Kettle from June."
+   },
+   {
+    "text": "The summer fair is on 20 June, with a stall costing a 45 pitch fee.",
+    "supportingQuote": "Summer fair is 20 June, we have a stall, 45 pitch fee."
+   }
+  ],
+  "TS09-00": [
+   {
+    "text": "Voltmere is dropped after a third battery failure (B07) and a refused warranty claim on B06, which the company said was charged wrongly.",
+    "supportingQuote": "We stop buying from Voltmere. Third failure (B07) last week, and they refused the warranty claim on B06 saying we charged it wrong."
+   },
+   {
+    "text": "The new battery supplier is Ostrey Energy: 500 Wh packs at 345 each, with a 24 month warranty and a 3 week lead time.",
+    "supportingQuote": "New supplier: **Ostrey Energy**. 500 Wh, 345 each, 24 month warranty, lead time 3 weeks."
+   },
+   {
+    "text": "Ostrey will collect dead packs for recycling for free.",
+    "supportingQuote": "Ostrey will collect dead packs for recycling free."
+   },
+   {
+    "text": "Six Ostrey packs were ordered for 2,070.",
+    "supportingQuote": "Order 6 this week (2,070)."
+   },
+   {
+    "text": "Voltmere packs still in service are checked every 2 weeks instead of monthly, and any swollen pack goes into the sand bin outside.",
+    "supportingQuote": "Voltmere packs still in service get checked every 2 weeks instead of monthly, any swelling = straight into the sand bin outside."
+   },
+   {
+    "text": "Charging is allowed only between 8am and 6pm, and never when the building is empty, even briefly.",
+    "supportingQuote": "Charging: now only between 8am and 6pm. No charging when the building is empty, even briefly."
+   },
+   {
+    "text": "A second charger rack was bought for 130.",
+    "supportingQuote": "Also bought the second charger rack after all (130)."
+   }
+  ],
+  "TS10-00": [
+   {
+    "text": "From 1 July to 30 September 2026, a half-day rental costs 20 and can now be booked online.",
+    "supportingQuote": "Half day: 20 (now bookable online!)"
+   },
+   {
+    "text": "Summer full-day rental costs 34.",
+    "supportingQuote": "Full day: 34"
+   },
+   {
+    "text": "Summer weekly rental costs 140.",
+    "supportingQuote": "Week: 140"
+   },
+   {
+    "text": "Summer business monthly costs 360.",
+    "supportingQuote": "Month, business: 360"
+   },
+   {
+    "text": "Summer family monthly costs 290.",
+    "supportingQuote": "Month, family: 290"
+   },
+   {
+    "text": "The summer weekend bundle (Friday 4pm to Monday 9am) costs 59.",
+    "supportingQuote": "Weekend bundle (Fri 4pm to Mon 9am): 59"
+   },
+   {
+    "text": "A summer child seat costs 3 per day.",
+    "supportingQuote": "Child seat: 3 per day"
+   },
+   {
+    "text": "A sun or rain canopy costs 4 per day.",
+    "supportingQuote": "Sun/rain canopy: 4 per day"
+   },
+   {
+    "text": "Cool boxes for florists and bakers cost 6 per day, and only 5 are available.",
+    "supportingQuote": "Cool box for florists and bakers: 6 per day, only 5 available"
+   },
+   {
+    "text": "The summer deposit is 200 per bike, and the weekend bundle needs the same deposit.",
+    "supportingQuote": "Deposit 200 per bike. Weekend bundle needs the same deposit."
+   },
+   {
+    "text": "Cancellation is free up to 48 hours before; after that, 50 percent of the booking is kept.",
+    "supportingQuote": "Cancellation: free up to 48 hours before, after that we keep 50 percent of the booking."
+   },
+   {
+    "text": "Delivery costs 12 in town and 20 to Fennick.",
+    "supportingQuote": "Delivery: 12 in town, 20 Fennick."
+   },
+   {
+    "text": "The website still showed the old day price on the Families page, and it had to be fixed before the fair.",
+    "supportingQuote": "on the website the old day price is still showing on the Families page."
+   }
+  ],
+  "TS11-00": [
+   {
+    "text": "During Marek's leave, Sam covers the workshop for 3 extra days a week, and freelance mechanic Ivo Petrack works up to 12 hours a week at 28 per hour.",
+    "supportingQuote": "Covering workshop: Sam (3 extra days/week) plus **Ivo Petrack**, freelance mechanic, 28 per hour, max 12 hours a week."
+   },
+   {
+    "text": "Any cover beyond 12 hours a week must be cleared with Nadia first.",
+    "supportingQuote": "Anything over, ask Nadia first."
+   },
+   {
+    "text": "Bikes 4 and 11 are waiting on new chains ordered from Brackenford.",
+    "supportingQuote": "Bikes 4 and 11 waiting on new chains, ordered from Brackenford."
+   },
+   {
+    "text": "Bike 9 must not be rented, because its motor cuts out on hills.",
+    "supportingQuote": "Bike 9 motor cuts out on hills. Don't rent it."
+   },
+   {
+    "text": "Bike 9's motor goes back to the maker under warranty, reference LK-0912.",
+    "supportingQuote": "Motor goes back to maker under warranty, ref LK-0912."
+   },
+   {
+    "text": "The Voltmere batteries B01, B02, B04, B05 and B08 are to be checked on the 13th and 27th.",
+    "supportingQuote": "Check the Voltmere ones (B01, B02, B04, B05, B08) on the 13th and 27th."
+   },
+   {
+    "text": "Wednesdays are still service days, but since the summer rush pickups before 9am are allowed.",
+    "supportingQuote": "Wednesdays are still service days but since the summer rush we allow pickups before 9am."
+   },
+   {
+    "text": "Dele collects at 6am on Mondays, and Tobin covers that because Sam cannot.",
+    "supportingQuote": "Dele collects at 6am Mondays. Sam can't do that, so Tobin will."
+   },
+   {
+    "text": "If a battery swells, it goes in the sand bin outside and Marek must be called.",
+    "supportingQuote": "If a battery swells: sand bin, outside, call me, I don't care if I'm on a beach."
+   }
+  ],
+  "TS12-00": [
+   {
+    "text": "July revenue was 14,260, the best month so far, with fleet utilisation at 83 percent.",
+    "supportingQuote": "Numbers for July: 14,260 revenue, best month so far. Fleet utilisation 83 percent."
+   },
+   {
+    "text": "From 1 October Slotwise goes up to 69 a month, and the card deposit feature moves to the higher tier at 99.",
+    "supportingQuote": "they emailed that from 1 October it goes to 69 a month and the card deposit feature moves to the higher tier at 99."
+   },
+   {
+    "text": "June will price alternatives to Slotwise and decide by mid-September.",
+    "supportingQuote": "She'll price alternatives, decide by mid Sept."
+   },
+   {
+    "text": "Hollin wants to raise the insurance premium to 2,600 at renewal, because of the bike 14 claim attempt and one van scrape.",
+    "supportingQuote": "Hollin want to raise the premium to 2,600 at renewal because of the bike 14 claim attempt and one van scrape."
+   },
+   {
+    "text": "Crumb & Kettle now has 4 bikes, so Dele gets free delivery, though he still collects himself.",
+    "supportingQuote": "Crumb & Kettle now at 4 bikes so Dele gets free delivery, though he still collects himself, ha."
+   },
+   {
+    "text": "Two kickstands snapped, and Marek says to buy the better ones.",
+    "supportingQuote": "Kickstands: two snapped. Marek says buy the better ones."
+   },
+   {
+    "text": "Sam goes up to 4 days a week from September, including Mondays, and takes over the 6am handover once trained.",
+    "supportingQuote": "Sam goes up to 4 days a week from September, including Mon, so Sam takes over the 6am handover once trained."
+   }
+  ],
+  "TS13-00": [
+   {
+    "text": "Booking system moves from Slotwise to Pedalbook on 1 October 2026.",
+    "supportingQuote": "Move from Slotwise to **Pedalbook** on 1 October."
+   },
+   {
+    "text": "The reason for the move is the Slotwise price rise and deposits locked behind the 99 tier.",
+    "supportingQuote": "Reason: Slotwise price rise and deposits locked behind the 99 tier."
+   },
+   {
+    "text": "Pedalbook costs 45 a month, includes card deposits, charges a 1.4 percent card fee, and has no bike limit.",
+    "supportingQuote": "Pedalbook: 45 a month, card deposits included, 1.4 percent card fee, no bike limit."
+   },
+   {
+    "text": "Pedalbook has no automatic invoicing, so Priya sends business invoices by hand on the 1st.",
+    "supportingQuote": "Weak point: no automatic invoicing, so Priya sends business invoices by hand on the 1st."
+   },
+   {
+    "text": "Data migration: June exports on 24 September, both systems run in parallel for one week, and Slotwise is cancelled on 30 September.",
+    "supportingQuote": "June exports on 24 Sept, both run in parallel for one week, Slotwise cancelled 30 Sept."
+   },
+   {
+    "text": "The 11 monthly customers need to re-enter their card details.",
+    "supportingQuote": "tell the 11 monthly customers they need to re-enter card details."
+   },
+   {
+    "text": "Nadia approved the decision, and June's extra hours cost about 8.",
+    "supportingQuote": "Approved: Nadia. Cost of June's extra hours: about 8."
+   }
+  ],
+  "TS14-00": [
+   {
+    "text": "Insurance moves from Hollin Mutual to Carrow & Finch from 1 October.",
+    "supportingQuote": "Not renewing with Hollin Mutual. Moving to **Carrow & Finch** from 1 October."
+   },
+   {
+    "text": "The Carrow & Finch premium is 2,150 a year, against the 2,600 Hollin wanted.",
+    "supportingQuote": "Premium 2,150 a year (Hollin wanted 2,600)"
+   },
+   {
+    "text": "The Carrow & Finch excess is 350 per claim.",
+    "supportingQuote": "Excess 350 per claim"
+   },
+   {
+    "text": "Theft is covered only with a D-lock they approve and the bike's GPS tag switched on.",
+    "supportingQuote": "Theft covered with any D-lock approved by them AND the bike's GPS tag switched on"
+   },
+   {
+    "text": "Third party cover is 2 million.",
+    "supportingQuote": "Third party cover 2 million"
+   },
+   {
+    "text": "GPS tags are needed on all bikes before 1 October, and Tobin is buying 24 at 31 each, plus 2 per bike per month for data.",
+    "supportingQuote": "Tobin buying 24 at 31 each, plus 2 per bike per month for the data."
+   },
+   {
+    "text": "Because the excess went up, the deposit is to be looked at again, but nothing was decided.",
+    "supportingQuote": "Because the excess went up, Nadia wants the deposit looked at again. Nothing decided today."
+   }
+  ],
+  "TS15-00": [
+   {
+    "text": "Pedalbook went live on 1 October, and two customers who could not re-enter cards were phoned by Priya.",
+    "supportingQuote": "Pedalbook is live. Two customers couldn't re-enter cards, Priya phoned them."
+   },
+   {
+    "text": "From 1 October the deposit is 250 per bike for new bookings, and family monthly customers who already paid 200 are not topped up.",
+    "supportingQuote": "Deposit: 250 per bike for new bookings from today. Family monthly customers who already paid 200 are not topped up."
+   },
+   {
+    "text": "GPS tags are on 21 of 23 bikes, and bikes 5 and 17 cannot go out until tagged.",
+    "supportingQuote": "GPS tags on 21 of 23 bikes. Bikes 5 and 17 can't go out until tagged."
+   },
+   {
+    "text": "Voltmere pack B05 swelled, so all remaining Voltmere packs are to be retired now rather than at 70 percent capacity.",
+    "supportingQuote": "Last Voltmere pack B05 swelled on Monday, Marek says retire all remaining Voltmere ones now, don't wait for 70 percent."
+   },
+   {
+    "text": "Five more Ostrey packs are being ordered, and Ostrey's price has risen to 362.",
+    "supportingQuote": "Ordering 5 more from Ostrey, who have gone to 362."
+   },
+   {
+    "text": "The Fennick nursery asked for a third bike, and this was approved.",
+    "supportingQuote": "Fennick nursery asks for a third bike. Yes."
+   },
+   {
+    "text": "The weekend bundle will be kept over winter at 49.",
+    "supportingQuote": "Weekend bundle did well, keep it over winter at 49."
+   }
+  ],
+  "TS16-00": [
+   {
+    "text": "Winter 2026/27 half-day rental (1 November to 28 February) costs 16.",
+    "supportingQuote": "Half day ........ 16"
+   },
+   {
+    "text": "Winter full-day rental costs 26.",
+    "supportingQuote": "Full day ........ 26"
+   },
+   {
+    "text": "Winter weekly rental costs 110.",
+    "supportingQuote": "Week ............ 110"
+   },
+   {
+    "text": "The winter weekend bundle costs 49.",
+    "supportingQuote": "Weekend bundle .. 49"
+   },
+   {
+    "text": "Winter business monthly costs 375.",
+    "supportingQuote": "Month business .. 375"
+   },
+   {
+    "text": "Winter family monthly costs 270.",
+    "supportingQuote": "Month family .... 270"
+   },
+   {
+    "text": "Business monthly goes up by 15 in winter because winter servicing is heavier, with studded tyres fitted free on business bikes.",
+    "supportingQuote": "Business monthly goes up by 15 because winter servicing is heavier (studded tyres fitted free on business bikes)."
+   },
+   {
+    "text": "Winter business monthly includes one service visit a month and a swap bike within 48 hours.",
+    "supportingQuote": "Includes 1 service visit a month and swap bike within 48 hours."
+   },
+   {
+    "text": "The rain canopy is free on all winter rentals.",
+    "supportingQuote": "Extras: canopy free on all winter rentals."
+   },
+   {
+    "text": "A winter child seat costs 3 per day.",
+    "supportingQuote": "Child seat 3/day."
+   },
+   {
+    "text": "A winter blanket set costs 2 per day.",
+    "supportingQuote": "Blanket set 2/day."
+   },
+   {
+    "text": "The winter deposit is 250, and delivery costs 14 in town and 22 to Fennick because of fuel.",
+    "supportingQuote": "Deposit 250. Delivery 14 in town, 22 Fennick (fuel)."
+   },
+   {
+    "text": "Cancellation is free up to 24 hours before if the council issues an ice warning; otherwise the 48 hour rule applies.",
+    "supportingQuote": "Free cancellation up to 24 hours before if the council issues an ice warning; otherwise the 48 hour rule."
+   }
+  ],
+  "TS17-00": [
+   {
+    "text": "Tobin takes over finance while Priya is on jury service, from 2 November, for maybe 3 weeks.",
+    "supportingQuote": "Tobin, finance things while I'm on jury service (from 2 Nov, maybe 3 weeks)."
+   },
+   {
+    "text": "Invoices are sent on the 1st by hand.",
+    "supportingQuote": "Send on the 1st by hand."
+   },
+   {
+    "text": "Petalhouse is 34 days overdue on its September invoice of 360.",
+    "supportingQuote": "Petalhouse is 34 days overdue on September, 360."
+   },
+   {
+    "text": "If Petalhouse has not paid by 15 November, the rental is stopped and the deposit is kept against the debt.",
+    "supportingQuote": "If not paid by 15 Nov, stop the rental and keep the deposit against it."
+   },
+   {
+    "text": "The Coldbrook van lease is paid by direct debit and is now 285 a month since the October renewal.",
+    "supportingQuote": "Coldbrook van lease, direct debit, now 285 since the October renewal"
+   },
+   {
+    "text": "The Carrow & Finch annual insurance is paid in full.",
+    "supportingQuote": "Carrow & Finch annual paid in full"
+   },
+   {
+    "text": "Brackenford bills are to be paid within 30 days.",
+    "supportingQuote": "Brackenford, pay within 30 days"
+   },
+   {
+    "text": "Pedalbook costs 45 a month, paid on the card.",
+    "supportingQuote": "Pedalbook 45 on the card"
+   },
+   {
+    "text": "Petty cash has a limit of 100, with receipts kept in the tin.",
+    "supportingQuote": "**Petty cash** limit 100, receipts in the tin."
+   },
+   {
+    "text": "Spending over 500 needs Nadia's approval, and spending over 2,000 needs it in writing.",
+    "supportingQuote": "Anything over 500 needs Nadia's OK. Over 2,000 needs it in writing."
+   },
+   {
+    "text": "June must not order stickers.",
+    "supportingQuote": "Don't let June order stickers."
+   }
+  ],
+  "TS18-00": [
+   {
+    "text": "The Coldbrook van lease ends on 31 December 2026.",
+    "supportingQuote": "We end the van lease with Coldbrook on 31 December."
+   },
+   {
+    "text": "The van is dropped because the lease rose to 285 and Sam went over the mileage cap two months running, so it cost more than delivery brought in.",
+    "supportingQuote": "Since the lease went to 285 and Sam went over the mileage cap two months running, it costs more than delivery brings in (September: delivery income 214)."
+   },
+   {
+    "text": "From 1 January, in-town delivery is by e-bike with a trailer, bought secondhand for 420.",
+    "supportingQuote": "In-town delivery by e-bike with trailer (bought secondhand from a Petrack contact, 420)."
+   },
+   {
+    "text": "Fennick delivery stops from 1 January, and nursery staff will collect their bikes with the delivery charge removed.",
+    "supportingQuote": "Fennick delivery stops. Nursery staff will collect, and we knock the delivery charge off."
+   },
+   {
+    "text": "The Fennick nursery gets a second free service visit a month instead of delivery.",
+    "supportingQuote": "we give them a second free service visit a month to make up for it."
+   },
+   {
+    "text": "The in-town delivery fee becomes 10 each way.",
+    "supportingQuote": "In-town fee 10 each way"
+   },
+   {
+    "text": "Delivery days stay Tuesday and Thursday.",
+    "supportingQuote": "Delivery days stay Tue and Thu."
+   }
+  ],
+  "TS19-00": [
+   {
+    "text": "From 23 November, Ivo takes two workshop days a week at 31 per hour, up to 16 hours a week, because Marek moves to 3 days a week.",
+    "supportingQuote": "Marek moves to 3 days a week. You take two days, rate is now 31/hour, up to 16 hours a week."
+   },
+   {
+    "text": "The pre-ride check in winter requires tyres at 3.0 bar (studded), plus brakes, lights, battery above 80 percent, D-lock and key present, and a blinking GPS tag.",
+    "supportingQuote": "Pre-ride check: brakes, tyres **3.0 bar in winter** (studded), lights, battery above 80 percent, D-lock and key present, GPS tag blinking."
+   },
+   {
+    "text": "All batteries are now Ostrey, and they may be charged only from 8 to 6 with someone in the building.",
+    "supportingQuote": "Batteries: all Ostrey now. Log in the blue folder. Charge 8 to 6 only, someone must be in the building."
+   },
+   {
+    "text": "Studded tyres come from Tamsel Tyres at 39 each, and they are the only supplier with our size in stock.",
+    "supportingQuote": "Studded tyres come from Tamsel Tyres, 39 each, they're the only ones with our size in stock."
+   },
+   {
+    "text": "The better Brackenford kickstands are fitted on all bikes except bikes 2 and 19.",
+    "supportingQuote": "the better Brackenford ones are fitted on everything except bikes 2 and 19."
+   },
+   {
+    "text": "Bike 9 came back from the maker with a new motor.",
+    "supportingQuote": "Bike 9 came back from the maker with a new motor, fine."
+   },
+   {
+    "text": "The service day moved from Wednesday to Monday because Wednesdays got busy with the market.",
+    "supportingQuote": "Wednesday is no longer service day, we moved it to Monday because Wednesdays got busy with the market."
+   },
+   {
+    "text": "Brackenford supplies pads, chains and tubes.",
+    "supportingQuote": "Parts: Brackenford for pads, chains, tubes."
+   }
+  ],
+  "TS20-00": [
+   {
+    "text": "Petalhouse paid on the 13th and the rental continues.",
+    "supportingQuote": "Paid on the 13th, rental continues."
+   },
+   {
+    "text": "Petalhouse asked for family-style pricing, which was refused, but it can pay by card upfront and skip the deposit top-up.",
+    "supportingQuote": "Rosa asked to move to family-style pricing, no. But she can pay by card upfront and skip the deposit top-up."
+   },
+   {
+    "text": "Ostrey says batteries must not be charged below 5 degrees, so a thermostat heater costing 55 is being bought for the cold back room.",
+    "supportingQuote": "Ostrey sent a note: do not charge below 5 degrees."
+   },
+   {
+    "text": "A thermostat heater costing 55 is being bought for the battery room.",
+    "supportingQuote": "Buying a small thermostat heater, 55."
+   },
+   {
+    "text": "Until all 14 child seats are checked, the maximum is 1 child seat per bike, after one buckle cracked.",
+    "supportingQuote": "Max is now 1 child seat per bike until we check all 14 seats."
+   },
+   {
+    "text": "A studded tyre puncture is charged to the renter at 18.",
+    "supportingQuote": "Tyres: studded puncture we charge 18."
+   },
+   {
+    "text": "The shop is closed from 24 to 27 December, and rentals returned on the 28th do not pay late fees.",
+    "supportingQuote": "Closed 24 Dec to 27 Dec. Rentals running over that period don't pay late fees if returned on the 28th."
+   },
+   {
+    "text": "Quill Print is leaving at the end of December with 2 bikes, and its deposits are to be returned within 10 working days.",
+    "supportingQuote": "leaving at end of December, 2 bikes, they're moving away."
+   },
+   {
+    "text": "Deposits for Quill Print are to be returned within 10 working days.",
+    "supportingQuote": "Priya to return deposits within 10 working days."
+   },
+   {
+    "text": "Nadia wants a 2027 budget draft by 9 December.",
+    "supportingQuote": "Nadia wants a 2027 budget draft by 9 Dec."
+   }
+  ],
+  "TS21-00": [
+   {
+    "text": "From 1 December 2026, Brackenford brake pads cost 10.50.",
+    "supportingQuote": "Brake pads: 10.50"
+   },
+   {
+    "text": "From 1 December 2026, Brackenford chains cost 21.",
+    "supportingQuote": "Chain: 21"
+   },
+   {
+    "text": "From 1 December 2026, Brackenford inner tubes cost 6.50.",
+    "supportingQuote": "Inner tube: 6.50"
+   },
+   {
+    "text": "From 1 December 2026, Brackenford kickstands cost 49.",
+    "supportingQuote": "Kickstand: 49"
+   },
+   {
+    "text": "From 1 December 2026, Brackenford rear lights cost 14.",
+    "supportingQuote": "Rear light: 14"
+   },
+   {
+    "text": "Studded 20-inch tyres from Tamsel cost 39.",
+    "supportingQuote": "Studded 20\" (Tamsel): 39"
+   },
+   {
+    "text": "Summer 20-inch tyres are now bought from Tamsel at 24, which is cheaper than Brackenford and saves an order.",
+    "supportingQuote": "Summer 20\": we now get from Tamsel too, 24. Cheaper than Brackenford and one less order."
+   },
+   {
+    "text": "Each Ostrey battery costs 362.",
+    "supportingQuote": "Battery (Ostrey) 362 each."
+   }
+  ],
+  "TS21-01": [
+   {
+    "text": "A puncture costs the renter 12 for a summer tyre and 18 for a studded tyre.",
+    "supportingQuote": "Puncture: 12 summer tyre, 18 studded"
+   },
+   {
+    "text": "A broken light is charged to the renter at 20.",
+    "supportingQuote": "Broken light: 20"
+   },
+   {
+    "text": "A torn canopy is charged to the renter at 60.",
+    "supportingQuote": "Torn canopy: 60"
+   },
+   {
+    "text": "A bent wheel is charged to the renter at 95.",
+    "supportingQuote": "Bent wheel: 95"
+   },
+   {
+    "text": "A lost D-lock is charged to the renter at 30.",
+    "supportingQuote": "Lost D-lock: 30"
+   },
+   {
+    "text": "A lost key is charged to the renter at 25.",
+    "supportingQuote": "Lost key: 25"
+   },
+   {
+    "text": "A lost or damaged GPS tag is charged to the renter at 40.",
+    "supportingQuote": "Lost or damaged GPS tag: 40"
+   },
+   {
+    "text": "A cracked child seat is charged to the renter at 35.",
+    "supportingQuote": "Cracked child seat: 35"
+   },
+   {
+    "text": "Brackenford's free delivery threshold is now 200.",
+    "supportingQuote": "Brackenford free delivery threshold is now 200."
+   }
+  ],
+  "TS22-00": [
+   {
+    "text": "The 2027 equipment budget is 8,500, up from 6,000, and includes 4 new bikes at roughly 1,400 each.",
+    "supportingQuote": "Equipment budget 2027: 8,500 (was 6,000). Includes 4 new bikes at roughly 1,400 each."
+   },
+   {
+    "text": "The deposit drops to 180 per bike from 1 January.",
+    "supportingQuote": "Deposit drops to 180 per bike from 1 January."
+   },
+   {
+    "text": "The deposit is reduced because GPS tags found a stolen bike in two hours, and the 250 deposit was putting families off, with sign-ups down a third.",
+    "supportingQuote": "GPS tags found a stolen bike in November in two hours, and the 250 was putting families off (sign-ups down a third)."
+   },
+   {
+    "text": "Staff can spend up to 750 without Nadia's approval, and spending over 2,000 still needs it in writing.",
+    "supportingQuote": "Approval limit: staff can spend up to 750 without Nadia. Over 2,000 still in writing."
+   },
+   {
+    "text": "Invoice terms for business customers go from 14 days to 10 days, for invoices from 1 January.",
+    "supportingQuote": "Invoice terms for business go from 14 days to 10, after the Petalhouse mess. Applies to invoices from 1 Jan."
+   },
+   {
+    "text": "The price review is in February, not before.",
+    "supportingQuote": "Price review in February, not before."
+   },
+   {
+    "text": "The delivery trailer is kept in the bakery yard, and Dele gets a free canopy in return.",
+    "supportingQuote": "Trailer parking: sorted, it lives in the bakery yard, Dele says 0, we give him a free canopy."
+   }
+  ],
+  "TS23-00": [
+   {
+    "text": "Nadia is on the phone from 24 to 27 December for emergencies only, and the shop is closed on those days.",
+    "supportingQuote": "Nadia on phone 24th to 27th for emergencies only. Closed those days."
+   },
+   {
+    "text": "Sam opens on 28 December at 8:00, and returns that day have no late fees.",
+    "supportingQuote": "Sam opens on the 28th at 8:00. Expect a pile of returns. No late fees if back that day."
+   },
+   {
+    "text": "Swap bikes for business customers are normally 48 hours, but over the break they are next open day.",
+    "supportingQuote": "Swap bikes for business customers: 48 hours normally, but over the break it's next open day."
+   },
+   {
+    "text": "Bikes 3, 8 and 20 are the spares.",
+    "supportingQuote": "Bikes 3, 8 and 20 are the spares."
+   },
+   {
+    "text": "The last van day is the 22nd, and Coldbrook collects the van on the 31st.",
+    "supportingQuote": "Last van day is the 22nd, Coldbrook collects it on the 31st."
+   },
+   {
+    "text": "The trailer's maximum load is 60 kg.",
+    "supportingQuote": "Max load on it 60 kg, don't push it."
+   },
+   {
+    "text": "All child seats were checked, 2 were binned, and the limit is back to 2 per bike.",
+    "supportingQuote": "Child seats all checked, 2 binned, back to 2 per bike."
+   },
+   {
+    "text": "Ivo does not work from 25 December to 3 January.",
+    "supportingQuote": "Ivo isn't working 25 Dec to 3 Jan."
+   },
+   {
+    "text": "Dele now collects at 7am instead of 6am.",
+    "supportingQuote": "Dele now collects at 7am not 6, since Sam asked nicely."
+   }
+  ],
+  "TS24-00": [
+   {
+    "text": "Year revenue was about 121,000.",
+    "supportingQuote": "Year revenue about 121,000."
+   },
+   {
+    "text": "Pedalbook added free automatic invoicing, so Priya stops sending invoices by hand from January.",
+    "supportingQuote": "Pedalbook added automatic invoicing (free), so Priya stops doing them by hand from January."
+   },
+   {
+    "text": "From 1 February, Carrow & Finch theft cover for business customers also requires the bike to be stored indoors overnight.",
+    "supportingQuote": "they confirmed theft cover now also needs the bike stored indoors overnight for business customers. Starts 1 Feb."
+   },
+   {
+    "text": "Trailer delivery is on Thursdays only in January, and Tuesdays are dropped until March.",
+    "supportingQuote": "Agreed, Tuesdays dropped till March."
+   },
+   {
+    "text": "Ostrey lead time is now 5 weeks, so spring packs should be ordered early.",
+    "supportingQuote": "Ostrey lead time now 5 weeks, order spring packs early."
+   },
+   {
+    "text": "Two ice warnings last week led to 11 cancellations, all refunded in full.",
+    "supportingQuote": "Ice warnings twice last week, 11 cancellations, refunded in full."
+   },
+   {
+    "text": "Six Ostrey packs are to be ordered by 15 January.",
+    "supportingQuote": "Marek: 6 packs by 15 Jan."
+   }
+  ]
+ },
+ "links": [
+  {
+   "from": "TS03-01#0",
+   "to": "TS03-02#0",
+   "type": "because_of",
+   "evidence": "The old packs we bought with the first bikes are down to roughly 60 percent range after two winters."
+  },
+  {
+   "from": "TS03-01#0",
+   "to": "TS03-02#1",
+   "type": "because_of",
+   "evidence": "Voltmere quoted lowest of three."
+  },
+  {
+   "from": "TS05-00#3",
+   "to": "TS05-00#2",
+   "type": "because_of",
+   "evidence": "Hollin will not pay, since the policy wants a D-lock to something fixed."
+  },
+  {
+   "from": "TS13-00#0",
+   "to": "TS13-00#1",
+   "type": "because_of",
+   "evidence": "Reason: Slotwise price rise and deposits locked behind the 99 tier."
+  },
+  {
+   "from": "TS16-00#6",
+   "to": "TS16-00#4",
+   "type": "same_subject",
+   "evidence": "Business monthly goes up by 15 because winter servicing is heavier"
+  },
+  {
+   "from": "TS17-00#3",
+   "to": "TS17-00#2",
+   "type": "depends_on",
+   "evidence": "Petalhouse is 34 days overdue on September, 360."
+  },
+  {
+   "from": "TS18-00#0",
+   "to": "TS18-00#1",
+   "type": "because_of",
+   "evidence": "it costs more than delivery brings in (September: delivery income 214)."
+  },
+  {
+   "from": "TS18-00#3",
+   "to": "TS18-00#1",
+   "type": "because_of",
+   "evidence": "it costs more than delivery brings in (September: delivery income 214)."
+  }
+ ]
+}

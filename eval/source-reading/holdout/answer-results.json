@@ -1,0 +1,740 @@
+{
+ "table": [
+  {
+   "method": "A5",
+   "right": 21,
+   "wrong": 0,
+   "missed": 27,
+   "correctlyEmpty": 12
+  },
+  {
+   "method": "B",
+   "right": 33,
+   "wrong": 0,
+   "missed": 15,
+   "correctlyEmpty": 12
+  }
+ ],
+ "rows": [
+  {
+   "method": "A5",
+   "id": "Q01",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q02",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q03",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q04",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q05",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q06",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q07",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q08",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q09",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q10",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q11",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q12",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q13",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q14",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q15",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q16",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q17",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q18",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q19",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q20",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q21",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q22",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q23",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q24",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q25",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q26",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q27",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q28",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q29",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q30",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q31",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q32",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q33",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q34",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q35",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q36",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q37",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q38",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q39",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q40",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q41",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q42",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q43",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q44",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "A5",
+   "id": "Q45",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q46",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q47",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q48",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "A5",
+   "id": "Q49",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q50",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q51",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q52",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q53",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q54",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q55",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q56",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q57",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q58",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q59",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "A5",
+   "id": "Q60",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q01",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q02",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q03",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q04",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q05",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q06",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q07",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q08",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q09",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q10",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q11",
+   "group": "structured",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q12",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q13",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q14",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q15",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q16",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q17",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q18",
+   "group": "structured",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q19",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q20",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q21",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q22",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q23",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q24",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q25",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q26",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q27",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q28",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q29",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q30",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q31",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q32",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q33",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q34",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q35",
+   "group": "transcript",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q36",
+   "group": "transcript",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q37",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q38",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q39",
+   "group": "linked",
+   "outcome": "missed"
+  },
+  {
+   "method": "B",
+   "id": "Q40",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q41",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q42",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q43",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q44",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q45",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q46",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q47",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q48",
+   "group": "linked",
+   "outcome": "right"
+  },
+  {
+   "method": "B",
+   "id": "Q49",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q50",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q51",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q52",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q53",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q54",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q55",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q56",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q57",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q58",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q59",
+   "group": "none",
+   "outcome": "correctly empty"
+  },
+  {
+   "method": "B",
+   "id": "Q60",
+   "group": "none",
+   "outcome": "correctly empty"
+  }
+ ]
+}

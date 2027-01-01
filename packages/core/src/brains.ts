@@ -40,7 +40,10 @@ function readPageOptions(scope: string, { cursor, limit = 20 }: PageInput) {
   return { after: decodePageCursor(scope, cursor), limit };
 }
 
-function withBrainRead<T>(pool: Pool, work: (db: PoolClient) => Promise<T>) {
+export function withBrainRead<T>(
+  pool: Pool,
+  work: (db: PoolClient) => Promise<T>,
+) {
   return withTransaction(pool, async (db) => {
     await db.query(
       'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY',

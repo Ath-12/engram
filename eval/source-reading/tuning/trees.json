@@ -1,0 +1,1230 @@
+{
+ "T1": [
+  {
+   "id": "T1.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 11,
+   "start": 0,
+   "end": 31
+  },
+  {
+   "id": "T1.2",
+   "title": "Planning your Event",
+   "position": "2",
+   "tokens": 6293,
+   "start": 31,
+   "end": 34341
+  },
+  {
+   "id": "T1.3",
+   "title": "Accessibility and Inclusion: What to focus on",
+   "position": "2.1",
+   "tokens": 613,
+   "start": 2306,
+   "end": 5535
+  },
+  {
+   "id": "T1.4",
+   "title": "Planning - Logistics",
+   "position": "2.2",
+   "tokens": 77,
+   "start": 5535,
+   "end": 5954
+  },
+  {
+   "id": "T1.5",
+   "title": "Initial Planning",
+   "position": "2.3",
+   "tokens": 3990,
+   "start": 5954,
+   "end": 28053
+  },
+  {
+   "id": "T1.6",
+   "title": "Scoping the Event",
+   "position": "2.3.1",
+   "tokens": 162,
+   "start": 8490,
+   "end": 9428
+  },
+  {
+   "id": "T1.7",
+   "title": "Preliminary Content Planning",
+   "position": "2.3.2",
+   "tokens": 93,
+   "start": 9428,
+   "end": 9966
+  },
+  {
+   "id": "T1.8",
+   "title": "Considering Accessibility Practices",
+   "position": "2.3.3",
+   "tokens": 108,
+   "start": 9966,
+   "end": 10624
+  },
+  {
+   "id": "T1.9",
+   "title": "Addressing Power Dynamics",
+   "position": "2.3.4",
+   "tokens": 1016,
+   "start": 10624,
+   "end": 16483
+  },
+  {
+   "id": "T1.10",
+   "title": "Timeline and Timing of Event",
+   "position": "2.3.5",
+   "tokens": 794,
+   "start": 16483,
+   "end": 20749
+  },
+  {
+   "id": "T1.11",
+   "title": "Creating a Planning Timeline",
+   "position": "2.3.5.1",
+   "tokens": 397,
+   "start": 18560,
+   "end": 20749
+  },
+  {
+   "id": "T1.12",
+   "title": "Budget",
+   "position": "2.3.6",
+   "tokens": 1100,
+   "start": 20749,
+   "end": 26551
+  },
+  {
+   "id": "T1.13",
+   "title": "Ticket Pricing",
+   "position": "2.3.6.1",
+   "tokens": 57,
+   "start": 21807,
+   "end": 22106
+  },
+  {
+   "id": "T1.14",
+   "title": "Honorarium and Bursaries",
+   "position": "2.3.6.2",
+   "tokens": 854,
+   "start": 22106,
+   "end": 26551
+  },
+  {
+   "id": "T1.15",
+   "title": "Personnel",
+   "position": "2.3.7",
+   "tokens": 274,
+   "start": 26551,
+   "end": 28053
+  },
+  {
+   "id": "T1.16",
+   "title": "Before the Event (a few weeks before)",
+   "position": "2.4",
+   "tokens": 260,
+   "start": 28053,
+   "end": 29376
+  },
+  {
+   "id": "T1.17",
+   "title": "Speakers and Moderators",
+   "position": "2.4.1",
+   "tokens": 235,
+   "start": 28146,
+   "end": 29376
+  },
+  {
+   "id": "T1.18",
+   "title": "At the Event",
+   "position": "2.5",
+   "tokens": 629,
+   "start": 29376,
+   "end": 32590
+  },
+  {
+   "id": "T1.19",
+   "title": "Speakers and Moderators",
+   "position": "2.5.1",
+   "tokens": 227,
+   "start": 29446,
+   "end": 30612
+  },
+  {
+   "id": "T1.20",
+   "title": "Technology",
+   "position": "2.5.2",
+   "tokens": 144,
+   "start": 30612,
+   "end": 31370
+  },
+  {
+   "id": "T1.21",
+   "title": "Personnel",
+   "position": "2.5.3",
+   "tokens": 237,
+   "start": 31370,
+   "end": 32590
+  },
+  {
+   "id": "T1.22",
+   "title": "After the Event",
+   "position": "2.6",
+   "tokens": 336,
+   "start": 32590,
+   "end": 34341
+  }
+ ],
+ "T2": [
+  {
+   "id": "T2.1",
+   "title": "Store location data",
+   "position": "1",
+   "tokens": 6559,
+   "start": 0,
+   "end": 28669
+  },
+  {
+   "id": "T2.2",
+   "title": "Pre-lecture quiz",
+   "position": "1.1",
+   "tokens": 33,
+   "start": 201,
+   "end": 304
+  },
+  {
+   "id": "T2.3",
+   "title": "Introduction",
+   "position": "1.2",
+   "tokens": 207,
+   "start": 304,
+   "end": 1164
+  },
+  {
+   "id": "T2.4",
+   "title": "Structured and unstructured data",
+   "position": "1.3",
+   "tokens": 1161,
+   "start": 1164,
+   "end": 6801
+  },
+  {
+   "id": "T2.5",
+   "title": "SQL vs NoSQL storage",
+   "position": "1.3.1",
+   "tokens": 703,
+   "start": 3449,
+   "end": 6801
+  },
+  {
+   "id": "T2.6",
+   "title": "SQL databases",
+   "position": "1.3.1.1",
+   "tokens": 398,
+   "start": 3582,
+   "end": 5483
+  },
+  {
+   "id": "T2.7",
+   "title": "NoSQL database",
+   "position": "1.3.1.2",
+   "tokens": 274,
+   "start": 5483,
+   "end": 6801
+  },
+  {
+   "id": "T2.8",
+   "title": "Send GPS data to an IoT Hub",
+   "position": "1.4",
+   "tokens": 742,
+   "start": 6801,
+   "end": 9818
+  },
+  {
+   "id": "T2.9",
+   "title": "Task - send GPS data to an IoT Hub",
+   "position": "1.4.1",
+   "tokens": 640,
+   "start": 7204,
+   "end": 9818
+  },
+  {
+   "id": "T2.10",
+   "title": "Hot, warm, and cold paths",
+   "position": "1.5",
+   "tokens": 379,
+   "start": 9818,
+   "end": 11676
+  },
+  {
+   "id": "T2.11",
+   "title": "Hot path",
+   "position": "1.5.1",
+   "tokens": 79,
+   "start": 10186,
+   "end": 10561
+  },
+  {
+   "id": "T2.12",
+   "title": "Warm path",
+   "position": "1.5.2",
+   "tokens": 74,
+   "start": 10561,
+   "end": 10945
+  },
+  {
+   "id": "T2.13",
+   "title": "Cold path",
+   "position": "1.5.3",
+   "tokens": 148,
+   "start": 10945,
+   "end": 11676
+  },
+  {
+   "id": "T2.14",
+   "title": "Handle GPS events using serverless code",
+   "position": "1.6",
+   "tokens": 417,
+   "start": 11676,
+   "end": 13442
+  },
+  {
+   "id": "T2.15",
+   "title": "Task - handle GPS events using serverless code",
+   "position": "1.6.1",
+   "tokens": 317,
+   "start": 12131,
+   "end": 13442
+  },
+  {
+   "id": "T2.16",
+   "title": "Azure Storage Accounts",
+   "position": "1.7",
+   "tokens": 560,
+   "start": 13442,
+   "end": 15945
+  },
+  {
+   "id": "T2.17",
+   "title": "Blob storage",
+   "position": "1.7.1",
+   "tokens": 161,
+   "start": 13739,
+   "end": 14473
+  },
+  {
+   "id": "T2.18",
+   "title": "Table storage",
+   "position": "1.7.2",
+   "tokens": 96,
+   "start": 14473,
+   "end": 14896
+  },
+  {
+   "id": "T2.19",
+   "title": "Queue storage",
+   "position": "1.7.3",
+   "tokens": 155,
+   "start": 14896,
+   "end": 15568
+  },
+  {
+   "id": "T2.20",
+   "title": "File storage",
+   "position": "1.7.4",
+   "tokens": 85,
+   "start": 15568,
+   "end": 15945
+  },
+  {
+   "id": "T2.21",
+   "title": "Connect your serverless code to storage",
+   "position": "1.8",
+   "tokens": 2770,
+   "start": 15945,
+   "end": 27611
+  },
+  {
+   "id": "T2.22",
+   "title": "Task - connect your serverless code to storage",
+   "position": "1.8.1",
+   "tokens": 1522,
+   "start": 16861,
+   "end": 23348
+  },
+  {
+   "id": "T2.23",
+   "title": "Task - verify the uploaded blobs",
+   "position": "1.8.2",
+   "tokens": 759,
+   "start": 23348,
+   "end": 26449
+  },
+  {
+   "id": "T2.24",
+   "title": "Task - deploy your Functions App to the cloud",
+   "position": "1.8.3",
+   "tokens": 280,
+   "start": 26449,
+   "end": 27611
+  },
+  {
+   "id": "T2.25",
+   "title": "🚀 Challenge",
+   "position": "1.9",
+   "tokens": 65,
+   "start": 27611,
+   "end": 27946
+  },
+  {
+   "id": "T2.26",
+   "title": "Post-lecture quiz",
+   "position": "1.10",
+   "tokens": 33,
+   "start": 27946,
+   "end": 28051
+  },
+  {
+   "id": "T2.27",
+   "title": "Review & Self Study",
+   "position": "1.11",
+   "tokens": 125,
+   "start": 28051,
+   "end": 28607
+  },
+  {
+   "id": "T2.28",
+   "title": "Assignment",
+   "position": "1.12",
+   "tokens": 12,
+   "start": 28607,
+   "end": 28669
+  }
+ ],
+ "T3": [
+  {
+   "id": "T3.1",
+   "title": "Managing billing",
+   "position": "1",
+   "tokens": 6682,
+   "start": 59,
+   "end": 30424
+  },
+  {
+   "id": "T3.2",
+   "title": "Credit-based Plan Automation",
+   "position": "1.1",
+   "tokens": 1335,
+   "start": 1459,
+   "end": 7378
+  },
+  {
+   "id": "T3.3",
+   "title": "Loading contract details",
+   "position": "1.1.1",
+   "tokens": 1132,
+   "start": 2273,
+   "end": 7378
+  },
+  {
+   "id": "T3.4",
+   "title": "Upfront Payment Setup",
+   "position": "1.1.1.1",
+   "tokens": 1001,
+   "start": 2795,
+   "end": 7378
+  },
+  {
+   "id": "T3.5",
+   "title": "Step 1: Update Zapier table with existing Stripe ID",
+   "position": "1.1.1.1.1",
+   "tokens": 73,
+   "start": 2824,
+   "end": 3166
+  },
+  {
+   "id": "T3.6",
+   "title": "Step 2: Create invoice",
+   "position": "1.1.1.1.2",
+   "tokens": 131,
+   "start": 3166,
+   "end": 3697
+  },
+  {
+   "id": "T3.7",
+   "title": "Step 3: Verify invoice details and send",
+   "position": "1.1.1.1.3",
+   "tokens": 552,
+   "start": 3697,
+   "end": 6263
+  },
+  {
+   "id": "T3.8",
+   "title": "Step 4: Apply credits",
+   "position": "1.1.1.1.4",
+   "tokens": 78,
+   "start": 6263,
+   "end": 6621
+  },
+  {
+   "id": "T3.9",
+   "title": "Step 5: Schedule subscription",
+   "position": "1.1.1.1.5",
+   "tokens": 161,
+   "start": 6621,
+   "end": 7378
+  },
+  {
+   "id": "T3.10",
+   "title": "Failed/late payments",
+   "position": "1.2",
+   "tokens": 1867,
+   "start": 7378,
+   "end": 15969
+  },
+  {
+   "id": "T3.11",
+   "title": "Automated reminders and alerts",
+   "position": "1.2.1",
+   "tokens": 279,
+   "start": 9026,
+   "end": 10188
+  },
+  {
+   "id": "T3.12",
+   "title": "Step 1 - On the day their payment becomes late",
+   "position": "1.2.2",
+   "tokens": 357,
+   "start": 10188,
+   "end": 11806
+  },
+  {
+   "id": "T3.13",
+   "title": "Step 2 - 1 day before suspending user access",
+   "position": "1.2.3",
+   "tokens": 53,
+   "start": 11806,
+   "end": 12056
+  },
+  {
+   "id": "T3.14",
+   "title": "Step 3 - Suspending user access",
+   "position": "1.2.4",
+   "tokens": 166,
+   "start": 12056,
+   "end": 12832
+  },
+  {
+   "id": "T3.15",
+   "title": "Step 4 - 1 day before cancelling their subscription",
+   "position": "1.2.5",
+   "tokens": 68,
+   "start": 12832,
+   "end": 13190
+  },
+  {
+   "id": "T3.16",
+   "title": "Step 5 - Cancelling their subscription",
+   "position": "1.2.6",
+   "tokens": 71,
+   "start": 13190,
+   "end": 13550
+  },
+  {
+   "id": "T3.17",
+   "title": "Repeated failed payments",
+   "position": "1.2.7",
+   "tokens": 332,
+   "start": 13550,
+   "end": 15163
+  },
+  {
+   "id": "T3.18",
+   "title": "Settlements, write-offs, and recoveries",
+   "position": "1.2.8",
+   "tokens": 119,
+   "start": 15163,
+   "end": 15699
+  },
+  {
+   "id": "T3.19",
+   "title": "Payments outside Stripe",
+   "position": "1.2.9",
+   "tokens": 61,
+   "start": 15699,
+   "end": 15969
+  },
+  {
+   "id": "T3.20",
+   "title": "Disputes and chargebacks",
+   "position": "1.3",
+   "tokens": 661,
+   "start": 15969,
+   "end": 18958
+  },
+  {
+   "id": "T3.21",
+   "title": "1. Review the dispute",
+   "position": "1.3.1",
+   "tokens": 123,
+   "start": 16227,
+   "end": 16794
+  },
+  {
+   "id": "T3.22",
+   "title": "2. Email the customer",
+   "position": "1.3.2",
+   "tokens": 171,
+   "start": 16794,
+   "end": 17572
+  },
+  {
+   "id": "T3.23",
+   "title": "3. Counter the dispute",
+   "position": "1.3.3",
+   "tokens": 138,
+   "start": 17572,
+   "end": 18201
+  },
+  {
+   "id": "T3.24",
+   "title": "4. Block access",
+   "position": "1.3.4",
+   "tokens": 125,
+   "start": 18201,
+   "end": 18728
+  },
+  {
+   "id": "T3.25",
+   "title": "Restoring access",
+   "position": "1.3.5",
+   "tokens": 49,
+   "start": 18728,
+   "end": 18958
+  },
+  {
+   "id": "T3.26",
+   "title": "India-based customers",
+   "position": "1.4",
+   "tokens": 88,
+   "start": 18958,
+   "end": 19388
+  },
+  {
+   "id": "T3.27",
+   "title": "Sales tax on invoices",
+   "position": "1.5",
+   "tokens": 40,
+   "start": 19388,
+   "end": 19588
+  },
+  {
+   "id": "T3.28",
+   "title": "Withholding taxes",
+   "position": "1.6",
+   "tokens": 195,
+   "start": 19588,
+   "end": 20409
+  },
+  {
+   "id": "T3.29",
+   "title": "Stripe Products & Prices",
+   "position": "1.7",
+   "tokens": 481,
+   "start": 20409,
+   "end": 22617
+  },
+  {
+   "id": "T3.30",
+   "title": "Custom metadata",
+   "position": "1.7.1",
+   "tokens": 289,
+   "start": 21329,
+   "end": 22617
+  },
+  {
+   "id": "T3.31",
+   "title": "Working with pricing",
+   "position": "1.8",
+   "tokens": 859,
+   "start": 22617,
+   "end": 26381
+  },
+  {
+   "id": "T3.32",
+   "title": "Types of billing plans we support",
+   "position": "1.8.1",
+   "tokens": 166,
+   "start": 23277,
+   "end": 24035
+  },
+  {
+   "id": "T3.33",
+   "title": "Coupons and Discounts",
+   "position": "1.8.2",
+   "tokens": 157,
+   "start": 24035,
+   "end": 24781
+  },
+  {
+   "id": "T3.34",
+   "title": "Creating new or bespoke prices",
+   "position": "1.8.3",
+   "tokens": 400,
+   "start": 24781,
+   "end": 26381
+  },
+  {
+   "id": "T3.35",
+   "title": "Plans",
+   "position": "1.9",
+   "tokens": 120,
+   "start": 26381,
+   "end": 26954
+  },
+  {
+   "id": "T3.36",
+   "title": "Switch an existing platform package",
+   "position": "1.10",
+   "tokens": 143,
+   "start": 26954,
+   "end": 27646
+  },
+  {
+   "id": "T3.37",
+   "title": "Paid features for employee side projects",
+   "position": "1.11",
+   "tokens": 286,
+   "start": 27646,
+   "end": 28936
+  },
+  {
+   "id": "T3.38",
+   "title": "Updating subscriptions",
+   "position": "1.12",
+   "tokens": 285,
+   "start": 28936,
+   "end": 30276
+  },
+  {
+   "id": "T3.39",
+   "title": "Self-hosted differences",
+   "position": "1.13",
+   "tokens": 28,
+   "start": 30276,
+   "end": 30424
+  },
+  {
+   "id": "T3.40",
+   "title": "Billing for data pipelines",
+   "position": "2",
+   "tokens": 30,
+   "start": 30424,
+   "end": 30574
+  }
+ ],
+ "T4": [
+  {
+   "id": "T4.1",
+   "title": "PostHog's raise and choosing between VC and bootstrapping",
+   "position": "00:00",
+   "tokens": 1160,
+   "start": 0,
+   "end": 5407
+  },
+  {
+   "id": "T4.2",
+   "title": "Bootstrapping, donations, and making money from open source",
+   "position": "06:32",
+   "tokens": 1108,
+   "start": 5407,
+   "end": 10669
+  },
+  {
+   "id": "T4.3",
+   "title": "Open core, fundraising timeline, and raising during Covid",
+   "position": "12:51",
+   "tokens": 1002,
+   "start": 10669,
+   "end": 15141
+  },
+  {
+   "id": "T4.4",
+   "title": "Pitching open source, tools, introductions and inbound interest",
+   "position": "18:18",
+   "tokens": 1134,
+   "start": 15141,
+   "end": 20536
+  },
+  {
+   "id": "T4.5",
+   "title": "Running investor meetings, following up, and building pipeline",
+   "position": "24:40",
+   "tokens": 1116,
+   "start": 20536,
+   "end": 25774
+  },
+  {
+   "id": "T4.6",
+   "title": "User references, raising in the US, and SAFEs",
+   "position": "31:01",
+   "tokens": 976,
+   "start": 25774,
+   "end": 30383
+  },
+  {
+   "id": "T4.7",
+   "title": "Valuation caps, dilution, and working with angel investors",
+   "position": "36:38",
+   "tokens": 601,
+   "start": 30383,
+   "end": 33181
+  }
+ ],
+ "T5": [
+  {
+   "id": "T5.1",
+   "title": "What containers and images are, and why use them",
+   "position": "00:00",
+   "tokens": 883,
+   "start": 0,
+   "end": 4418
+  },
+  {
+   "id": "T5.2",
+   "title": "Podman, image security, Docker commands and Dockerfile basics",
+   "position": "04:34",
+   "tokens": 1012,
+   "start": 4418,
+   "end": 9334
+  },
+  {
+   "id": "T5.3",
+   "title": "COPY, WORKDIR, CMD and other Dockerfile instructions",
+   "position": "09:50",
+   "tokens": 843,
+   "start": 9334,
+   "end": 13266
+  },
+  {
+   "id": "T5.4",
+   "title": "Dockerignore, sharing images, copying files, volumes, rootless Docker",
+   "position": "14:16",
+   "tokens": 1032,
+   "start": 13266,
+   "end": 18064
+  },
+  {
+   "id": "T5.5",
+   "title": "Podman as a daemonless, rootless alternative to Docker",
+   "position": "19:37",
+   "tokens": 861,
+   "start": 18064,
+   "end": 22243
+  },
+  {
+   "id": "T5.6",
+   "title": "Singularity containers for HPC, image storage, and caveats",
+   "position": "23:52",
+   "tokens": 1339,
+   "start": 22243,
+   "end": 28866
+  }
+ ],
+ "T6": [
+  {
+   "id": "T6.1",
+   "title": "Customer experience use case and the core products",
+   "position": "00:00",
+   "tokens": 822,
+   "start": 0,
+   "end": 4094
+  },
+  {
+   "id": "T6.2",
+   "title": "Additional products, entry scenarios and expansion path",
+   "position": "04:20",
+   "tokens": 829,
+   "start": 4094,
+   "end": 8249
+  },
+  {
+   "id": "T6.3",
+   "title": "Alternative entry points, business value, personas and signals",
+   "position": "08:37",
+   "tokens": 844,
+   "start": 8249,
+   "end": 12425
+  },
+  {
+   "id": "T6.4",
+   "title": "Usage signals, discovery questions, outcomes and differentiators",
+   "position": "12:42",
+   "tokens": 1025,
+   "start": 12425,
+   "end": 17651
+  },
+  {
+   "id": "T6.5",
+   "title": "Strengths, weaknesses and competitive comparison",
+   "position": "18:00",
+   "tokens": 978,
+   "start": 17651,
+   "end": 22500
+  },
+  {
+   "id": "T6.6",
+   "title": "Product limitations, workarounds, edge cases and proof-of-concept scope",
+   "position": "22:35",
+   "tokens": 861,
+   "start": 22500,
+   "end": 26841
+  },
+  {
+   "id": "T6.7",
+   "title": "Pricing, setup checklist and objection handling",
+   "position": "27:03",
+   "tokens": 854,
+   "start": 26841,
+   "end": 30777
+  },
+  {
+   "id": "T6.8",
+   "title": "More objections and cross-sell conversation starters",
+   "position": "31:14",
+   "tokens": 839,
+   "start": 30777,
+   "end": 34865
+  },
+  {
+   "id": "T6.9",
+   "title": "Documentation links and pitches by company archetype",
+   "position": "35:33",
+   "tokens": 882,
+   "start": 34865,
+   "end": 38988
+  }
+ ],
+ "TS01": [
+  {
+   "id": "TS01.1",
+   "title": "Weekly meeting, 3 Feb",
+   "position": "1",
+   "tokens": 280,
+   "start": 0,
+   "end": 1043
+  },
+  {
+   "id": "TS01.2",
+   "title": "Fleet",
+   "position": "1.1",
+   "tokens": 72,
+   "start": 112,
+   "end": 375
+  },
+  {
+   "id": "TS01.3",
+   "title": "Money",
+   "position": "1.2",
+   "tokens": 57,
+   "start": 375,
+   "end": 573
+  },
+  {
+   "id": "TS01.4",
+   "title": "Insurance",
+   "position": "1.3",
+   "tokens": 38,
+   "start": 573,
+   "end": 716
+  },
+  {
+   "id": "TS01.5",
+   "title": "Bookings",
+   "position": "1.4",
+   "tokens": 38,
+   "start": 716,
+   "end": 885
+  },
+  {
+   "id": "TS01.6",
+   "title": "Misc",
+   "position": "1.5",
+   "tokens": 40,
+   "start": 885,
+   "end": 1043
+  }
+ ],
+ "TS02": [
+  {
+   "id": "TS02.1",
+   "title": "Larkfield Cargo Bikes: prices from 1 March 2026",
+   "position": "1",
+   "tokens": 211,
+   "start": 0,
+   "end": 766
+  }
+ ],
+ "TS03": [
+  {
+   "id": "TS03.1",
+   "title": "Decision record: batteries",
+   "position": "1",
+   "tokens": 201,
+   "start": 0,
+   "end": 782
+  },
+  {
+   "id": "TS03.2",
+   "title": "Decision",
+   "position": "1.1",
+   "tokens": 37,
+   "start": 75,
+   "end": 212
+  },
+  {
+   "id": "TS03.3",
+   "title": "Why",
+   "position": "1.2",
+   "tokens": 41,
+   "start": 212,
+   "end": 387
+  },
+  {
+   "id": "TS03.4",
+   "title": "Rules that go with it",
+   "position": "1.3",
+   "tokens": 99,
+   "start": 387,
+   "end": 782
+  }
+ ],
+ "TS04": [
+  {
+   "id": "TS04.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 199,
+   "start": 0,
+   "end": 762
+  }
+ ],
+ "TS05": [
+  {
+   "id": "TS05.1",
+   "title": "18 March",
+   "position": "1",
+   "tokens": 245,
+   "start": 0,
+   "end": 912
+  }
+ ],
+ "TS06": [
+  {
+   "id": "TS06.1",
+   "title": "Parts: what we pay (April 2026)",
+   "position": "1",
+   "tokens": 208,
+   "start": 0,
+   "end": 682
+  },
+  {
+   "id": "TS06.2",
+   "title": "What we charge renters for damage",
+   "position": "1.1",
+   "tokens": 83,
+   "start": 414,
+   "end": 682
+  }
+ ],
+ "TS07": [
+  {
+   "id": "TS07.1",
+   "title": "Decision: delivery",
+   "position": "1",
+   "tokens": 165,
+   "start": 0,
+   "end": 642
+  }
+ ],
+ "TS08": [
+  {
+   "id": "TS08.1",
+   "title": "Meeting 6 May",
+   "position": "1",
+   "tokens": 203,
+   "start": 0,
+   "end": 738
+  }
+ ],
+ "TS09": [
+  {
+   "id": "TS09.1",
+   "title": "Decision record",
+   "position": "1",
+   "tokens": 170,
+   "start": 0,
+   "end": 667
+  }
+ ],
+ "TS10": [
+  {
+   "id": "TS10.1",
+   "title": "Summer prices (1 July to 30 September 2026)",
+   "position": "1",
+   "tokens": 185,
+   "start": 0,
+   "end": 619
+  }
+ ],
+ "TS11": [
+  {
+   "id": "TS11.1",
+   "title": "Marek's leave, 13 to 31 July",
+   "position": "1",
+   "tokens": 207,
+   "start": 0,
+   "end": 722
+  }
+ ],
+ "TS12": [
+  {
+   "id": "TS12.1",
+   "title": "Weekly, 12 Aug",
+   "position": "1",
+   "tokens": 214,
+   "start": 0,
+   "end": 851
+  }
+ ],
+ "TS13": [
+  {
+   "id": "TS13.1",
+   "title": "Decision: booking system",
+   "position": "1",
+   "tokens": 153,
+   "start": 0,
+   "end": 601
+  }
+ ],
+ "TS14": [
+  {
+   "id": "TS14.1",
+   "title": "Decision record: insurer",
+   "position": "1",
+   "tokens": 153,
+   "start": 0,
+   "end": 578
+  }
+ ],
+ "TS15": [
+  {
+   "id": "TS15.1",
+   "title": "1 October",
+   "position": "1",
+   "tokens": 203,
+   "start": 0,
+   "end": 754
+  }
+ ],
+ "TS16": [
+  {
+   "id": "TS16.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 187,
+   "start": 0,
+   "end": 725
+  }
+ ],
+ "TS17": [
+  {
+   "id": "TS17.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 195,
+   "start": 0,
+   "end": 692
+  }
+ ],
+ "TS18": [
+  {
+   "id": "TS18.1",
+   "title": "Decision: drop the van",
+   "position": "1",
+   "tokens": 172,
+   "start": 0,
+   "end": 702
+  }
+ ],
+ "TS19": [
+  {
+   "id": "TS19.1",
+   "title": "Workshop notes for Ivo (Mon/Fri from 23 Nov)",
+   "position": "1",
+   "tokens": 227,
+   "start": 0,
+   "end": 863
+  }
+ ],
+ "TS20": [
+  {
+   "id": "TS20.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 223,
+   "start": 0,
+   "end": 836
+  }
+ ],
+ "TS21": [
+  {
+   "id": "TS21.1",
+   "title": "Parts and charges, December 2026",
+   "position": "1",
+   "tokens": 200,
+   "start": 0,
+   "end": 559
+  },
+  {
+   "id": "TS21.2",
+   "title": "Renter charges",
+   "position": "1.1",
+   "tokens": 88,
+   "start": 307,
+   "end": 559
+  }
+ ],
+ "TS22": [
+  {
+   "id": "TS22.1",
+   "title": "Decision record: 2027",
+   "position": "1",
+   "tokens": 200,
+   "start": 0,
+   "end": 723
+  }
+ ],
+ "TS23": [
+  {
+   "id": "TS23.1",
+   "title": "Christmas cover note",
+   "position": "1",
+   "tokens": 188,
+   "start": 0,
+   "end": 641
+  }
+ ],
+ "TS24": [
+  {
+   "id": "TS24.1",
+   "title": "Last one of the year, 22 Dec",
+   "position": "1",
+   "tokens": 188,
+   "start": 0,
+   "end": 777
+  }
+ ]
+}

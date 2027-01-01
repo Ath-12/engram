@@ -1,0 +1,846 @@
+[
+ {
+  "id": "Q01",
+  "group": "structured",
+  "two_places": false,
+  "question": "for the lived experience event planning, if companies that make meds or medical gadgets want to show up and pitch stuff, what's the concern?",
+  "key_fact": "There are ethical and possible consumer regulation issues, and rules on direct promotion in some countries can restrict how much members of the public can be involved.",
+  "quotes": [
+   {
+    "file": "T1",
+    "text": "there are ethical and potential consumer regulation considerations if your event hosts sales or promotional teams from medical device or pharmaceutical companies."
+   },
+   {
+    "file": "T1",
+    "text": "there may be regulations around direct promotion to consumers or users of a product which will restrict the amount of involvement that members of the public will be able to have"
+   }
+  ]
+ },
+ {
+  "id": "Q02",
+  "group": "structured",
+  "two_places": false,
+  "question": "What was the suggestion for name badges so patients don't feel outranked by the academics?",
+  "key_fact": "Put only names and pronouns on badges, leaving off profession and university or workplace affiliation.",
+  "quotes": [
+   {
+    "file": "T1",
+    "text": "putting only names and pronouns on name badges instead of including someone's name, profession, and university affiliation or workplace."
+   }
+  ]
+ },
+ {
+  "id": "Q03",
+  "group": "structured",
+  "two_places": false,
+  "question": "inclusive events guide - what start time did they give as an example so people can get in from another city that same morning?",
+  "key_fact": "10:30 a.m.",
+  "quotes": [
+   {
+    "file": "T1",
+    "text": "For example, having your event start at 10:30 a.m. allows for inter-city travel the morning of the event."
+   }
+  ]
+ },
+ {
+  "id": "Q04",
+  "group": "structured",
+  "two_places": false,
+  "question": "There was a story about blind and partially sighted attendees and their payment paperwork. What did they ask the organisers for?",
+  "key_fact": "A support person to type and guide them through the reimbursement forms.",
+  "quotes": [
+   {
+    "file": "T1",
+    "text": "requested a support person to type and guide them through the reimbursement forms."
+   }
+  ]
+ },
+ {
+  "id": "Q05",
+  "group": "structured",
+  "two_places": true,
+  "question": "At an event with patients attending, why might paying them cause them trouble, and what should the money paperwork be written like?",
+  "key_fact": "An honorarium can count as income and affect state benefit eligibility, and documents about honoraria and reimbursements should be in Easy Read, plain language format.",
+  "quotes": [
+   {
+    "file": "T1",
+    "text": "receiving an honorarium payment is viewed by government as “income” and could affect future eligibility for benefits."
+   },
+   {
+    "file": "T1",
+    "text": "ensure that all documentation and communication about honorarium and reimbursements are written in an Easy Read format"
+   }
+  ]
+ },
+ {
+  "id": "Q06",
+  "group": "structured",
+  "two_places": true,
+  "question": "How does the public-involvement events guide use remote speaking and a quiet room to look after speakers who have health conditions? What did the April 2023 conference do, and what's the private room good for?",
+  "key_fact": "The conference let its keynote speaker give the talk remotely so they avoided the burden of travel, and a private quiet room helps people who want to take medication in private or are new to public speaking.",
+  "quotes": [
+   {
+    "file": "T1",
+    "text": "By supporting the speaker to speak remotely, they were able to give an engaging and thoughtful keynote address without the burden of having to travel."
+   },
+   {
+    "file": "T1",
+    "text": "Having a quiet and private room can be especially beneficial for for people with lived experience who may prefer to take medication in private, or may be newer to public speaking."
+   }
+  ]
+ },
+ {
+  "id": "Q07",
+  "group": "structured",
+  "two_places": false,
+  "question": "in the truck GPS lesson, how often is the device supposed to send its position, and why that often?",
+  "key_fact": "Every minute, so the daily message allocation isn't used up.",
+  "quotes": [
+   {
+    "file": "T2",
+    "text": "Send GPS data every minute so you don't use up your daily message allocation."
+   }
+  ]
+ },
+ {
+  "id": "Q08",
+  "group": "structured",
+  "two_places": false,
+  "question": "What's the biggest size a single message can be in that Azure queue option?",
+  "key_fact": "64KB.",
+  "quotes": [
+   {
+    "file": "T2",
+    "text": "Queue storage allows you to store messages of up to 64KB in size in a queue."
+   }
+  ]
+ },
+ {
+  "id": "Q09",
+  "group": "structured",
+  "two_places": false,
+  "question": "For the vehicle location pipeline, why stamp each saved record with the hub's queued time and not just the clock time when the code runs?",
+  "key_fact": "The message may sit on the hub for a while before being processed if the Functions App isn't running, so the enqueued time reflects when it was sent.",
+  "quotes": [
+   {
+    "file": "T2",
+    "text": "It could be sitting on the hub for a while before being picked up if the Functions App is not running."
+   }
+  ]
+ },
+ {
+  "id": "Q10",
+  "group": "structured",
+  "two_places": false,
+  "question": "In the IoT storage lesson, what kind of jobs would the middle-speed 'warm' route be used for? Give the example.",
+  "key_fact": "Reporting or short term analytics, for example daily vehicle mileage reports using the previous day's data.",
+  "quotes": [
+   {
+    "file": "T2",
+    "text": "for example for reporting or short term analytics. You would use warm path data for daily reports on vehicle mileage, using data gathered the previous day."
+   }
+  ]
+ },
+ {
+  "id": "Q11",
+  "group": "structured",
+  "two_places": true,
+  "question": "In the truck location lesson, what does each saved blob get for a document name, and what access does the code give the container they live in, for what later purpose?",
+  "key_fact": "Each document name is a unique ID with the json file type, and the container gets public access so the data can be visualised on a map in the next lesson.",
+  "quotes": [
+   {
+    "file": "T2",
+    "text": "The document name is a unique ID generated using the Python `uuid` module, with the file type of `json`."
+   },
+   {
+    "file": "T2",
+    "text": "public access is granted to query the blobs in the container. This will be used in the next lesson to visualize the GPS data on a map."
+   }
+  ]
+ },
+ {
+  "id": "Q12",
+  "group": "structured",
+  "two_places": true,
+  "question": "GPS cargo lesson: what free local tool stands in for cloud storage while testing, and what free app can I use afterwards to browse the saved blobs?",
+  "key_fact": "Azurite is the local storage emulator, and Azure Storage Explorer is the free tool for viewing the blobs.",
+  "quotes": [
+   {
+    "file": "T2",
+    "text": "Use the Azurite app as a local storage emulator"
+   },
+   {
+    "file": "T2",
+    "text": "you can either use the [Azure Storage Explorer](https://azure.microsoft.com/features/storage-explorer/?WT.mc_id=academic-17441-jabenn), a free tool that allows you to view and manage your storage accounts"
+   }
+  ]
+ },
+ {
+  "id": "Q13",
+  "group": "structured",
+  "two_places": false,
+  "question": "billing rules: why mustn't we add a customer's prepaid credits before their purchase invoice has gone out?",
+  "key_fact": "Stripe pays an invoice from the credit balance when it is finalized, so the credits would pay the purchase invoice itself and the customer would have nothing to pay.",
+  "quotes": [
+   {
+    "file": "T3",
+    "text": "If you add credits before sending, they pay the purchase invoice itself, and the customer has nothing to pay."
+   }
+  ]
+ },
+ {
+  "id": "Q14",
+  "group": "structured",
+  "two_places": false,
+  "question": "When does a late payer count as a repeat offender under our billing process?",
+  "key_fact": "When payments fail across three or more consecutive billing periods, or a second late payment happens within six months of one that reached suspended access.",
+  "quotes": [
+   {
+    "file": "T3",
+    "text": "when payments have failed across three or more consecutive billing periods, or when a second late payment occurs within six months of a previous one that reached Step 3 (suspended access)."
+   }
+  ]
+ },
+ {
+  "id": "Q15",
+  "group": "structured",
+  "two_places": false,
+  "question": "Someone's bank reverses a charge on them and they won't back down. How long do we give them to withdraw, and roughly how long does the bank take to rule once we fight it?",
+  "key_fact": "They get one week to withdraw, and the bank's decision usually takes 1-2 months.",
+  "quotes": [
+   {
+    "file": "T3",
+    "text": "Gives them one week to withdraw the dispute."
+   },
+   {
+    "file": "T3",
+    "text": "Stripe sends the evidence to the bank, and the bank makes the decision. This usually takes 1–2 months"
+   }
+  ]
+ },
+ {
+  "id": "Q16",
+  "group": "structured",
+  "two_places": false,
+  "question": "in the billing handbook, a staff member's personal project on a long trial keeps hitting caps. The special feature flag gives how much of the free allowance compared with normal?",
+  "key_fact": "Ten times each product's free allocation instead of twice.",
+  "quotes": [
+   {
+    "file": "T3",
+    "text": "That gives the side project ten times each product's free allocation instead of twice it."
+   }
+  ]
+ },
+ {
+  "id": "Q17",
+  "group": "structured",
+  "two_places": true,
+  "question": "For overdue accounts, when do bank-transfer payers get nudged before the due date, and how long after cutting off logins do they get dropped to the free plan?",
+  "key_fact": "Reminder emails go 7 days and 3 days before the due date, and if unresolved within 7 days of suspension they are reverted to the Free tier.",
+  "quotes": [
+   {
+    "file": "T3",
+    "text": "the customer gets an email 7 days and 3 days before the due date."
+   },
+   {
+    "file": "T3",
+    "text": "if this isn't resolved within the next 7 days we will revert them back to the Free tier"
+   }
+  ]
+ },
+ {
+  "id": "Q18",
+  "group": "structured",
+  "two_places": true,
+  "question": "Who deals with upfront invoices for freshly signed order forms, and what is the standard number of days the customer has to pay them?",
+  "key_fact": "RevOps handles them, and payment is due 30 days after the contract start date.",
+  "quotes": [
+   {
+    "file": "T3",
+    "text": "Upfront invoices and prepurchase credits for signed order forms (new contracts, renewals, and early renewals) are different. The <SmallTeam slug=\"revops\" /> handles them."
+   },
+   {
+    "file": "T3",
+    "text": "The due date of the invoice will be the Contract Start Date + 30 days which are our standard payment terms."
+   }
+  ]
+ },
+ {
+  "id": "Q19",
+  "group": "transcript",
+  "two_places": false,
+  "question": "in that open source fundraising talk, what did it cost them to move the company under an American parent?",
+  "key_fact": "$10k.",
+  "quotes": [
+   {
+    "file": "T4",
+    "text": "You can \"flip\" your existing company to have a US parent - this cost us $10k"
+   }
+  ]
+ },
+ {
+  "id": "Q20",
+  "group": "transcript",
+  "two_places": false,
+  "question": "how many lines did the founder's tracker of potential investors end up with, and about how many calls did he make?",
+  "key_fact": "157 rows and about 200 calls.",
+  "quotes": [
+   {
+    "file": "T4",
+    "text": "My investor spreadsheet ended up with 157 rows."
+   },
+   {
+    "file": "T4",
+    "text": "I would estimate I did about 200 calls, each lasting about 45 minutes"
+   }
+  ]
+ },
+ {
+  "id": "Q21",
+  "group": "transcript",
+  "two_places": false,
+  "question": "When raising the seed round for the analytics startup, which type of investor turned out to be far more likely to say yes?",
+  "key_fact": "Investors with a significant open source portfolio.",
+  "quotes": [
+   {
+    "file": "T4",
+    "text": "general investors < investors with many developer tools companies in their portfolio < investors with a significant open source portfolio. The close rates of the last category was astronomically higher."
+   }
+  ]
+ },
+ {
+  "id": "Q22",
+  "group": "transcript",
+  "two_places": false,
+  "question": "Why did the fundraising founders go back to Britain in the middle of raising money?",
+  "key_fact": "Flights from Europe to the US were banned and they didn't want to get stuck and overstay their visas.",
+  "quotes": [
+   {
+    "file": "T4",
+    "text": "When we saw the ban on flights from Europe to the US, we both decided to go back to the UK so we wouldn't end up getting stuck and overstaying our visas."
+   }
+  ]
+ },
+ {
+  "id": "Q23",
+  "group": "transcript",
+  "two_places": true,
+  "question": "Open source raise story: how much was the very first cheque during fundraising, and what valuation cap did they end up moving to after the angels?",
+  "key_fact": "The first cheque was $10K and the cap was raised to $15M.",
+  "quotes": [
+   {
+    "file": "T4",
+    "text": "March 6th: Day 1 of fundraising and first cheque ($10K!)"
+   },
+   {
+    "file": "T4",
+    "text": "we decided fundraising was going well so we increased the cap to $15M."
+   }
+  ]
+ },
+ {
+  "id": "Q24",
+  "group": "transcript",
+  "two_places": true,
+  "question": "In the open source raise story, what valuation did he guess they'd have got in the UK compared with what they actually raised at, and why hadn't they pushed the cap even higher to 20?",
+  "key_fact": "He guessed about $5M post money in the UK versus the $15M post they got, and they skipped $20M because covid uncertainty made them want the money fast before a possible recession.",
+  "quotes": [
+   {
+    "file": "T4",
+    "text": "I'd hazard a guess that we'd have $5M post money valuation in the UK (which would have meant we'd have needed to raise a lot less), whereas we ended up raising at $15M post."
+   },
+   {
+    "file": "T4",
+    "text": "we felt given the economic uncertainty as covid hit that we should take the money as fast as possible in case the US went into a recession."
+   }
+  ]
+ },
+ {
+  "id": "Q25",
+  "group": "transcript",
+  "two_places": false,
+  "question": "in the containers talk, what's the reason for telling people to use COPY instead of ADD?",
+  "key_fact": "COPY is more explicit about what is being done; ADD should only be used when specifically needed, such as adding files from a URL.",
+  "quotes": [
+   {
+    "file": "T5",
+    "text": "It is good practice to use COPY, except where ADD is specifically required, as the term COPY is more explicit about what is being done."
+   }
+  ]
+ },
+ {
+  "id": "Q26",
+  "group": "transcript",
+  "two_places": false,
+  "question": "Where did they recommend parking research container images for the long haul, and what's the size allowance there?",
+  "key_fact": "Zenodo, which allows up to 50 GB per repository.",
+  "quotes": [
+   {
+    "file": "T5",
+    "text": "A free, citable, and long-term solution to storing container images is zenodo.org which allows up to 50 Gb per repository."
+   }
+  ]
+ },
+ {
+  "id": "Q27",
+  "group": "transcript",
+  "two_places": false,
+  "question": "when you run a Nvidia graphics card job inside Singularity, which switch do you pass, and what's the AMD one?",
+  "key_fact": "--nv for Nvidia and --rocm for AMD.",
+  "quotes": [
+   {
+    "file": "T5",
+    "text": "To use Nvidia GPUs in a container pass the --nv flag to the run, exec or shell command."
+   },
+   {
+    "file": "T5",
+    "text": "Using AMD GPUs is similar but the --rocm flag is used."
+   }
+  ]
+ },
+ {
+  "id": "Q28",
+  "group": "transcript",
+  "two_places": false,
+  "question": "Why did swapping the change-folder instruction for a RUN cd leave the new folders in the wrong spot in that Dockerfile demo?",
+  "key_fact": "The image is saved after each RUN and restarted at the root level, so the later mkdir commands ran at the top level.",
+  "quotes": [
+   {
+    "file": "T5",
+    "text": "This is because the image was restarted after the RUN cd A command and opened at the top (root) level by default"
+   }
+  ]
+ },
+ {
+  "id": "Q29",
+  "group": "transcript",
+  "two_places": true,
+  "question": "Reproducible research containers: up to when did Docker force you to be root, and which Docker version brought the no-root mode?",
+  "key_fact": "Docker required root until April 2020, and rootless mode arrived in the v20.10 release.",
+  "quotes": [
+   {
+    "file": "T5",
+    "text": "Apptainer, Singularity and Podman do not need sudo permissions to be run, while up until April 2020 Docker did"
+   },
+   {
+    "file": "T5",
+    "text": "\"Rootless\" mode was made available as part of the v20.10 release."
+   }
+  ]
+ },
+ {
+  "id": "Q30",
+  "group": "transcript",
+  "two_places": true,
+  "question": "Why isn't keeping just the container recipe enough to reproduce a study, and what Singularity default with your home folder can also undermine it?",
+  "key_fact": "The build depends on online sources that may change, so the same recipe can give different images, and binding $HOME by default lets the user's own config files override the image's.",
+  "quotes": [
+   {
+    "file": "T5",
+    "text": "Thus, the same recipe file might lead to different images if the underlying sources were updated."
+   },
+   {
+    "file": "T5",
+    "text": "since the image specific configuration files are overwritten with the current users settings in $HOME."
+   }
+  ]
+ },
+ {
+  "id": "Q31",
+  "group": "transcript",
+  "two_places": false,
+  "question": "in the customer support sales pitch, how long are logs kept by default and what does keeping them longer cost?",
+  "key_fact": "14 days by default, with custom retention at $0.05 per GB per month retained.",
+  "quotes": [
+   {
+    "file": "T6",
+    "text": "Log retention is 14 days by default, Teams with compliance-driven long-tail retention needs will ask"
+   },
+   {
+    "file": "T6",
+    "text": "with custom retention billed per month ($0.05/GB per month retained), set per service or per source"
+   }
+  ]
+ },
+ {
+  "id": "Q32",
+  "group": "transcript",
+  "two_places": false,
+  "question": "What's the warning about importing old tickets from Zendesk or Intercom - what mustn't a seller promise?",
+  "key_fact": "The imports are one-time historical backfills in open beta, not live two-way sync, so don't promise a hybrid steady state for the inbox.",
+  "quotes": [
+   {
+    "file": "T6",
+    "text": "are one-time historical backfills in open beta, not live two-way sync — don't promise a hybrid steady state for the Support inbox itself."
+   }
+  ]
+ },
+ {
+  "id": "Q33",
+  "group": "transcript",
+  "two_places": false,
+  "question": "For the support-tool pitch, what should we look at if the chat widget gets loaded a lot but hardly anyone files a ticket?",
+  "key_fact": "The widget may be hard to find or identification isn't configured, so it is worth a config review.",
+  "quotes": [
+   {
+    "file": "T6",
+    "text": "The widget is installed but hard to find, or identification isn't configured. Worth a config review."
+   }
+  ]
+ },
+ {
+  "id": "Q34",
+  "group": "transcript",
+  "two_places": false,
+  "question": "How quickly did they say a customer could get the help widget live and then have real tickets being handled fully in a trial setup?",
+  "key_fact": "Under a day to have the widget live, and 1 week to have enough data to work real tickets end to end.",
+  "quotes": [
+   {
+    "file": "T6",
+    "text": "Timeline: Under a day to have the widget live and tickets flowing."
+   },
+   {
+    "file": "T6",
+    "text": "1 week to have enough data for support to work real tickets end to end in PostHog."
+   }
+  ]
+ },
+ {
+  "id": "Q35",
+  "group": "transcript",
+  "two_places": true,
+  "question": "Selling the support inbox: what's included at no cost per seat, and how many free web replay recordings come each month?",
+  "key_fact": "The core (widget, inbox, all channels, workflow automation and imports) is free with no per-seat charge, and the free tier covers 5K web recordings a month.",
+  "quotes": [
+   {
+    "file": "T6",
+    "text": "The core — widget, inbox, all channels, workflow automation, and imports — is free with no per-seat charge."
+   },
+   {
+    "file": "T6",
+    "text": "Session Replay free tier covers 5K web recordings/month (mobile has its own 2,500)."
+   }
+  ]
+ },
+ {
+  "id": "Q36",
+  "group": "transcript",
+  "two_places": true,
+  "question": "For a healthcare prospect with strict patient data rules, what setup should we suggest, and which paid package do they need for the HIPAA agreement?",
+  "key_fact": "Suggest Support, Error Tracking, Logs and Analytics without replay (or have compliance review the privacy controls), and the HIPAA BAA needs the Boost package.",
+  "quotes": [
+   {
+    "file": "T6",
+    "text": "Recommend focusing on Support + Error Tracking + Logs + Analytics without replay, or ensure their compliance team reviews PostHog's privacy controls"
+   },
+   {
+    "file": "T6",
+    "text": "HIPAA BAA is available with the Boost package."
+   }
+  ]
+ },
+ {
+  "id": "Q37",
+  "group": "linked",
+  "two_places": true,
+  "question": "why did the bike rental shop ditch its first booking software?",
+  "key_fact": "Slotwise was raising its price and moving card deposits to the 99 tier.",
+  "quotes": [
+   {
+    "file": "TS13",
+    "text": "Reason: Slotwise price rise and deposits locked behind the 99 tier."
+   },
+   {
+    "file": "TS12",
+    "text": "from 1 October it goes to 69 a month and the card deposit feature moves to the higher tier at 99."
+   }
+  ]
+ },
+ {
+  "id": "Q38",
+  "group": "linked",
+  "two_places": false,
+  "question": "Who do we get bike batteries from now instead of the supplier we picked back in February, and what made us stop using them?",
+  "key_fact": "Ostrey Energy replaced Voltmere after repeated pack failures and Voltmere refusing the warranty claim on B06.",
+  "quotes": [
+   {
+    "file": "TS09",
+    "text": "We stop buying from Voltmere. Third failure (B07) last week, and they refused the warranty claim on B06 saying we charged it wrong."
+   },
+   {
+    "file": "TS09",
+    "text": "New supplier: **Ostrey Energy**. 500 Wh, 345 each, 24 month warranty, lead time 3 weeks."
+   }
+  ]
+ },
+ {
+  "id": "Q39",
+  "group": "linked",
+  "two_places": true,
+  "question": "The bike deposit went up to its highest and then came back down. What was the peak, what is it from January, and why lower it?",
+  "key_fact": "It peaked at 250 and drops to 180 from 1 January because GPS tags proved able to recover a stolen bike and 250 was putting families off.",
+  "quotes": [
+   {
+    "file": "TS15",
+    "text": "Deposit: 250 per bike for new bookings from today."
+   },
+   {
+    "file": "TS22",
+    "text": "Deposit drops to 180 per bike from 1 January. GPS tags found a stolen bike in November in two hours, and the 250 was putting families off"
+   }
+  ]
+ },
+ {
+  "id": "Q40",
+  "group": "linked",
+  "two_places": true,
+  "question": "What did we charge cargo bike renters for being late before we softened it in May, and what's the rule after?",
+  "key_fact": "Before it was 10 per hour capped at 40 a day; afterwards a 30 minute grace period then 8 per hour, cap still 40.",
+  "quotes": [
+   {
+    "file": "TS01",
+    "text": "Late return fee 10 per hour, capped at 40 a day."
+   },
+   {
+    "file": "TS08",
+    "text": "Now it's a 30 minute grace period, then 8 per hour, cap stays 40."
+   }
+  ]
+ },
+ {
+  "id": "Q41",
+  "group": "linked",
+  "two_places": false,
+  "question": "why are we getting rid of the delivery van?",
+  "key_fact": "With the lease up to 285 and the mileage cap exceeded two months running, it cost more than delivery brought in.",
+  "quotes": [
+   {
+    "file": "TS18",
+    "text": "Since the lease went to 285 and Sam went over the mileage cap two months running, it costs more than delivery brings in"
+   }
+  ]
+ },
+ {
+  "id": "Q42",
+  "group": "linked",
+  "two_places": true,
+  "question": "What did a rain canopy cost per day on the bikes over summer, and what changed about that for winter?",
+  "key_fact": "It was 4 per day in summer and is free on all winter rentals.",
+  "quotes": [
+   {
+    "file": "TS10",
+    "text": "- Sun/rain canopy: 4 per day"
+   },
+   {
+    "file": "TS16",
+    "text": "Extras: canopy free on all winter rentals. Child seat 3/day. Blanket set 2/day."
+   }
+  ]
+ },
+ {
+  "id": "Q43",
+  "group": "linked",
+  "two_places": true,
+  "question": "Why did the bike shop move to a different insurer in the autumn? What was the old one going to charge, and why?",
+  "key_fact": "Hollin wanted to raise the premium to 2,600 because of the bike 14 claim attempt and a van scrape (the new insurer charges 2,150).",
+  "quotes": [
+   {
+    "file": "TS12",
+    "text": "Hollin want to raise the premium to 2,600 at renewal because of the bike 14 claim attempt and one van scrape."
+   },
+   {
+    "file": "TS14",
+    "text": "- Premium 2,150 a year (Hollin wanted 2,600)"
+   }
+  ]
+ },
+ {
+  "id": "Q44",
+  "group": "linked",
+  "two_places": false,
+  "question": "What made us switch where we buy brake pads, and who do we order from now?",
+  "key_fact": "Dunmore kept missing delivery dates, so pads now come from Brackenford Components.",
+  "quotes": [
+   {
+    "file": "TS06",
+    "text": "Supplier changed for pads and tyres: **Brackenford Components** from now. Dunmore kept missing delivery dates."
+   }
+  ]
+ },
+ {
+  "id": "Q45",
+  "group": "linked",
+  "two_places": true,
+  "question": "Which weekday are bikes kept back for servicing these days, what was it originally, and why the change?",
+  "key_fact": "Monday now, previously Wednesday, moved because Wednesdays got busy with the market.",
+  "quotes": [
+   {
+    "file": "TS19",
+    "text": "Wednesday is no longer service day, we moved it to Monday because Wednesdays got busy with the market."
+   },
+   {
+    "file": "TS05",
+    "text": "**Workshop.** Marek wants Wednesdays blocked for servicing, no pickups. Agreed."
+   }
+  ]
+ },
+ {
+  "id": "Q46",
+  "group": "linked",
+  "two_places": true,
+  "question": "What time does the bakery guy pick up his bikes on Mondays now, and what time was it before?",
+  "key_fact": "7am now, previously 6am.",
+  "quotes": [
+   {
+    "file": "TS23",
+    "text": "Dele now collects at 7am not 6, since Sam asked nicely."
+   },
+   {
+    "file": "TS04",
+    "text": "He collects Mondays 6am, someone needs to be there."
+   }
+  ]
+ },
+ {
+  "id": "Q47",
+  "group": "linked",
+  "two_places": true,
+  "question": "Why did we limit kids' seats to one per bike for a while, and what happened with that in December?",
+  "key_fact": "A buckle cracked so all seats had to be checked; after checks 2 were binned and it went back to 2 per bike.",
+  "quotes": [
+   {
+    "file": "TS20",
+    "text": "**Child seats** - one cracked buckle. Max is now 1 child seat per bike until we check all 14 seats."
+   },
+   {
+    "file": "TS23",
+    "text": "Child seats all checked, 2 binned, back to 2 per bike."
+   }
+  ]
+ },
+ {
+  "id": "Q48",
+  "group": "linked",
+  "two_places": true,
+  "question": "How long did business renters used to have to pay their bike invoices, how long will they get from January, and what prompted it?",
+  "key_fact": "14 days, cut to 10 days from 1 January because of the Petalhouse late-payment mess.",
+  "quotes": [
+   {
+    "file": "TS22",
+    "text": "Invoice terms for business go from 14 days to 10, after the Petalhouse mess."
+   },
+   {
+    "file": "TS17",
+    "text": "Petalhouse is 34 days overdue on September, 360."
+   }
+  ]
+ },
+ {
+  "id": "Q49",
+  "group": "none",
+  "two_places": false,
+  "question": "for the patient involvement events, how much per hour did the guide say to pay public members as an honorarium?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T1"
+ },
+ {
+  "id": "Q50",
+  "group": "none",
+  "two_places": false,
+  "question": "How many weeks of notice does the inclusive events guide say speakers with lived experience should get?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T1"
+ },
+ {
+  "id": "Q51",
+  "group": "none",
+  "two_places": false,
+  "question": "In the truck location lesson, how long are the stored blobs kept before they get deleted?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T2"
+ },
+ {
+  "id": "Q52",
+  "group": "none",
+  "two_places": false,
+  "question": "What percentage late fee or interest do we add to an overdue invoice under the billing handbook?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T3"
+ },
+ {
+  "id": "Q53",
+  "group": "none",
+  "two_places": false,
+  "question": "In the open source raise story, what share of the company did the accelerator take for its 150K?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T4"
+ },
+ {
+  "id": "Q54",
+  "group": "none",
+  "two_places": false,
+  "question": "How much did the containers talk say a Docker Desktop subscription costs per user?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T5"
+ },
+ {
+  "id": "Q55",
+  "group": "none",
+  "two_places": false,
+  "question": "What does the Boost package cost per month, the one mentioned for the HIPAA agreement in the support pitch?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T6"
+ },
+ {
+  "id": "Q56",
+  "group": "none",
+  "two_places": false,
+  "question": "In the support sales playbook, how many customers have already moved their helpdesk over to the product?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "T6"
+ },
+ {
+  "id": "Q57",
+  "group": "none",
+  "two_places": false,
+  "question": "What was the monthly rent quoted for the possible second bike site by the station?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "TS22"
+ },
+ {
+  "id": "Q58",
+  "group": "none",
+  "two_places": false,
+  "question": "What hourly wage is Sam on at the bike rental?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "TS05"
+ },
+ {
+  "id": "Q59",
+  "group": "none",
+  "two_places": false,
+  "question": "How much money did our stall at the summer fair bring in?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "TS08"
+ },
+ {
+  "id": "Q60",
+  "group": "none",
+  "two_places": false,
+  "question": "Which brand or model of GPS tag did we put on the cargo bikes?",
+  "key_fact": null,
+  "quotes": [],
+  "near": "TS14"
+ }
+]

@@ -1599,3 +1599,17 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Commits / PR: [ea6ffc6](https://github.com/Ath-12/engram/commit/ea6ffc6) · [Draft #64 into next](https://github.com/Ath-12/engram/pull/64)
 - My judgement: I tested the new prompt on 5 real chunks and it added 22 notes. Of the 15 shown, only about 6 were worth keeping and 2 got a cost wrong, so I'm not repairing the other files. I'm keeping this change for the clear errors and safer limits, not because the notes got better.
 - Screenshot:
+
+## 2027-01-01 — Open the source behind a note
+
+- Date: 2027-01-01
+- Stage: Test and Build
+- Title: Test reading the source against notes, a section tree and a context graph
+- Model / effort: claude-opus-5-6 / high. Subagents: claude-haiku-5-5 for notes, claude-sonnet-5-6 for everything else
+- Why: A friend claimed that PageIndex uses fewer tokens and finds more. Atharva wanted a fair test first, and to build only what wins.
+- Codex features used: None. Built with Claude Code using a separate Git worktree, an approved plan, blind subagents, failing tests first and disposable Docker Postgres.
+- What was asked: Freeze questions and pass marks, compare seven methods and PageIndex on public and made-up files, run holdout once, build only the winner, and write a private check that Atharva runs. No migration, new dependency, real library or pull request.
+- What was produced: [Results](../eval/source-reading/RESULTS.md). Opening the original around two quotes found 31 of 48 holdout answers, against 18 for five notes, with no wrong final answers from either. The context graph gained nothing. The winner became the read-only MCP tool `read_source_passage`. `eval/source-reading/private.ts` repeats the comparison on the real library and prints only counts. PageIndex found 17 of 18 answers on the structured documents against 13 for the winner, but read about 7 times as many tokens.
+- Commits / PR: [39abaa5](https://github.com/Ath-12/engram/commit/39abaa5) · [19437f8](https://github.com/Ath-12/engram/commit/19437f8) · [c25cbd4](https://github.com/Ath-12/engram/commit/c25cbd4) · [34d70a9](https://github.com/Ath-12/engram/commit/34d70a9) · [883343a](https://github.com/Ath-12/engram/commit/883343a) · [draft PR #65](https://github.com/Ath-12/engram/pull/65)
+- My judgement: I'm adding this because it found 31 of 48 answers against 18 in the test, with no wrong answers, and it only reads my files. PageIndex found more on structured documents but used about 7 times more tokens, so I'm not adding it. My private check shows that five notes still miss the right file for 6 of 19 real questions, and this tool can't fix that. I haven't graded the real answers or tried the tool myself yet.
+- Screenshot:

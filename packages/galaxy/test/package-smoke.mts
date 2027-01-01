@@ -235,6 +235,7 @@ try {
         'ingest_source',
         'list_brains',
         'prepare_source',
+        'read_source_passage',
         'search_memory',
         'submit_notes',
       ]);

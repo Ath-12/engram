@@ -1,0 +1,222 @@
+{
+ "notes": {
+  "H6-06": [
+   {
+    "text": "A TAM stays on an account through expansion until the account is fully saturated, not just until the first opportunity closes.",
+    "supportingQuote": "A TAM stays on an account through expansion until it's fully saturated, not just until the first opportunity closes."
+   },
+   {
+    "text": "A TAM being willing to release an account is a decent signal that the upside is gone, but team leads should sanity check it before agreeing.",
+    "supportingQuote": "A TAM being willing to release an account is itself a decent signal the upside is gone."
+   },
+   {
+    "text": "Team leads should post removals in public for visibility and approval before a TAM is removed from an account.",
+    "supportingQuote": "Team leads should post in public for visibility and approval before removing."
+   },
+   {
+    "text": "TAM removals generally happen at the end of the quarter, so books stay stable and handovers are not rushed mid-quarter.",
+    "supportingQuote": "TAM removals generally happen at the end of the quarter."
+   },
+   {
+    "text": "Inventing an opportunity to justify a TAM staying on an account is worse than the TAM coming off cleanly.",
+    "supportingQuote": "Inventing an opportunity to justify staying on is worse than coming off cleanly."
+   },
+   {
+    "text": "When a TAM leaves an account, a handover note in Customer Analytics should cover the expansion plays run, commercial context, open threads, the real decision makers, and who owns the renewal on the customer side.",
+    "supportingQuote": "A handover note in Customer Analytics covering: what expansion plays were run and how they went, commercial context (discounts given and why, anything promised, credit terms), open threads, who the real decision makers are, and who on the customer side owns the renewal (champion or procurement, and how the last one went)."
+   },
+   {
+    "text": "The shared Slack channel for an account stays open when a TAM leaves, because the CSM keeps it; channels are only archived when an account exits managed coverage entirely.",
+    "supportingQuote": "Channel archival only applies when an account exits managed coverage entirely."
+   },
+   {
+    "text": "Once the handover note and call are done, the team lead clears the TAM field from the account, with Ben's approval.",
+    "supportingQuote": "Once the note and call are done, the team lead clears the TAM field from the account, with Ben's approval."
+   },
+   {
+    "text": "If an account that had its TAM removed later gets a qualified opportunity, it goes back through the normal flag and qualification path.",
+    "supportingQuote": "If the same account gets a qualified opportunity later, it goes back through the normal flag and qualification path."
+   }
+  ],
+  "H6-07": [
+   {
+    "text": "Low engagement or an account being difficult to work with is not a reason for a TAM to come off the account.",
+    "supportingQuote": "Low engagement or an account being difficult is not a reason to come off."
+   },
+   {
+    "text": "Saturation checks require evidence that the opportunity is gone, because an account being hard to work is not the same as the opportunity being gone.",
+    "supportingQuote": "The saturation checks require evidence that the opportunity is gone; an account being hard to work is not the same as the opportunity being gone."
+   },
+   {
+    "text": "TAM allocation requires Ben's approval, while CSM allocation requires team lead approval.",
+    "supportingQuote": "TAM allocation requires Ben's approval; CSM allocation requires team lead approval."
+   },
+   {
+    "text": "Every account at $20k+ should have a CSM.",
+    "supportingQuote": "Every $20k+ account should have a CSM."
+   },
+   {
+    "text": "A TAM is added on top of CSM coverage where an opportunity qualifies.",
+    "supportingQuote": "A TAM is added on top of CSM coverage where an opportunity qualifies."
+   },
+   {
+    "text": "New requests for TAM coverage do not wait for the quarterly review and get an answer within two weeks.",
+    "supportingQuote": "New requests don't wait for this review: they get an answer within two weeks (see before you tag the account)"
+   },
+   {
+    "text": "Accounts can be added to a book during the quarter when a handover or qualified growth opportunity requires it, but account removals should only happen at the end of the quarter so that quota can be calculated correctly.",
+    "supportingQuote": "Account removals should only happen at the end of the quarter so that quota can be calculated correctly."
+   }
+  ],
+  "H6-08": [
+   {
+    "text": "When an assigned account has a previous owner, the new owner should run a proper handover with that owner, and push back if the customer is not in a healthy usage and engagement state.",
+    "supportingQuote": "If you're assigned an account with a previous owner, work with them on a proper handover. If the customer isn't in a healthy state (usage and engagement-wise), push back and ask the previous owner to get them to a good state first."
+   },
+   {
+    "text": "New accounts with no previous owner come with a 3 month grace period.",
+    "supportingQuote": "New accounts with no previous owner come with a 3 month grace period"
+   },
+   {
+    "text": "Adding or removing a TAM on a Top 40 account by ARR is decided directly by Ben and team leads rather than the standard Team Lead process, and the bar for change is higher.",
+    "supportingQuote": "Adding or removing a TAM on a Top 40 account is decided directly by Ben and team leads rather than the standard Team Lead process. The bar for change is higher here."
+   },
+   {
+    "text": "A TAM may stay on a saturated account when the relationship is strong and there is long-term strategic value.",
+    "supportingQuote": "Sometimes a TAM stays on a saturated account because the relationship is strong and there's long-term strategic value."
+   },
+   {
+    "text": "For an account at $20k+ in usage-based ARR or on a non-legacy Enterprise plan, the TAE handoff always goes to a CSM.",
+    "supportingQuote": "If the account is at $20k+ in usage-based ARR or on a non-legacy Enterprise plan, the TAE handoff always goes to a CSM."
+   },
+   {
+    "text": "Signing a prepaid or annual contract does not by itself trigger the handoff; the account also needs to be onboarded and consuming at the $20k threshold.",
+    "supportingQuote": "Signing a prepaid or annual contract doesn't trigger the handoff by itself: the account needs to be onboarded and consuming at the $20k threshold."
+   },
+   {
+    "text": "A handover to a CSM typically happens around 3 months after the initial credit purchase, or 12 months after the initial credit pre-purchase if the TAE retains the account against a specific opportunity.",
+    "supportingQuote": "The handover typically happens around 3 months after the initial credit purchase, or 12 months after the initial credit pre-purchase if the TAE retains the account against a specific opportunity"
+   },
+   {
+    "text": "When judging whether an account needs a TAM, ask whether you see the account growing in the next year; if not, it does not need a TAM.",
+    "supportingQuote": "When in doubt, ask yourself: do I see this account growing in the next year?"
+   },
+   {
+    "text": "Before a handover can take place there should be an Account Plan saved as a note on the account in Customer Analytics.",
+    "supportingQuote": "For handover to take place there should be an Account Plan (saved as a note on the account in Customer Analytics)"
+   }
+  ],
+  "H6-09": [
+   {
+    "text": "All open invoices should be paid before an account is handed over, so the new owner does not have to chase payments or suspend access for non-payment.",
+    "supportingQuote": "All open invoices should also have been paid before handing over."
+   },
+   {
+    "text": "For TAE accounts handed over to a CSM, the csm handover needed tag is added in PostHog Customer Analytics and the relevant CSM team lead is flagged; there is no need to wait for the end of the quarter.",
+    "supportingQuote": "For TAE accounts being handed over to a CSM, add the csm handover needed tag in PostHog Customer Analytics and flag it with the relevant CSM team lead. There's no need to wait for the end of the quarter."
+   },
+   {
+    "text": "Every account being handed over should have an up-to-date Account Plan saved as a note in Customer Analytics, which the existing owner should keep current.",
+    "supportingQuote": "Every account being handed over should have an up-to-date Account Plan saved as a note in Customer Analytics."
+   },
+   {
+    "text": "Before handing over a customer, the existing owner needs to ensure the customer is onboarded properly to the products they are paying for.",
+    "supportingQuote": "Before handing over a customer, the existing owner needs to ensure that the customer is onboarded properly to the products they are paying for."
+   },
+   {
+    "text": "Onboarding for PostHog tracking should include implementing posthog.identify() and posthog.group() correctly where appropriate.",
+    "supportingQuote": "They have set up tracking, implementing posthog.identify() and posthog.group() correctly where appropriate."
+   },
+   {
+    "text": "Feature flag calls should be implemented correctly so they do not artificially inflate the bill.",
+    "supportingQuote": "Feature flag calls are implemented correctly so as not to artificially inflate the bill."
+   }
+  ],
+  "H6-10": [
+   {
+    "text": "Every account handover should include a 15-30 minute call between the outgoing and incoming owner.",
+    "supportingQuote": "Every account handover should include a 15-30 minute call between the outgoing and incoming owner."
+   },
+   {
+    "text": "The incoming TAM should review the account in Customer Analytics and SFDC before the handover call, so the call can focus on context that is not in the data.",
+    "supportingQuote": "The incoming TAM should prepare by reviewing the following in Customer Analytics and SFDC before the call, so the handover conversation can focus on context that isn't in the data."
+   },
+   {
+    "text": "Engineering debates, pricing conversations, support escalations, and context from the previous owner often contain things that were never written down in Customer Analytics.",
+    "supportingQuote": "Engineering debates, pricing conversations, support escalations, and context from the previous owner often surface things that were never written down in Customer Analytics."
+   },
+   {
+    "text": "The customer's shared Slack channel is often where the most useful handover context lives, including who is active on the customer side and open threads.",
+    "supportingQuote": "This is often where the most useful context lives."
+   },
+   {
+    "text": "Users should understand the difference between incremental and full sync and the impact on billing.",
+    "supportingQuote": "They are aware of the difference between incremental and full sync and the impact on billing."
+   }
+  ],
+  "H6-11": [
+   {
+    "text": "Before a handover, check whether the customer has been told about it; if not, agree on how to introduce the new TAM.",
+    "supportingQuote": "Has the customer been told about the handover? If not, agree on how to introduce the new TAM."
+   },
+   {
+    "text": "When reviewing product gaps for a customer, note any features that have committed delivery timelines from the product teams.",
+    "supportingQuote": "Note any features with committed delivery timelines from our product teams."
+   }
+  ],
+  "H6-12": [
+   {
+    "text": "A new owner should move fast on the introduction to a handed-over customer, because the longer the gap between handover and first contact, the more momentum is lost.",
+    "supportingQuote": "The longer the gap between handover and first contact, the more momentum you lose."
+   },
+   {
+    "text": "If there are open commercial conversations, keep the previous owner in the loop for the first few weeks after handover.",
+    "supportingQuote": "Keep the previous owner in the loop for the first few weeks if there are open commercial conversations."
+   },
+   {
+    "text": "Once a handover is complete, the outgoing owner should unassign themselves from the account in Customer Analytics so the tool stays accurate.",
+    "supportingQuote": "Once the handover is complete, the outgoing owner should unassign themselves from the account in Customer Analytics."
+   },
+   {
+    "text": "CSMs receive every account at $20k+, whether it comes from a TAE at close or when a TAM comes off.",
+    "supportingQuote": "CSMs receive every $20k+ account, whether from a TAE at close or when a TAM comes off."
+   },
+   {
+    "text": "A new owner should verify open invoices before taking over, because the first interaction with a customer should not be chasing payment.",
+    "supportingQuote": "You don't want your first interaction with a customer to be chasing payment."
+   }
+  ],
+  "H6-13": [
+   {
+    "text": "Declining or volatile MRR on an account is worth digging into before taking it over.",
+    "supportingQuote": "Declining or volatile MRR is worth digging into before you take over."
+   },
+   {
+    "text": "An account with only one core product adopted is normal, and it means the previous owner judged there was no realistic expansion path right now, which should be documented.",
+    "supportingQuote": "Receiving accounts with only 1 core product adopted is normal. It just means the previous owner determined there isn't a realistic path to expand right now, and that reasoning should be documented."
+   },
+   {
+    "text": "An account with several warning signals such as declining usage, no engagement, concentrated users or a missing account plan is not in steady state and probably needs more work from the previous owner before it is ready for a CSM.",
+    "supportingQuote": "An account with several of these signals isn't in steady state and probably needs more work from the previous owner before it's ready for CSM."
+   },
+   {
+    "text": "For TAE-led customers landing at $100k+ a year or with high expansion potential into new product areas, a TAM should be introduced earlier than normal.",
+    "supportingQuote": "For TAE-led customers who will be landing at $100k+ a year or have high expansion potential into new product areas, we should introduce a TAM earlier on than normal."
+   },
+   {
+    "text": "The TAM should be introduced to the customer by the TAE in an evaluation or POC wrap-up call, once the customer is known to have selected PostHog, for relationship building only.",
+    "supportingQuote": "The TAM should be introduced to the customer by the TAE in an evaluation or POC wrap-up call when we know that the customer has selected PostHog."
+   },
+   {
+    "text": "Only the TAE is recognised on the initial deal for commission purposes, even though the TAM is introduced early.",
+    "supportingQuote": "only the TAE will be recognized on the initial deal for commission purposes."
+   }
+  ],
+  "H6-14": [
+   {
+    "text": "The TAE and TAM should use their overlapping time to work with the customer on a documented onboarding plan.",
+    "supportingQuote": "The TAE and TAM should use their overlapping time to work with the customer on a documented onboarding plan per the above guidance."
+   }
+  ]
+ }
+}

@@ -1,0 +1,429 @@
+{
+ "notes": {
+  "T1-00": [],
+  "T1-01": [
+   {
+    "text": "Involving people with first-hand lived experience is critical for making project processes and outcomes effective, inclusive, and equitable.",
+    "supportingQuote": "For many projects, the involvement of individuals and communities with first-hand lived experience is critical to upholding and ensuring that the processes and outcomes developed are effective, inclusive, and equitable."
+   },
+   {
+    "text": "When planning an event for people with lived experience, include a specific representative or person with lived experience in the event planning so the event is tailored to attendees' needs.",
+    "supportingQuote": "it is always important to include a specific representative or person with lived experience in the event planning"
+   }
+  ],
+  "T1-02": [
+   {
+    "text": "Universal Design means designing an event or environment so that all people can access, understand, and use it regardless of background, age, size, ability, or disability. This differs from Accessible Design, which focuses on specific accessibility requirements.",
+    "supportingQuote": "designing an event or environment so that it can be accessed, understood, and used by all people regardless of their background, age, size, ability, or disability"
+   },
+   {
+    "text": "Recording event sessions and using closed caption software can remove barriers for people with disabilities and also benefit a much wider audience.",
+    "supportingQuote": "recording your sessions and using closed caption software can remove barriers for people with disabilities, and will also benefit a much wider audience"
+   },
+   {
+    "text": "Universal design does not replace meeting specific accessibility requirements: if attendees have accessibility requirements, those must be planned for and met in addition to a universal design approach.",
+    "supportingQuote": "If your attendees have accessibility requirements, please ensure that those are planned for and met, in addition to taking a universal design approach."
+   }
+  ],
+  "T1-03": [],
+  "T1-04": [
+   {
+    "text": "Event planning documents should emphasise accessible and inclusive universal design at each planning stage.",
+    "supportingQuote": "At each stage, your planning documents should reflect an emphasis on accessible and inclusive universal design."
+   }
+  ],
+  "T1-05": [
+   {
+    "text": "Inclusive event planning ensures that people without lived experience are not making decisions for people with lived experience, so organisers should define how they will actively involve people with lived experience in planning.",
+    "supportingQuote": "Being inclusive at the planning stages ensures that people **without** lived experience are not making decisions for people **with** lived experience."
+   },
+   {
+    "text": "If community members collaborate on event planning, organisers should consider how to recognise or reimburse their time and contributions.",
+    "supportingQuote": "If you are able to collaborate with members of the community, please consider how you will recognize or reimburse the time and contributions made."
+   },
+   {
+    "text": "Events that host sales or promotional teams from medical device or pharmaceutical companies raise ethical and consumer regulation considerations, and local rules on promotion to consumers may restrict how much public involvement is possible.",
+    "supportingQuote": "there are ethical and potential consumer regulation considerations if your event hosts sales or promotional teams from medical device or pharmaceutical companies"
+   }
+  ],
+  "T1-06": [
+   {
+    "text": "When scoping an event, organisers should define its goals, audience and how people with lived experience will be actively included, and should consider a planning committee that represents the public and patient populations.",
+    "supportingQuote": "consider establishing a planning committee that can represent the public and patient populations"
+   }
+  ],
+  "T1-07": [
+   {
+    "text": "Co-developing the event programme with representatives or members of the public helps identify relevant topics and content that support various perspectives, backgrounds, and needs.",
+    "supportingQuote": "Consider how you can co-develop a program and identify event content that supports various perspectives, backgrounds, and needs."
+   }
+  ],
+  "T1-08": [
+   {
+    "text": "Accessibility practices for an event should be discussed and defined by the expected attendees, including people with lived experience, and cover cognitive, sensory, and physical disabilities, communication modes, breaks, multiple time zones, and plain language.",
+    "supportingQuote": "These practices should be discussed and defined by the expected attendees, including people with lived experience."
+   }
+  ],
+  "T1-09": [
+   {
+    "text": "Acknowledging that people with lived experience are experts by experience can help establish equal footing with professionals and researchers.",
+    "supportingQuote": "to help establish equal footing with professionals and researchers"
+   },
+   {
+    "text": "Organisers should consider ways to open discussion between attendees so that researchers and members of the public are not socially separated at networking and social parts of an event.",
+    "supportingQuote": "Try to consider ways to open discussion between attendees to avoid a social separation between researchers and members of the public."
+   },
+   {
+    "text": "Where an event requires a particular technology such as Slack or Slido, organisers should provide tutorials and instruction for all attendees.",
+    "supportingQuote": "provide tutorials and instruction for all attendees if your event requires the use of a particular technology like Slack or Slido"
+   }
+  ],
+  "T1-10": [
+   {
+    "text": "Letting attendees identify by interest rather than profession, for example by labelling networking tables with a topic or putting only names and pronouns on name badges, reduces power differences.",
+    "supportingQuote": "For example by labelling networking tables with a topic, or putting only names and pronouns on name badges instead of including someone's name, profession, and university affiliation or workplace."
+   },
+   {
+    "text": "Autistic and deaf people have emphasised that their communities do not prioritise searches for a cure, and advocate for research that improves their lived experience and quality of life.",
+    "supportingQuote": "autistic and deaf people have emphasised that their communities do not prioritize searches for a cure"
+   },
+   {
+    "text": "Training in scientific communication for all attendees, both experts by profession and experts by experience, can help bridge gaps in understanding and let everyone engage on an equal footing.",
+    "supportingQuote": "Supporting the development of scientific communication skills for all attendees can help bridge any gaps in understanding"
+   },
+   {
+    "text": "Event chairs, moderators, panellists and presenters should come from a diverse range of people, including people with lived experience, researchers, and professionals.",
+    "supportingQuote": "Ensure that you organize the event session chairs, moderators, panelists, and presenters to come from a diverse range of people that includes people with lived experience, researchers, and professionals."
+   }
+  ],
+  "T1-11": [
+   {
+    "text": "Organisers should avoid scheduling events on national holidays or religious and cultural days to accommodate attendees of various backgrounds.",
+    "supportingQuote": "Organizers should aim to avoid scheduling events on national holidays or religious and cultural days"
+   },
+   {
+    "text": "Breaks at events should be longer and more frequent than those traditionally allocated at conferences, as an accessibility practice.",
+    "supportingQuote": "providing breaks that are longer and more frequent than those traditionally allocated for during conferences"
+   },
+   {
+    "text": "For in-person events, choosing a start time that allows travel time is important: for example, a 10:30 a.m. start allows inter-city travel on the morning of the event.",
+    "supportingQuote": "having your event start at 10:30 a.m. allows for inter-city travel the morning of the event."
+   }
+  ],
+  "T1-12": [
+   {
+    "text": "People with lived experience may need more notice than is traditionally given to support their attendance and to speak at an event, so speakers should be sourced early.",
+    "supportingQuote": "people with lived experience may require more notice than is traditionally given in order to support their attendance and speak at an event."
+   },
+   {
+    "text": "Where possible, organisers should arrange a recording of a talk or an alternative session plan in case a speaker or facilitator cannot attend, and allow speakers to join remotely if that better supports them.",
+    "supportingQuote": "Where possible, arrange a recording of a talk or an alternative session plan that can be used in the event a speaker or facilitator is unable to attend."
+   },
+   {
+    "text": "The AI for Multiple Long Term Conditions Conference in April 2023 let a keynote speaker join and give the keynote remotely, which reduced the travel burden for a speaker with lived experience of multiple long-term conditions.",
+    "supportingQuote": "The AI for Multiple Long Term Conditions Conference in April 2023 had a keynote speaker join and give their keynote address remotely"
+   }
+  ],
+  "T1-13": [
+   {
+    "text": "Costs of inclusion for events can be considered at two levels: event-wide costs, such as live captioning, and individual costs.",
+    "supportingQuote": "These costs can be considered on two levels: event-wide and individual."
+   },
+   {
+    "text": "Attending and organising events can cause unintentional exclusion of people with lived experience who volunteer on projects.",
+    "supportingQuote": "can cause the unintentional exclusion of many people with lived experience who may be engaging in projects as a volunteer"
+   }
+  ],
+  "T1-14": [
+   {
+    "text": "Ticketed events may use tiered pricing and should set aside low-cost or complimentary tickets for carers and people experiencing financial hardship.",
+    "supportingQuote": "may consider having different tiers of pricing in addition to setting aside low-cost or complimentary tickets for carers and those experiencing financial hardship."
+   }
+  ],
+  "T1-15": [
+   {
+    "text": "An Accessibility Fund, backed by a written policy and budget, can cover additional costs that let people with lived experience attend and engage in an event.",
+    "supportingQuote": "creating a policy and the budget for an Accessibility Fund can help to make your event inclusive for all participants."
+   },
+   {
+    "text": "In many countries government treats an honorarium payment as income, which could affect future eligibility for benefits, so organisers should be flexible about how compensation is provided.",
+    "supportingQuote": "receiving an honorarium payment is viewed by government as"
+   },
+   {
+    "text": "Costs an Accessibility Fund can cover include support for accessibility practices such as a Sign Language Interpreter.",
+    "supportingQuote": "Support for accessibility practices such as a Sign Language Interpreter."
+   },
+   {
+    "text": "The UK National Institute for Health and Care Research guidance on payment can be used as a reference for developing an event's honorarium policy.",
+    "supportingQuote": "can be used as a reference for developing your event's honorarium policy"
+   }
+  ],
+  "T1-16": [
+   {
+    "text": "Documentation and communication about honoraria and reimbursements should be written in Easy Read format following Plain Language guidance, with clear pathways for submitting documents.",
+    "supportingQuote": "are written in an Easy Read format following"
+   },
+   {
+    "text": "Many members of the public may not have a printer at home and may share a computer or smartphone, so reimbursement processes should be made as clear and technology-light as possible.",
+    "supportingQuote": "Many members of the public may not have a printer in their homes and may share a computer or smartphone to take part in events."
+   }
+  ],
+  "T1-17": [
+   {
+    "text": "Event staffing should include facilitators who promote equitable participation, interpreters (including sign language interpreters) if the event is not in attendees' primary language, and note takers.",
+    "supportingQuote": "translators or interpreters for people with lived experience if the event is not hosted in their primary language"
+   },
+   {
+    "text": "Organisers can set up a dedicated accessibility email address that is active before and during the event for attendees to send accessibility questions.",
+    "supportingQuote": "consider setting up a dedicated email address that is active before and during the event for people to direct accessibility questions towards."
+   }
+  ],
+  "T1-18": [],
+  "T1-19": [
+   {
+    "text": "Organisers should prepare speakers and moderators for the event technology by sharing introductions or tutorials before the event, which is especially helpful for people with sensory disabilities.",
+    "supportingQuote": "consider preparing introductions or tutorials for the technologies used by your event and sharing these with speakers and moderators before the event"
+   },
+   {
+    "text": "A practice session with speakers and moderators can catch spelling mistakes, formatting issues, and exclusionary language in the planned material.",
+    "supportingQuote": "It can be helpful to find any spelling mistakes or formatting issues, or to support speakers in changing phrasing and language that may be exclusionary."
+   }
+  ],
+  "T1-20": [],
+  "T1-21": [
+   {
+    "text": "Speakers with lived experience may benefit from a quiet, private room, for example to take medication in private, and may need a green room to prepare.",
+    "supportingQuote": "Having a quiet and private room can be especially beneficial"
+   },
+   {
+    "text": "If an in-person event overlaps with a meal time, organisers should tell catering and hold a meal or alternative food aside for attendees.",
+    "supportingQuote": "try to communicate with catering and ensure that there is a meal or alternative food is sourced and held aside for them."
+   }
+  ],
+  "T1-22": [
+   {
+    "text": "Organisers should have backup offline technology on the day, such as accessible printed and electronic copies of important information, because many people do not carry smartphones or laptops.",
+    "supportingQuote": "provide accessible electronic copies and printouts instead of relying solely on online technology to communicate important information."
+   }
+  ],
+  "T1-23": [
+   {
+    "text": "An accessible document, web page, or paper copy introducing the organisers and facilitators, with their roles and contact details, helps attendees know who to ask for help.",
+    "supportingQuote": "having an accessible document, website page, or paper copy introducing the event organizers and facilitators so that it is clear who to ask for help."
+   },
+   {
+    "text": "Having a dedicated person who can be easily located during the event and can act on problems helps attendees get help quickly.",
+    "supportingQuote": "It can also be helpful to have a dedicated person who can be easily located and contacted during the event and will be able to take action if there is a problem."
+   }
+  ],
+  "T1-24": [
+   {
+    "text": "Recorded event content, with reviewed captions, can be shared after the event, and platforms such as YouTube may be easier for members of the public to use than academic content sites.",
+    "supportingQuote": "Platforms such as YouTube may be more well known and able to be used comfortably by members of the public"
+   },
+   {
+    "text": "Repositories such as Zenodo are commonly used by research communities but are not universally design-compliant, so they should be used in addition to an accessible format.",
+    "supportingQuote": "are commonly used by research communities but are not universally design-compliant"
+   },
+   {
+    "text": "Event organisers should record the inclusion and accessibility practices they used, how well they worked, and what resources they needed, to help future organisers.",
+    "supportingQuote": "keeping track of the inclusion and accessibility practices you implemented, how successful they were, and what resources were required."
+   }
+  ],
+  "T2-00": [],
+  "T2-01": [],
+  "T2-02": [],
+  "T2-03": [
+   {
+    "text": "Structured data has a well-defined, rigid structure that usually maps to tables with relationships, such as a person's name, date of birth and address.",
+    "supportingQuote": "is data with a well-defined, rigid structure that doesn't change and usually maps to tables of data with relationships"
+   },
+   {
+    "text": "IoT data is usually considered to be unstructured data.",
+    "supportingQuote": "IoT data is usually considered to be unstructured data."
+   },
+   {
+    "text": "An IoT service receiving data from different vehicle types has to store unstructured data so it can be searched or analysed even though the structures differ.",
+    "supportingQuote": "The IoT service needs to be able to process this unstructured data, storing it in a way that allows it to be searched or analyzed, but works with different structures to this data."
+   }
+  ],
+  "T2-04": [
+   {
+    "text": "Databases are services that allow you to store and query data, and they come in two types: SQL and NoSQL.",
+    "supportingQuote": "Databases are services that allow you to store and query data."
+   }
+  ],
+  "T2-05": [
+   {
+    "text": "SQL (relational) databases store data in tables with named columns and defined schemas, and tables can relate to each other, which makes them ideal for structured data that must match a schema.",
+    "supportingQuote": "SQL databases are ideal for storing structured data, and for when you want to ensure the data matches your schema."
+   },
+   {
+    "text": "In a SQL database, adding a new column requires changing the database itself and populating values for the existing rows.",
+    "supportingQuote": "if you want to add a new column you have to do this on the database, populating values for the existing rows."
+   },
+   {
+    "text": "Microsoft SQL Server, MySQL, and PostgreSQL are well-known SQL databases.",
+    "supportingQuote": "Some well known SQL databases are Microsoft SQL Server, MySQL, and PostgreSQL."
+   }
+  ],
+  "T2-06": [
+   {
+    "text": "NoSQL databases do not have a pre-defined schema, so they can store unstructured data such as JSON documents, and each document can have different fields.",
+    "supportingQuote": "NoSQL database do not have a pre-defined schema that limits how data is stored, instead you can insert any unstructured data, usually using JSON documents."
+   },
+   {
+    "text": "With a NoSQL database, a new field such as a truck's weight sensor can be stored without changes to the database.",
+    "supportingQuote": "If you were to add a new truck type, such as one with built in scales to track the weight of produce carried, then your IoT device could add this new field and it could be stored without any changes to the database."
+   },
+   {
+    "text": "Some NoSQL databases allow you to query the data using SQL.",
+    "supportingQuote": "some NoSQL databases allow you to use SQL to query the data."
+   }
+  ],
+  "T2-07": [
+   {
+    "text": "To store IoT data in the cloud, the device must send it to an IoT service such as Azure IoT Hub.",
+    "supportingQuote": "To store this IoT data in the cloud, you need to send it to an IoT service."
+   }
+  ],
+  "T2-08": [
+   {
+    "text": "GPS data should be sent to the IoT Hub as JSON with a gps object containing lat and lon values.",
+    "supportingQuote": "When you send the GPS data, do it as JSON in the following format:"
+   },
+   {
+    "text": "Sending GPS data every minute avoids using up the daily IoT Hub message allocation.",
+    "supportingQuote": "Send GPS data every minute so you don't use up your daily message allocation."
+   }
+  ],
+  "T2-09": [
+   {
+    "text": "Messages flowing into IoT Hub can be checked with the az iot hub monitor-events Azure CLI command while the device code runs.",
+    "supportingQuote": "Run your device code and ensure messages are flowing into IoT Hub using the `az iot hub monitor-events` CLI command."
+   }
+  ],
+  "T2-10": [
+   {
+    "text": "IoT data is not always processed in real time: some needs real-time processing, some can be processed shortly after arrival, and some much later. These flows are called hot, warm and cold paths.",
+    "supportingQuote": "Some data needs real time processing, other data can be processed a short time later, and other data can be processed much later."
+   }
+  ],
+  "T2-11": [
+   {
+    "text": "Hot path data is processed in real time or near real time, for alerts such as a vehicle approaching a depot or a refrigerated truck's temperature being too high.",
+    "supportingQuote": "You would use hot path data for alerts, such as getting alerts that a vehicle is approaching a depot, or that the temperature in a refrigerated truck is too high."
+   }
+  ],
+  "T2-12": [
+   {
+    "text": "Warm path data is stored in quickly accessible storage once received, and is used for reporting or short-term analytics, such as daily vehicle mileage reports.",
+    "supportingQuote": "Warm path data is stored once it is received by the cloud service inside some kind of storage that can be quickly accessed."
+   }
+  ],
+  "T2-13": [
+   {
+    "text": "Cold path data is historic, long-term data stored in data warehouses, which are designed for large amounts of data that never change and can be queried quickly.",
+    "supportingQuote": "Cold path data is stored in data warehouses - databases designed for storing large amounts of data that will never change and can be queried quickly and easily."
+   },
+   {
+    "text": "Cold path storage is usually filled by a regular job that moves data from warm path storage into the data warehouse on a daily, weekly, or monthly schedule.",
+    "supportingQuote": "You would normally have a regular job in your cloud application that would run at a regular time each day, week, or month to move data from warm path storage into the data warehouse."
+   }
+  ],
+  "T2-14": [
+   {
+    "text": "Serverless code that listens to the IoT Hub's Event Hub compatible endpoint handles GPS events on the warm path, storing them for later reporting.",
+    "supportingQuote": "This is the warm path - this data will be stored and used in the next lesson for reporting on the journey."
+   }
+  ],
+  "T2-15": [
+   {
+    "text": "An IoT Hub event trigger in an Azure Functions app listens to the IoT Hub's Event Hub compatible endpoint to receive device events.",
+    "supportingQuote": "Add an IoT Hub event trigger that uses the IoT Hub's Event Hub compatible endpoint."
+   },
+   {
+    "text": "The Azurite app can be used as a local storage emulator when running Azure Functions locally.",
+    "supportingQuote": "Use the Azurite app as a local storage emulator"
+   }
+  ],
+  "T2-16": [
+   {
+    "text": "An Azure Storage account is a general-purpose service that can hold data as blobs, in queues, in tables, or as files, all at the same time.",
+    "supportingQuote": "You can store data as blobs, in queues, in tables, or as files, and all at the same time."
+   }
+  ],
+  "T2-17": [
+   {
+    "text": "Blob storage can hold any data, from JSON documents with IoT data to image and movie files, and is organised into containers that can hold folders.",
+    "supportingQuote": "You can store any data in blob storage, from JSON documents containing IoT data, to image and movie files."
+   },
+   {
+    "text": "Blob is short for binary large object and has become the term for any unstructured data.",
+    "supportingQuote": "The word *Blob* means binary large objects, but has become the term for any unstructured data."
+   }
+  ],
+  "T2-18": [
+   {
+    "text": "Azure Table storage is a NoSQL database that stores semi-structured data in tables with unique keys for each row, and does not need a defined set of tables up front.",
+    "supportingQuote": "Table storage is actually a NoSQL database, so doesn't require a defined set of tables up front"
+   }
+  ],
+  "T2-19": [
+   {
+    "text": "Azure Queue storage holds messages of up to 64KB, which are added to the back of the queue and read from the front.",
+    "supportingQuote": "Queue storage allows you to store messages of up to 64KB in size in a queue."
+   },
+   {
+    "text": "Queue storage keeps messages indefinitely as long as there is storage space, so it can hold data for a long time, for example a month of GPS data for a monthly job.",
+    "supportingQuote": "Queues store messages indefinitely as long as there is still storage space"
+   }
+  ],
+  "T2-20": [
+   {
+    "text": "Azure File storage lets apps and devices connect to cloud files using industry standard protocols, and the files can be mounted as a drive on a PC or Mac.",
+    "supportingQuote": "You can write files to file storage, then mount it as a drive on your PC or Mac."
+   }
+  ],
+  "T2-21": [
+   {
+    "text": "A serverless function can save IoT data to blob storage either by using the blob storage Python SDK inside the function code or by using an output function binding.",
+    "supportingQuote": "Inside the function code, connect to blob storage using the blob storage Python SDK and write the data as blobs"
+   },
+   {
+    "text": "An output function binding can bind the return value of a function to blob storage so the blob is saved automatically.",
+    "supportingQuote": "Use an output function binding to bind the return value of the function to blob storage and have the blob saved automatically"
+   }
+  ],
+  "T2-22": [
+   {
+    "text": "The Azure CLI command az storage account show-connection-string returns the connection string for a storage account.",
+    "supportingQuote": "az storage account show-connection-string --output table"
+   },
+   {
+    "text": "The azure-storage-blob Python package provides the SDK for working with blob storage and is installed in the function app's virtual environment.",
+    "supportingQuote": "Install the packages from this file in your virtual environment."
+   }
+  ],
+  "T2-23": [
+   {
+    "text": "The Python blob SDK has no helper method to create a container if it does not exist, so a helper must search for the container by name and create it when it is missing.",
+    "supportingQuote": "The Python blob SDK doesn't have a helper method to create a container if it doesn't exist."
+   },
+   {
+    "text": "When a blob container is created with public access, its blobs can be queried publicly, which the GPS visualisation in the next lesson relies on.",
+    "supportingQuote": "When the new container is created, public access is granted to query the blobs in the container."
+   },
+   {
+    "text": "Blobs can be stored in folders named by device ID, so each device's GPS events sit together in one folder.",
+    "supportingQuote": "Blobs can be stored in folders, and device ID will be used for the folder name, so each device will have all its GPS events in one folder."
+   }
+  ],
+  "T2-24": [
+   {
+    "text": "The time a telemetry message was sent should be taken from the IoT Hub enqueued time rather than the current time, because a message can wait on the hub if the Functions app is not running.",
+    "supportingQuote": "It is important to use the enqueued time of the message as opposed to the current time to get the time that the message was sent."
+   }
+  ]
+ }
+}
