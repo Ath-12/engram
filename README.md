@@ -385,11 +385,12 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 ## MCP tools
 
-Engram exposes seven MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
+Engram exposes eight MCP tools. Search ranks notes across the whole library unless you specify `brain_id`.
 
 | Tool            | Purpose                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
 | `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
+| `read_source_passage` | Open the original file text around a note's quote. |
 | `list_brains`   | List brains with their searchable note counts.                              |
 | `get_brain`     | Inspect a brain and its notes.                                              |
 | `add_memory`    | Save a source-linked note directly.                                         |

@@ -12,6 +12,7 @@ The published npm package remains at 0.1.0 and excludes these unreleased changes
 - [#62](https://github.com/Ath-12/engram/pull/62) Matched quotes that differ from the source only in form, retried dropped quotes once, printed kept and dropped counts after imports and added `pnpm notes:lost` with migration `0019`.
 - Added `pnpm notes:repair`, which adds notes lost before #62 without changing existing ones, with migration `0020`. `pnpm ingest` and `pnpm source:correct` now name the provider limit that stopped them.
 - Made the `pnpm notes:repair` prompt choosier, listed the waiting files, added `--source` to repair one file and limited repair to the first provider. Import, correction and repair now check the embedding model first and name the kind of error that stopped them.
+- Added the read-only MCP tool `read_source_passage`, which opens the original text around a note's quote. It found more answers than more notes did in a [frozen public test](eval/source-reading/RESULTS.md).
 
 ## v0.1.0
 

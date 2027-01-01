@@ -31,7 +31,9 @@ import {
   LlmProviderError,
   ManualNoteInputError,
   ManualRequestConflictError,
+  PassageError,
   prepareAgentSource,
+  readSourcePassage,
   searchMemory,
   SourceInputError,
   submitAgentNotes,
@@ -66,6 +68,8 @@ function classifyToolError(error: unknown, name: string): CallToolResult {
     return toolError(error.code, error.message, {
       ...(error.issues.length > 0 && { issues: error.issues }),
     });
+  if (error instanceof PassageError)
+    return toolError(error.code, error.message);
   if (error instanceof UnknownBrainError)
     return toolError('unknown_id', 'Unknown brain ID.');
   if (error instanceof EmbeddingLengthError)
@@ -193,6 +197,15 @@ export function createEngramServer(actions: Actions) {
         'Search all brains for source-linked notes, or pass brain_id to limit results to one brain.',
         schemas.search_memory,
         actions.search_memory,
+      ),
+    ],
+    [
+      'read_source_passage',
+      defineTool(
+        'read_source_passage',
+        'Open the original file text around a note’s quote. Use it when the answer depends on a number, price, date or condition.',
+        schemas.read_source_passage,
+        actions.read_source_passage,
       ),
     ],
     [
@@ -337,6 +350,17 @@ export async function runStdioServer({
   });
   const server = createEngramServer({
     search_memory: (input) => searchMemory(input, { pool, embed }),
+    read_source_passage: ({ note_id, source_id, chunk_id, max_tokens }) =>
+      readSourcePassage(
+        {
+          noteId: note_id,
+          sourceId: source_id,
+          chunkId: chunk_id,
+          maxTokens: max_tokens,
+          importRoot,
+        },
+        { pool },
+      ),
     list_brains: (input) => listBrains(input, { pool }),
     get_brain: (input) => getBrain(input, { pool }),
     add_memory: ({ text, source_label, request_id, locator }) =>

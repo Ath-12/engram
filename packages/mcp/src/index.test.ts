@@ -10,6 +10,7 @@ import {
   IngestError,
   LlmProviderError,
   ManualRequestConflictError,
+  PassageError,
   UnknownBrainError,
 } from '../../core/src/index.ts';
 import { schemas } from './schemas.ts';
@@ -69,6 +70,15 @@ const search = {
 };
 const responses = {
   search_memory: search,
+  read_source_passage: {
+    source_id: reference.source_id,
+    chunk_id: reference.chunk_id,
+    source_label: 'Synthetic',
+    locator: { ordinal: 0, start_byte: 0, end_byte: 7 },
+    token_count: 2,
+    quote_complete: true,
+    untrusted_text: 'Advice.',
+  },
   list_brains: { brains: [brain], next_cursor: null },
   get_brain: { brain, notes: [note], next_cursor: null },
   add_memory: {
@@ -109,6 +119,7 @@ const responses = {
 };
 const goodInputs = {
   search_memory: { query: 'Advice' },
+  read_source_passage: { note_id: note.id },
   list_brains: {},
   get_brain: { brain_id: brain.id },
   add_memory: {
@@ -127,6 +138,7 @@ const goodInputs = {
 };
 const invalidInputs = {
   search_memory: { query: '   ', k: 21 },
+  read_source_passage: { note_id: note.id, max_tokens: 801 },
   list_brains: { limit: 101 },
   get_brain: { brain_id: 'not-an-id' },
   add_memory: { request_id: 'fixture', text: 'Advice.' },
@@ -145,6 +157,7 @@ afterEach(async () => {
 async function connect(overrides: Partial<Actions> = {}) {
   const actions = {
     search_memory: vi.fn(async () => responses.search_memory),
+    read_source_passage: vi.fn(async () => responses.read_source_passage),
     list_brains: vi.fn(async () => responses.list_brains),
     get_brain: vi.fn(async () => responses.get_brain),
     add_memory: vi.fn(async () => responses.add_memory),
@@ -248,6 +261,16 @@ test('rejects invalid arguments for every tool before calling core and hides une
 
 test.each([
   ['search_memory', new UnknownBrainError(), 'unknown_id'],
+  [
+    'read_source_passage',
+    new PassageError('source_unavailable'),
+    'source_unavailable',
+  ],
+  [
+    'read_source_passage',
+    new PassageError('no_original_file'),
+    'no_original_file',
+  ],
   ['add_memory', new ManualRequestConflictError(), 'invalid_input'],
   [
     'list_brains',

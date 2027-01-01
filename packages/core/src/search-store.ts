@@ -160,6 +160,43 @@ export async function fetchCandidates(
   return rows;
 }
 
+export type PassageReference = {
+  source_id: string;
+  chunk_id: string;
+  source_label: string;
+  content_sha256: string;
+  manual: boolean;
+  ordinal: number;
+  heading: string | null;
+  start_ms: number | null;
+  end_ms: number | null;
+  start_byte: number;
+  end_byte: number;
+};
+
+// Uses the same rules and order as search, so only citable quotes can be opened.
+export async function loadPassageReferences(
+  db: PoolClient,
+  noteId: string,
+  sourceId: string | null,
+  chunkId: string | null,
+) {
+  const { rows } = await db.query<PassageReference>(
+    `WITH ${eligible}
+     SELECT r.source_id,r.chunk_id,r.display_label AS source_label,
+       encode(s.content_sha256,'hex') AS content_sha256,
+       EXISTS(SELECT FROM engram.manual_requests m WHERE m.source_id=r.source_id) AS manual,
+       r.ordinal,r.heading,r.start_ms::float8 AS start_ms,r.end_ms::float8 AS end_ms,
+       r.span_start_byte::float8 AS start_byte,r.span_end_byte::float8 AS end_byte
+     FROM active_refs r JOIN eligible e USING(note_id) JOIN engram.sources s ON s.id=r.source_id
+     WHERE r.note_id=$4 AND ($5::uuid IS NULL OR r.source_id=$5)
+       AND ($6::uuid IS NULL OR r.chunk_id=$6)
+     ORDER BY r.source_id,r.ordinal,r.span_start_byte,r.span_end_byte`,
+    [...model, noteId, sourceId, chunkId],
+  );
+  return rows;
+}
+
 type Reference = {
   source_id: string;
   source_label: string;

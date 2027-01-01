@@ -5,7 +5,7 @@ import { rerankCandidates } from '../../packages/core/src/search.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import type { LibraryFile } from './library.ts';
 import type { SavedNote } from './notes.ts';
-import { passageAround, type Span } from './passage.ts';
+import { passageAround, type Span } from '../../packages/core/src/passage.ts';
 
 export const cutoff = 0.3;
 export const passageTokens = 180;

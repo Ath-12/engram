@@ -113,7 +113,7 @@ async function listRepairChunks(pool: Pool): Promise<RepairChunk[]> {
 }
 
 // Finds each original by its exact content, wherever it now sits in the folder.
-async function findOriginals(root: string, hashes: ReadonlySet<string>) {
+export async function findOriginals(root: string, hashes: ReadonlySet<string>) {
   const found = new Map<string, Map<SourceFormat, Buffer>>();
   const folders = [root];
   for (let folder = folders.pop(); folder; folder = folders.pop()) {

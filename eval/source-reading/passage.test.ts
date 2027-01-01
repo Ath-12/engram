@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { toTranscript } from './flatten.ts';
-import { passageAround, textBlocks } from './passage.ts';
+import { passageAround, textBlocks } from '../../packages/core/src/passage.ts';
 
 const locate = (text: string, quote: string) => {
   const start = text.indexOf(quote);

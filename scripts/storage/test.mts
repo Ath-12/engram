@@ -16,6 +16,7 @@ import {
 
 import { benchmarkLibrary } from './library-benchmark.mts';
 import { verifyLostNotes } from './lost-notes-checks.mts';
+import { verifySourcePassages } from './passage-checks.mts';
 import { verifyNoteRepair } from './repair-checks.mts';
 import { verifySearchScopes } from './search-checks.mts';
 import { verifySourceLifecycle } from './retirement-checks.mts';
@@ -57,6 +58,7 @@ async function runIsolatedStorageChecks(
     | 'engram_library_fixture'
     | 'engram_lost_fixture'
     | 'engram_repair_fixture'
+    | 'engram_passage_fixture'
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
@@ -705,6 +707,12 @@ try {
     bootstrap,
     'engram_repair_fixture',
     verifyNoteRepair,
+  );
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_passage_fixture',
+    verifySourcePassages,
   );
   await runIsolatedStorageChecks(
     admin,

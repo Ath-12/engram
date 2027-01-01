@@ -51,6 +51,11 @@ export {
 } from './brains.ts';
 export { UnknownBrainError } from './search-store.ts';
 export {
+  PassageError,
+  passageTokens,
+  readSourcePassage,
+} from './source-passage.ts';
+export {
   addMemory,
   importMemorySource,
   ManualNoteInputError,

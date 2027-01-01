@@ -1,4 +1,4 @@
-import { countTokens } from '../../packages/core/src/tokenizer.ts';
+import { countTokens } from './tokenizer.ts';
 
 const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });
 const timestampBlock = /^\[\d{1,3}:\d\d(?::\d\d)?\] /u;
