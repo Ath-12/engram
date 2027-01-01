@@ -4,7 +4,9 @@ Run on 2 January 2027. The [rules](README.md) were committed in `031932c` before
 
 **M1 passed every mark.** Five notes and two passages of original text held the evidence for 38 of 48 questions, against 30 for today's 10 notes. They cost 565 tokens on average against 439.
 
-**Nothing is built.** The private check on the real library decides. This measures whether the reply holds the evidence, not whether an AI answers correctly.
+**It is not built.** On Atharva's real library, M1 stated the expected fact for 8 of 19 questions, against 7 for N10. See the [private check](#private-check). Pull request: [draft #70](https://github.com/Ath-12/engram/pull/70).
+
+The public test measures whether the reply holds the evidence, not whether an AI answers correctly.
 
 ## Tuning: 96 used questions
 
@@ -69,7 +71,7 @@ These numbers explain the result. They were not in the rules and change nothing.
 ## Limits
 
 - **Evidence, not answers.** No AI answered anything. A note counts as evidence when its saved quote overlaps the key quote, even if the note leaves out the fact.
-- **Passing here is not enough.** Better matching also passed on these files, then lost on the real library.
+- **Passing here is not enough.** This method and better matching both passed on these files, and neither earned its place on the real library.
 - **Small numbers.** One question is 2 points of 100.
 - The question writers worked from the original text, which may favour searching it.
 - The notes came from Haiku 5.5, which copied quotes almost perfectly. The real import loses more notes.
@@ -79,7 +81,18 @@ These numbers explain the result. They were not in the rules and change nothing.
 
 ## Private check
 
-Atharva runs it. Nothing from the real library has been seen yet.
+Atharva ran it on the real library for the 19 covered questions in `eval/golden.yaml`. The agent saw only these counts. All 33 original files were found: 2.73 MB, cut into 4,451 passages.
+
+| Method | States the expected fact | Gained | Lost | Mean tokens |
+| ------ | ------------------------ | ------ | ---- | ----------- |
+| N10    | 7 of 19                  | –      | –    | 685         |
+| M1     | 8 of 19                  | 2      | 1    | 703         |
+
+- Neither method answered 10 of the questions.
+- Three close calls were marked against M1.
+- **The grading was not blind.** The grader had seen the key.
+
+Atharva's rule, set before the check, needed at least 4 more answers and at most 1 lost. **M1 gained only 1 overall, so it is not built.**
 
 ```powershell
 node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-original-text-search/eval/original-text/private.ts
@@ -89,16 +102,14 @@ It reads the library and the originals, embeds passages in memory, changes nothi
 
 It was tested end to end on a made-up library in a throwaway database: 12 public files, one of them retired, one original missing and one note typed by hand.
 
-**The rule, fixed in advance:** build this only if M1 answers at least 4 more of the 19 questions than N10 and loses at most 1. A reply counts only if it states the expected fact.
-
 ## What building it would need
 
-This is a list only. Nothing here is started.
+This is a record only. It is not built.
 
 1. **A place for the original text.** Postgres has the position of each chunk today, but not its text.
    - **In the database:** a table with each passage's text, position and vector. It is the simplest and works without the files. It also puts a full copy of every private file on Neon, where only notes and quotes are now.
    - **On this computer:** only positions and vectors in the database, and the text read from `ENGRAM_IMPORT_ROOT`. The text stays private, but search then depends on the files being there. Finding a file by its hash reads the whole folder today, so it would need a saved path.
-2. **Space.** The 60 test files hold 0.41 MB of text in 710 passages. Vectors add 1,540 bytes per passage, so text and vectors together are about 3.6 times the original, before Postgres's own overhead. The private check prints the real size and number of passages.
+2. **Space.** The 60 test files hold 0.41 MB of text in 710 passages. Vectors add 1,540 bytes per passage, so text and vectors together are about 3.6 times the original, before Postgres's own overhead. The real library has 2.73 MB in 4,451 passages, so about 10 MB.
 3. **Embedding once.** About 16 ms per passage on this PC, so about 27 seconds per MB of text, without the database. No AI provider is needed.
 4. **A migration**, the same access rules as notes, and a step that fills in files that are already imported. Files whose original is missing stay without passages.
 5. **Corrected files.** The new passages must be ready before the new version is published, and the swap must happen in the same transaction that retires the old file. Otherwise search could mix old and new text.

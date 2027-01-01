@@ -1639,5 +1639,5 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 
 - Date: 2027-01-02
 - What was done: Compared today's 10 notes with two mixes of notes and original text, with the scorer and pass marks committed first and one check run. Wrote a private check for the real library. Also corrected the pull request of the entry above. Built with Claude Code (claude-opus-5-6).
-- Result: Five notes and two passages held the evidence for 38 of 48 questions, against 30 for 10 notes, with 9 gained and 1 lost, at 1.29 times the tokens. All three pass marks were met. Nothing is built, and the private check has not run yet. [Results](../eval/original-text/RESULTS.md)
-- Pull request: not opened
+- Result: Five notes and two passages held the evidence for 38 of 48 questions, against 30 for 10 notes, with 9 gained and 1 lost, at 1.29 times the tokens. All three pass marks were met. On Atharva's 19 real questions it stated the expected fact for 8 against 7 (2 gained, 1 lost), graded with the key already seen. The rule needed at least 4 more, so it is not built. [Results](../eval/original-text/RESULTS.md)
+- Pull request: [draft #70](https://github.com/Ath-12/engram/pull/70)
