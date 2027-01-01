@@ -2,7 +2,7 @@
 
 ## One search for a whole task
 
-`claude/task-search` starts at `origin/next` commit `c1d08b1`, the merge of [#66](https://github.com/Ath-12/engram/pull/66). The worktree is `E:\Projects\Engram-task-search`. The branch is pushed and has no pull request. [Evidence](../evidence/EVIDENCE.md#2027-01-01--one-search-for-a-whole-task). The agent ran nothing on Neon, the private library, Groq or Ollama.
+`claude/task-search` starts at `origin/next` commit `c1d08b1`, the merge of [#66](https://github.com/Ath-12/engram/pull/66). The worktree is `E:\Projects\Engram-task-search`. [#67](https://github.com/Ath-12/engram/pull/67) is open into `next`. [Evidence](../evidence/EVIDENCE.md#2027-01-01--one-search-for-a-whole-task). The agent ran nothing on Neon, the private library, Groq or Ollama.
 
 Done:
 
@@ -28,7 +28,7 @@ Done:
 
 ## Exact next task
 
-Atharva runs the count and decides whether to open a pull request into `next`:
+Atharva runs the count and decides whether to merge [#67](https://github.com/Ath-12/engram/pull/67):
 
 ```powershell
 node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-task-search/scripts/library-counts.mts

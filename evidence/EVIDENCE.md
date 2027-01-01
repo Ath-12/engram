@@ -1619,4 +1619,4 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Date: 2027-01-01
 - What was done: Let `search_memory` search up to four needs in one call, turned its reply into one short text, updated the tool description and skill, and added `pnpm library:counts`. Built with Claude Code (claude-opus-5-6).
 - Result: 10 notes cost 433 tokens on average, against 758 before. In twelve made-up tasks, one `needs` call covered 29 of 31 needs and one search covered 22. The test was not blind. [Results](../eval/task-search/RESULTS.md)
-- Pull request: none yet. Branch `claude/task-search`.
+- Pull request: [#67](https://github.com/Ath-12/engram/pull/67)
