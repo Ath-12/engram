@@ -43,7 +43,7 @@ import {
   type ImportProvider,
 } from '../../core/src/index.ts';
 import { compactSearch } from './compact.ts';
-import { id, schemas } from './schemas.ts';
+import { defaultNotes, id, schemas } from './schemas.ts';
 
 type Actions = {
   [K in keyof typeof schemas]: (
@@ -354,8 +354,8 @@ export async function runStdioServer({
     process.stderr.write('Engram database connection failed.\n');
   });
   const server = createEngramServer({
-    search_memory: async ({ full, ...input }) => {
-      const result = await searchMemory(input, { pool, embed });
+    search_memory: async ({ full, k = defaultNotes, ...input }) => {
+      const result = await searchMemory({ ...input, k }, { pool, embed });
       return full ? result : compactSearch(result);
     },
     read_source_passage: ({ note_id, source_id, chunk_id, max_tokens }) =>

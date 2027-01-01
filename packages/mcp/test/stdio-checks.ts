@@ -925,6 +925,16 @@ export async function verifyHandoff(url: string, root: string) {
         recovered.some((n) => n.text === text),
         'Expected the saved goal and next step with their citations',
       );
+    for (let i = 0; i < 6; i++)
+      await call(reader.client, 'add_memory', {
+        text: `Windmill handoff confirmed workshop number ${i}.`,
+        source_label: 'Windmill project handoff',
+        request_id: `windmill-extra-${i}`,
+      });
+    const byDefault = await searchCompact(reader.client, {
+      query: 'Windmill handoff',
+    });
+    assert.equal(byDefault.notes.length, 10, 'Ten notes without k');
     console.log(
       'Handoff passed: second MCP client retrieved the cited goal and next step after writer shutdown.',
     );

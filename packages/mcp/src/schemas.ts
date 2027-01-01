@@ -53,6 +53,9 @@ const baseline = z.strictObject({
   percent_saved: z.number().nullable(),
 });
 
+// Ten compact notes cost less than five in the full format. See
+// eval/compact-search/RESULTS.md.
+export const defaultNotes = 10;
 export const fullSearchOutput = z
   .strictObject({
     search_id: id,
@@ -140,7 +143,12 @@ export const schemas = {
     input: z.strictObject({
       query: nonblank,
       brain_id: id.optional().describe('Omit to search all brains.'),
-      k: z.int().min(1).max(20).optional().describe('Defaults to 5.'),
+      k: z
+        .int()
+        .min(1)
+        .max(20)
+        .optional()
+        .describe(`Defaults to ${defaultNotes}.`),
       full: z
         .boolean()
         .optional()
