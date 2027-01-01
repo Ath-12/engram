@@ -1,0 +1,257 @@
+{
+ "summary": {
+  "found": 17,
+  "partly": 1,
+  "contradicts": 0,
+  "answersRight": 18,
+  "answersWrong": 0,
+  "answersMissed": 0,
+  "meanTokensRead": 4815,
+  "mostTokensRead": 8033,
+  "meanReportedRead": 16642,
+  "meanReportedWritten": 413,
+  "meanSeconds": 5.9,
+  "preparation": {
+   "read": 80179,
+   "written": 13274,
+   "calls": 42,
+   "seconds": 71
+  }
+ },
+ "rows": [
+  {
+   "id": "Q01",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 1,
+   "tokensRead": 5294,
+   "reported": {
+    "read": 15359,
+    "written": 349
+   },
+   "seconds": 5.6
+  },
+  {
+   "id": "Q02",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 8033,
+   "reported": {
+    "read": 31608,
+    "written": 560
+   },
+   "seconds": 8.7
+  },
+  {
+   "id": "Q03",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 2942,
+   "reported": {
+    "read": 11595,
+    "written": 264
+   },
+   "seconds": 4.7
+  },
+  {
+   "id": "Q04",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 2918,
+   "reported": {
+    "read": 11612,
+    "written": 390
+   },
+   "seconds": 5.7
+  },
+  {
+   "id": "Q05",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 2311,
+   "reported": {
+    "read": 10631,
+    "written": 468
+   },
+   "seconds": 5.3
+  },
+  {
+   "id": "Q06",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 7004,
+   "reported": {
+    "read": 18201,
+    "written": 492
+   },
+   "seconds": 6.2
+  },
+  {
+   "id": "Q07",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 3284,
+   "reported": {
+    "read": 11994,
+    "written": 231
+   },
+   "seconds": 3.8
+  },
+  {
+   "id": "Q08",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 7640,
+   "reported": {
+    "read": 28996,
+    "written": 881
+   },
+   "seconds": 9.6
+  },
+  {
+   "id": "Q09",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 7550,
+   "reported": {
+    "read": 18563,
+    "written": 210
+   },
+   "seconds": 4.1
+  },
+  {
+   "id": "Q10",
+   "pages": "partly",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 0,
+   "tokensRead": 3875,
+   "reported": {
+    "read": 12945,
+    "written": 656
+   },
+   "seconds": 8.1
+  },
+  {
+   "id": "Q11",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 5120,
+   "reported": {
+    "read": 22799,
+    "written": 367
+   },
+   "seconds": 6.2
+  },
+  {
+   "id": "Q12",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 3845,
+   "reported": {
+    "read": 12841,
+    "written": 229
+   },
+   "seconds": 5.2
+  },
+  {
+   "id": "Q13",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 3412,
+   "reported": {
+    "read": 12242,
+    "written": 310
+   },
+   "seconds": 4.8
+  },
+  {
+   "id": "Q14",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 3412,
+   "reported": {
+    "read": 12216,
+    "written": 352
+   },
+   "seconds": 5.3
+  },
+  {
+   "id": "Q15",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 3412,
+   "reported": {
+    "read": 12214,
+    "written": 382
+   },
+   "seconds": 5.6
+  },
+  {
+   "id": "Q16",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 7765,
+   "reported": {
+    "read": 18894,
+    "written": 424
+   },
+   "seconds": 5.8
+  },
+  {
+   "id": "Q17",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 1,
+   "quotesInside": 1,
+   "tokensRead": 4012,
+   "reported": {
+    "read": 13057,
+    "written": 199
+   },
+   "seconds": 4.1
+  },
+  {
+   "id": "Q18",
+   "pages": "found",
+   "answer": "right",
+   "quotes": 2,
+   "quotesInside": 2,
+   "tokensRead": 4835,
+   "reported": {
+    "read": 23790,
+    "written": 668
+   },
+   "seconds": 8.1
+  }
+ ]
+}

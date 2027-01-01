@@ -4,7 +4,7 @@ Run on 1 January 2027. The [protocol and pass marks](README.md) were committed b
 
 **Method B won.** It returns the best five notes, then opens the original text around the quotes of two of them. On the holdout questions it found 31 of 48 answers. The best five notes alone found 18.
 
-PageIndex was not run, so this test says nothing about it yet. See [PageIndex](#pageindex).
+PageIndex found more on the three structured documents, but it read about 7 times as many tokens as B. See [PageIndex](#pageindex).
 
 ## Setup
 
@@ -108,11 +108,36 @@ B needs nothing beyond the notes Engram already makes. Passages and section tree
 
 ## PageIndex
 
-Not run. Version 0.8.13 was installed in the ignored `.cache` folder. Both tries stopped at the first document, before any indexing:
+Version 0.8.13 read PDFs of the three structured holdout documents and answered their 18 questions. Haiku 5.5 built its index and Sonnet 5.6 answered. It was not told which document held the answer. It was a reference only and could not win this test.
 
-> Claude Code failed: Failed to authenticate: this login reached its time limit and cannot be renewed.
+The same 18 questions for every row:
 
-The command-line Claude login on this computer has expired, and only its owner can renew it. [The script](pageindex_run.py) is ready. D and E copy the idea of picking sections from a tree, but they are not PageIndex and cannot stand in for it.
+| Method    | Found of 18 | Right final answers | Wrong      | Tokens read per question |
+| --------- | ----------- | ------------------- | ---------- | ------------------------ |
+| A5        | 9           | 11                  | 0          | 180                      |
+| A20       | 10          | not tested          | not tested | 672                      |
+| B         | 13          | 14                  | 0          | 718                      |
+| PageIndex | 17          | 18                  | 0          | 4,815                    |
+
+**Fewer tokens?** No. PageIndex read about 27 times as many tokens as five notes and 7 times as many as B. Its highest was 8,033. The three documents hold 6,001 to 6,757 tokens each, so it read about three quarters of a document for each question. In 4 of the 18 it opened every page.
+
+**Found more?** Yes, on these documents. It found 4 more than B and 8 more than five notes.
+
+Two token counts, which are not the same thing:
+
+- **Text read, 4,815:** the document overview, section trees and pages, counted with `o200k_base` like every other method.
+- **PageIndex's own usage, 16,642 in and 413 out:** everything Claude Code billed or read from its cache, in Claude's own tokens. It also includes instructions and tool descriptions, and it counts text again on each step.
+
+Preparing the index took 42 model calls, 80,179 tokens in, 13,274 out and 71 seconds. An answer took 5.9 seconds on average.
+
+Read this comparison with care:
+
+- PageIndex searched 3 documents. Engram searched all 30 files of the set.
+- It may use the model's own knowledge. For Q10 its pages held only part of the answer, and it filled the gap itself. B's answering agent was told to use the returned text only.
+- It was not asked about transcripts, linked files or questions without an answer.
+- The grader and the code disagreed once, on Q01. One quote was broken up in the PDF. The grader was right.
+
+The first tries stopped at sign-in, because the command-line Claude login had expired. Atharva renewed it and the run then worked. [Runner](pageindex_run.py) · [scoring](pageindex.ts) · [numbers](holdout/pageindex-results.json)
 
 ## Limits
 

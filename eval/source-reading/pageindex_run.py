@@ -98,3 +98,7 @@ else:
                 answer += event.get("delta") or event.get("text") or ""
         out.write_text(json.dumps({"id": q["id"], "answer": answer, "steps": steps, "calls": reported[before:], "seconds": round(time.time() - started, 1)}, default=str, indent=1, ensure_ascii=False), "utf8")
         print(q["id"], "tool calls", sum(s["type"] == "tool_call" for s in steps), "answer chars", len(answer))
+
+if STEP == "ask":
+    # PageIndex puts this overview in its prompt, so it counts as text read.
+    (WORK / "context.txt").write_text(client.document_context(list(ids.values())), "utf8")
