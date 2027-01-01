@@ -10,7 +10,7 @@ A shared, self-maintaining memory brain for AI agents. Sources (transcripts, doc
 - workers/dream   — Python: clustering (HDBSCAN), 3D layout (UMAP), dedupe, contradiction flags, labels
 - eval/           — retrieval evaluation set and script
 - docs/           — ARCHITECTURE.md, adr/, HANDOVER.md, DECISIONS.md, guides
-- evidence/       — EVIDENCE.md log + screenshots for the Codex evidence pack
+- evidence/       — EVIDENCE.md, a short log of finished work, plus screenshots from the contest
 
 ## Tech rules
 - TypeScript strict mode, Node 22, pnpm workspaces. Python 3.13 for workers/dream only, always inside workers/dream/.venv.
@@ -27,6 +27,7 @@ A shared, self-maintaining memory brain for AI agents. Sources (transcripts, doc
 - Write or update tests with every change. Run tests and the linter before committing. Never commit failing tests.
 - Keep changes small: one feature or fix per branch and per pull request. Never push directly to main after the first setup commit.
 - When something is ambiguous, ask me instead of guessing.
+- Codex and Claude Code may both write code here. Each works on its own branch.
 - Explain in plain language what you changed and why at the end of every task. I am learning, so name any new concept you used in one sentence.
 
 ## Sessions and handover
@@ -71,17 +72,16 @@ py -3.13 -m venv workers/dream/.venv
 pnpm keeps the dependency store in `.pnpm-store` and its cache in `.cache/pnpm`. On Linux or macOS, create the worker environment with `python3.13 -m venv workers/dream/.venv` and run `workers/dream/.venv/bin/python -m pip install --group workers/dream/pyproject.toml:test`.
 
 ## Commit format
-Conventional commits (feat, fix, test, docs, refactor, chore, ci) with a short body, ending in these trailers:
-Stage: <Understand|Plan|Build|Test|Review|Document|Ship|Automate>
-Model: <model id used for this task>
-Effort: <reasoning effort used>
+Conventional commits (feat, fix, test, docs, refactor, chore, ci) with a short body, ending in trailers that name the tool and model that were really used:
+Tool: <Codex|Claude Code>
+Model: <model id>
 
 ## Pull requests
-- Title: conventional-commit style plus the stage, e.g. "feat(core): add chunker [Build]".
-- Body: fill every section of .github/pull_request_template.md. Leave "My judgement" empty until Atharva gives his judgement. If he gives it in the thread, copy it word for word into both the PR's "My judgement" section and the evidence entry.
+- Title: conventional-commit style, e.g. "feat(core): add chunker".
+- Body: a normal description that fills .github/pull_request_template.md: what changed, why, and how it was tested.
 
 ## Evidence log (required)
-At the end of every task, append an entry to evidence/EVIDENCE.md using the template there: date, stage, title, model/effort, why, Codex features used, what was asked, what was produced, commits/PR. Leave the "My judgement" and "Screenshot" lines for me; when I dictate my judgement, add it word for word.
+At the end of every task, append a short entry to evidence/EVIDENCE.md using the template there: date, what was done, result, pull request link. Leave older entries as they are.
 
 ## Memory (from week 2)
 The Engram MCP server is available as a tool. Before starting a task, search Engram's "engram-dev" brain for related past decisions. After a task, save any new decision as a memory note.

@@ -15,7 +15,11 @@ import {
   searchMemory,
 } from '../../core/src/index.ts';
 import { countTokens } from '../../core/src/tokenizer.ts';
-import { schemas } from '../src/schemas.ts';
+import {
+  compactSearchOutput,
+  fullSearchOutput,
+  schemas,
+} from '../src/schemas.ts';
 import { fixtureEmbed, fixtureProvider } from './stdio-server.ts';
 
 const repo = new URL('../../../', import.meta.url);
@@ -92,6 +96,24 @@ async function call(
   return response.structuredContent;
 }
 
+async function searchFull(client: Client, args: Record<string, unknown>) {
+  return fullSearchOutput.parse(
+    await call(client, 'search_memory', { k: 5, ...args, full: true }),
+  );
+}
+
+// The default reply. Its own count must match the text that was sent.
+async function searchCompact(client: Client, args: Record<string, unknown>) {
+  const wire = await call(client, 'search_memory', args);
+  const reply = compactSearchOutput.parse(wire);
+  assert.equal(
+    reply.proof.tokens_returned,
+    countTokens(JSON.stringify(wire)),
+    'The proof counts the whole reply',
+  );
+  return reply;
+}
+
 export async function searchFixtureMcp(
   url: string,
   importRoot: string,
@@ -99,9 +121,7 @@ export async function searchFixtureMcp(
 ) {
   const { client } = await connectClient(url, importRoot);
   try {
-    return schemas.search_memory.output.parse(
-      await call(client, 'search_memory', { query }),
-    );
+    return await searchFull(client, { query });
   } finally {
     await client.close();
   }
@@ -387,9 +407,7 @@ export async function verifyAgentFileImport(
       assert.equal(checkpoint.brain_id, null);
       assert.equal(await revision(), beforeRevision);
       const searchArgs = { query: digestPassages[0], k: 20 };
-      const partial = schemas.search_memory.output.parse(
-        await call(client.client, 'search_memory', searchArgs),
-      );
+      const partial = await searchFull(client.client, searchArgs);
       assert.ok(!partial.notes.some((note) => note.id === checkpoint.note_id));
       assert.equal((await submit(final)).status, 'complete');
       const publishedRevision = await revision();
@@ -406,9 +424,7 @@ export async function verifyAgentFileImport(
             row.model === 'unknown',
         ),
       );
-      const result = schemas.search_memory.output.parse(
-        await call(client.client, 'search_memory', searchArgs),
-      );
+      const result = await searchFull(client.client, searchArgs);
       const original = result.notes.find(
         (note) => note.id === checkpoint.note_id,
       );
@@ -691,13 +707,11 @@ async function verifyLifecycleVisibility(
     runtime,
   );
   const search = async () =>
-    schemas.search_memory.output.parse(
-      await call(b, 'search_memory', {
-        query: 'outreach template',
-        brain_id,
-        k: 20,
-      }),
-    );
+    await searchFull(b, {
+      query: 'outreach template',
+      brain_id,
+      k: 20,
+    });
   const active = await search();
   assert.ok(
     active.notes.some(
@@ -798,9 +812,7 @@ export async function verifyNamedBrains(url: string) {
             ),
           ),
         );
-        const search = schemas.search_memory.output.parse(
-          await call(client, 'search_memory', { brain_id, query, k: 20 }),
-        );
+        const search = await searchFull(client, { brain_id, query, k: 20 });
         assert.equal(search.route.mode, 'explicit');
         assert.deepEqual(search.brain, brain);
         assert.deepEqual(
@@ -832,12 +844,10 @@ export async function verifyContradictionVisibility(
   try {
     const { client } = await connectClient(url, directory);
     try {
-      const result = schemas.search_memory.output.parse(
-        await call(client, 'search_memory', {
-          query: 'subject line',
-          brain_id,
-        }),
-      );
+      const result = await searchFull(client, {
+        query: 'subject line',
+        brain_id,
+      });
       assert.equal(result.notes.length, 2);
       const flags = result.notes.map((note, index) => {
         const other = result.notes[1 - index];
@@ -899,12 +909,10 @@ export async function verifyHandoff(url: string, root: string) {
   }
   const reader = await connectClient(url, root, 'agent-only');
   try {
-    const result = schemas.search_memory.output.parse(
-      await call(reader.client, 'search_memory', {
-        query: 'Windmill handoff',
-        k: 10,
-      }),
-    );
+    const result = await searchFull(reader.client, {
+      query: 'Windmill handoff',
+      k: 10,
+    });
     const recovered = result.notes.filter(
       (n) =>
         saved.get(n.id) === n.text &&
@@ -917,6 +925,16 @@ export async function verifyHandoff(url: string, root: string) {
         recovered.some((n) => n.text === text),
         'Expected the saved goal and next step with their citations',
       );
+    for (let i = 0; i < 6; i++)
+      await call(reader.client, 'add_memory', {
+        text: `Windmill handoff confirmed workshop number ${i}.`,
+        source_label: 'Windmill project handoff',
+        request_id: `windmill-extra-${i}`,
+      });
+    const byDefault = await searchCompact(reader.client, {
+      query: 'Windmill handoff',
+    });
+    assert.equal(byDefault.notes.length, 10, 'Ten notes without k');
     console.log(
       'Handoff passed: second MCP client retrieved the cited goal and next step after writer shutdown.',
     );
@@ -1021,8 +1039,11 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     );
 
     const searchArgs = { query: 'specific outreach subject lines' };
-    const wire = await call(b, 'search_memory', searchArgs);
-    const result = schemas.search_memory.output.parse(wire);
+    const wire = await call(b, 'search_memory', {
+      ...searchArgs,
+      full: true,
+    });
+    const result = fullSearchOutput.parse(wire);
     assert.equal(result.brain, null);
     assert.deepEqual(result.route, {
       mode: 'automatic',
@@ -1089,9 +1110,7 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
     assert.notEqual(result.search_id, direct.search_id);
     assert.deepEqual(result, { ...direct, search_id: result.search_id });
 
-    const otherResult = schemas.search_memory.output.parse(
-      await call(b, 'search_memory', { query: 'Unrelated guidance' }),
-    );
+    const otherResult = await searchFull(b, { query: 'Unrelated guidance' });
     assert.equal(
       otherResult.notes[0].brain_id,
       otherBrain.id,
@@ -1102,12 +1121,10 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       [other.note_id],
     );
 
-    const empty = schemas.search_memory.output.parse(
-      await call(b, 'search_memory', {
-        query: searchArgs.query,
-        brain_id: emptyBrain.id,
-      }),
-    );
+    const empty = await searchFull(b, {
+      query: searchArgs.query,
+      brain_id: emptyBrain.id,
+    });
     assert.equal(empty.brain?.id, emptyBrain.id);
     assert.equal(empty.route.mode, 'explicit');
     assert.match(empty.empty_reason ?? '', /no searchable notes/i);
@@ -1116,6 +1133,20 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       tokens: 0,
       tokens_saved: 0,
       percent_saved: null,
+    });
+    const compactEmpty = await searchCompact(b, {
+      query: searchArgs.query,
+      brain_id: emptyBrain.id,
+    });
+    assert.deepEqual(compactEmpty, {
+      brain: 'Empty',
+      notes: [],
+      empty_reason: empty.empty_reason,
+      proof: {
+        tokens_returned: compactEmpty.proof.tokens_returned,
+        whole_library_tokens: scoped + countTokens(unrelated),
+        searched_brain_tokens: 0,
+      },
     });
     const firstBrains = schemas.list_brains.output.parse(
       await call(a, 'list_brains', { limit: 2 }),
@@ -1214,6 +1245,69 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       { brain_id: randomUUID() },
       'unknown_id',
     );
+
+    const compact = await searchCompact(b, searchArgs);
+    const noteSources = [{ label: 'transcript.txt', time: '0:02-0:04' }];
+    const manualSources = [
+      { label: 'Synthetic author', locator: 'Call notes' },
+    ];
+    assert.deepEqual(
+      compact.notes.find(({ id }) => id === note.id),
+      {
+        id: note.id,
+        text: advice,
+        sources: noteSources,
+        open_contradictions: [
+          {
+            id: manual.note_id,
+            text: manualArgs.text,
+            sources: manualSources,
+          },
+        ],
+      },
+    );
+    assert.deepEqual(
+      compact.notes.find(({ id }) => id === manual.note_id)?.sources,
+      manualSources,
+    );
+    assert.equal(
+      schemas.read_source_passage.output.parse(
+        await call(b, 'read_source_passage', { note_id: compact.notes[0].id }),
+      ).source_id,
+      ingested.source_id,
+      'A note ID from the compact reply is enough to open its source',
+    );
+
+    // Give the note a second file, as a merge does, and open each one.
+    await writeFile(join(root, 'second.txt'), `Later call.\n\n${advice}\n`);
+    const second = schemas.ingest_source.output.parse(
+      await call(a, 'ingest_source', {
+        source_key: 'mcp-second',
+        relative_path: 'second.txt',
+      }),
+    );
+    await owner.query(
+      `INSERT INTO engram.note_provenance
+         (note_id,source_id,chunk_id,span_start_byte,span_end_byte)
+       SELECT $1,source_id,chunk_id,span_start_byte,span_end_byte
+       FROM engram.note_provenance WHERE source_id=$2`,
+      [note.id, second.source_id],
+    );
+    const shared = (await searchCompact(b, searchArgs)).notes.find(
+      ({ id }) => id === note.id,
+    );
+    assert.deepEqual(shared?.sources.map(({ label }) => label).sort(), [
+      'second.txt',
+      'transcript.txt',
+    ]);
+    for (const { label, chunk_id } of shared!.sources) {
+      assert.ok(chunk_id);
+      const passage = schemas.read_source_passage.output.parse(
+        await call(b, 'read_source_passage', { note_id: note.id, chunk_id }),
+      );
+      assert.equal(passage.chunk_id, chunk_id);
+      assert.equal(passage.source_label, label);
+    }
 
     const outsideDir = join(directory, 'outside-private-marker');
     await mkdir(outsideDir);

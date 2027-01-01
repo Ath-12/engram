@@ -2,7 +2,7 @@
 
 Engram was built with Codex up to the contest submission. From 30 December, development continues on a separate branch with other AI agents as well.
 
-Use this log to record how Codex was used at each stage of the Engram build challenge. Atharva supplies the judgement and screenshots.
+The contest is over. Since 1 January 2027 this is a short log of finished work. Older entries keep their original form.
 
 ## Historical trailer reconciliation
 
@@ -11,16 +11,9 @@ The corrected historical credits are retained. [PR #9](https://github.com/Ath-12
 ## Entry template
 
 - Date:
-- Stage:
-- Title:
-- Model / effort:
-- Why:
-- Codex features used:
-- What was asked:
-- What was produced:
-- Commits / PR:
-- My judgement:
-- Screenshot:
+- What was done:
+- Result:
+- Pull request:
 
 ## 2026-12-04 — Repository setup
 
@@ -1613,3 +1606,10 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Commits / PR: [39abaa5](https://github.com/Ath-12/engram/commit/39abaa5) · [19437f8](https://github.com/Ath-12/engram/commit/19437f8) · [c25cbd4](https://github.com/Ath-12/engram/commit/c25cbd4) · [34d70a9](https://github.com/Ath-12/engram/commit/34d70a9) · [883343a](https://github.com/Ath-12/engram/commit/883343a) · [draft PR #65](https://github.com/Ath-12/engram/pull/65)
 - My judgement: I'm adding this because it found 31 of 48 answers against 18 in the test, with no wrong answers, and it only reads my files. PageIndex found more on structured documents but used about 7 times more tokens, so I'm not adding it. My private check shows that five notes still miss the right file for 6 of 19 real questions, and this tool can't fix that. I haven't graded the real answers or tried the tool myself yet.
 - Screenshot:
+
+## 2027-01-01 — Compact search replies with ten notes
+
+- Date: 2027-01-01
+- What was done: Shortened the `search_memory` reply, compared four ways to choose notes on used public data, made 10 notes the MCP default and simplified the working rules. Built with Claude Code (claude-opus-5-6).
+- Result: 10 notes cost 758 tokens on average, against 1,256 for 5 before. They reached the key chunk for 77 of 96 questions, against 69. The other two methods did not earn a holdout. [Results](../eval/compact-search/RESULTS.md)
+- Pull request: [draft #66](https://github.com/Ath-12/engram/pull/66)

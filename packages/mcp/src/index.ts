@@ -42,7 +42,8 @@ import {
   type Embedder,
   type ImportProvider,
 } from '../../core/src/index.ts';
-import { id, schemas } from './schemas.ts';
+import { compactSearch } from './compact.ts';
+import { defaultNotes, id, schemas } from './schemas.ts';
 
 type Actions = {
   [K in keyof typeof schemas]: (
@@ -123,7 +124,7 @@ function classifyToolError(error: unknown, name: string): CallToolResult {
   return toolError('internal_error', 'Engram could not complete the request.');
 }
 
-function defineTool<I extends z.ZodObject, O extends z.ZodObject>(
+function defineTool<I extends z.ZodObject, O extends z.ZodType<object>>(
   name: keyof Actions,
   description: string,
   { input, output }: { input: I; output: O },
@@ -133,7 +134,11 @@ function defineTool<I extends z.ZodObject, O extends z.ZodObject>(
     name,
     description,
     inputSchema: z.toJSONSchema(input) as Tool['inputSchema'],
-    outputSchema: z.toJSONSchema(output) as Tool['outputSchema'],
+    // MCP wants an object at the top, also when there are two reply shapes.
+    outputSchema: {
+      ...z.toJSONSchema(output),
+      type: 'object',
+    } as Tool['outputSchema'],
   };
   return {
     tool,
@@ -174,7 +179,7 @@ function defineTool<I extends z.ZodObject, O extends z.ZodObject>(
             name === 'ingest_source' ? { retryable: false } : {},
           );
         return {
-          structuredContent: data,
+          structuredContent: data as CallToolResult['structuredContent'],
           content: [{ type: 'text', text: JSON.stringify(data) }],
         };
       } catch (error) {
@@ -349,7 +354,10 @@ export async function runStdioServer({
     process.stderr.write('Engram database connection failed.\n');
   });
   const server = createEngramServer({
-    search_memory: (input) => searchMemory(input, { pool, embed }),
+    search_memory: async ({ full, k = defaultNotes, ...input }) => {
+      const result = await searchMemory({ ...input, k }, { pool, embed });
+      return full ? result : compactSearch(result);
+    },
     read_source_passage: ({ note_id, source_id, chunk_id, max_tokens }) =>
       readSourcePassage(
         {

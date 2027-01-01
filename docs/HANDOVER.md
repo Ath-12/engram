@@ -1,28 +1,33 @@
 # Engram handover · 1 January 2027
 
-## Source reading
+## Compact search replies
 
-`claude/source-reading` starts at `origin/next` commit `b3ca736`, the merge of [#64](https://github.com/Ath-12/engram/pull/64). The worktree is `E:\Projects\Engram-source-reading`. [Draft #65](https://github.com/Ath-12/engram/pull/65) is open into `next`. [Evidence](../evidence/EVIDENCE.md#2027-01-01--open-the-source-behind-a-note). The agent ran nothing on Neon, the private library, Groq or Ollama.
+`claude/compact-search` starts at `origin/next` commit `19c0cdd`, the merge of [#65](https://github.com/Ath-12/engram/pull/65). The worktree is `E:\Projects\Engram-compact-search`. [Draft #66](https://github.com/Ath-12/engram/pull/66) is open into `next`. [Evidence](../evidence/EVIDENCE.md#2027-01-01--compact-search-replies-with-ten-notes). The agent ran nothing on Neon, the private library, Groq or Ollama.
 
 Done:
 
-- [Results](../eval/source-reading/RESULTS.md): five notes plus two opened sources found 31 of 48 holdout answers at 652 tokens. Five notes found 18 at 183 tokens.
-- PageIndex on the three structured documents: 17 of 18 found at 4,815 tokens per question. The new method found 13 at 718. The claim of fewer tokens did not hold here.
-- New read-only MCP tool [`read_source_passage`](adr/0003-mcp-contract.md). It finds the original by its hash under `ENGRAM_IMPORT_ROOT` and stores nothing. Search is unchanged. No migration or new dependency.
-- The `engram-memory` skill says when to open a source.
-- [`private.ts`](../eval/source-reading/private.ts) compares four searches on the real library. Atharva has run it: five notes reached the right file for 13 of 19 questions, twenty notes for 18. The agent did not see the run. This counts files, not answers.
+- `search_memory` returns a compact reply with 10 notes by default. `full: true` gives the earlier reply. [Contract](adr/0003-mcp-contract.md#result-fields-and-behavior). No migration, new dependency or version bump.
+- [Results](../eval/compact-search/RESULTS.md): 10 compact notes cost 758 tokens on average. Five in the earlier format cost 1,256. Ten reached the key chunk for 77 of 96 questions, five for 69.
+- Neither a limit of 2 notes per file nor a keyword ranking earned a holdout. None was run.
+- [`private.ts`](../eval/compact-search/private.ts) compares 5 notes, 10 notes and the per-file limit on the real library. It is tested on made-up data only.
+- AGENTS.md, the pull request template and the evidence log have simpler rules.
 
 ## Decisions
 
-- Build the winner only. No section trees, passage search or context graph.
-- The holdout set is used up. Do not run it again for a new method.
+- Core search, the dashboard, retrieval history and evaluations keep their default of 5 notes and their own token count. That count is not comparable with the compact one.
+- The sets in `eval/source-reading` and `eval/compact-search` are used data. A new method needs a fresh holdout.
 
 ## Open
 
-- Five notes miss the right file for 6 of the 19 real questions. The new tool opens sources from those notes, so it cannot fix that.
-- The private worksheet has not been graded, and the tool has not been tried on the real library.
-- On this PC `pnpm test` can fail when all packages run at once. One MCP failure was seen that way, probably a timeout under load. `pnpm -r --workspace-concurrency=1 test` passes.
+- Ten notes did not reach more right files than five on the public sets. The private check shows whether they do on real files.
+- The private worksheet from #65 has not been graded, and `read_source_passage` has not been tried on the real library.
+- The agents use the new reply only after this branch is merged and their MCP servers restart.
+- On this PC `pnpm test` can fail when all packages run at once. `pnpm -r --workspace-concurrency=1 test` avoids that.
 
 ## Exact next task
 
-Atharva grades the private worksheet before opening the key file, tries `read_source_passage` on the real library, and decides whether to merge [#65](https://github.com/Ath-12/engram/pull/65).
+Atharva runs the private check and decides whether to merge [#66](https://github.com/Ath-12/engram/pull/66):
+
+```powershell
+node --env-file=E:/Projects/Engram/.env.local --experimental-transform-types --no-warnings E:/Projects/Engram-compact-search/eval/compact-search/private.ts
+```

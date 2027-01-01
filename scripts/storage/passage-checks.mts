@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Client, Pool } from 'pg';
+import { compareOnLibrary } from '../../eval/compact-search/private.ts';
 import { runPrivateCheck } from '../../eval/source-reading/private.ts';
 import {
   addMemory,
@@ -114,6 +115,43 @@ export async function verifySourcePassages(pool: Pool, owner: Client) {
     assert.match(screen, /^Files used: 1 of 2/mu);
     assert.match(screen, /^B \| 1 \| 1 \| \d+ \| \d+$/mu);
     assert.ok(!screen.includes('bike') && !screen.includes('hire'));
+
+    // The comparison of reply sizes uses the real search and prints counts only.
+    const counts: string[] = [];
+    await compareOnLibrary(
+      {
+        entries: [
+          {
+            id: 'T01',
+            query: 'what does bike hire cost?',
+            expected: [{ fact: claim('bike'), sources: ['file-01'] }],
+          },
+          {
+            id: 'T02',
+            query: 'what do bike and tandem hire cost?',
+            expected: [
+              { fact: claim('bike'), sources: ['file-01'] },
+              { fact: claim('tandem'), sources: ['file-02'] },
+            ],
+          },
+          { id: 'T03', query: 'what does a tandem cost?', expected: [] },
+        ],
+        hashes: new Map([
+          [await sha('bike'), 'file-01'],
+          ['0'.repeat(64), 'file-02'],
+        ]),
+      },
+      { pool, embed, print: (line) => counts.push(line) },
+    );
+    const table = counts.join('\n');
+    assert.match(table, /^Questions: 2\. Files present for 1\.$/mu);
+    for (const method of ['S5', 'S10', 'D10'])
+      assert.match(
+        table,
+        new RegExp(`^${method} \\| 2 \\| 1 \\| \\d+ \\| \\d+$`, 'mu'),
+      );
+    assert.match(table, /^S5, earlier format \| 2 \| 1 \| \d+ \| \d+$/mu);
+    assert.ok(!/bike|hire|tandem|\.txt|T0\d/u.test(table));
     assert.equal(
       (await owner.query('SELECT FROM engram.retrieval_logs')).rowCount,
       0,

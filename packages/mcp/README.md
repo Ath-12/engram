@@ -1,6 +1,38 @@
 # Engram stdio MCP server
 
-Engram exposes `search_memory`, `read_source_passage`, `list_brains`, `get_brain`, `add_memory`, `ingest_source`, `prepare_source`, and `submit_notes` to local MCP clients. Omit `brain_id` to rank notes across the library. Automatic search returns `brain: null` and each note names its own brain. Compare `tokens_returned` with `whole_library_baseline` first. The second field, `contributing_brains_baseline`, covers distinct sources across all brains that supplied ranked hits. Pass `brain_id` to restrict the results and keep `searched_brain_baseline` for that brain.
+Engram exposes `search_memory`, `read_source_passage`, `list_brains`, `get_brain`, `add_memory`, `ingest_source`, `prepare_source`, and `submit_notes` to local MCP clients.
+
+## Search replies
+
+`search_memory` returns the 10 best notes (`k` can be 1 to 20). Omit `brain_id` to rank notes across the library, or pass it to search one brain.
+
+```json
+{
+  "notes": [
+    {
+      "id": "5f0c…",
+      "text": "The hall costs 40 per hour.",
+      "sources": [{ "label": "venue-call.txt", "time": "1:02-1:30" }]
+    }
+  ],
+  "proof": {
+    "tokens_returned": 87,
+    "whole_library_tokens": 90000,
+    "contributing_brains_tokens": 20000
+  }
+}
+```
+
+- A source can also have a `heading`, or the `locator` of a note written by hand. When a note has several sources, each has a `chunk_id` for `read_source_passage`.
+- `open_contradictions` appears only when there are any. It gives the other claim's ID, text and sources, or `outside_search` when that claim is outside the chosen brain.
+- `brain` names the chosen brain. An empty result explains itself in `empty_reason`.
+- `tokens_returned` counts the whole reply, including the proof. Compare it with `whole_library_tokens` first. The second number covers the brains that supplied notes, or the chosen brain (`searched_brain_tokens`).
+
+Pass `full: true` for debugging. It returns the earlier format with scores, ranks, byte positions, routing and `search_id`. Its `tokens_returned` counts only note text, citations and contradictions, so never compare it with the compact count.
+
+Agents that read `source_references` or `whole_library_baseline` from a search must switch to the new fields or pass `full: true`. `get_brain` is unchanged.
+
+## Opening a source
 
 Call `read_source_passage` with a `note_id` to read the original text around a note's quote. It returns up to 300 tokens by default and 800 at most (`max_tokens`). Pass `source_id` or `chunk_id` to choose between several citations. The text comes from your file at the time of the call, and Engram does not save it. The connected agent's host or model provider may process or retain it. If the file is missing or has changed since the import, the tool returns `source_unavailable`. Notes written by hand return `no_original_file`.
 

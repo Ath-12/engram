@@ -13,6 +13,7 @@ The published npm package remains at 0.1.0 and excludes these unreleased changes
 - Added `pnpm notes:repair`, which adds notes lost before #62 without changing existing ones, with migration `0020`. `pnpm ingest` and `pnpm source:correct` now name the provider limit that stopped them.
 - Made the `pnpm notes:repair` prompt choosier, listed the waiting files, added `--source` to repair one file and limited repair to the first provider. Import, correction and repair now check the embedding model first and name the kind of error that stopped them.
 - Added the read-only MCP tool `read_source_passage`, which opens the original text around a note's quote. It found more answers than more notes did in a [frozen public test](eval/source-reading/RESULTS.md).
+- **Breaking for MCP clients:** `search_memory` returns a compact reply and 10 notes by default. Each note keeps its ID, text, sources and open contradictions. `tokens_returned` now counts the whole compact reply and cannot be compared with earlier numbers. Pass `full: true` for the earlier fields. In a [public test](eval/compact-search/RESULTS.md), 10 compact notes cost 758 tokens on average and 5 notes in the earlier format cost 1,256.
 
 ## v0.1.0
 

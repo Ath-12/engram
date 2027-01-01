@@ -389,7 +389,7 @@ Engram exposes eight MCP tools. Search ranks notes across the whole library unle
 
 | Tool            | Purpose                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
-| `search_memory` | Search all brains or restrict the results with `brain_id`.                   |
+| `search_memory` | Return the 10 best notes from all brains, or from one with `brain_id`.       |
 | `read_source_passage` | Open the original file text around a note's quote. |
 | `list_brains`   | List brains with their searchable note counts.                              |
 | `get_brain`     | Inspect a brain and its notes.                                              |
@@ -405,7 +405,7 @@ Engram exposes eight MCP tools. Search ranks notes across the whole library unle
 
 ## Token proof
 
-Engram counts returned memory content with `o200k_base`, including citations and inline opposing claims. It compares that count with the original-source token totals for the whole searchable library and the distinct sources behind all searchable notes in the brains that supplied the top results. A source shared by two brains counts once. With an explicit `brain_id`, the second comparison covers that brain even when no note qualifies. Transport framing and client billing are outside this measurement. [Proof calculation](docs/ARCHITECTURE.md#retrieval-and-token-proof)
+Engram counts returned memory content with `o200k_base`, including citations and inline opposing claims. It compares that count with the original-source token totals for the whole searchable library and the distinct sources behind all searchable notes in the brains that supplied the top results. A source shared by two brains counts once. With an explicit `brain_id`, the second comparison covers that brain even when no note qualifies. Transport framing and client billing are outside this measurement. The dashboard and retrieval history use this count. The `search_memory` tool sends a shorter reply and counts all of it, so the two numbers are not comparable. [Proof calculation](docs/ARCHITECTURE.md#retrieval-and-token-proof)
 
 We measured automatic search locally on the disposable synthetic demo with the pottery preset (`How are ceramic glazes tested in the fictional pottery studio?`). The ranked notes came from Ceramic Glazes.
 

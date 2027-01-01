@@ -118,8 +118,8 @@ metadata. Neutral labels use a separate cache key. Policy 6 rechecks older decis
 A contradiction requires two incompatible verdicts on the same named
 entity under matching conditions and qualifications. Each reply must
 quote the exact subject and its full claim sentence, then list every applicable condition, scope restriction and qualifier verbatim. The two qualifier sets must match after normalization. Empty lists are valid only for claims without stated qualifiers. Both claims remain searchable.
-Use `search_memory` to inspect the inline opposing claim, citations and
-rationale. The existing proof includes that content.
+Use `search_memory` to inspect the inline opposing claim and its sources. Add
+`full: true` to see the rationale.
 
 From the repository root, use the pooled app connection for review.
 

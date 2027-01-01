@@ -13,7 +13,8 @@ import {
   PassageError,
   UnknownBrainError,
 } from '../../core/src/index.ts';
-import { schemas } from './schemas.ts';
+import { compactSearch } from './compact.ts';
+import { fullSearchOutput } from './schemas.ts';
 import { createEngramServer } from './index.ts';
 
 type Actions = Parameters<typeof createEngramServer>[0];
@@ -383,8 +384,24 @@ test.each([
   expect(child.stderr).not.toMatch(/private-marker|synthetic-imports/);
 });
 
-test('search output requires one baseline consistent with its scope', () => {
-  const schema = schemas.search_memory.output;
+test('returns the compact reply by default and the full one on request', async () => {
+  const reply = compactSearch({ ...search, search_id: null });
+  const action = vi.fn(async ({ full }: { full?: boolean }) =>
+    full ? search : reply,
+  );
+  const { client } = await connect({ search_memory: action });
+  const ask = (args: Record<string, unknown>) =>
+    client.callTool({ name: 'search_memory', arguments: args });
+  expect((await ask({ query: 'Advice' })).structuredContent).toEqual(reply);
+  expect(
+    (await ask({ query: 'Advice', full: true })).structuredContent,
+  ).toEqual(search);
+  expect((await ask({ query: 'Advice', full: 'yes' })).isError).toBe(true);
+  expect(action).toHaveBeenCalledTimes(2);
+});
+
+test('full search output requires one baseline consistent with its scope', () => {
+  const schema = fullSearchOutput;
   expect(schema.safeParse(search).success).toBe(true);
   expect(schema.safeParse({ ...search, brain }).success).toBe(false);
   expect(
