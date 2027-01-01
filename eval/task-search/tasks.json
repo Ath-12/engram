@@ -3,103 +3,264 @@
     "id": "K01",
     "task": "Write an email to a theatre group that wants to rent costumes for their show. Tell them what it costs, what they have to agree to and how cleaning works.",
     "needs": [
-      { "query": "How much does it cost to hire a costume?" },
-      { "query": "What are our terms when we lend out costumes?" },
-      { "query": "Who cleans the costumes after a hire?" }
+      {
+        "query": "How much does it cost to hire a costume?",
+        "expected": ["holdout/2026-06-30 Price list - costume hire.md"]
+      },
+      {
+        "query": "What are our terms when we lend out costumes?",
+        "expected": [
+          "holdout/2026-02-20 Decision - costume hire terms.md",
+          "holdout/2026-06-30 Price list - costume hire.md",
+          "holdout/2026-10-07 Handoff - wardrobe.md"
+        ]
+      },
+      {
+        "query": "Who cleans the costumes after a hire?",
+        "expected": [
+          "holdout/2026-02-20 Decision - costume hire terms.md",
+          "holdout/2026-03-24 Weekly meeting.md",
+          "holdout/2026-06-30 Price list - costume hire.md",
+          "holdout/2026-09-16 Weekly meeting.md",
+          "holdout/2026-10-07 Handoff - wardrobe.md",
+          "holdout/2026-12-16 Decision - costume cleaning.md"
+        ]
+      }
     ]
   },
   {
     "id": "K02",
     "task": "A family wants to rent bikes for a week this summer and have them brought to their hotel. Draft a reply with the price, the delivery and what our insurance covers.",
     "needs": [
-      { "query": "What does it cost to rent a bike in summer?" },
-      { "query": "Do we deliver bikes, and what do we charge for it?" },
-      { "query": "What insurance do we have for the bikes?" }
+      {
+        "query": "What does it cost to rent a bike in summer?",
+        "expected": ["tuning/2026-06-15 Summer price list.md"]
+      },
+      {
+        "query": "Do we deliver bikes, and what do we charge for it?",
+        "expected": [
+          "tuning/2026-02-11 Rental price list spring.md",
+          "tuning/2026-04-21 Decision - delivery area and fee.md",
+          "tuning/2026-06-15 Summer price list.md",
+          "tuning/2026-10-19 Winter price list.md",
+          "tuning/2026-11-11 Decision - delivery by trailer.md"
+        ]
+      },
+      {
+        "query": "What insurance do we have for the bikes?",
+        "expected": [
+          "tuning/2026-02-03 Weekly meeting.md",
+          "tuning/2026-09-23 Decision - insurance.md",
+          "tuning/2026-12-22 Weekly meeting.md"
+        ]
+      }
     ]
   },
   {
     "id": "K03",
     "task": "Help me get our open source startup ready to talk to investors. I want to know how others raised money and how to tell that people really want the product.",
     "needs": [
-      { "query": "How do you raise money for an open source startup?" },
-      { "query": "How can I tell that people really want my product?" }
+      {
+        "query": "How do you raise money for an open source startup?",
+        "expected": [
+          "tuning/How we raised 3 million for an open source project.txt"
+        ]
+      },
+      {
+        "query": "How can I tell that people really want my product?",
+        "expected": ["holdout/The product market fit game.txt"]
+      }
     ]
   },
   {
     "id": "K04",
     "task": "Plan a day where patients can comment on our research, and check that what we buy for it follows the company's spending rules.",
     "needs": [
-      { "query": "How do I plan an event that involves patients?" },
-      { "query": "What are the rules for spending company money?" }
+      {
+        "query": "How do I plan an event that involves patients?",
+        "expected": ["tuning/Planning patient involvement events.md"]
+      },
+      {
+        "query": "What are the rules for spending company money?",
+        "expected": [
+          "holdout/Spending money policy.md",
+          "tuning/2026-10-28 Handoff - Priya finance to Tobin.md",
+          "tuning/2026-12-09 Decision - 2027 budget and rules.md"
+        ]
+      }
     ]
   },
   {
     "id": "K05",
     "task": "Write a first week guide for a new salesperson. Cover who gets which accounts, how customers are billed and how to sell to teams that look after customer experience.",
     "needs": [
-      { "query": "How do we decide which salesperson owns an account?" },
-      { "query": "How does billing work for our customers?" },
-      { "query": "How do I sell to a customer experience team?" }
+      {
+        "query": "How do we decide which salesperson owns an account?",
+        "expected": ["holdout/Account allocation rules.txt"]
+      },
+      {
+        "query": "How does billing work for our customers?",
+        "expected": ["tuning/Billing handbook.md"]
+      },
+      {
+        "query": "How do I sell to a customer experience team?",
+        "expected": ["tuning/Selling the customer experience use case.txt"]
+      }
     ]
   },
   {
     "id": "K06",
     "task": "I'm writing advice for our lab about publishing the designs of the instruments we build and making sure that others can rerun our analysis on their own computers.",
     "needs": [
-      { "query": "How do I publish a hardware design so others can build it?" },
-      { "query": "How can other people rerun our analysis on their own computer?" }
+      {
+        "query": "How do I publish a hardware design so others can build it?",
+        "expected": ["holdout/Open hardware guide.md"]
+      },
+      {
+        "query": "How can other people rerun our analysis on their own computer?",
+        "expected": ["tuning/Containers for reproducible research.txt"]
+      }
     ]
   },
   {
     "id": "K07",
     "task": "Make a one page sheet for the person looking after the bike shop over Christmas. Include what they must do, the winter prices and who to call about batteries.",
     "needs": [
-      { "query": "What has to be done in the shop over Christmas?" },
-      { "query": "What are the winter rental prices?" },
-      { "query": "Which supplier do we buy batteries from?" }
+      {
+        "query": "What has to be done in the shop over Christmas?",
+        "expected": [
+          "tuning/2026-11-25 Weekly meeting.md",
+          "tuning/2026-12-15 Handoff - Christmas cover.md"
+        ]
+      },
+      {
+        "query": "What are the winter rental prices?",
+        "expected": ["tuning/2026-10-19 Winter price list.md"]
+      },
+      {
+        "query": "Which supplier do we buy batteries from?",
+        "expected": [
+          "tuning/2026-02-24 Decision - battery supplier.md",
+          "tuning/2026-05-27 Decision - new battery supplier.md",
+          "tuning/2026-10-01 Weekly meeting.md",
+          "tuning/2026-11-18 Handoff - workshop Marek to Ivo.md",
+          "tuning/2026-12-02 Workshop price list update.md",
+          "tuning/2026-12-22 Weekly meeting.md"
+        ]
+      }
     ]
   },
   {
     "id": "K08",
     "task": "Someone wants our hall for a birthday party that may run late. Answer with the price, what we ask for up front and who they should contact to book.",
     "needs": [
-      { "query": "How much does it cost to hire the hall?" },
-      { "query": "What deposit do we ask for, and what if an event finishes late?" },
-      { "query": "Who handles bookings for the hall?" }
+      {
+        "query": "How much does it cost to hire the hall?",
+        "expected": [
+          "holdout/2026-02-03 Weekly meeting.md",
+          "holdout/2026-02-12 Price list - hall and rooms.md",
+          "holdout/2026-09-02 Price list - hall and rooms autumn.md",
+          "holdout/2026-12-08 Handoff - hall bookings.md"
+        ]
+      },
+      {
+        "query": "What deposit do we ask for, and what if an event finishes late?",
+        "expected": [
+          "holdout/2026-02-12 Price list - hall and rooms.md",
+          "holdout/2026-05-21 Decision - hall deposit and late finishes.md",
+          "holdout/2026-09-02 Price list - hall and rooms autumn.md",
+          "holdout/2026-12-08 Handoff - hall bookings.md"
+        ]
+      },
+      {
+        "query": "Who handles bookings for the hall?",
+        "expected": [
+          "holdout/2026-02-12 Price list - hall and rooms.md",
+          "holdout/2026-09-02 Price list - hall and rooms autumn.md",
+          "holdout/2026-12-08 Handoff - hall bookings.md"
+        ]
+      }
     ]
   },
   {
     "id": "K09",
     "task": "Prepare the to-do list for the pantomime. We need the ticket prices, the company that prints the programmes and a place to buy wood for the set.",
     "needs": [
-      { "query": "What do tickets for the pantomime cost?" },
-      { "query": "Who prints our programmes?" },
-      { "query": "Where do we buy wood for the set?" }
+      {
+        "query": "What do tickets for the pantomime cost?",
+        "expected": ["holdout/2026-11-27 Price list - panto and concessions.md"]
+      },
+      {
+        "query": "Who prints our programmes?",
+        "expected": [
+          "holdout/2026-02-03 Weekly meeting.md",
+          "holdout/2026-09-16 Weekly meeting.md",
+          "holdout/2026-09-29 Decision - printer and programmes.md",
+          "holdout/2026-11-04 Weekly meeting.md"
+        ]
+      },
+      {
+        "query": "Where do we buy wood for the set?",
+        "expected": [
+          "holdout/2026-04-08 Decision - set timber and paint.md",
+          "holdout/2026-08-14 Decision - timber supplier.md"
+        ]
+      }
     ]
   },
   {
     "id": "K10",
     "task": "Write a welcome page for remote staff about how we talk to each other and make decisions, and what they may buy with company money.",
     "needs": [
-      { "query": "How do we communicate and make decisions at work?" },
-      { "query": "What can staff buy with company money?" }
+      {
+        "query": "How do we communicate and make decisions at work?",
+        "expected": ["holdout/How we communicate at work.txt"]
+      },
+      {
+        "query": "What can staff buy with company money?",
+        "expected": ["holdout/Spending money policy.md"]
+      }
     ]
   },
   {
     "id": "K11",
     "task": "Sketch a system that keeps the positions our vans send in and runs the same way on every machine.",
     "needs": [
-      { "query": "How should I store location data sent by vehicles?" },
-      { "query": "How do I package software so it runs the same everywhere?" }
+      {
+        "query": "How should I store location data sent by vehicles?",
+        "expected": ["tuning/Storing GPS location data.md"]
+      },
+      {
+        "query": "How do I package software so it runs the same everywhere?",
+        "expected": ["tuning/Containers for reproducible research.txt"]
+      }
     ]
   },
   {
     "id": "K12",
     "task": "Explain to a new theatre volunteer how the box office works, what to do when somebody wants their money back and how the children's classes are run.",
     "needs": [
-      { "query": "What does someone taking over the box office need to know?" },
-      { "query": "When do we give ticket buyers their money back?" },
-      { "query": "How are the classes for children run?" }
+      {
+        "query": "What does someone taking over the box office need to know?",
+        "expected": ["holdout/2026-03-05 Handoff - box office.md"]
+      },
+      {
+        "query": "When do we give ticket buyers their money back?",
+        "expected": [
+          "holdout/2026-03-05 Handoff - box office.md",
+          "holdout/2026-10-20 Handoff - front of house.md",
+          "holdout/2026-11-18 Decision - refunds and exchanges.md"
+        ]
+      },
+      {
+        "query": "How are the classes for children run?",
+        "expected": [
+          "holdout/2026-02-03 Weekly meeting.md",
+          "holdout/2026-05-06 Weekly meeting.md",
+          "holdout/2026-06-09 Handoff - youth classes.md",
+          "holdout/2026-09-16 Weekly meeting.md"
+        ]
+      }
     ]
   }
 ]
