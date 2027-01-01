@@ -1633,4 +1633,11 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - Date: 2027-01-02
 - What was done: Removed six finished worktrees and two unused embedding models, after saving the results and notes that a re-run would not reproduce. Then removed the project settings and setup lines that gave each worktree its own pnpm store and caches, and added a rule to remove a worktree after its pull request is merged. Built with Claude Code (claude-sonnet-5-6).
 - Result: Free disk space rose from 8.34 GB to 19.86 GB. `git worktree remove` left files behind in all six, so the leftovers were checked against each branch's commit before they were deleted. The main checkout still uses its old store until it is reinstalled.
-- Pull request: [compare](https://github.com/Ath-12/engram/compare/next...claude/shared-caches), not opened yet
+- Pull request: [#69](https://github.com/Ath-12/engram/pull/69)
+
+## 2027-01-02 — Test searching the original text
+
+- Date: 2027-01-02
+- What was done: Compared today's 10 notes with two mixes of notes and original text, with the scorer and pass marks committed first and one check run. Wrote a private check for the real library. Also corrected the pull request of the entry above. Built with Claude Code (claude-opus-5-6).
+- Result: Five notes and two passages held the evidence for 38 of 48 questions, against 30 for 10 notes, with 9 gained and 1 lost, at 1.29 times the tokens. All three pass marks were met. Nothing is built, and the private check has not run yet. [Results](../eval/original-text/RESULTS.md)
+- Pull request: not opened
