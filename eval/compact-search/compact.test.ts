@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from 'vitest';
-import type { ReadOnlySearchResult } from '../../core/src/index.ts';
-import { countTokens } from '../../core/src/tokenizer.ts';
+import type { ReadOnlySearchResult } from '../../packages/core/src/index.ts';
+import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import { compactSearch } from './compact.ts';
-import { compactSearchOutput } from './schemas.ts';
 
 type Note = ReadOnlySearchResult['notes'][number];
 type Reference = Note['source_references'][number];
@@ -72,7 +71,6 @@ test('keeps the ID, text, label, heading and time of each note', () => {
       sources: [{ label: 'venue.md', heading: 'Arrival' }],
     },
   ]);
-  expect(compactSearchOutput.safeParse(reply).success).toBe(true);
 });
 
 test('gives a chunk ID for each of several sources and drops repeats', () => {
@@ -119,7 +117,6 @@ test('shows the other claim of a contradiction, or that one exists', () => {
     { id: other.id, text: other.text, sources: [{ label: 'new-prices.md' }] },
     { outside_search: true },
   ]);
-  expect(compactSearchOutput.safeParse(reply).success).toBe(true);
 });
 
 test('keeps the locator of a hand-written note', () => {
@@ -179,7 +176,6 @@ test('keeps the reason for an empty result', () => {
       contributing_brains_tokens: 20_000,
     },
   });
-  expect(compactSearchOutput.safeParse(reply).success).toBe(true);
 });
 
 // The count contains itself, so check both sides of 999, where the number

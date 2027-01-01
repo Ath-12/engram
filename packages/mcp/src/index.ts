@@ -35,6 +35,7 @@ import {
   prepareAgentSource,
   readSourcePassage,
   searchMemory,
+  searchNeeds,
   SourceInputError,
   submitAgentNotes,
   UnknownBrainError,
@@ -42,7 +43,7 @@ import {
   type Embedder,
   type ImportProvider,
 } from '../../core/src/index.ts';
-import { compactSearch } from './compact.ts';
+import { searchReply } from './reply.ts';
 import { defaultNotes, id, schemas } from './schemas.ts';
 
 type Actions = {
@@ -72,7 +73,12 @@ function classifyToolError(error: unknown, name: string): CallToolResult {
   if (error instanceof PassageError)
     return toolError(error.code, error.message);
   if (error instanceof UnknownBrainError)
-    return toolError('unknown_id', 'Unknown brain ID.');
+    return toolError(
+      'unknown_id',
+      error.need
+        ? `Unknown brain ID in need ${error.need}.`
+        : 'Unknown brain ID.',
+    );
   if (error instanceof EmbeddingLengthError)
     return toolError(
       'invalid_input',
@@ -124,7 +130,10 @@ function classifyToolError(error: unknown, name: string): CallToolResult {
   return toolError('internal_error', 'Engram could not complete the request.');
 }
 
-function defineTool<I extends z.ZodObject, O extends z.ZodType<object>>(
+function defineTool<
+  I extends z.ZodObject,
+  O extends z.ZodType<object | string>,
+>(
   name: keyof Actions,
   description: string,
   { input, output }: { input: I; output: O },
@@ -134,11 +143,11 @@ function defineTool<I extends z.ZodObject, O extends z.ZodType<object>>(
     name,
     description,
     inputSchema: z.toJSONSchema(input) as Tool['inputSchema'],
-    // MCP wants an object at the top, also when there are two reply shapes.
-    outputSchema: {
-      ...z.toJSONSchema(output),
-      type: 'object',
-    } as Tool['outputSchema'],
+    // With an output schema, every reply must carry structured content. A tool
+    // that can also answer with text has none.
+    ...(output instanceof z.ZodObject && {
+      outputSchema: z.toJSONSchema(output) as Tool['outputSchema'],
+    }),
   };
   return {
     tool,
@@ -164,9 +173,11 @@ function defineTool<I extends z.ZodObject, O extends z.ZodType<object>>(
             );
           }
         }
+        // Only our own messages are fixed texts that cannot repeat input.
+        const own = args.error.issues.find(({ code }) => code === 'custom');
         return toolError(
           'invalid_input',
-          'Arguments do not match the tool schema.',
+          own?.message ?? 'Arguments do not match the tool schema.',
           name === 'ingest_source' ? { retryable: false } : {},
         );
       }
@@ -178,6 +189,8 @@ function defineTool<I extends z.ZodObject, O extends z.ZodType<object>>(
             'Engram returned an invalid result.',
             name === 'ingest_source' ? { retryable: false } : {},
           );
+        if (typeof data === 'string')
+          return { content: [{ type: 'text', text: data }] };
         return {
           structuredContent: data as CallToolResult['structuredContent'],
           content: [{ type: 'text', text: JSON.stringify(data) }],
@@ -199,7 +212,7 @@ export function createEngramServer(actions: Actions) {
       'search_memory',
       defineTool(
         'search_memory',
-        'Search all brains for source-linked notes, or pass brain_id to limit results to one brain.',
+        'Search the person’s saved notes. If a task needs several things, such as a technique, past work and an offer, pass each as a short question in needs. Results are only the closest notes. Check that they answer each need, and tell the person which needs have no useful notes.',
         schemas.search_memory,
         actions.search_memory,
       ),
@@ -354,9 +367,20 @@ export async function runStdioServer({
     process.stderr.write('Engram database connection failed.\n');
   });
   const server = createEngramServer({
-    search_memory: async ({ full, k = defaultNotes, ...input }) => {
-      const result = await searchMemory({ ...input, k }, { pool, embed });
-      return full ? result : compactSearch(result);
+    search_memory: async ({
+      query = '',
+      needs,
+      brain_id,
+      k = defaultNotes,
+      full,
+    }) => {
+      if (needs)
+        return searchReply(await searchNeeds({ needs, k }, { pool, embed }));
+      const result = await searchMemory(
+        { query, brain_id, k },
+        { pool, embed },
+      );
+      return full ? result : searchReply(result);
     },
     read_source_passage: ({ note_id, source_id, chunk_id, max_tokens }) =>
       readSourcePassage(

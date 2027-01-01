@@ -1,13 +1,36 @@
-import type { z } from 'zod';
+// The JSON reply that this test measured. `search_memory` sends text now, so
+// this copy only keeps the results repeatable.
 import type {
   ReadOnlySearchResult,
   SearchResult,
-} from '../../core/src/index.ts';
-import { countTokens } from '../../core/src/tokenizer.ts';
-import type { compactSearchOutput } from './schemas.ts';
+} from '../../packages/core/src/index.ts';
+import { countTokens } from '../../packages/core/src/tokenizer.ts';
 
-type CompactReply = z.infer<typeof compactSearchOutput>;
-type CompactSource = CompactReply['notes'][number]['sources'][number];
+interface CompactSource {
+  label: string;
+  heading?: string;
+  time?: string;
+  locator?: string;
+  chunk_id?: string;
+}
+interface CompactClaim {
+  id: string;
+  text: string;
+  sources: CompactSource[];
+}
+interface CompactReply {
+  brain?: string;
+  notes: (CompactClaim & {
+    open_contradictions?: (CompactClaim | { outside_search: true })[];
+  })[];
+  empty_reason?: string;
+  proof: {
+    tokens_returned: number;
+    whole_library_tokens: number;
+    searched_brain_tokens?: number;
+    contributing_brains_tokens?: number;
+  };
+}
 type References = ReadOnlySearchResult['notes'][number]['source_references'];
 
 function clock(ms: number) {

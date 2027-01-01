@@ -5,6 +5,7 @@ import {
   queryTermCoverage,
   rerankCandidates,
   searchMemory,
+  searchNeeds,
 } from './search.ts';
 import { EmbeddingLengthError } from './embed.ts';
 
@@ -60,5 +61,22 @@ test('validates before embedding and propagates local length errors', async () =
       searchMemory({ query: 'task', k }, { pool, embed }),
     ).rejects.toBe(error);
   expect(embed.mock.calls).toHaveLength(3);
+  await pool.end();
+});
+test('checks every need before embedding any of them', async () => {
+  const pool = new pg.Pool();
+  const embed = vi.fn(async () => []);
+  const search = (needs: { query: string; brain_id?: string }[], k = 10) =>
+    searchNeeds({ needs, k }, { pool, embed });
+  const good = { query: 'q' };
+  for (const needs of [[], [good], [good, good, good, good, good]])
+    await expect(search(needs)).rejects.toThrow('2 to 4 needs');
+  await expect(search([good, { query: ' ' }])).rejects.toThrow('nonempty');
+  await expect(
+    search([good, { query: 'q', brain_id: 'Venues' }]),
+  ).rejects.toThrow('brain ID');
+  await expect(search([good, good, good], 2)).rejects.toThrow('k must');
+  await expect(search([good, good], 21)).rejects.toThrow('k must');
+  expect(embed).not.toHaveBeenCalled();
   await pool.end();
 });

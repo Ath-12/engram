@@ -1,9 +1,17 @@
 import { z } from 'zod';
-import { agentImportLimits, passageTokens } from '../../core/src/index.ts';
+import {
+  agentImportLimits,
+  needLimits,
+  passageTokens,
+} from '../../core/src/index.ts';
 
 export const id = z
   .string()
   .regex(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
+// Search shows only the first 8 characters of an ID.
+const shortId = z
+  .string()
+  .regex(/^[0-9a-f]{8}(?:(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$/i);
 const nonblank = z.string().regex(/\S/u);
 const count = z.int().nonnegative();
 const page = {
@@ -53,8 +61,7 @@ const baseline = z.strictObject({
   percent_saved: z.number().nullable(),
 });
 
-// Ten compact notes cost less than five in the full format. See
-// eval/compact-search/RESULTS.md.
+// See eval/compact-search/RESULTS.md.
 export const defaultNotes = 10;
 export const fullSearchOutput = z
   .strictObject({
@@ -98,71 +105,56 @@ export const fullSearchOutput = z
           !proof.contributing_brains_baseline,
     'Search scope and baseline must agree.',
   );
-const compactClaim = z.strictObject({
-  id,
-  text: nonblank,
-  sources: z
-    .array(
-      z.strictObject({
-        label: nonblank,
-        heading: z.string().optional(),
-        time: z.string().optional(),
-        locator: z.string().optional(),
-        chunk_id: id
-          .optional()
-          .describe('Given when a note has several sources.'),
-      }),
-    )
-    .min(1),
-});
-export const compactSearchOutput = z.strictObject({
-  brain: nonblank.optional(),
-  notes: z.array(
-    compactClaim.extend({
-      open_contradictions: z
-        .array(
-          z.union([
-            compactClaim,
-            z.strictObject({ outside_search: z.literal(true) }),
-          ]),
-        )
-        .optional(),
-    }),
-  ),
-  empty_reason: nonblank.optional(),
-  proof: z.strictObject({
-    tokens_returned: count.describe('Tokens in this whole reply.'),
-    whole_library_tokens: count,
-    searched_brain_tokens: count.optional(),
-    contributing_brains_tokens: count.optional(),
-  }),
-});
-
 export const schemas = {
   search_memory: {
-    input: z.strictObject({
-      query: nonblank,
-      brain_id: id.optional().describe('Omit to search all brains.'),
-      k: z
-        .int()
-        .min(1)
-        .max(20)
-        .optional()
-        .describe(`Defaults to ${defaultNotes}.`),
-      full: z
-        .boolean()
-        .optional()
-        .describe('Return scores, byte positions and routing for debugging.'),
-    }),
-    output: z.union([compactSearchOutput, fullSearchOutput]),
+    input: z
+      .strictObject({
+        query: nonblank
+          .optional()
+          .describe('One question. Pass this or needs.'),
+        needs: z
+          .array(z.strictObject({ query: nonblank, brain_id: id.optional() }))
+          .min(needLimits.min)
+          .max(needLimits.max)
+          .optional()
+          .describe(
+            'Short questions for one task. Each is searched on its own. They share k.',
+          ),
+        brain_id: id.optional().describe('Omit to search all brains.'),
+        k: z
+          .int()
+          .min(1)
+          .max(20)
+          .optional()
+          .describe(`Defaults to ${defaultNotes}.`),
+        full: z
+          .boolean()
+          .optional()
+          .describe('Return scores, byte positions and routing for debugging.'),
+      })
+      .superRefine(
+        ({ query, needs, brain_id, k = defaultNotes, full }, context) => {
+          const reject = (message: string) =>
+            context.addIssue({ code: 'custom', message });
+          if (!query === !needs) reject('Pass either query or needs.');
+          else if (needs && brain_id)
+            reject('With needs, put brain_id inside each need.');
+          else if (needs && full)
+            reject('full works with query only. Search one need at a time.');
+          else if (needs && k < needs.length)
+            reject('k must be at least the number of needs.');
+        },
+      ),
+    // The normal reply is one text. Only full: true is structured.
+    output: z.union([nonblank, fullSearchOutput]),
   },
   read_source_passage: {
     input: z.strictObject({
-      note_id: id,
+      note_id: shortId.describe('The ID from search, short or full.'),
       source_id: id
         .optional()
         .describe('Choose one source when the note cites several.'),
-      chunk_id: id.optional(),
+      chunk_id: shortId.optional(),
       max_tokens: z
         .int()
         .min(passageTokens.min)

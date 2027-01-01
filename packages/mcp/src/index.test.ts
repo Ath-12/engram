@@ -13,7 +13,6 @@ import {
   PassageError,
   UnknownBrainError,
 } from '../../core/src/index.ts';
-import { compactSearch } from './compact.ts';
 import { fullSearchOutput } from './schemas.ts';
 import { createEngramServer } from './index.ts';
 
@@ -189,7 +188,13 @@ test('discovers eight tools with schemas and preserves every core result field',
   );
   for (const { name, inputSchema, outputSchema } of tools) {
     expect(inputSchema.type).toBe('object');
-    expect(outputSchema?.type).toBe('object');
+    // Some clients refuse a choice at the top of an input schema.
+    expect(Object.keys(inputSchema)).not.toContain('anyOf');
+    // A tool with an output schema must always send structured content, and
+    // the normal search reply is text only.
+    expect(outputSchema?.type).toBe(
+      name === 'search_memory' ? undefined : 'object',
+    );
     const key = name as keyof typeof responses;
     const result = await client.callTool({ name, arguments: goodInputs[key] });
     expect(result.structuredContent).toEqual(responses[key]);
@@ -272,6 +277,7 @@ test.each([
     new PassageError('no_original_file'),
     'no_original_file',
   ],
+  ['read_source_passage', new PassageError('ambiguous_id'), 'ambiguous_id'],
   ['add_memory', new ManualRequestConflictError(), 'invalid_input'],
   [
     'list_brains',
@@ -384,20 +390,103 @@ test.each([
   expect(child.stderr).not.toMatch(/private-marker|synthetic-imports/);
 });
 
-test('returns the compact reply by default and the full one on request', async () => {
-  const reply = compactSearch({ ...search, search_id: null });
+test('sends one short text by default and the full reply on request', async () => {
+  const reply = '1 closest note, 9 tokens.';
   const action = vi.fn(async ({ full }: { full?: boolean }) =>
     full ? search : reply,
   );
   const { client } = await connect({ search_memory: action });
   const ask = (args: Record<string, unknown>) =>
     client.callTool({ name: 'search_memory', arguments: args });
-  expect((await ask({ query: 'Advice' })).structuredContent).toEqual(reply);
-  expect(
-    (await ask({ query: 'Advice', full: true })).structuredContent,
-  ).toEqual(search);
+  expect(await ask({ query: 'Advice' })).toEqual({
+    content: [{ type: 'text', text: reply }],
+  });
+  expect(await ask({ query: 'Advice', full: true })).toEqual({
+    structuredContent: search,
+    content: [{ type: 'text', text: JSON.stringify(search) }],
+  });
   expect((await ask({ query: 'Advice', full: 'yes' })).isError).toBe(true);
   expect(action).toHaveBeenCalledTimes(2);
+});
+
+test('takes a query or two to four needs and explains a wrong call', async () => {
+  const { client, actions } = await connect();
+  const ask = async (args: Record<string, unknown>) => {
+    const result = await client.callTool({
+      name: 'search_memory',
+      arguments: args,
+    });
+    const [{ text }] = result.content as { text: string }[];
+    return result.isError ? JSON.parse(text) : undefined;
+  };
+  const need = { query: 'Advice' };
+  const invalid = (message: RegExp) => ({
+    code: 'invalid_input',
+    message: expect.stringMatching(message),
+  });
+  expect(await ask({ query: 'Advice', needs: [need, need] })).toEqual(
+    invalid(/either query or needs/u),
+  );
+  expect(await ask({})).toEqual(invalid(/either query or needs/u));
+  expect(await ask({ needs: [need, need], brain_id: brain.id })).toEqual(
+    invalid(/brain_id inside/u),
+  );
+  expect(await ask({ needs: [need, need], full: true })).toEqual(
+    invalid(/full .*query/u),
+  );
+  expect(await ask({ needs: [need, need, need], k: 2 })).toEqual(
+    invalid(/k .*number of needs/u),
+  );
+  for (const needs of [
+    [need],
+    Array.from({ length: 5 }, () => need),
+    [need, { query: ' ' }],
+    [need, { query: 'Advice', brain_id: 'Venues' }],
+  ])
+    expect((await ask({ needs })).code).toBe('invalid_input');
+  expect(actions.search_memory).not.toHaveBeenCalled();
+  const args = { needs: [need, { ...need, brain_id: brain.id }], k: 4 };
+  expect(await ask(args)).toBeUndefined();
+  expect(actions.search_memory).toHaveBeenCalledWith(args);
+});
+
+test('names the need with an unknown brain', async () => {
+  const { client } = await connect({
+    search_memory: async () => {
+      throw new UnknownBrainError(2);
+    },
+  });
+  const result = await client.callTool({
+    name: 'search_memory',
+    arguments: { needs: [{ query: 'a' }, { query: 'b', brain_id: brain.id }] },
+  });
+  expect(result.content).toEqual([
+    {
+      type: 'text',
+      text: JSON.stringify({
+        code: 'unknown_id',
+        message: 'Unknown brain ID in need 2.',
+      }),
+    },
+  ]);
+});
+
+test('opens a source with a full ID or its first 8 characters', async () => {
+  const { client, actions } = await connect();
+  const fails = async (note_id: string, chunk_id?: string) =>
+    (
+      await client.callTool({
+        name: 'read_source_passage',
+        arguments: { note_id, ...(chunk_id && { chunk_id }) },
+      })
+    ).isError ?? false;
+  const short = note.id.slice(0, 8);
+  expect(await fails(note.id, reference.chunk_id)).toBe(false);
+  expect(await fails(short, reference.chunk_id.slice(0, 8))).toBe(false);
+  expect(actions.read_source_passage).toHaveBeenCalledTimes(2);
+  for (const id of [note.id.slice(0, 7), note.id.slice(0, 13), '%', 'zzzzzzzz'])
+    expect(await fails(id)).toBe(true);
+  expect(actions.read_source_passage).toHaveBeenCalledTimes(2);
 });
 
 test('full search output requires one baseline consistent with its scope', () => {

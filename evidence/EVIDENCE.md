@@ -1613,3 +1613,10 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - What was done: Shortened the `search_memory` reply, compared four ways to choose notes on used public data, made 10 notes the MCP default and simplified the working rules. Built with Claude Code (claude-opus-5-6).
 - Result: 10 notes cost 758 tokens on average, against 1,256 for 5 before. They reached the key chunk for 77 of 96 questions, against 69. The other two methods did not earn a holdout. [Results](../eval/compact-search/RESULTS.md)
 - Pull request: [draft #66](https://github.com/Ath-12/engram/pull/66)
+
+## 2027-01-01 — One search for a whole task
+
+- Date: 2027-01-01
+- What was done: Let `search_memory` search up to four needs in one call, turned its reply into one short text, updated the tool description and skill, and added `pnpm library:counts`. Built with Claude Code (claude-opus-5-6).
+- Result: 10 notes cost 433 tokens on average, against 758 before. In twelve made-up tasks, one `needs` call covered 29 of 31 needs and one search covered 22. The test was not blind. [Results](../eval/task-search/RESULTS.md)
+- Pull request: [#67](https://github.com/Ath-12/engram/pull/67)
