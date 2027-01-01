@@ -2,7 +2,7 @@
 // Run from the repository root with MODEL_CACHE_DIR set, after
 // source-reading/build.ts:
 //   node --experimental-transform-types eval/better-matching/run.ts <step>
-// Steps: check, tuning, packet <folder>, questions <folder>, holdout.
+// Steps: check, tuning, packet <folder>, questions <folder>, holdout, extra.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -369,10 +369,69 @@ async function holdout() {
   save('holdout-results.json', { verdict, rows });
 }
 
+// Added after the holdout, to explain it. It changes no result.
+async function extra() {
+  const fresh = read<NewQuestion[]>(here('questions.json'));
+  const { rows } = read<{ rows: Row[] }>(here('holdout-results.json'));
+  const span = (file: string, quote: string) => {
+    const { text } = files.get(file)!;
+    const start = Buffer.byteLength(text.slice(0, text.indexOf(quote)));
+    return { file, start, end: start + Buffer.byteLength(quote) };
+  };
+  type Span = ReturnType<typeof span>;
+  const overlap = (x: Span, y: Span) =>
+    x.file === y.file && x.start < y.end && y.start < x.end;
+
+  const used = sets
+    .flatMap((set) =>
+      read<Question[]>(here(`../source-reading/${set}/questions.json`)),
+    )
+    .flatMap(({ quotes }) => quotes.map(({ file, text }) => span(file, text)));
+  const repeated = new Set(
+    fresh
+      .filter(({ file, quote }) =>
+        used.some((other) => overlap(other, span(file, quote))),
+      )
+      .map(({ id }) => id),
+  );
+  console.log(
+    `${repeated.size} of ${fresh.length} quotes overlap the quote of a used question.`,
+  );
+  const spans = new Map(
+    notes.map(({ id, file, startByte, endByte }) => [
+      id,
+      { file, start: startByte, end: endByte },
+    ]),
+  );
+  const quoted = fresh.filter(({ file, quote }) =>
+    [...spans.values()].some((note) => overlap(note, span(file, quote))),
+  );
+  for (const name of ['A', 'B'] as const) {
+    const chunks = totals(rows.filter(({ index }) => index === name)).chunks10;
+    const again = chunks.filter((id) => repeated.has(id)).length;
+    const { embedder, items } = await buildIndex(name);
+    let exact = 0;
+    for (const { question, file, quote } of quoted) {
+      const ranked = rankNotes(
+        question,
+        await embedder.question(question),
+        items,
+      );
+      if (ranked.some(({ id }) => overlap(spans.get(id)!, span(file, quote))))
+        exact++;
+    }
+    console.log(
+      `${name}: key chunks ${again} on those, ${chunks.length - again} on the others. Notes that quote the answer's passage: ${exact} of ${quoted.length}.`,
+    );
+  }
+}
+
 const [step, folder] = process.argv.slice(2);
 if (step === 'check') await check();
 else if (step === 'tuning') await tuning();
 else if (step === 'packet' && folder) packet(folder);
 else if (step === 'questions' && folder) questions(folder);
 else if (step === 'holdout') await holdout();
-else throw new Error('Choose check, tuning, packet, questions or holdout.');
+else if (step === 'extra') await extra();
+else
+  throw new Error('Choose check, tuning, packet, questions, holdout or extra.');
