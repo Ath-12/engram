@@ -17,26 +17,26 @@ PageIndex was not run, so this test says nothing about it yet. See [PageIndex](#
 
 ## Methods
 
-| Name | Returns |
-| --- | --- |
-| A5, A20 | Engram's best 5 or 20 notes |
-| B | A5, plus the original text around the quotes of 2 notes |
-| C | 3 notes and 3 passages of about 180 tokens |
-| D | An AI reads the file list and section trees, then opens up to 2 sections |
-| E | C's search picks 3 files, then an AI picks up to 2 sections |
-| G | A5, plus up to 5 notes linked in a small context graph |
+| Name    | Returns                                                                  |
+| ------- | ------------------------------------------------------------------------ |
+| A5, A20 | Engram's best 5 or 20 notes                                              |
+| B       | A5, plus the original text around the quotes of 2 notes                  |
+| C       | 3 notes and 3 passages of about 180 tokens                               |
+| D       | An AI reads the file list and section trees, then opens up to 2 sections |
+| E       | C's search picks 3 files, then an AI picks up to 2 sections              |
+| G       | A5, plus up to 5 notes linked in a small context graph                   |
 
 ## Tuning
 
 | Method | Found of 48 | Structured of 18 | Transcript of 18 | Linked of 12 | Contradicts | Mean tokens | Most tokens | Search ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A5 | 21 | 9 | 7 | 5 | 2 | 199 | 248 | 15 |
-| A20 | 27 | 12 | 9 | 6 | 1 | 718 | 946 | 14 |
-| **B** | **36** | 14 | 13 | 9 | 0 | 697 | 819 | 38 |
-| C | 35 | 13 | 13 | 9 | 1 | 577 | 691 | 19 |
-| D | 35 | 14 | 14 | 7 | 1 | 2,098 | 3,480 | agent |
-| E | 36 | 13 | 15 | 8 | 0 | 1,754 | 3,663 | agent |
-| G | 25 | 9 | 7 | 9 | 1 | 250 | 431 | 15 |
+| ------ | ----------- | ---------------- | ---------------- | ------------ | ----------- | ----------- | ----------- | --------- |
+| A5     | 21          | 9                | 7                | 5            | 2           | 199         | 248         | 15        |
+| A20    | 27          | 12               | 9                | 6            | 1           | 718         | 946         | 14        |
+| **B**  | **36**      | 14               | 13               | 9            | 0           | 697         | 819         | 38        |
+| C      | 35          | 13               | 13               | 9            | 1           | 577         | 691         | 19        |
+| D      | 35          | 14               | 14               | 7            | 1           | 2,098       | 3,480       | agent     |
+| E      | 36          | 13               | 15               | 8            | 0           | 1,754       | 3,663       | agent     |
+| G      | 25          | 9                | 7                | 9            | 1           | 250         | 431         | 15        |
 
 - D and E went over the 1,500 token limit. D also lost 4 answers that A5 found, and E lost 2.
 - B and C passed every mark that applies to tuning. B found one more answer, so it became the candidate.
@@ -46,28 +46,28 @@ PageIndex was not run, so this test says nothing about it yet. See [PageIndex](#
 ## Holdout, run once
 
 | Method | Mean tokens | Found of 48 | Structured of 18 | Transcript of 18 | Linked of 12 | Contradicts | Most tokens |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A5 | 183 | 18 | 9 | 6 | 3 | 0 | 225 |
-| A20 | 606 | 21 | 10 | 7 | 4 | 0 | 788 |
-| **B** | **652** | **31** | 13 | 8 | 10 | 0 | 807 |
-| G | 236 | 18 | 9 | 6 | 3 | 0 | 428 |
+| ------ | ----------- | ----------- | ---------------- | ---------------- | ------------ | ----------- | ----------- |
+| A5     | 183         | 18          | 9                | 6                | 3            | 0           | 225         |
+| A20    | 606         | 21          | 10               | 7                | 4            | 0           | 788         |
+| **B**  | **652**     | **31**      | 13               | 8                | 10           | 0           | 807         |
+| G      | 236         | 18          | 9                | 6                | 3            | 0           | 428         |
 
 Final answers written by a fresh agent from the returned text only:
 
 | Method | Right | Wrong | Missed | Correctly empty of 12 |
-| --- | --- | --- | --- | --- |
-| A5 | 21 | 0 | 27 | 12 |
-| B | 33 | 0 | 15 | 12 |
+| ------ | ----- | ----- | ------ | --------------------- |
+| A5     | 21    | 0     | 27     | 12                    |
+| B      | 33    | 0     | 15     | 12                    |
 
 ## Pass marks for B
 
-| Mark | Result | Passed |
-| --- | --- | --- |
-| At least 5 more answers than A5 | 13 more | Yes |
-| At least 2 more answers than A20 | 10 more | Yes |
-| At most 2 answers lost from A5 | 0 lost | Yes |
-| No more wrong final answers than A5 | 0 and 0 | Yes |
-| At most 1,500 tokens per question | 652 | Yes |
+| Mark                                | Result  | Passed |
+| ----------------------------------- | ------- | ------ |
+| At least 5 more answers than A5     | 13 more | Yes    |
+| At least 2 more answers than A20    | 10 more | Yes    |
+| At most 2 answers lost from A5      | 0 lost  | Yes    |
+| No more wrong final answers than A5 | 0 and 0 | Yes    |
+| At most 1,500 tokens per question   | 652     | Yes    |
 
 **The context graph failed.** It needed 3 more linked answers than A5 and found none on holdout. On tuning it had found 4 more, so that gain did not repeat.
 
@@ -97,12 +97,12 @@ Code checks whether each key quote was returned word for word. Every disagreemen
 
 ## One-time preparation tokens
 
-| Step | Read | Written | Needed by |
-| --- | --- | --- | --- |
-| Notes, tuning | 56,612 | 32,505 | A5, A20, B, C, G |
-| Notes, holdout | 54,080 | 34,569 | A5, A20, B, G |
-| Links, tuning | 14,037 | 5,918 | G |
-| Links, holdout | 12,171 | 3,522 | G |
+| Step           | Read   | Written | Needed by        |
+| -------------- | ------ | ------- | ---------------- |
+| Notes, tuning  | 56,612 | 32,505  | A5, A20, B, C, G |
+| Notes, holdout | 54,080 | 34,569  | A5, A20, B, G    |
+| Links, tuning  | 14,037 | 5,918   | G                |
+| Links, holdout | 12,171 | 3,522   | G                |
 
 B needs nothing beyond the notes Engram already makes. Passages and section trees were made by code without an AI. These counts leave out each agent's own instructions and thinking.
 
