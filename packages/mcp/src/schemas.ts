@@ -118,7 +118,7 @@ export const schemas = {
           .max(needLimits.max)
           .optional()
           .describe(
-            'Several short questions for one task. Each is searched on its own, and they share k.',
+            'Short questions for one task. Each is searched on its own. They share k.',
           ),
         brain_id: id.optional().describe('Omit to search all brains.'),
         k: z

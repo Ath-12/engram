@@ -212,7 +212,7 @@ export function createEngramServer(actions: Actions) {
       'search_memory',
       defineTool(
         'search_memory',
-        'Search all brains for source-linked notes, or pass brain_id to limit results to one brain.',
+        'Search the person’s saved notes. If a task needs several things, such as a technique, past work and an offer, pass each as a short question in needs. Results are only the closest notes. Check that they answer each need, and tell the person which needs have no useful notes.',
         schemas.search_memory,
         actions.search_memory,
       ),
