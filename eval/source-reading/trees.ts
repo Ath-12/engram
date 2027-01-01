@@ -35,12 +35,19 @@ function headingSections(file: LibraryFile): Section[] {
     });
   }
   const spans = heads.map((head, index) => {
-    const next = heads.slice(index + 1).find(({ level }) => level <= head.level);
+    const next = heads
+      .slice(index + 1)
+      .find(({ level }) => level <= head.level);
     return { ...head, end: next?.start ?? text.length };
   });
   const first = heads[0]?.start ?? text.length;
   if (text.slice(bodyStart, first).trim())
-    spans.unshift({ level: 1, title: 'Start of file', start: bodyStart, end: first });
+    spans.unshift({
+      level: 1,
+      title: 'Start of file',
+      start: bodyStart,
+      end: first,
+    });
   const numbers: number[] = [];
   const base = Math.min(...spans.map(({ level }) => level));
   return spans.map(({ level, title, start, end }, index) => {
@@ -133,7 +140,8 @@ if (process.argv[1]?.endsWith('trees.ts')) {
         file.id,
         file.kind === 'transcript'
           ? transcriptSections(file).map((section) => {
-              if (!titles[section.id]) throw new Error(`No title: ${section.id}`);
+              if (!titles[section.id])
+                throw new Error(`No title: ${section.id}`);
               return { ...section, title: titles[section.id] };
             })
           : headingSections(file),

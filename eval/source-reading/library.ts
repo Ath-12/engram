@@ -63,7 +63,10 @@ export function loadLibrary(set: SetName): LibraryFile[] {
   const long = publicSources
     .filter((source) => source.set === set)
     .map(({ id, kind, label, fileSha256 }) => {
-      const path = new URL(id + (kind === 'transcript' ? '.txt' : '.md'), downloads);
+      const path = new URL(
+        id + (kind === 'transcript' ? '.txt' : '.md'),
+        downloads,
+      );
       if (!existsSync(path)) throw new Error('Run build.ts first.');
       const bytes = readFileSync(path);
       if (sha256(bytes) !== fileSha256)

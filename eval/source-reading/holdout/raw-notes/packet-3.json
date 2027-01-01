@@ -1,0 +1,470 @@
+{
+ "notes": {
+  "H4-08": [
+   {
+    "text": "A startup can check whether it has finished a product-market fit level by asking whether a founder can repeat one of their sales four more times. If not, the founder should go back a level.",
+    "supportingQuote": "Can you repeat one of the sales you made four more times? Then you've completed this level. If not, go back a level."
+   },
+   {
+    "text": "Selling a different product to every customer does not count as product-market fit.",
+    "supportingQuote": "However, you can't sell a different product to every customer and call that product market fit!"
+   },
+   {
+    "text": "If a founder repeatedly gets a little traction but cannot convert it to revenue, they may lack the skills to solve the problem, even if the problem exists.",
+    "supportingQuote": "If you repeatedly get a little traction but cannot convert that to revenue, you perhaps don't have the skills to solve the problem you're tackling properly, even if the problem exists."
+   },
+   {
+    "text": "The Product-Market Fit Game is a co-op game, especially for someone building a huge, VC-backed company, and it takes a long time and thousands of decisions. The only true way to fail is to give up.",
+    "supportingQuote": "The only true way to fail is to give up."
+   }
+  ],
+  "H4-09": [
+   {
+    "text": "Co-founders should discuss questions such as how long they are willing to try to reach product-market fit and whether to raise money or bootstrap the company.",
+    "supportingQuote": "How long are we willing to try to hit product market fit? How long can we afford to try? Do we want to raise money or bootstrap the company?"
+   },
+   {
+    "text": "According to the author, a website's design matters more while a company is trying to get sign-ups, since the site is probably where 90% or more of potential signups are lost.",
+    "supportingQuote": "I'd argue that your website's design is more important when you're in a phase of trying to get anyone to sign up, since it's probably where you're losing 90% or more of potential signups."
+   },
+   {
+    "text": "Simple, clear website copy that explains what a startup does puts it ahead of about 75% of other websites, because design starts with copy.",
+    "supportingQuote": "If you get simple, clear language onto your website that explains what you do, and meets the other use cases your visitors may have, then you're ahead of 75% of other websites."
+   },
+   {
+    "text": "Early on, the speed of shipping the first feature matters most, because the startup is trying to find out whether anyone cares. Scalability is not a concern at this stage.",
+    "supportingQuote": "You are trying to figure out if anyone cares, so the speed you can ship your first feature is the most important factor."
+   },
+   {
+    "text": "An early startup should use a software stack its team has used before, as long as it is reasonably popular.",
+    "supportingQuote": "Use a software stack you've used before, as long as it's reasonably popular."
+   }
+  ],
+  "H4-10": [
+   {
+    "text": "Unless superior design is the product's unique selling point, an early startup should ship clunky but working functionality quickly and improve it, rather than spend months on something no one cares about.",
+    "supportingQuote": "Unless your product's unique selling point is superior design, it's preferable to ship clunky/ugly/slightly broken functionality, and quickly improve it, than to waste months on something no one cares about."
+   },
+   {
+    "text": "Early on, nobody should sit between the people writing the code and the users, because this slows work down and causes confusion.",
+    "supportingQuote": "Don't put anyone or anything between the person(s) writing the code and your users."
+   },
+   {
+    "text": "It is more effective for a startup to productize answers to user problems than to triage issues one by one.",
+    "supportingQuote": "It's more effective to productize answers to user problems than triaging issues"
+   },
+   {
+    "text": "Before focusing on growing sales, a startup trying to reach product-market fit should concentrate on getting one deal done at a time.",
+    "supportingQuote": "Do not prioritize scaling your sales when you're trying to get to product-market fit."
+   },
+   {
+    "text": "Early on, a startup should not expect sales from marketing such as paid ads or content, and should instead win sales through hands-on, personalised outreach.",
+    "supportingQuote": "In general, don't expect sales from marketing (paid ads / content)"
+   },
+   {
+    "text": "The simplest method for qualifying a sales lead is BANT, which stands for Budget, Authority, Need and Timeline.",
+    "supportingQuote": "The simplest method is BANT (Budget, Authority, Need, Timeline)."
+   },
+   {
+    "text": "YC provides a free sales agreement for SaaS companies.",
+    "supportingQuote": "YC provides a free sales agreement for SaaS companies."
+   }
+  ],
+  "H4-11": [
+   {
+    "text": "To reduce risk for its earliest customers, a startup should charge monthly rather than annually unless the customer prefers annual billing.",
+    "supportingQuote": "Charge them monthly rather than annually, unless they prefer the latter."
+   },
+   {
+    "text": "For companies that expect annual contracts, a break clause gives the customer an out and reduces their risk.",
+    "supportingQuote": "If you're dealing with companies that expect or want annual contracts, give them a break clause to give them an out and reduce their risk."
+   },
+   {
+    "text": "A small free tier or a free trial for a set period lets customers try software before they spend anything, which helps them reduce risk.",
+    "supportingQuote": "Offering a small free tier or a free trial for a set period will allow customers to try out your software before they spend anything"
+   },
+   {
+    "text": "Since most startups fail, a startup that never pivots is probably doing something wrong. PostHog pivoted six times in its first six months.",
+    "supportingQuote": "Since most startups fail, you're probably doing something wrong if you don't pivot!"
+   },
+   {
+    "text": "Founders should pivot if they are not excited about what they are working on, and should pick one idea and go all in, moving quickly to the other idea only if they fail.",
+    "supportingQuote": "If you aren't excited about what you're working on, pivot."
+   },
+   {
+    "text": "Finding product-market fit is a multivariate problem, so founders often do not know exactly why things are or are not working, and early doubt is normal.",
+    "supportingQuote": "Getting to product-market fit is hard because it's a multivariate problem."
+   },
+   {
+    "text": "The author names not grasping the big picture as the ultimate failure mode, and regular reflective downtime helps founders avoid it.",
+    "supportingQuote": "Because the ultimate failure mode is not grasping the big picture."
+   },
+   {
+    "text": "Completing the product-market fit game requires hard work and persistence.",
+    "supportingQuote": "You can't complete the product-market fit game without hard work and persistence."
+   }
+  ],
+  "H4-12": [
+   {
+    "text": "Founders should reflect every week, pausing to look at the map, find their bearings and carefully choose their next objective.",
+    "supportingQuote": "But sometimes you need to pause, look at the map, find your bearings, and carefully choose your next objective."
+   }
+  ],
+  "H5-00": [
+   {
+    "text": "PostHog uses asynchronous communication as a starting point, and stays open by communicating on GitHub through public issues and pull requests, as well as in its User and internal Slack.",
+    "supportingQuote": "we use asynchronous communication as a starting point and stay as open and transparent as we can by communicating on GitHub through public issues and pull requests"
+   },
+   {
+    "text": "At PostHog, discussion in GitHub issues or pull requests is preferred over other forms of communication.",
+    "supportingQuote": "Discussion in GitHub issues or pull requests is preferred over everything else."
+   },
+   {
+    "text": "When someone asks for something at PostHog, the reply should give a deadline or say it is already done, since answers like will do or OK are not helpful.",
+    "supportingQuote": "When someone asks for something, reply back with a deadline or by noting that you already did it."
+   },
+   {
+    "text": "PostHog team members are not expected to respond to messages outside their planned working hours.",
+    "supportingQuote": "There is no expectation to respond to messages outside of your planned working hours."
+   },
+   {
+    "text": "If an answer to a question is not yet documented in the handbook, the person should immediately make a pull request to add it.",
+    "supportingQuote": "If the answer to a question isn't documented yet please immediately make a pull request to add it to the handbook in a place you have looked for it."
+   }
+  ],
+  "H5-01": [
+   {
+    "text": "Company-wide information that cannot be shared publicly, such as People, Ops, Legal, Finance or Strategy matters, belongs in the company-internal repository.",
+    "supportingQuote": "Documents any company-wide information that can't be shared publicly within People, Ops, Legal, Finance or Strategy."
+   },
+   {
+    "text": "Information that should be public belongs in the public repositories, such as posthog, posthog.com and meta.",
+    "supportingQuote": "this should go in the public repositories (posthog, posthog.com, meta, ...)"
+   }
+  ],
+  "H5-02": [
+   {
+    "text": "Non-public information about engineering, product, growth or design belongs in the product-internal repository.",
+    "supportingQuote": "Documents any non-public information (as established in these guidelines) that specifically relates to engineering, product, growth or design."
+   },
+   {
+    "text": "Bug reports whose context depends on customer personal data belong in the product-internal repository, since they cannot be public.",
+    "supportingQuote": "Bug reports where most of the context of the report depends on customer's PII."
+   },
+   {
+    "text": "Experiment results from A/B testing are kept in the product-internal repository.",
+    "supportingQuote": "Experiment (A/B testing) results"
+   }
+  ],
+  "H5-03": [
+   {
+    "text": "A bug report that contains no personal data should be filed under the relevant public repository, with a protected link to any additional information.",
+    "supportingQuote": "In this case, file the bug under the relevant public repo and add a protected link to the additional information"
+   },
+   {
+    "text": "It is best practice to start a discussion with a pull request rather than an issue, because a pull request is actionable.",
+    "supportingQuote": "It's best practice to start a discussion where possible with a Pull Request (PR) instead of an issue."
+   },
+   {
+    "text": "Anyone suggesting or proposing something at PostHog should open a pull request for it.",
+    "supportingQuote": "Always open a PR for things you are suggesting and/or proposing."
+   },
+   {
+    "text": "PostHog values a bias for action over consensus, since some improvement is better than none.",
+    "supportingQuote": "Have a bias for action and don't aim for consensus - some improvement is better than none."
+   },
+   {
+    "text": "GitHub issues are useful for tracking progress or project management when no specific code or document change is proposed.",
+    "supportingQuote": "GitHub Issues are useful when there isn't a specific code or document change that is being proposed or needed."
+   }
+  ],
+  "H5-04": [
+   {
+    "text": "Turning on GitHub Slack notifications is highly recommended, because it sends a Slack notification when someone mentions you in a PR or issue.",
+    "supportingQuote": "This will send you a slack notification when someone mentions you in a PR or issue."
+   },
+   {
+    "text": "All code, pull requests and issues ever written at PostHog can be searched across the PostHog organization on GitHub.",
+    "supportingQuote": "To search all code, PRs and issues ever written at PostHog you can search everything in the PostHog organization on GitHub."
+   }
+  ],
+  "H5-05": [
+   {
+    "text": "Quarterly goals, runbooks, sprint plans and FAQs should live in the Handbook, Docs, or a GitHub RFC or issue by default, because Slack canvases are poor for searchability.",
+    "supportingQuote": "things like quarterly goals, runbooks, sprint plans, FAQs etc. should live in the Handbook, Docs, or in a GitHub RFC or Issue by default."
+   },
+   {
+    "text": "Slackbot is an AI agent that can search across the PostHog Slack workspace to help answer questions, and is a good place to start when looking for a past conversation.",
+    "supportingQuote": "Slackbot is a handy AI agent that can search across the PostHog workspace in Slack to help answer your questions."
+   },
+   {
+    "text": "The #changelog Slack channel summarises merged PRs, and PRs still behind a feature flag are left out.",
+    "supportingQuote": "PRs that are still behind a feature flag stay out, based on the Release status section of the posthog/posthog PR template."
+   },
+   {
+    "text": "The @channel and @here mentions should be reserved for urgent or time-sensitive posts that need immediate attention from everyone in the channel.",
+    "supportingQuote": "@channel or @here mentions should be reserved for urgent or time-sensitive posts that require immediate attention by everyone in the channel."
+   }
+  ],
+  "H5-06": [
+   {
+    "text": "When replying to a Slack post, use threads so informal discussion does not send notifications to everyone in the channel on every reply.",
+    "supportingQuote": "This allows informal discussion to take place without notifications being sent to everyone in the channel on every reply."
+   },
+   {
+    "text": "Shared Slack channels with customers are named #posthog-[customer-name].",
+    "supportingQuote": "#posthog-[customer-name] - shared channels with customers only"
+   },
+   {
+    "text": "Non-confidential content that must end up on the website or handbook should not be written in a Google Doc or Slides, but through commits to a pull request.",
+    "supportingQuote": "Never use a Google Doc / Slides for something non-confidential that has to end up on the website or this handbook."
+   }
+  ],
+  "H5-07": [
+   {
+    "text": "Product and feature discussion belongs on GitHub, Slack is the fallback when GitHub is unavailable, and Google Docs is used for anything else.",
+    "supportingQuote": "Use GitHub for feature / product discussion, use Slack if you cannot use GitHub, and use Google Docs for anything else."
+   },
+   {
+    "text": "Pitch is the tool for building slides for talks, because it offers more control over design than Google Slides.",
+    "supportingQuote": "When giving a talk which requires a presentation, use Pitch to build your slides."
+   },
+   {
+    "text": "Because Pitch charges per seat, users who only need periodic access are removed and re-added when needed.",
+    "supportingQuote": "Because Pitch charges per seat, we remove users who only need periodic access but can easily re-add when needed."
+   },
+   {
+    "text": "Internal email is only used for legal approvals, official company documents such as job offers and payroll forms, and communication with external partners.",
+    "supportingQuote": "The only uses we have for internal email are:"
+   },
+   {
+    "text": "Public-facing communications use American English, including date formats and US dollar pricing.",
+    "supportingQuote": "We use American English as the standard written language in our public-facing comms, including this handbook."
+   },
+   {
+    "text": "Acronyms should be avoided where possible, because they exclude people unfamiliar with the term.",
+    "supportingQuote": "Do not use acronyms when you can avoid them."
+   }
+  ],
+  "H5-08": [
+   {
+    "text": "Every link should have anchor text that describes what it links to, for search engine and accessibility reasons.",
+    "supportingQuote": "All links should have relevant anchor text that describes what they link to."
+   },
+   {
+    "text": "Numbers from the thousands to the billions may be abbreviated, such as 10M or 100B.",
+    "supportingQuote": "When writing numbers in the thousands to the billions, it's acceptable to abbreviate them (like 10M or 100B - capital letter, no space)."
+   },
+   {
+    "text": "PostHog uses RFCs to communicate and gather feedback on a decision, and an RFC is a request for comments, not a request for approval.",
+    "supportingQuote": "It's a request for comments not a request for approval."
+   }
+  ],
+  "H5-09": [
+   {
+    "text": "An RFC is unlikely to help when a change significantly affects teams outside your own, because a single call is usually much faster.",
+    "supportingQuote": "Specifically, when you want to ship or suggest a change to something that significantly affects teams outside your own."
+   },
+   {
+    "text": "The author has seen RFCs draw 10 to 25+ comments, which can feel antagonistic to the teams involved.",
+    "supportingQuote": "we've seen that RFCS can lead to 10 to 25+ comments, which feels antagonistic"
+   },
+   {
+    "text": "Notes should be written for a decision call and copied into an RFC afterwards for transparency and future reference.",
+    "supportingQuote": "However please write notes on such a call - to ensure everyone is on the same page."
+   },
+   {
+    "text": "RFCs should be largely hand-written rather than outsourced to AI, especially the sections defining the problem, potential solutions and questions and answers, though AI can help with research and final draft polish.",
+    "supportingQuote": "RFCs should be largely hand-written, especially sections that define the problem, potential solutions, and question/answer."
+   },
+   {
+    "text": "Smaller decisions can be made after about 2 days if the relevant input has been received and the decision maker is confident.",
+    "supportingQuote": "You don't need to have a long decision-making time - 2 days is fine for smaller changes if you receive the relevant input and are confident in your decision."
+   },
+   {
+    "text": "PostHog does not make decisions by committee.",
+    "supportingQuote": "At PostHog, we don't make decisions by committee"
+   }
+  ],
+  "H5-10": [
+   {
+    "text": "RFCs should be written with the busy reader in mind, with a high-level summary that readers can scan before the detail.",
+    "supportingQuote": "Write your RFC with the busy reader in mind."
+   },
+   {
+    "text": "Most scheduled meetings should have a linked Google Doc or GitHub issue containing the agenda and preparation materials.",
+    "supportingQuote": "Most scheduled meetings should have a Google Doc linked or a relevant GitHub issue."
+   },
+   {
+    "text": "Video calls are preferred over long back-and-forth in issues, email or chat, and PostHog uses Google Meet for video.",
+    "supportingQuote": "Use video calls if you find yourself going back and forth in an issue/via email or over chat."
+   },
+   {
+    "text": "PostHog meetings start on time and do not wait for latecomers.",
+    "supportingQuote": "We start on time and do not wait for people."
+   },
+   {
+    "text": "If a meeting is important enough to schedule, it is important enough to have notes taken during it.",
+    "supportingQuote": "If it is important enough to schedule a meeting, it is important enough to have taken notes."
+   },
+   {
+    "text": "A headset with a microphone is strongly recommended for video calls.",
+    "supportingQuote": "Use of a headset with a microphone, is strongly recommended"
+   }
+  ],
+  "H5-11": [
+   {
+    "text": "Meetings end on the scheduled time so that all attendees can be on time for their next meeting.",
+    "supportingQuote": "Again, it might feel rude to end a meeting, but you're actually allowing all attendees to be on time for their next meeting."
+   },
+   {
+    "text": "Working hours should be set in Google Calendar under Settings > Working Hours, because the team works across time zones.",
+    "supportingQuote": "Set your working hours in your Google Calendar - you can do this under Settings > Working Hours."
+   },
+   {
+    "text": "Phone calls, SMS and WhatsApp are never used at PostHog to start requests or approvals, or to ask for sensitive information.",
+    "supportingQuote": "Phone calls, SMS, and WhatsApp are never used for initiating requests, approvals, or asking for sensitive info."
+   },
+   {
+    "text": "PostHog executives will never ask for wire transfers, gift cards, MFA codes or access changes over email, SMS, WhatsApp or phone.",
+    "supportingQuote": "James, Tim, and other execs will never ask for wire transfers, gift cards, MFA codes, or access changes over email/SMS/WhatsApp/phone."
+   },
+   {
+    "text": "Only trust email from @posthog.com senders, and verify them through the company directory.",
+    "supportingQuote": "Only trust @posthog.com senders. Verify via the company directory."
+   },
+   {
+    "text": "If Slack has an outage, Google Chat is the temporary backup, and the team moves back to Slack when it is up again.",
+    "supportingQuote": "If Slack has an outage, we use Google Chat as our backup."
+   }
+  ],
+  "H6-00": [
+   {
+    "text": "An account that reaches $20k a year in usage-based spend, or is on a non-legacy Enterprise plan, gets a Customer Success Manager as its point of contact.",
+    "supportingQuote": "Once an account hits $20k a year in usage-based spend, or is on a non-legacy Enterprise plan, a Customer Success Manager becomes the point of contact."
+   },
+   {
+    "text": "A Technical Account Manager is added on top of the CSM only where there is a qualified growth opportunity.",
+    "supportingQuote": "A Technical Account Manager is added on top only where there's a qualified growth opportunity."
+   },
+   {
+    "text": "Coverage depends on what the customer actually consumes, so a prepaid or annual contract alone does not make an account a CSM account.",
+    "supportingQuote": "signing a prepaid or annual contract doesn't make an account a CSM account on its own."
+   },
+   {
+    "text": "A TAM stays on an account while it is Expanding or Implementing, and comes off at Steady state without a handover, since the CSM stays throughout.",
+    "supportingQuote": "When the account reaches Steady state, the TAM comes off."
+   }
+  ],
+  "H6-01": [
+   {
+    "text": "CSMs should start renewal conversations about three months before the renewal date so that a TAM can be involved in a competitive renewal.",
+    "supportingQuote": "CSMs should be having renewal conversations early (3 months out from the renewal date) so that we can get a TAM involved and compete hard to win the renewal."
+   },
+   {
+    "text": "Adding a TAM to a competitive situation 30 days before renewal is not enough time to meaningfully affect the evaluation.",
+    "supportingQuote": "Trying to layer in a TAM to a competitive situation 30 days from a renewal isn't enough time to meaningfully impact the competitive evaluation."
+   },
+   {
+    "text": "Accounts below $20k do not get a CSM or a TAM.",
+    "supportingQuote": "Accounts below $20k don't get a CSM or TAM."
+   },
+   {
+    "text": "Account ownership data flows one way, from Customer Analytics to billing to Salesforce, so Customer Analytics is the source of truth.",
+    "supportingQuote": "The sync goes in one direction only: Customer Analytics to billing to Salesforce."
+   },
+   {
+    "text": "To leave an account, unassign yourself in Customer Analytics and remove the relevant tags, rather than changing the owner in Salesforce.",
+    "supportingQuote": "To come off the account, unassign yourself in Customer Analytics and remove any relevant tags."
+   },
+   {
+    "text": "Churn saves are generally not a legitimate reason to add a TAM, since an account going at risk is not a TAM opportunity.",
+    "supportingQuote": "Churn saves are generally not a legitimate TAM opportunity."
+   },
+   {
+    "text": "An account must have the AM Managed tag to count toward a TAM's quota.",
+    "supportingQuote": "The account must have the AM Managed tag to count toward your quota."
+   }
+  ],
+  "H6-02": [
+   {
+    "text": "The system.account_relationships table keeps the history of all account relationships, which can be used to find who owned an account on a given date.",
+    "supportingQuote": "The system.account_relationships table keeps the history of all account relationships."
+   },
+   {
+    "text": "The target TAM book is around $1.5M to $2M ARR per TAM, which usually works out to 12 to 18 accounts.",
+    "supportingQuote": "Around $1.5M to $2M ARR per TAM. This usually works out to 12-18 accounts."
+   },
+   {
+    "text": "A balanced TAM book should have at least 40% of its ARR on monthly billing, because monthly accounts are where annual conversions come from.",
+    "supportingQuote": "At least 40% of book ARR on monthly billing."
+   },
+   {
+    "text": "A balanced TAM book should have at least two accounts above $100k ARR with a realistic path to an annual conversion this year.",
+    "supportingQuote": "At least 2 accounts above $100k ARR with a realistic path to an annual conversion this year."
+   }
+  ],
+  "H6-03": [
+   {
+    "text": "CSM books target around $2.5M ARR and are balanced by account size as well as total ARR.",
+    "supportingQuote": "CSM books target around $2.5M ARR and are balanced by account size as well as total ARR."
+   },
+   {
+    "text": "Anyone can flag a growth opportunity on a CSM-covered account by adding the tam overlay needed tag in Customer Analytics, after checking that a real expansion opportunity exists.",
+    "supportingQuote": "To flag an account, add the tam overlay needed tag to it in Customer Analytics."
+   },
+   {
+    "text": "A documented no is still useful, because it stops the next person re-litigating the same idea in 3 months.",
+    "supportingQuote": "It stops the next person re-litigating the same idea in 3 months."
+   },
+   {
+    "text": "On a CSM account, a TAM's job is selling expansion that nobody on the customer's side is driving yet, such as a new team, a new budget, or replacing a competitor.",
+    "supportingQuote": "On a CSM account, a TAM's job is selling expansion nobody on the customer's side is driving yet, like a new team, a new budget, or replacing a competitor."
+   }
+  ],
+  "H6-04": [
+   {
+    "text": "A litmus test for whether a CSM can carry an opportunity alone: if the people they already work with can turn it on, they should keep going; if it has to go up the chain or across teams, consider a TAM.",
+    "supportingQuote": "can the people you already work with turn this on? If yes, keep going. If it has to go up the chain or across to another team, consider a TAM."
+   },
+   {
+    "text": "A customer who does not reply to the CSM should be understood first, because a TAM would just give them another person to ignore.",
+    "supportingQuote": "A TAM just gives them another person to ignore."
+   },
+   {
+    "text": "A single cross-sell that comes up naturally does not justify requesting a TAM overlay.",
+    "supportingQuote": "A single cross-sell that comes up naturally"
+   },
+   {
+    "text": "When an expansion has stalled because of a person on the customer's team rather than the product, that is a good problem for a TAM.",
+    "supportingQuote": "If the expansion opportunity has stalled, it's because of a person on the customer's team, not the product."
+   },
+   {
+    "text": "Expansion work on an account being right-sized should pause until the customer reaches its target monthly spend.",
+    "supportingQuote": "Pause expansion work until they're at their target monthly spend."
+   }
+  ],
+  "H6-05": [
+   {
+    "text": "TAM team leads answer an overlay request within two weeks, with a TAM assigned, a no with the reason, or a date when a TAM will have room.",
+    "supportingQuote": "TAM team leads answer a request within two weeks"
+   },
+   {
+    "text": "If no TAM has room, a qualified request can sit CSM-only until one does, and the team lead says when that will be.",
+    "supportingQuote": "If no TAM has room, the request can sit CSM-only until one does, and the team lead says when that will be."
+   },
+   {
+    "text": "Each quarter, an overlay is judged on how many of the overlays started turned the opportunity named in the request note into closed-won expansion.",
+    "supportingQuote": "Of the overlays started, how many turned the opportunity named in the request note into closed-won expansion."
+   },
+   {
+    "text": "The number of overlays is not the goal of the overlay programme.",
+    "supportingQuote": "The number of overlays isn't the goal."
+   },
+   {
+    "text": "Overlay measurement counts from Q1 2027 and only covers overlays a CSM requested.",
+    "supportingQuote": "We count from Q1 2027, and only overlays a CSM requested."
+   }
+  ]
+ }
+}

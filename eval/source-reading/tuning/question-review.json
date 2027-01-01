@@ -1,0 +1,46 @@
+[
+ {
+  "id": "Q06",
+  "reason": "The second quote never mentions a quiet or private room, so it does not prove what the room is good for."
+ },
+ {
+  "id": "Q10",
+  "reason": "The quote shows only the mileage report example and does not prove the 'reporting or short term analytics' part of the key fact."
+ },
+ {
+  "id": "Q11",
+  "reason": "Neither quote proves that each file is named with a unique ID and saved as .json, which the key fact claims."
+ },
+ {
+  "id": "Q12",
+  "reason": "The second quote starts after the tool's name, so it does not prove that the free tool is Azure Storage Explorer."
+ },
+ {
+  "id": "Q14",
+  "reason": "The quote stops before the condition that the earlier late payment must have reached suspended access, which the key fact states."
+ },
+ {
+  "id": "Q18",
+  "reason": "Neither quote says that RevOps handles the upfront invoices."
+ },
+ {
+  "id": "Q21",
+  "reason": "The quoted ranking alone does not show that any investor type was more likely to say yes."
+ },
+ {
+  "id": "Q22",
+  "reason": "The quote does not mention the flight ban, which is the main reason given in the key fact."
+ },
+ {
+  "id": "Q24",
+  "reason": "Neither quote proves the $15M they actually got, and neither shows that most UK investors thought the price too high."
+ },
+ {
+  "id": "Q38",
+  "reason": "Neither quote names Voltmere, which the key fact says was replaced."
+ },
+ {
+  "id": "Q39",
+  "reason": "Neither quote contains the new 180 deposit or the 1 January date."
+ }
+]

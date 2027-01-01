@@ -1,0 +1,599 @@
+{
+ "notes": {
+  "H1-00": [],
+  "H1-01": [
+   {
+    "text": "EIP-4844 (Shard Blob Transactions) is a Final Core Standards Track proposal that requires EIPs 1559, 2718, 2930 and 4895.",
+    "supportingQuote": "requires: 1559, 2718, 2930, 4895"
+   }
+  ],
+  "H1-02": [
+   {
+    "text": "Blob transactions introduce a new transaction format for blob-carrying transactions, which hold a large amount of data that EVM execution cannot access but whose commitment it can access. The format is intended to be fully compatible with the format used in full sharding.",
+    "supportingQuote": "The format is intended to be fully compatible with the format that will be used in full sharding."
+   }
+  ],
+  "H1-03": [
+   {
+    "text": "Rollups are, in the short and medium term and possibly the long term, the only trustless scaling solution for Ethereum.",
+    "supportingQuote": "Rollups are in the short and medium term, and possibly in the long term, the only trustless scaling solution for Ethereum."
+   },
+   {
+    "text": "Optimism and Arbitrum often have fees about 3-8x lower than the Ethereum base layer, and ZK rollups have fees about 40-100x lower than the base layer.",
+    "supportingQuote": "Optimism and Arbitrum frequently provide fees that are ~3-8x lower than the Ethereum base layer itself,"
+   },
+   {
+    "text": "Blob transactions are a stop-gap until full data sharding, which would add about 16 MB per block of dedicated data space for rollups; this EIP has a target of about 0.375 MB per block and a limit of about 0.75 MB.",
+    "supportingQuote": "Compared to full data sharding, this EIP has a reduced cap on the number of these transactions that can be included, corresponding to a target of ~0.375 MB per block and a limit of ~0.75 MB."
+   }
+  ],
+  "H1-04": [],
+  "H1-05": [
+   {
+    "text": "Blob transactions set a maximum of 786432 blob gas per block.",
+    "supportingQuote": "| `MAX_BLOB_GAS_PER_BLOCK` | `786432` |"
+   },
+   {
+    "text": "Blob transactions set a target of 393216 blob gas per block.",
+    "supportingQuote": "| `TARGET_BLOB_GAS_PER_BLOCK` | `393216` |"
+   },
+   {
+    "text": "Each blob consists of 4096 field elements, and each blob costs 2**17 blob gas.",
+    "supportingQuote": "| `FIELD_ELEMENTS_PER_BLOB` | `4096` |"
+   }
+  ],
+  "H1-06": [
+   {
+    "text": "KZG commitments and proofs are 48-byte values checked with the IETF BLS KeyValidate rule, which still allows the identity point.",
+    "supportingQuote": "but do allow the identity point"
+   }
+  ],
+  "H1-07": [
+   {
+    "text": "Blob transactions use cryptographic methods defined in the Deneb consensus specs, specifically verify_kzg_proof and verify_blob_kzg_proof_batch from polynomial commitments.",
+    "supportingQuote": "Throughout this proposal we use cryptographic methods and classes defined in the corresponding"
+   }
+  ],
+  "H1-08": [
+   {
+    "text": "A KZG versioned hash is the KZG version byte followed by the SHA-256 hash of the commitment, without its first byte.",
+    "supportingQuote": "return VERSIONED_HASH_VERSION_KZG + sha256(commitment)[1:]"
+   },
+   {
+    "text": "fake_exponential approximates factor times e to the power of numerator over denominator using a Taylor expansion.",
+    "supportingQuote": "Approximates `factor * e ** (numerator / denominator)` using Taylor expansion:"
+   }
+  ],
+  "H1-09": [
+   {
+    "text": "The max_fee_per_blob_gas field is a uint256, and blob_versioned_hashes is a list of hash outputs from kzg_to_versioned_hash.",
+    "supportingQuote": "The field `max_fee_per_blob_gas` is a `uint256` and the field `blob_versioned_hashes` represents a list of hash outputs from `kzg_to_versioned_hash`."
+   },
+   {
+    "text": "Blob transactions cannot take the form of a create transaction, because their to field must always be a 20-byte address.",
+    "supportingQuote": "This means that blob transactions cannot have the form of a create transaction."
+   }
+  ],
+  "H1-10": [
+   {
+    "text": "Blob transaction signatures are secp256k1 signatures over a keccak256 digest prefixed with BLOB_TX_TYPE and covering the transaction body without the signature fields.",
+    "supportingQuote": "are calculated by constructing a secp256k1 signature over the following digest:"
+   }
+  ],
+  "H1-11": [
+   {
+    "text": "Block headers gain two 64-bit unsigned integer fields, blob_gas_used and excess_blob_gas.",
+    "supportingQuote": "The current header encoding is extended with two new 64-bit unsigned integer fields:"
+   },
+   {
+    "text": "excess_blob_gas rises when blocks use more blob gas than the target and falls when they use less, but it is never below zero.",
+    "supportingQuote": "Blocks with above-target blob gas consumption increase this value, blocks with below-target blob gas consumption decrease it (bounded at 0)."
+   },
+   {
+    "text": "For the first block after the fork, parent blob_gas_used and parent excess_blob_gas are both treated as 0.",
+    "supportingQuote": "For the first post-fork block, both `parent.blob_gas_used` and `parent.excess_blob_gas` are evaluated as `0`."
+   }
+  ],
+  "H1-12": [
+   {
+    "text": "Blob gas is a separate gas type from normal gas, with its own targeting rule similar to EIP-1559, and only blobs are priced in it.",
+    "supportingQuote": "We introduce blob gas as a new type of gas. It is independent of normal gas and follows its own targeting rule, similar to EIP-1559."
+   },
+   {
+    "text": "The blob fee is deducted from the sender before execution and burned, and it is not refunded if the transaction fails.",
+    "supportingQuote": "is deducted from the sender balance before transaction execution and burned, and is not refunded in case of transaction failure."
+   }
+  ],
+  "H1-13": [
+   {
+    "text": "The BLOBHASH opcode reads an index from the top of the stack and replaces it with the transaction's blob versioned hash at that index, or a zeroed bytes32 if the index is out of range.",
+    "supportingQuote": "We add an instruction `BLOBHASH` (with opcode `HASH_OPCODE_BYTE`) which reads `index` from the top of the stack"
+   }
+  ],
+  "H1-14": [
+   {
+    "text": "Blob transactions add a point evaluation precompile that verifies a KZG proof that a blob, represented by its commitment, evaluates to a given value at a given point.",
+    "supportingQuote": "Add a precompile at `POINT_EVALUATION_PRECOMPILE_ADDRESS` that verifies a KZG proof which claims that a blob"
+   },
+   {
+    "text": "The point evaluation precompile must reject non-canonical field elements, which must be strictly less than BLS_MODULUS.",
+    "supportingQuote": "The precompile MUST reject non-canonical field elements (i.e. provided field elements MUST be strictly less than `BLS_MODULUS`)."
+   },
+   {
+    "text": "The precompile returns FIELD_ELEMENTS_PER_BLOB and BLS_MODULUS as padded 32-byte big-endian values.",
+    "supportingQuote": "# Return FIELD_ELEMENTS_PER_BLOB and BLS_MODULUS as padded 32 byte big endian values"
+   }
+  ],
+  "H1-15": [
+   {
+    "text": "On the consensus layer, blobs are referenced but not fully encoded in the beacon block body, and they are propagated separately as sidecars.",
+    "supportingQuote": "On the consensus layer the blobs are referenced, but not fully encoded, in the beacon block body."
+   },
+   {
+    "text": "The consensus layer, not the execution layer, is tasked with persisting blobs for data availability.",
+    "supportingQuote": "Note that the consensus layer is tasked with persisting the blobs for data availability, the execution layer is not."
+   },
+   {
+    "text": "With full sharding, is_data_available() can be replaced by data availability sampling, so that not all beacon nodes must download all blobs.",
+    "supportingQuote": "with full sharding `is_data_available()` can be replaced by data-availability-sampling (DAS) thus avoiding all blobs being downloaded by all beacon nodes on the network."
+   }
+  ],
+  "H1-16": [
+   {
+    "text": "Blob transactions must contain at least one blob.",
+    "supportingQuote": "# there must be at least one blob"
+   },
+   {
+    "text": "Every versioned blob hash of a blob transaction must start with the KZG version byte.",
+    "supportingQuote": "# all versioned blob hashes must start with VERSIONED_HASH_VERSION_KZG"
+   },
+   {
+    "text": "A blob transaction's max_fee_per_blob_gas must be at least the current base fee per blob gas.",
+    "supportingQuote": "# ensure that the user was willing to at least pay the current blob base fee"
+   },
+   {
+    "text": "The total blob gas spent in a block must be at most MAX_BLOB_GAS_PER_BLOCK, and blob_gas_used must match the header.",
+    "supportingQuote": "# ensure the total blob gas spent is at most equal to the limit"
+   },
+   {
+    "text": "The sender's balance check for a blob transaction also includes the maximum blob fee.",
+    "supportingQuote": "max_total_fee += get_total_blob_gas(tx) * tx.max_fee_per_blob_gas"
+   }
+  ],
+  "H1-17": [
+   {
+    "text": "Blob transactions are wrapped for PooledTransactions gossip as a list of the transaction payload body, blobs, commitments and proofs.",
+    "supportingQuote": "rlp([tx_payload_body, blobs, commitments, proofs])"
+   },
+   {
+    "text": "Nodes must not automatically broadcast blob transactions to peers; they are only announced and then requested manually.",
+    "supportingQuote": "Nodes MUST NOT automatically broadcast blob transactions to their peers."
+   },
+   {
+    "text": "A receiving node must check that each KZG commitment hashes to the matching blob versioned hash.",
+    "supportingQuote": "The KZG `commitments` hash to the versioned hashes, i.e. `kzg_to_versioned_hash(commitments[i]) == tx_payload_body.blob_versioned_hashes[i]`"
+   },
+   {
+    "text": "Checking commitments against blobs and proofs can be optimized with verify_blob_kzg_proof_batch, using a proof for a random evaluation point.",
+    "supportingQuote": "(Note: this can be optimized using `verify_blob_kzg_proof_batch`, with a proof for a"
+   }
+  ],
+  "H1-18": [],
+  "H1-19": [
+   {
+    "text": "Blob transactions give rollups temporary scaling relief of about 0.375 MB per slot, with a separate fee market that keeps fees very low while usage is limited.",
+    "supportingQuote": "This provides a temporary but significant scaling relief for rollups by allowing them to initially scale to 0.375 MB per slot,"
+   },
+   {
+    "text": "The blob transaction work already done includes all execution-layer logic required for full sharding.",
+    "supportingQuote": "_All_ of the execution-layer logic required for full sharding"
+   },
+   {
+    "text": "Full sharding still needs proposer/builder separation so that individual validators do not have to process 32 MB of data in one slot.",
+    "supportingQuote": "PBS (proposer/builder separation), to avoid requiring individual validators to process 32 MB of data in one slot"
+   },
+   {
+    "text": "Rollups use calldata today, and sharded data is expected to be much cheaper, so rollups will eventually have to switch to it.",
+    "supportingQuote": "Today, rollups use calldata."
+   },
+   {
+    "text": "The cleaner gas base fee update rule of this EIP could later be applied to the primary basefee calculation.",
+    "supportingQuote": "its (cleaner) gas base fee update rule could be applied to the primary basefee calculation."
+   }
+  ],
+  "H1-20": [
+   {
+    "text": "Rollups would post block data in blobs instead of calldata, which guarantees availability and is much cheaper than calldata.",
+    "supportingQuote": "This guarantees availability (which is what rollups need) but would be much cheaper than calldata."
+   },
+   {
+    "text": "Optimistic rollups only need to provide the underlying blob data when fraud proofs are submitted, verifying values one at a time with KZG proofs through the point evaluation precompile.",
+    "supportingQuote": "Optimistic rollups only need to actually provide the underlying data when fraud proofs are being submitted."
+   },
+   {
+    "text": "ZK rollups would use a proof of equivalence with the point evaluation precompile to show that their own commitment and the blob commitment refer to the same data.",
+    "supportingQuote": "They would use a proof of equivalence protocol, using the point evaluation precompile,"
+   }
+  ],
+  "H1-21": [
+   {
+    "text": "Blobs are referenced by versioned hashes rather than commitments in the execution layer, so the format can be upgraded in future without new EVM changes.",
+    "supportingQuote": "We use versioned hashes (rather than commitments) as references to blobs in the execution layer to ensure forward compatibility with future changes."
+   },
+   {
+    "text": "The point evaluation precompile returns the field modulus and polynomial degree so that contracts can use future commitment schemes without an upgrade.",
+    "supportingQuote": "By allowing access to the modulus inside the EVM, the smart contract can be built so that it can use future commitments and proofs, without ever needing an upgrade."
+   },
+   {
+    "text": "Callers of the precompile can ignore the returned modulus and degree at no extra cost.",
+    "supportingQuote": "the caller can just ignore this part of the return value without incurring an extra cost"
+   }
+  ],
+  "H1-22": [
+   {
+    "text": "The base fee per blob gas update rule approximates MIN_BASE_FEE_PER_BLOB_GAS times e to the power of excess_blob_gas divided by BLOB_BASE_FEE_UPDATE_FRACTION, and it is self-correcting.",
+    "supportingQuote": "The base fee per blob gas update rule is intended to approximate the formula `base_fee_per_blob_gas = MIN_BASE_FEE_PER_BLOB_GAS * e**(excess_blob_gas / BLOB_BASE_FEE_UPDATE_FRACTION)`,"
+   },
+   {
+    "text": "If block N uses X blob gas, the base fee per blob gas of block N+1 changes by a factor of e to the power of (X minus target) divided by BLOB_BASE_FEE_UPDATE_FRACTION.",
+    "supportingQuote": "and so the `base_fee_per_blob_gas` of block `N+1` increases by a factor of `e**((X - TARGET_BLOB_GAS_PER_BLOCK) / BLOB_BASE_FEE_UPDATE_FRACTION)`."
+   },
+   {
+    "text": "BLOB_BASE_FEE_UPDATE_FRACTION is chosen so the base fee per blob gas changes by at most about 1.125 per block.",
+    "supportingQuote": "It is chosen to target a maximum change rate of `e**(TARGET_BLOB_GAS_PER_BLOCK / BLOB_BASE_FEE_UPDATE_FRACTION) ≈ 1.125` per block."
+   }
+  ],
+  "H1-23": [
+   {
+    "text": "The blob limits correspond to a target of 3 blobs (0.375 MB) and a maximum of 6 blobs (0.75 MB) per block.",
+    "supportingQuote": "The values for `TARGET_BLOB_GAS_PER_BLOCK` and `MAX_BLOB_GAS_PER_BLOCK` are chosen to correspond to a target of 3 blobs (0.375 MB) and maximum of 6 blobs (0.75 MB) per block."
+   },
+   {
+    "text": "These small initial blob limits are meant to limit network strain and are expected to increase in future upgrades once the network proves reliable with larger blocks.",
+    "supportingQuote": "These small initial limits are intended to minimize the strain on the network created by this EIP and are expected to be increased in future upgrades as the network demonstrates reliability under larger blocks."
+   }
+  ],
+  "H1-24": [],
+  "H1-25": [
+   {
+    "text": "Blob transactions have a distinct mempool version and execution-payload version, with only one-way convertibility between them.",
+    "supportingQuote": "with only one-way convertibility between the two."
+   },
+   {
+    "text": "Blob data is not accessible from the web3 API, because it is part of the transaction that sits in the consensus representation rather than the execution payload.",
+    "supportingQuote": "This means that there is now a part of a transaction that will not be accessible from the web3 API."
+   }
+  ],
+  "H1-26": [
+   {
+    "text": "Blob transactions have a large data size at the mempool layer, which poses a mempool DoS risk, though calldata-heavy transactions already pose a similar risk.",
+    "supportingQuote": "Blob transactions have a large data size at the mempool layer, which poses a mempool DoS risk,"
+   },
+   {
+    "text": "Broadcasting only announcements for blob transactions lets receiving nodes decide which and how many to receive, so they can throttle throughput.",
+    "supportingQuote": "By only broadcasting announcements for blob transactions, receiving nodes will have control over which and how many transactions to receive,"
+   },
+   {
+    "text": "EIP-5793 will extend NewPooledTransactionHashes announcements with the transaction type and size, giving nodes finer control.",
+    "supportingQuote": "[EIP-5793](./eip-5793.md) will give further fine-grained control to nodes by extending the `NewPooledTransactionHashes` announcement messages to include the transaction type and size."
+   },
+   {
+    "text": "The proposal recommends that mempool replacement of a blob transaction require a 1.1x bump in base fee per blob gas.",
+    "supportingQuote": "In addition, we recommend including a 1.1x base fee per blob gas bump requirement to the mempool transaction replacement rules."
+   }
+  ],
+  "H1-27": [
+   {
+    "text": "Execution-layer test cases for blob transactions are in the eip4844_blobs folder of the ethereum/execution-spec-tests repository.",
+    "supportingQuote": "Execution layer test cases for this EIP can be found in the"
+   },
+   {
+    "text": "Consensus-layer test cases for this proposal are in the Deneb test folder of the consensus-specs repository.",
+    "supportingQuote": "Consensus layer test cases can be found [here](https://github.com/ethereum/consensus-specs/tree/2297c09b7e457a13f7b2261a28cb45777be82f83/tests/core/pyspec/eth2spec/test/deneb)."
+   }
+  ],
+  "H1-28": [
+   {
+    "text": "Blob transactions increase bandwidth requirements per beacon block by at most about 0.75 MB.",
+    "supportingQuote": "This EIP increases the bandwidth requirements per beacon block by a maximum of ~0.75 MB."
+   },
+   {
+    "text": "The maximum blob increase of about 0.75 MB is about 40% larger than the theoretical maximum block size today, so it does not greatly increase worst-case bandwidth.",
+    "supportingQuote": "This is 40% larger than the theoretical maximum size of a block today"
+   },
+   {
+    "text": "Blobs must be kept for at least MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS epochs, which is around 18 days.",
+    "supportingQuote": "The specific value chosen is `MIN_EPOCHS_FOR_BLOB_SIDECARS_REQUESTS` epochs, which is around 18 days,"
+   },
+   {
+    "text": "The sustained load of blob transactions is lower than calldata alternatives because blobs do not need to be stored as long as execution payloads.",
+    "supportingQuote": "because there is no expectation that the blobs need to be stored for as long as an execution payload."
+   }
+  ],
+  "H1-29": [],
+  "H2-00": [],
+  "H2-01": [],
+  "H2-02": [
+   {
+    "text": "Open source hardware refers to design specifications of a physical object licensed so that the object and its design can be studied, modified, created and distributed by anyone.",
+    "supportingQuote": "refers to the design specifications of a physical object that are licenced such that they and the object can be studied, modified, created, and distributed by anyone."
+   },
+   {
+    "text": "The open source hardware definition was written by the open hardware community in 2010 and is maintained by OSHWA, a US-based non-profit.",
+    "supportingQuote": "was written by the open hardware community back in 2010"
+   },
+   {
+    "text": "Hardware in this context means any physical, tangible object, including machines, electronic devices, biomaterials and textiles, not only electronics.",
+    "supportingQuote": "but with *hardware* we refer to any physical, tangible object: machines, electronic devices, biomaterials, textiles."
+   }
+  ],
+  "H2-03": [
+   {
+    "text": "In 2016 the Global Open Science Hardware community adapted the OSHWA definition to the needs of science.",
+    "supportingQuote": "took the OSHWA definition and tailored it to the specific needs of science:"
+   },
+   {
+    "text": "Open Science Hardware is any hardware used for scientific investigations that can be obtained, assembled, used, studied, modified, shared and sold by anyone, including standard lab equipment and auxiliary materials.",
+    "supportingQuote": "Open Science Hardware (OscH) refers to any piece of hardware used for scientific investigations that can be obtained, assembled, used, studied, modified, shared, and sold by anyone."
+   },
+   {
+    "text": "In 2021 the UNESCO Open Science Recommendation became the first policy document to include open science hardware as a component of open science.",
+    "supportingQuote": "became the first policy document to include OSH as a component of open science."
+   }
+  ],
+  "H2-04": [
+   {
+    "text": "Open source hardware source is more complex than software source, usually made of text, binary files and software such as schematics, blueprints and CAD drawings.",
+    "supportingQuote": "It usually entails text, binary files and software."
+   },
+   {
+    "text": "Open hardware projects should share both raw and derived source files, because raw files are needed for modification even when they open only in proprietary software.",
+    "supportingQuote": "It is necessary to provide the raw files to enable modification, even if they can often only be opened in proprietary software, and their use requires specific skills."
+   }
+  ],
+  "H2-05": [
+   {
+    "text": "An open hardware project in research moves through a life cycle of six stages, from identifying a need to cultivating an ecosystem of open knowledge.",
+    "supportingQuote": "Illustration showing the life cycle of an open hardware project in research"
+   },
+   {
+    "text": "Stage 1 of the open hardware life cycle is the need, when a researcher thinks of an idea that would solve their problem.",
+    "supportingQuote": "Stage 1 NEED: it represents a researcher thinking about a seed that represent an idea that would solve its problem."
+   }
+  ],
+  "H2-06": [
+   {
+    "text": "Open source hardware projects start from a concrete need, and it is advisable to scope the project early and look for similar projects to join instead of starting a new one.",
+    "supportingQuote": "It is advisable to scope the project at this point, maybe looking for similar project one can join, instead of starting a new one."
+   },
+   {
+    "text": "Open source hardware projects are often hard to find and understand, but finding existing projects can save a lot of time and hassle.",
+    "supportingQuote": "OSH are often difficult to find and comprehend, but finding projects may save you a lot of time and hassle."
+   },
+   {
+    "text": "A demonstrator solves the need but is not yet complete or ready to be replicated, usually because parts are poorly documented or need manual adjustment.",
+    "supportingQuote": "The design that solves your need but is not yet complete nor ready to be replicated (usually because some parts are not well documented or requires a lot of manual adjustments) is called a **demonstrator**."
+   },
+   {
+    "text": "Open science enthusiasts advise being open from the beginning of the description of needs phase, not only at the demonstrator stage.",
+    "supportingQuote": "open science enthusiasts advise being open from the beginning of the description of needs phase."
+   }
+  ],
+  "H2-07": [
+   {
+    "text": "Open science hardware offers benefits for research and for researchers, including quality, reproducibility, inclusiveness and sustainability for science, and flexibility, speed, price, control and visibility for individuals.",
+    "supportingQuote": "Illustration showing the benefits of using Open Science Hardware for Research and for researchers."
+   },
+   {
+    "text": "Open science hardware is today less expensive than available proprietary options.",
+    "supportingQuote": "Another benefit is price, as open science hardware is today less expensive than available proprietary options."
+   }
+  ],
+  "H2-08": [
+   {
+    "text": "Open hardware lets researchers quickly customize and combine designs to test new questions without depending on vendors and their timelines and bureaucracy.",
+    "supportingQuote": "You can quickly customize and combine open designs to test new research questions in an accessible way, instead of depending on vendors, their timelines and bureaucracy."
+   },
+   {
+    "text": "If a supplier goes out of business, users or third parties who hold the open hardware information can keep systems running.",
+    "supportingQuote": "If a supplier goes out of business, users and/or third party companies have the information to keep systems running."
+   },
+   {
+    "text": "Building open hardware may require specific knowledge and a lot of time, so buying industrial hardware may be cheaper, especially without in-house technical support.",
+    "supportingQuote": "Buying industrial hardware with the corresponding client support these companies offer may be cheaper, especially if you do not have enough technical support in house."
+   },
+   {
+    "text": "Using open hardware lets researchers pick up new skills and better understand how a tool captures data on specific phenomena.",
+    "supportingQuote": "By using open hardware, researchers pick up new skills and can better understand how a certain tool captures data on specific phenomena/events."
+   }
+  ],
+  "H2-09": [
+   {
+    "text": "Contributors to open hardware may offer novel design solutions that would never occur to a single researcher.",
+    "supportingQuote": "A contributor might offer a totally novel solution to a design problem that would never occur to you"
+   },
+   {
+    "text": "Open science hardware designs can be replicated, which allows verification and reproduction of experiments and data.",
+    "supportingQuote": "OSH designs can be replicated, allowing for verification and reproduction of experiments and data."
+   },
+   {
+    "text": "Local adaptation and production of open science hardware reduces the impact of import restrictions and bureaucracy where resources are scarce.",
+    "supportingQuote": "Local adaptation and production of OSH helps reducing the impact of import restrictions and bureaucracies that obstaculise science."
+   },
+   {
+    "text": "Open science hardware gives all the information needed to repair and maintain devices locally, which extends product lifespan and reduces waste.",
+    "supportingQuote": "OSH means you have all the information for repairing and maintaining devices locally, extending the lifespan of the product and reducing waste."
+   },
+   {
+    "text": "Working with open science hardware lets students and researchers fully understand how a tool captures data on specific phenomena.",
+    "supportingQuote": "Working with OSH designs allows students and researchers to fully understand how a certain tool captures data on specific phenomena/events."
+   }
+  ],
+  "H2-10": [
+   {
+    "text": "To make hardware reusable and modifiable by others, its source should be shared under an appropriate license, usually on online platforms.",
+    "supportingQuote": "In order to make your hardware reusable and modifiable by others, its source should be shared with an appropriate license."
+   },
+   {
+    "text": "Contributors are not required to share everything, but the more that is shared, the more the community benefits and can give back.",
+    "supportingQuote": "You are not required to post or document them all, but the more you share, the more the community benefits, and the more it can give back."
+   }
+  ],
+  "H2-11": [
+   {
+    "text": "An open source hardware project should at minimum provide a license and a README with the basic general information a newcomer needs.",
+    "supportingQuote": "Your OSH project should at a minimum provide a license"
+   },
+   {
+    "text": "It can be useful to list the skills needed to build, maintain or use the hardware, because each of these tasks needs a different skill set.",
+    "supportingQuote": "Because of this it can be useful to create a **list of skills** that are required to build or use the hardware."
+   },
+   {
+    "text": "Open hardware documentation must take particular care with safety instructions, because makers are not always trained engineers and may not tell dangerous steps from safe ones.",
+    "supportingQuote": "**Take particular care about safety instructions. OSH makers are not always formally trained engineers and may not be able to easily differentiate between dangerous and safe manipulations.**"
+   }
+  ],
+  "H2-12": [
+   {
+    "text": "Assembly documentation for open hardware should completely describe the assembly process, used parts, required knowledge, training, number of people, time and tools.",
+    "supportingQuote": "Complete description of: the assembly process, used parts, required knowledge, training, number of people, time, and tools."
+   },
+   {
+    "text": "Maintenance documentation for open hardware should state maintenance frequency, tested replacement parts, alternatives and the required skills.",
+    "supportingQuote": "Instructions for manintenance operations, stating frequency, tested replacement parts, alternatives, and the required skills."
+   }
+  ],
+  "H2-13": [
+   {
+    "text": "Technical documents give the source needed to study and replicate a hardware design, and are analogous to source code for software.",
+    "supportingQuote": "Technical documents provide the source needed to study and replicate a hardware design."
+   },
+   {
+    "text": "A bill of materials should use reference designators that match the design files, or otherwise explain which part goes where.",
+    "supportingQuote": "use matching reference designators in both places, provide a diagram indicating which part goes where, or otherwise explain the correspondence."
+   },
+   {
+    "text": "Annotated photographs or video from several viewpoints and stages of assembly help others build the hardware; annotated 3D renderings are a good alternative.",
+    "supportingQuote": "It is good to publish annotated photographs (or video) from multiple viewpoints and at various stages of assembly."
+   },
+   {
+    "text": "Manufacturing instructions are especially important when the parts are available from only a handful of small or medium businesses.",
+    "supportingQuote": "This is specially important if they are available for purchase from only a handful of small/medium businesses."
+   },
+   {
+    "text": "A context description for open hardware may include standards compliance, an estimate of the overall budget and the build time.",
+    "supportingQuote": "and an estimation of the overall budget required and build time."
+   }
+  ],
+  "H2-14": [
+   {
+    "text": "Open hardware design files should be shared in both original and accessible ready-to-view formats, ideally made with free and open source design software.",
+    "supportingQuote": "It is essential to share these original design files, in both original and accessible ready-to-view formats."
+   },
+   {
+    "text": "Ideally an open hardware project is designed with free and open source software, to maximize others' ability to view and edit it.",
+    "supportingQuote": "Ideally, your OSH project would be designed using a free and open source software application, to maximize the ability of others to view and edit it."
+   },
+   {
+    "text": "Open hardware projects should share any code or firmware needed to operate the hardware, along with the build process and its dependencies.",
+    "supportingQuote": "You should share any code or firmware required to operate your hardware."
+   },
+   {
+    "text": "Operation and maintenance instructions should explain how users operate the hardware, for example how to calibrate and test it.",
+    "supportingQuote": "Describe how hardware users should operate the hardware (for example how to calibrate and test it)."
+   },
+   {
+    "text": "Repair and disposal information should say where or how hardware can be repaired, and how to dispose of or recycle it when it is beyond repair.",
+    "supportingQuote": "Indicate where or how the hardware can be repaired, and indicate how to dispose or recycle the hardware, if it is beyond repair."
+   }
+  ],
+  "H2-15": [
+   {
+    "text": "Documentation for growing open hardware communities is similar to that for open source software projects.",
+    "supportingQuote": "the documentation useful to grow hardware communities are similar to those for a open source project"
+   },
+   {
+    "text": "Developing good quality open hardware already involves an important aspect of community building.",
+    "supportingQuote": "We should therefore consider that developing good quality hardware and making it open source already entails an important aspect of community building."
+   }
+  ],
+  "H2-16": [
+   {
+    "text": "Modular hardware designs with alternative modules make it easier for the people who later maintain and repair the hardware.",
+    "supportingQuote": "To make it easier for them, it also helps to make your hardware designs modular (splitting your hardware in modules which may have alternative designs)."
+   },
+   {
+    "text": "Replication tutorials, workshops, seminars or training materials can strongly affect the adoption of open hardware designs, especially for do-it-yourself or teaching use.",
+    "supportingQuote": "Another specificity of hardware may be the importance of the creation of replication tutorials, workshops, seminars, or training materials, which can impact the adoption of hardware designs."
+   },
+   {
+    "text": "Most open hardware communities are local, and a project may not need a community to flourish.",
+    "supportingQuote": "Most OSH communities are local in comparison to open source software project."
+   },
+   {
+    "text": "Open hardware maintainers should be honest with collaborators about what support they can expect.",
+    "supportingQuote": "Always be honest with your collaborators and yourself about what support they can expect."
+   },
+   {
+    "text": "Engineering culture can be closed and unwelcoming to newcomers from different backgrounds, so valuing diversity matters in open hardware communities.",
+    "supportingQuote": "Engineering culture can still be a closed one, not very welcoming to newcomers from different backgrounds."
+   }
+  ],
+  "H2-17": [
+   {
+    "text": "Open hardware should be built modular and extensible, with documented interfaces, so that a developer community can grow.",
+    "supportingQuote": "It is good practice to build modular and extensible hardware, with documented interfaces, to be able to grow a developer community."
+   },
+   {
+    "text": "Open hardware maintainers should keep an open attitude towards unstable features and extensions, which need not conflict with a conservative main project.",
+    "supportingQuote": "It is better to keep an open attitude towards diversification and unstable features, and this does not need to be in conflict with the main project being conservative."
+   },
+   {
+    "text": "If upstream developers lack time for documentation or pull request review, they should say so to avoid false expectations.",
+    "supportingQuote": "If the upstream developers do not have time to write enough documentation, or do not have time to review pull requests, this fact should be stated to avoid generating false expectations."
+   },
+   {
+    "text": "Maintainers should be ready to delegate or create new spaces when a fast-growing community becomes overwhelming, otherwise small projects stall and the community fragments.",
+    "supportingQuote": "Be ready to delegate (or create new spaces) if you are overwhelmed by a fast-growing community."
+   }
+  ],
+  "H2-18": [
+   {
+    "text": "One goal of making open source hardware is to share the documentation so that others can reuse, build upon and improve the project.",
+    "supportingQuote": "One of the goals of making OSH is to share the documentation so others can reuse your project (build upon, improve, derive from)."
+   },
+   {
+    "text": "Open hardware documentation should be shared in a way that is easily accessible at no cost, so that it can be adopted and developed further.",
+    "supportingQuote": "the hardware documentation and other relevant information needs to be shared in a way that is easily accessible at no cost."
+   }
+  ],
+  "H2-19": [
+   {
+    "text": "The easiest way to share an open hardware project is by sharing it online, and there is no single best platform.",
+    "supportingQuote": "The easiest way to share an open hardware project is by sharing it online."
+   },
+   {
+    "text": "GitHub, GitLab, Wikifactory and hackaday.io are platforms commonly used for open source hardware.",
+    "supportingQuote": "However, some platforms commonly used for OSH are [GitHub](https://github.com/), [GitLab](https://about.gitlab.com/), [Wikifactory](https://wikifactory.com/) and [hackaday.io](https://hackaday.io/)."
+   },
+   {
+    "text": "Hardware projects with large files may need platforms and workflows that handle big files.",
+    "supportingQuote": "Some hardware project have large files, and one may need to look for platforms and workflows allowing to work with big files"
+   }
+  ],
+  "H2-20": [
+   {
+    "text": "There is no straightforward way for others to find an open hardware project online, so projects should use common platforms and metadata to become more visible.",
+    "supportingQuote": "There is (yet) no straightforward way to let others to know about your project online."
+   },
+   {
+    "text": "Open hardware projects should share metadata such as a short description, a license statement and the project context, and an Open-Know-How manifest may help.",
+    "supportingQuote": "Use metadata to describe your project, apart from just your technical data it is also important to share the metadata of your project"
+   },
+   {
+    "text": "Researchers may publish open hardware as peer-reviewed articles, usually at the demonstrator stage, and archive a version to generate a DOI.",
+    "supportingQuote": "In academia, researchers may also **publish** their hardware (usually at the demonstrator stage), as peer-reviewed articles and **archive** a version to generate a DOI."
+   }
+  ]
+ }
+}

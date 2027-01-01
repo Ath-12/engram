@@ -1,0 +1,320 @@
+{
+ "notes": {
+  "T6-06": [
+   {
+    "text": "PostHog Support used as a plain inbox, without session replay attached to tickets, delivers only a fraction of its value.",
+    "supportingQuote": "They're using Support as a plain inbox and getting a fraction of the value."
+   },
+   {
+    "text": "Support is a daily-active surface for agents, which makes it one of PostHog's stickiest products to land.",
+    "supportingQuote": "Support is a daily-active surface for agents, which makes it one of the stickiest things we can land."
+   },
+   {
+    "text": "When the Support widget is installed but few tickets are created, the widget is probably hard to find or user identification is not configured, so it needs a config review.",
+    "supportingQuote": "The widget is installed but hard to find, or identification isn't configured."
+   },
+   {
+    "text": "Using replays for technical debugging, such as viewing console logs and network tabs, rather than only UX review is a strong customer experience signal.",
+    "supportingQuote": "They're using replay for technical debugging, not just UX review."
+   },
+   {
+    "text": "In discovery, ask where customer conversations land today and what that tool costs per seat.",
+    "supportingQuote": "Where do customer conversations land today, and what does that tool cost you per seat?"
+   }
+  ],
+  "T6-07": [
+   {
+    "text": "Support teams can resolve technical tickets without escalating to engineering when the evidence is already attached to the ticket.",
+    "supportingQuote": "Support resolves technical tickets without escalating, because the evidence is already in the ticket."
+   },
+   {
+    "text": "PostHog Support tickets carry the customer's session replay, events and exceptions, because the same platform captured them.",
+    "supportingQuote": "Support ships with the customer's session replay, events, and exceptions on the ticket, because the same platform captured them."
+   },
+   {
+    "text": "The source claims a 30-70% reduction in debugging time, measured from reproduction to resolution.",
+    "supportingQuote": "30-70% reduction in debugging time (reproduction to resolution)"
+   },
+   {
+    "text": "Recurring issues become reviewed pull requests rather than an ungroomed backlog.",
+    "supportingQuote": "Recurring issues turn into reviewed pull requests instead of a backlog nobody grooms."
+   },
+   {
+    "text": "Suggested success metrics are decreases in mean time to resolution and first-response time.",
+    "supportingQuote": "Mean time to resolution (MTTR) and first-response time decrease."
+   }
+  ],
+  "T6-08": [
+   {
+    "text": "PostHog's loop closes in code: recurring conversations become investigated reports with pull requests that the team reviews and merges.",
+    "supportingQuote": "Recurring conversations become investigated reports with pull requests the team reviews and merges."
+   },
+   {
+    "text": "PostHog Support's core is free with no per-seat charge, so the savings grow as a support team grows.",
+    "supportingQuote": "Support's core is free with no per-seat charge, so the savings grow as their support team grows."
+   },
+   {
+    "text": "PostHog wins when a team wants conversation and technical context in one place, with engineering and product working closely with support.",
+    "supportingQuote": "We win when teams want the conversation and the technical context in one place"
+   },
+   {
+    "text": "PostHog is a weaker fit when security policies prohibit session replay.",
+    "supportingQuote": "when security policies prohibit session replay."
+   },
+   {
+    "text": "Where PostHog is a weaker fit, sell the complement motion: keep the existing helpdesk and add PostHog as the context layer.",
+    "supportingQuote": "In those cases, sell the complement motion: keep their helpdesk, add PostHog as the context layer."
+   }
+  ],
+  "T6-09": [
+   {
+    "text": "Against Sentry, PostHog is deeper on product analytics and session replay tied to behaviour data, while Sentry has more mature error tracking, broader language and framework support and a larger install base.",
+    "supportingQuote": "More mature error tracking; broader language/framework support; larger install base."
+   },
+   {
+    "text": "Against Hotjar, PostHog also ships heatmaps, while Hotjar is simpler for non-technical marketing and UX teams.",
+    "supportingQuote": "we ship heatmaps too"
+   },
+   {
+    "text": "PostHog's strongest position is against product-led companies already using PostHog for analytics or feature flags who pay separately for a helpdesk and a replay or debugging tool.",
+    "supportingQuote": "Our strongest position is against product-led companies already using PostHog for analytics or feature flags"
+   },
+   {
+    "text": "PostHog is weaker against teams that bought Zendesk or Intercom for a help center, advanced omnichannel routing, or a mature AI resolution agent.",
+    "supportingQuote": "We're weaker against teams who bought Zendesk or Intercom for the parts we don't have yet"
+   },
+   {
+    "text": "PostHog's imports from Zendesk, Intercom and Pylon are one-time historical backfills in open beta, and there is no live two-way sync with those tools.",
+    "supportingQuote": "The imports (Zendesk, Intercom, Pylon) are one-time historical backfills in open beta."
+   },
+   {
+    "text": "PostHog Support has no help center or knowledge base, so teams relying on self-serve deflection keep their existing help center.",
+    "supportingQuote": "Support handles the conversation, not the docs site."
+   }
+  ],
+  "T6-10": [
+   {
+    "text": "PostHog's AI agent drafts a reply when a ticket arrives, grounded in the team's Business Knowledge sources, and the team chooses whether the draft stays a private note or goes to the customer.",
+    "supportingQuote": "The AI agent drafts a reply when a ticket arrives, grounded in their Business Knowledge sources."
+   },
+   {
+    "text": "The PostHog AI agent is in private beta and is free while in beta, with pricing to come.",
+    "supportingQuote": "it's free while it's in beta with pricing to come"
+   },
+   {
+    "text": "The PostHog AI agent is not enabled on every project and must be turned on by asking PostHog.",
+    "supportingQuote": "It isn't on for every project (ask us to enable it)"
+   },
+   {
+    "text": "PostHog Support routing is manual assignment plus Workflows, with no skills-based or omnichannel routing engine; it suits most teams under a few dozen agents but is not a Zendesk routing replacement.",
+    "supportingQuote": "Enough for most teams under a few dozen agents; not a Zendesk routing replacement."
+   },
+   {
+    "text": "PostHog SLAs are set via Workflows and reported as on track, at risk or breached, which is lighter than formal SLA policy management.",
+    "supportingQuote": "SLAs are set via Workflows and reported as on track / at risk / breached."
+   },
+   {
+    "text": "PostHog Support has no CSAT built into the ticket flow, so CSAT and NPS are run with Surveys tied back to sessions, as a parallel motion.",
+    "supportingQuote": "Use Surveys for CSAT/NPS and tie responses back to sessions."
+   },
+   {
+    "text": "PostHog Logs retention is 14 days by default.",
+    "supportingQuote": "Log retention is 14 days by default"
+   },
+   {
+    "text": "Custom PostHog log retention is billed per month at $0.05 per GB retained, set per service or per source.",
+    "supportingQuote": "with custom retention billed per month ($0.05/GB per month retained)"
+   },
+   {
+    "text": "PostHog's session replay privacy controls need configuration, and PostHog offers masking, blocking and network payload filtering.",
+    "supportingQuote": "PostHog has extensive privacy controls including masking, blocking, and network payload filtering."
+   }
+  ],
+  "T6-11": [
+   {
+    "text": "PostHog tracing is generally available but has no service map and no profiling, and metrics is in alpha and free during alpha.",
+    "supportingQuote": "tracing is generally available but has no service map and no profiling, and metrics is alpha and free during alpha."
+   },
+   {
+    "text": "PostHog cannot fully replace backend performance monitoring for complex microservice architectures, so it is positioned as the user-facing debugging layer while heavy backend monitoring stays in the existing tool.",
+    "supportingQuote": "Position PostHog as the user-facing debugging layer; heavy backend monitoring stays in their existing tool for now."
+   },
+   {
+    "text": "Mobile session replay is newer and less mature than web replay, so feature-parity expectations should be set.",
+    "supportingQuote": "Mobile session replay is newer and less mature than web"
+   },
+   {
+    "text": "Healthcare or other regulated teams with strict PHI requirements may need significant masking for session replay or may not be able to use it; a HIPAA BAA is available with the Boost package.",
+    "supportingQuote": "HIPAA BAA (available with Boost package)"
+   },
+   {
+    "text": "Large enterprises that route support through ServiceNow should treat PostHog as a complement that provides debugging context, not a replacement for the ITSM platform.",
+    "supportingQuote": "PostHog is a complement (providing the debugging context), not a replacement for their ITSM platform."
+   },
+   {
+    "text": "A typical PostHog Support rollout turns on the Support widget on the primary app and connects one more channel, usually email.",
+    "supportingQuote": "Turn on the Support widget on their primary application and connect one more channel (usually email)."
+   },
+   {
+    "text": "A PostHog Support rollout can have the widget live and tickets flowing in under a day.",
+    "supportingQuote": "Under a day to have the widget live and tickets flowing."
+   },
+   {
+    "text": "A PostHog Support rollout needs about one week of data before support can work real tickets end to end in PostHog.",
+    "supportingQuote": "1 week to have enough data for support to work real tickets end to end in PostHog."
+   }
+  ],
+  "T6-12": [
+   {
+    "text": "PostHog Support's core, including the widget, inbox, all channels, workflow automation and imports, is free with no per-seat charge.",
+    "supportingQuote": "Support's core (widget, inbox, all channels, workflow automation, imports) is free with no per-seat charge."
+   },
+   {
+    "text": "The PostHog Session Replay free tier covers 5K web recordings per month, with mobile having its own 2,500 limit.",
+    "supportingQuote": "Session Replay free tier covers 5K web recordings/month (mobile has its own 2,500)."
+   },
+   {
+    "text": "The PostHog Error Tracking free tier covers 100K exceptions per month.",
+    "supportingQuote": "Error Tracking free tier covers 100K exceptions/month."
+   },
+   {
+    "text": "The PostHog Product Analytics free tier covers 1M events per month.",
+    "supportingQuote": "Product Analytics free tier covers 1M events/month."
+   },
+   {
+    "text": "Tickets, replays and errors are tied to specific users only if the PostHog SDK is integrated with user identification.",
+    "supportingQuote": "They need the PostHog SDK integrated with user identification so tickets, replays, and errors are tied to specific users."
+   },
+   {
+    "text": "For logged-in users, Support's identity verification keeps tickets persisting across devices.",
+    "supportingQuote": "For logged-in users, walk them through Support's identity verification so tickets persist across devices."
+   },
+   {
+    "text": "Enabling Session Replay with user identification makes tickets attach the customer's session.",
+    "supportingQuote": "Enable Session Replay with user identification so tickets attach the customer's session."
+   },
+   {
+    "text": "Migrating history with the Zendesk import requires org admin rights.",
+    "supportingQuote": "Run the Zendesk import if they're migrating history (org admin required)"
+   }
+  ],
+  "T6-13": [
+   {
+    "text": "When a prospect already has Zendesk or Intercom, ask what they pay per seat and what the agent knows when a ticket arrives; PostHog tickets arrive with the replay, recent events and errors attached.",
+    "supportingQuote": "With PostHog the ticket arrives with the customer's session replay, their recent events, and any errors they hit, because we captured all of it."
+   },
+   {
+    "text": "A prospect not ready to switch helpdesks can keep it, with PostHog wired in as a signal source that still turns recurring tickets into fixes.",
+    "supportingQuote": "we can wire it in as a signal source and still turn your recurring tickets into fixes"
+   },
+   {
+    "text": "PostHog Support does not yet have a help center or omnichannel voice, and its AI agent is still in private beta, so it is a complement rather than a replacement where those are must-haves.",
+    "supportingQuote": "It doesn't have a help center or omnichannel voice, and the AI agent is still in private beta."
+   },
+   {
+    "text": "PostHog connects session replay to customer conversations and also covers errors, logs, analytics and surveys in one platform, which can save on vendor costs.",
+    "supportingQuote": "PostHog connects replay to your actual customer conversations, plus errors, logs, analytics, and surveys in one platform."
+   },
+   {
+    "text": "Teams need not cut over to PostHog Support on day one; they can start with the widget on one app or channel while the existing helpdesk keeps running.",
+    "supportingQuote": "Start with the widget on one app or one channel while your existing helpdesk keeps running"
+   },
+   {
+    "text": "PostHog Support works as a normal support inbox and does not require support staff to write queries.",
+    "supportingQuote": "Support doesn't need to write queries."
+   }
+  ],
+  "T6-14": [
+   {
+    "text": "PostHog's AI agent drafts replies from the team's own docs and policies, and the team decides whether a draft goes to the customer; it is free while in beta.",
+    "supportingQuote": "It drafts replies from your own docs and policies, and you decide whether a draft goes to the customer."
+   },
+   {
+    "text": "PostHog session replay has privacy controls including input masking, DOM element blocking and network payload filtering, which can be configured during onboarding.",
+    "supportingQuote": "PostHog has extensive privacy controls: input masking, DOM element blocking, network payload filtering, and more."
+   },
+   {
+    "text": "A HIPAA BAA is available with the PostHog Boost package.",
+    "supportingQuote": "HIPAA BAA is available with the Boost package."
+   },
+   {
+    "text": "Deflecting tickets is good, but PostHog's recurring-issue workflow aims to make an issue never happen again.",
+    "supportingQuote": "Deflecting a ticket is good; making it never happen again is better."
+   },
+   {
+    "text": "For teams already on PostHog, Support uses more of the platform they pay for and can remove a helpdesk and a replay tool from the stack.",
+    "supportingQuote": "Support is enabling more of the platform you pay for"
+   },
+   {
+    "text": "Teams not yet on PostHog can evaluate it on the free tiers without financial risk.",
+    "supportingQuote": "the free tiers let you evaluate without financial risk."
+   }
+  ],
+  "T6-15": [
+   {
+    "text": "Teams watching session replays to find bugs can have errors captured and grouped automatically, so they see which ones affect the most users.",
+    "supportingQuote": "What if errors were automatically captured and grouped so you could see which ones affect the most users?"
+   },
+   {
+    "text": "Session replay plus error tracking gives frontend context, and PostHog Logs adds what was happening on the server at the same time.",
+    "supportingQuote": "But what was happening on the server at the same time?"
+   },
+   {
+    "text": "Surveys let teams detect user frustration proactively and tie it to specific sessions.",
+    "supportingQuote": "Surveys let them detect frustration proactively and tie it to specific sessions."
+   },
+   {
+    "text": "Traditional debugging misses AI-specific issues such as prompt quality, hallucinations and latency, which AI Observability addresses.",
+    "supportingQuote": "Traditional debugging misses AI-specific issues: prompt quality, hallucinations, latency."
+   },
+   {
+    "text": "Replay Vision uses a scanner to read every session, where support teams can otherwise only watch a sample.",
+    "supportingQuote": "Support can only watch a sample; a scanner reads every session"
+   },
+   {
+    "text": "A helpdesk such as Zendesk, Front or Jira is already a supported signal source, so its recurring tickets can become PRs.",
+    "supportingQuote": "Their helpdesk is already a supported signal source; recurring tickets can become PRs"
+   }
+  ],
+  "T6-16": [
+   {
+    "text": "Engineering teams already debugging in PostHog can add feature flags to gate features and roll back without a deploy.",
+    "supportingQuote": "What if you could gate features behind flags and roll back without a deploy?"
+   },
+   {
+    "text": "PostHog's Data Infrastructure (Data Warehouse) lets teams combine user and account data with CRM or billing data for a complete customer view.",
+    "supportingQuote": "They want to combine PostHog user/account data with CRM or billing data for a complete customer view."
+   },
+   {
+    "text": "PostHog's own support team is migrating off Zendesk onto the product, so its own experience serves as the reference story.",
+    "supportingQuote": "we're migrating off Zendesk onto this product, so our own experience is the reference story."
+   },
+   {
+    "text": "For early-stage AI-native companies, AI features break in ways that are not exceptions, and the Support widget puts the session replay and LLM trace on every ticket.",
+    "supportingQuote": "Your AI features will break in ways that aren't exceptions."
+   }
+  ],
+  "T6-17": [
+   {
+    "text": "Support escalates AI issues to engineering because it cannot see what the model did; PostHog puts the conversation, replay and LLM trace on one screen.",
+    "supportingQuote": "Support escalates AI issues to engineering because they can't see what the model did."
+   },
+   {
+    "text": "For early-stage cloud-native companies, PostHog Support gives one inbox where each ticket arrives with the session and error attached, so screenshots and per-seat helpdesk costs go away.",
+    "supportingQuote": "Support gives you one inbox, and each ticket comes with the session and the error already attached."
+   },
+   {
+    "text": "A consolidation pitch replaces a helpdesk, Fullstory or LogRocket, and Sentry with one PostHog platform.",
+    "supportingQuote": "Consolidation pitch: replace helpdesk + Fullstory/LogRocket + Sentry with one platform."
+   },
+   {
+    "text": "In enterprises with an entrenched mature CX suite or ITSM platform, expect a complement motion: lead with the context layer and revisit Support later.",
+    "supportingQuote": "Expect a complement motion here if a mature CX suite or ITSM platform is entrenched"
+   },
+   {
+    "text": "Connecting a GitHub repo turns user-reported GitHub issues into Support tickets with two-way comment sync.",
+    "supportingQuote": "Connect the repo and those become tickets with two-way comment sync"
+   }
+  ]
+ }
+}

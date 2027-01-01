@@ -1,0 +1,896 @@
+{
+ "notes": {
+  "HS01-00": [
+   {
+    "text": "The spring show, The Lantern Keeper's Daughter, opens on 24 April with 6 performances and is directed by Maud.",
+    "supportingQuote": "Spring show is *The Lantern Keeper's Daughter*, opening 24 April, 6 performances. Maud directing."
+   },
+   {
+    "text": "The spring show set budget is 1,150.",
+    "supportingQuote": "Set budget 1,150."
+   },
+   {
+    "text": "The Saturday junior youth class is to stay at 16 places, with a term fee of 72 and a waiting list of 5 names.",
+    "supportingQuote": "Ines wants to keep Saturday juniors at 16 places. Fee stays 72 per term. Waiting list has 5 names."
+   },
+   {
+    "text": "The hall rents at 28 per hour, with a deposit of 60.",
+    "supportingQuote": "current rate 28/hour, deposit 60 (see price sheet)"
+   },
+   {
+    "text": "Ticketmoth, the online ticket seller, charges 80p per ticket, and the group is staying with it for now.",
+    "supportingQuote": "Their fee is 80p a ticket, which Tobiah grumbles about but we're staying for now."
+   },
+   {
+    "text": "Pellow & Daughter quoted 186 to print 300 programmes.",
+    "supportingQuote": "Pellow & Daughter do posters and programmes again. 300 programmes, quote was 186."
+   },
+   {
+    "text": "The model railway club wants the first Sunday of each month for hall hire.",
+    "supportingQuote": "Kester says the model railway club want the first Sunday of each month. Fine."
+   }
+  ],
+  "HS02-00": [
+   {
+    "text": "The main hall hire rate is 28 per hour.",
+    "supportingQuote": "Main hall: 28 per hour"
+   },
+   {
+    "text": "The upstairs studio room hire rate is 15 per hour.",
+    "supportingQuote": "Studio room (upstairs): 15 per hour"
+   },
+   {
+    "text": "The kitchen add-on costs 20 flat per booking.",
+    "supportingQuote": "Kitchen add-on: 20 flat per booking"
+   },
+   {
+    "text": "The hall deposit is 60 and is returned within 10 days if there is no damage.",
+    "supportingQuote": "Deposit: 60, returned within 10 days if no damage"
+   },
+   {
+    "text": "Registered community groups get 20% off hourly rates, but not off the kitchen.",
+    "supportingQuote": "Community groups (registered) get 20% off hourly rates. Not off the kitchen."
+   },
+   {
+    "text": "Bookings end by 10.30pm, and amplified music is not allowed after 10pm.",
+    "supportingQuote": "Bookings end by 10.30pm. No amplified music after 10pm"
+   },
+   {
+    "text": "Children's parties are allowed for up to 40 children, with 2 adults per 15 children.",
+    "supportingQuote": "Children's parties: allowed, max 40 children, 2 adults per 15."
+   },
+   {
+    "text": "A hirer who cancels with 14 days notice gets the full deposit back.",
+    "supportingQuote": "Cancel with 14 days notice for full deposit back."
+   },
+   {
+    "text": "Hire includes 100 chairs and 12 trestle tables.",
+    "supportingQuote": "Chairs (100) and trestle tables (12) included."
+   },
+   {
+    "text": "Stage lights are not included in hire; they need one of the group's technicians, booked at 12 an hour.",
+    "supportingQuote": "Stage lights are not, unless one of our techs is booked at 12 an hour."
+   }
+  ],
+  "HS03-00": [
+   {
+    "text": "Costume hire periods are 7 days.",
+    "supportingQuote": "Hire period is 7 days."
+   },
+   {
+    "text": "The costume hire deposit is 40 per costume.",
+    "supportingQuote": "Deposit 40 per costume."
+   },
+   {
+    "text": "Costume cleaning is done by Brindle's Laundry on Quay Street and charged to the hirer at 12 per costume.",
+    "supportingQuote": "Cleaning is done by Brindle's Laundry on Quay Street, charged to the hirer at 12 per costume."
+   },
+   {
+    "text": "Nothing from the 1920s beaded rail may be hired out, because it is too fragile.",
+    "supportingQuote": "No hire of anything from the 1920s beaded rail. Too fragile."
+   },
+   {
+    "text": "Schools get one free extra week of costume hire.",
+    "supportingQuote": "Schools get one free extra week."
+   },
+   {
+    "text": "The written costume hire terms were adopted because, with no written terms the year before, a frock coat hired out went to a wedding and came back in March.",
+    "supportingQuote": "last year we had no written terms and a frock coat went to a wedding and came back in March."
+   }
+  ],
+  "HS04-00": [
+   {
+    "text": "The box office desk is open Tuesday to Saturday, 11 to 3, plus an hour before any show.",
+    "supportingQuote": "Desk open Tue-Sat, 11 to 3, plus an hour before any show."
+   },
+   {
+    "text": "The box office cash float is 120, counted at opening and closing and written in the red book.",
+    "supportingQuote": "Float is 120. Count it at open and close, write it in the red book."
+   },
+   {
+    "text": "Ticketmoth online ticket payouts arrive on Fridays.",
+    "supportingQuote": "Payouts land on Fridays."
+   },
+   {
+    "text": "Spring show tickets cost 12 for adults, 9 concession and 6 for under-16s, and go on sale on 16 March.",
+    "supportingQuote": "Spring show tickets: adult 12, concession 9, under-16 6. On sale 16 March."
+   },
+   {
+    "text": "Comps are limited to 4 per performance and must be signed off by Bryony.",
+    "supportingQuote": "Comps: max 4 per performance, Bryony signs."
+   },
+   {
+    "text": "Ticket refunds are possible up to 48 hours before the show, but not after.",
+    "supportingQuote": "Refunds up to 48 hours before the show, not after."
+   },
+   {
+    "text": "The season group discount gives one free ticket for every 10 or more tickets bought.",
+    "supportingQuote": "Season's group discount: 10+ tickets, one free."
+   },
+   {
+    "text": "The Gullhaven Primary block booking for 32 seats at the 25 April matinee is pencilled in but not yet paid.",
+    "supportingQuote": "the Gullhaven Primary block booking (32 seats, 25 April matinee) is pencilled, not paid."
+   }
+  ],
+  "HS05-00": [
+   {
+    "text": "The insurance was renewed for 1,940 for the year, 160 more than before.",
+    "supportingQuote": "Insurance renewed, 1,940 for the year (up 160)."
+   },
+   {
+    "text": "Ticket sales for The Lantern Keeper were 38% after its first week.",
+    "supportingQuote": "Lantern Keeper: ticket sales 38% after one week, good."
+   },
+   {
+    "text": "The Gullhaven Primary block booking has been paid.",
+    "supportingQuote": "Gullhaven Primary paid."
+   },
+   {
+    "text": "Two tailcoats came back from Brindle's Laundry with scorched lapels, and a batch took 16 days against a promised 4.",
+    "supportingQuote": "the laundry took 16 days over a batch promised in 4"
+   },
+   {
+    "text": "Costume cleaning moved from Brindle's to Samphire Wash House at 14 per costume with a 5 day turnaround, and hirers pay the new figure.",
+    "supportingQuote": "From now costumes go to Samphire Wash House, 14 per costume, 5 day turnaround. Hirers pay the new figure."
+   },
+   {
+    "text": "The junior waiting list reached 11, and a second junior group is parked until the summer term because it needs a second assistant.",
+    "supportingQuote": "Thinking about a second group, needs a second assistant. Park until summer term."
+   },
+   {
+    "text": "The kitchen hob is out of use until April.",
+    "supportingQuote": "tell railway club the kitchen hob is out until April"
+   }
+  ],
+  "HS06-00": [
+   {
+    "text": "Timber and flats are bought from Corran Timber Yard on account, with an 8% trade discount and 30 day payment; paint is bought from Dabchick Hardware.",
+    "supportingQuote": "buy timber and flats from Corran Timber Yard on account. 8% trade discount, 30 day payment."
+   },
+   {
+    "text": "Paint is bought from Dabchick Hardware.",
+    "supportingQuote": "Paint from Dabchick Hardware, usual."
+   },
+   {
+    "text": "Any single set order over 250 needs Bryony's approval first; smaller orders can be placed by Osric.",
+    "supportingQuote": "Any single order over 250 needs Bryony's OK first. Under that Osric just orders."
+   },
+   {
+    "text": "The spring set budget remains 1,150, and 690 had been spent by this point, mostly on the lighthouse gallery.",
+    "supportingQuote": "Spring set budget is still 1,150; spent 690 so far, mostly the lighthouse gallery."
+   },
+   {
+    "text": "The stair unit must be kept after the run because it has done three shows.",
+    "supportingQuote": "Osric says the stair unit must be kept, it has done three shows."
+   },
+   {
+    "text": "Van fuel for collections is repaid from petty cash, capped at 20 a trip.",
+    "supportingQuote": "Osric borrows Kester's van for collections, fuel back from petty cash (cap 20 a trip)"
+   },
+   {
+    "text": "Set build days are on Sundays from 10 to 4, with soup provided.",
+    "supportingQuote": "Build days are Sunday 10-4, soup provided"
+   }
+  ],
+  "HS07-00": [
+   {
+    "text": "The Lantern Keeper closed with 5 of its 6 nights over 80% full and gross takings of 5,310.",
+    "supportingQuote": "Lantern Keeper closed. 5 of 6 nights over 80% full. Gross 5,310."
+   },
+   {
+    "text": "Ticketmoth held the spring payout for 19 days without explanation and announced its fee would rise to 1.20 a ticket in June.",
+    "supportingQuote": "They held our spring payout for 19 days and couldn't say why, then told us the fee goes to 1.20 a ticket in June."
+   },
+   {
+    "text": "Seatwren, charging 55p per ticket with Monday payouts, replaces Ticketmoth, with the switch on 1 June.",
+    "supportingQuote": "Perpetua found Seatwren: 55p per ticket, payouts Mondays. We move over. Switch on 1 June so summer youth show goes on sale in the new system."
+   },
+   {
+    "text": "The Ticketmoth login is kept until the last payout clears.",
+    "supportingQuote": "Keep Ticketmoth login until the last payout clears."
+   },
+   {
+    "text": "The summer youth show Tide Table Tales runs on 17 and 18 July in the hall, with tickets at 7 flat.",
+    "supportingQuote": "17-18 July, hall. Tickets: 7 flat."
+   },
+   {
+    "text": "A second junior group starts in September on Sundays from 10 to 11.30.",
+    "supportingQuote": "Second junior group agreed from September, Sundays 10-11.30."
+   }
+  ],
+  "HS08-00": [
+   {
+    "text": "A 16 May birthday booking left a cracked sink, confetti in the lighting bar and a bill of 140, against a deposit of 60.",
+    "supportingQuote": "the 16 May birthday booking left a cracked sink, confetti in the lighting bar and a bill of 140, against a 60 deposit."
+   },
+   {
+    "text": "The deposit for any private party is now 150, while community groups stay on 60.",
+    "supportingQuote": "Deposit is now 150 for any private party. Community groups stay on 60."
+   },
+   {
+    "text": "All bookings now finish at 10pm, where they used to finish at half past ten.",
+    "supportingQuote": "All bookings finish 10pm (was half past ten)."
+   },
+   {
+    "text": "Photos of the hall are taken before and after each booking by whoever hands over the keys.",
+    "supportingQuote": "Photos of the hall before and after, by whoever hands over keys."
+   },
+   {
+    "text": "The new hall deposit and closing terms apply to new bookings from 21 May.",
+    "supportingQuote": "Applies to new bookings from today."
+   }
+  ],
+  "HS09-00": [
+   {
+    "text": "The Saturday junior class (ages 7-11) meets 10.00-11.30 in the studio with 16 enrolled.",
+    "supportingQuote": "Saturday juniors (ages 7-11): 10.00-11.30 studio, 16 enrolled."
+   },
+   {
+    "text": "The senior class (ages 12-16) meets 1.00-3.00 in the main hall with 14 enrolled.",
+    "supportingQuote": "Seniors (12-16): 1.00-3.00, 14 enrolled, main hall."
+   },
+   {
+    "text": "The youth class fee is 72 this term and rises to 80 from September, with letters sent home.",
+    "supportingQuote": "Fee this term 72. From September it goes to 80, letters went home last week."
+   },
+   {
+    "text": "There is a sibling discount of 10 off the second child's fee.",
+    "supportingQuote": "Sibling discount 10 off the second child."
+   },
+   {
+    "text": "At least 2 adults must be in the room at all times during youth classes.",
+    "supportingQuote": "Ratios: at least 2 adults in the room, always."
+   },
+   {
+    "text": "A child in the class has a nut allergy, so shared snacks are not allowed.",
+    "supportingQuote": "Poppy F. has a nut allergy - no shared snacks, full stop."
+   },
+   {
+    "text": "Rehearsals for Tide Table Tales move to the main hall from 4 July.",
+    "supportingQuote": "Tide Table Tales: rehearsals move to main hall from 4 July."
+   },
+   {
+    "text": "Costumes for the youth show come from Wilf's wardrobe, not from home.",
+    "supportingQuote": "Costumes from Wilf, not from home."
+   }
+  ],
+  "HS10-00": [
+   {
+    "text": "A single costume for 7 days costs 18 to hire.",
+    "supportingQuote": "Single costume, 7 days: 18"
+   },
+   {
+    "text": "A full period outfit with hat and shoes costs 30 to hire for 7 days.",
+    "supportingQuote": "Full period outfit (with hat, shoes): 30"
+   },
+   {
+    "text": "Animal heads and mascot costumes cost 25 to hire.",
+    "supportingQuote": "Animal heads / mascots: 25"
+   },
+   {
+    "text": "Accessories cost 3 each to hire.",
+    "supportingQuote": "Accessories: 3 each"
+   },
+   {
+    "text": "The costume hire deposit is 40 per costume.",
+    "supportingQuote": "Deposit per costume: 40"
+   },
+   {
+    "text": "Costume cleaning costs 14 per costume through Samphire Wash House.",
+    "supportingQuote": "Cleaning: 14 per costume (Samphire Wash House)"
+   },
+   {
+    "text": "Schools get one extra week of hire free.",
+    "supportingQuote": "Schools: one extra week free."
+   },
+   {
+    "text": "Amateur dramatic societies that hire 5 or more costumes get 15% off hire, but not off cleaning.",
+    "supportingQuote": "Am-dram societies: 5+ costumes get 15% off hire, not off cleaning."
+   },
+   {
+    "text": "A late return costs 5 per costume per day.",
+    "supportingQuote": "Late return: 5 per costume per day."
+   },
+   {
+    "text": "Items on the beaded rail are not for hire.",
+    "supportingQuote": "The beaded rail is not for hire."
+   },
+   {
+    "text": "Costumes can be viewed by appointment on Wednesdays with Wilf.",
+    "supportingQuote": "Viewing by appointment, Wednesdays, with Wilf."
+   }
+  ],
+  "HS10-01": [
+   {
+    "text": "Costume hire for December should be booked at least 2 weeks ahead, because everyone wants to be a shepherd.",
+    "supportingQuote": "Booking at least 2 weeks ahead in December, everyone wants to be a shepherd."
+   },
+   {
+    "text": "Costume alterations are pinning only, with no cutting, and the hirer pays for any repair.",
+    "supportingQuote": "Alterations: pinning only, no cutting. Hirer pays for any repair."
+   },
+   {
+    "text": "Costume hire is paid on collection, in cash or by card.",
+    "supportingQuote": "Payment on collection, cash or card."
+   },
+   {
+    "text": "Costumes are not hired out by post, after a ruff was lost in the post.",
+    "supportingQuote": "Postal hire: no. We tried it, a ruff is still somewhere in the sorting office."
+   }
+  ],
+  "HS11-00": [
+   {
+    "text": "Tide Table Tales sold out on the Saturday, with 140 sold on the Friday.",
+    "supportingQuote": "Tide Table Tales: sold out Saturday, 140 Friday."
+   },
+   {
+    "text": "A nine-costume Regency set hired to another group came back with two torn costumes, and the 40 deposit did not cover one bodice.",
+    "supportingQuote": "a Regency set (9 costumes) went to Wreckers' Cove Players and two came back torn; 40 deposit didn't cover one bodice."
+   },
+   {
+    "text": "From 1 August the costume hire deposit rises to 65 per costume.",
+    "supportingQuote": "Deposit goes to 65 per costume from 1 August."
+   },
+   {
+    "text": "Corran Timber Yard has stopped giving account customers credit, so timber is paid for in cash on collection with no discount.",
+    "supportingQuote": "Corran have stopped account customers after changing hands - cash on collection, no discount."
+   },
+   {
+    "text": "The autumn play Bellwether runs 22 to 31 October with 8 performances, directed by Maud.",
+    "supportingQuote": "Autumn play: *Bellwether*, 22-31 October, 8 perfs. Maud."
+   },
+   {
+    "text": "A replacement ice cream freezer costing approximately 210 was approved.",
+    "supportingQuote": "New one approx 210. Approved."
+   },
+   {
+    "text": "The box office desk closes on Tuesdays in August only.",
+    "supportingQuote": "Perpetua asks can we close the desk Tuesdays in August, footfall is nil. Yes, August only."
+   }
+  ],
+  "HS12-00": [
+   {
+    "text": "Hollin & Sons of Marram Road is the new timber supplier, with 5% off, a monthly invoice and free delivery over 120.",
+    "supportingQuote": "We're going with Hollin & Sons of Marram Road: 5% off, monthly invoice, free delivery over 120."
+   },
+   {
+    "text": "Corran is no longer used as a timber supplier.",
+    "supportingQuote": "Corran no longer used."
+   },
+   {
+    "text": "The order limit before Bryony must sign is raised from 250 to 350.",
+    "supportingQuote": "Order limit before Bryony signs is raised from 250 to 350"
+   },
+   {
+    "text": "The autumn set budget is 1,400.",
+    "supportingQuote": "Autumn set budget: 1,400."
+   },
+   {
+    "text": "200 of the autumn set budget is ring-fenced for the bell tower safety rail, which is not optional.",
+    "supportingQuote": "Includes 200 ring-fenced for the bell tower safety rail, which is not optional."
+   },
+   {
+    "text": "The other timber quote was cheaper per metre but charged 35 delivery every time and closed on Fridays, so it was not chosen.",
+    "supportingQuote": "was cheaper per metre but charges 35 delivery every time and closes Fridays"
+   },
+   {
+    "text": "Paint continues to be bought from Dabchick Hardware.",
+    "supportingQuote": "Paint stays with Dabchick Hardware."
+   },
+   {
+    "text": "About 74 is still owed to Corran, which Osric is to settle before closing the old account.",
+    "supportingQuote": "Osric to close off whatever we still owe Corran (about 74) and bin the old account card."
+   }
+  ],
+  "HS13-00": [
+   {
+    "text": "The box office desk returns to opening on Tuesdays from 1 September, as planned.",
+    "supportingQuote": "Desk goes back to opening Tuesdays from 1 September, as planned."
+   },
+   {
+    "text": "31 people auditioned for 9 parts in Bellwether.",
+    "supportingQuote": "Bellwether auditions: 31 turned up for 9 parts."
+   },
+   {
+    "text": "The hall's energy bill rose from 310 to 405 a month.",
+    "supportingQuote": "Energy bill went from 310 to 405 a month."
+   },
+   {
+    "text": "The replacement ice cream freezer arrived and cost 204.",
+    "supportingQuote": "Freezer arrived, 204."
+   },
+   {
+    "text": "Clemency has a first aid certificate that is valid for three years.",
+    "supportingQuote": "Clemency has her first aid certificate, valid three years."
+   },
+   {
+    "text": "A fundraising quiz on 13 November was proposed, costing 5 a head in teams of six.",
+    "supportingQuote": "Fundraising quiz 13 November? Tamsin offered to run it, 5 a head, teams of six."
+   },
+   {
+    "text": "Daylight was seen in the loft above the back rows, so a roofer is being sought.",
+    "supportingQuote": "Osric saw daylight in the loft, above the back rows."
+   }
+  ],
+  "HS14-00": [
+   {
+    "text": "From 1 September 2026 the main hall costs 32 per hour, a rise due to the energy bill.",
+    "supportingQuote": "Main hall 32 / hour (energy bill, sorry)"
+   },
+   {
+    "text": "From 1 September 2026 the studio costs 17 per hour.",
+    "supportingQuote": "Studio 17 / hour"
+   },
+   {
+    "text": "From 1 September 2026 the kitchen costs 20 flat.",
+    "supportingQuote": "Kitchen 20 flat"
+   },
+   {
+    "text": "The deposit is 150 for private parties and 60 for community groups.",
+    "supportingQuote": "Deposit: private parties 150, community groups 60"
+   },
+   {
+    "text": "Registered community groups get 20% off hourly rates.",
+    "supportingQuote": "Registered community groups: 20% off hourly"
+   },
+   {
+    "text": "Bookings finish at 10pm and amplified music stops at 9.30pm.",
+    "supportingQuote": "Finish time 10pm, music off 9.30pm"
+   },
+   {
+    "text": "Bookings made and confirmed before 1 September keep the old hourly rate.",
+    "supportingQuote": "Bookings made and confirmed before 1 Sept keep the old hourly rate."
+   },
+   {
+    "text": "Cancelling with 14 days notice returns the full deposit.",
+    "supportingQuote": "Cancellation: 14 days for full deposit."
+   },
+   {
+    "text": "The studio is unavailable on Sunday mornings in term time because of the junior group.",
+    "supportingQuote": "Studio is unavailable Sunday mornings in term time (junior group)."
+   },
+   {
+    "text": "Stage lights with the technician cost 14 an hour, with a minimum of 2 hours.",
+    "supportingQuote": "Stage lights with our technician: 14 an hour, minimum 2 hours."
+   },
+   {
+    "text": "Regular weekly hirers can pay monthly in arrears, while everyone else pays on booking.",
+    "supportingQuote": "Regular weekly hirers can pay monthly in arrears. Everyone else pays on booking."
+   }
+  ],
+  "HS15-00": [
+   {
+    "text": "The wedding on 12 September went well and its deposit was returned in full.",
+    "supportingQuote": "Wedding on the 12th went fine, deposit returned in full."
+   },
+   {
+    "text": "The Sunday class started with 12 children, assisted by Clemency.",
+    "supportingQuote": "Classes: Sunday group started, 12 kids. Clemency assisting."
+   },
+   {
+    "text": "Samphire Wash House raises costume cleaning to 16 from 1 October, though Wilf says it is still worth using.",
+    "supportingQuote": "Samphire Wash House have put costume cleaning up to 16 from 1 Oct. Wilf says still worth it."
+   },
+   {
+    "text": "From half term the Sunday junior group moves to Wednesdays, 4.30 to 6.00, in the studio.",
+    "supportingQuote": "From half term the Sunday group moves to Wednesday 4.30-6.00, studio."
+   },
+   {
+    "text": "Pellow & Daughter, the programme printer, retires at the end of September, so a new printer is needed by the 30th.",
+    "supportingQuote": "Pellow & Daughter retiring end of September! Need a new printer by the 30th."
+   },
+   {
+    "text": "From the Bellwether run onward, comps are capped at 2 per performance, down from 4 a night.",
+    "supportingQuote": "Bryony says 4 a night is getting silly on 8 nights. Cap is 2 per performance from Bellwether on."
+   }
+  ],
+  "HS16-00": [
+   {
+    "text": "Inkwhistle Press was chosen to print the programmes.",
+    "supportingQuote": "Going with Inkwhistle."
+   },
+   {
+    "text": "Inkwhistle Press quoted 214 for 300 programmes, delivered in 7 working days.",
+    "supportingQuote": "Quotes from Inkwhistle Press (300 programmes: 214, 7 working days)"
+   },
+   {
+    "text": "Carrick Sound was rejected for printing, even though it was cheaper, because collecting the programmes would take 40 minutes each way.",
+    "supportingQuote": "Why not Carrick Sound: 40 minutes each way and the bus is what it is."
+   },
+   {
+    "text": "Programmes are to be sold at 2 each, up from 1.50.",
+    "supportingQuote": "Programmes to sell at 2 each (were 1.50)."
+   },
+   {
+    "text": "Programme advertising costs 35 for a half page and 60 for a full page.",
+    "supportingQuote": "Ad space half page 35, full page 60."
+   },
+   {
+    "text": "Posters cost 48 for 60 A3 posters.",
+    "supportingQuote": "Posters: 60 A3 at 48."
+   },
+   {
+    "text": "The order deadline for Bellwether programmes is 9 October.",
+    "supportingQuote": "Order deadline for Bellwether programmes: 9 October."
+   },
+   {
+    "text": "Inkwhistle requires 50% payment up front on the first order, then payment within 30 days.",
+    "supportingQuote": "Inkwhistle want 50% up front on first order, then 30 days."
+   },
+   {
+    "text": "Programme proofs should be read by two people before printing.",
+    "supportingQuote": "proof read by two people this time"
+   },
+   {
+    "text": "Cast biographies for the programme should be 40 words maximum each.",
+    "supportingQuote": "cast biogs, 40 words max each (Maud, chase the cast)"
+   }
+  ],
+  "HS17-00": [
+   {
+    "text": "The costume hire deposit is 65 and cleaning is 16, both per costume.",
+    "supportingQuote": "Hire deposit 65. Cleaning 16. Both per costume."
+   },
+   {
+    "text": "A photo of each hired costume is taken at handover and again at return.",
+    "supportingQuote": "Take a photo at handover AND return."
+   },
+   {
+    "text": "Samphire Wash House collects costumes on Mondays and returns them on Fridays.",
+    "supportingQuote": "Samphire collect Mondays, back Friday."
+   },
+   {
+    "text": "Gullhaven Primary has 11 Victorian outfits due on 20 October, and has already used its free extra week.",
+    "supportingQuote": "Gullhaven Primary have 11 Victorian outfits, due 20 October, free extra week already used."
+   },
+   {
+    "text": "Bellwether costumes were 19 done with 4 still to make, against a budget of 380 of which 265 had been spent.",
+    "supportingQuote": "Bellwether costumes: 19 done, 4 to make. Budget 380, spent 265."
+   },
+   {
+    "text": "Fabric for costumes comes from Mrs. Odgers' stall on Saturdays, where she gives offcuts.",
+    "supportingQuote": "Fabric from Mrs. Odgers' stall, Saturdays, she gives us offcuts."
+   },
+   {
+    "text": "Hires of more than 10 costumes must not be agreed during the show fortnight.",
+    "supportingQuote": "Hires over 10 costumes - please don't agree anything during show fortnight, we won't have the hands."
+   },
+   {
+    "text": "The moth traps in the back room need changing on 1 November.",
+    "supportingQuote": "Moth traps in the back room need changing 1 Nov."
+   }
+  ],
+  "HS18-00": [
+   {
+    "text": "Doors open at 6.45 and the show starts at 7.30, with a Saturday matinee at 2.30.",
+    "supportingQuote": "Doors 6.45, show 7.30. Matinee Sat 2.30."
+   },
+   {
+    "text": "Bellwether tickets cost 13 for adults, 10 concession and 7 for under-16s.",
+    "supportingQuote": "Tickets: adult 13, concession 10, under-16 7."
+   },
+   {
+    "text": "Comps are 2 a night, with names on the list.",
+    "supportingQuote": "Comps: 2 a night, names on the list."
+   },
+   {
+    "text": "Bellwether refunds are not given inside 48 hours of the show; a swap to another night is offered instead if seats are available.",
+    "supportingQuote": "Refunds: none inside 48 hours, offer a swap to another night if seats."
+   },
+   {
+    "text": "The bar float is 80.",
+    "supportingQuote": "Bar: float 80."
+   },
+   {
+    "text": "The capacity is 148, but row A seat 1 is not sold until it is fixed, making 147 usable.",
+    "supportingQuote": "Row A seat 1 has a wobble, don't sell it until Osric fixes it (so 147 really)."
+   },
+   {
+    "text": "The side door sticks and must be propped unlocked, never wedged open, as a fire exit.",
+    "supportingQuote": "prop it unlocked, never wedged open."
+   },
+   {
+    "text": "Volunteers get one free drink per shift.",
+    "supportingQuote": "Free drink per shift, one."
+   }
+  ],
+  "HS19-00": [
+   {
+    "text": "Bellwether sold 1,012 tickets for gross takings of 11,480, the best autumn in years.",
+    "supportingQuote": "Bellwether: 1,012 tickets, gross 11,480. Best autumn in years."
+   },
+   {
+    "text": "Seatwren announced a flat fee of 30 a month on top of the per-ticket fee from January, and it is kept for now with a review in spring.",
+    "supportingQuote": "Seatwren: announced a flat 30 a month on top of per-ticket fee from January. Tobiah did sums, still cheaper than old lot. Keep, review in spring."
+   },
+   {
+    "text": "The pantomime The Selkie and the Sausage opens on 11 December with 12 performances.",
+    "supportingQuote": "Pantomime: *The Selkie and the Sausage*, opens 11 December, 12 perfs."
+   },
+   {
+    "text": "Two more follow-spot volunteers are needed for the pantomime.",
+    "supportingQuote": "Need 2 more follow-spot volunteers."
+   },
+   {
+    "text": "After neighbours complained about a disco on 31 October, private parties on Friday and Saturday must end by 9pm, while community groups still finish at 10pm.",
+    "supportingQuote": "no private parties past 9pm on Fri/Sat. Community groups still 10."
+   },
+   {
+    "text": "Inkwhistle delivered the programmes a day early, and the company is kept.",
+    "supportingQuote": "Inkwhistle delivered a day early, keep."
+   },
+   {
+    "text": "The youth class fee stays at 80 for the spring term.",
+    "supportingQuote": "Spring term fee stays 80."
+   },
+   {
+    "text": "The Christmas party is set for 18 January, because December is impossible.",
+    "supportingQuote": "Xmas do: 18 Jan, because December is impossible."
+   },
+   {
+    "text": "Nine teams are booked for the quiz on the 13th.",
+    "supportingQuote": "Quiz on the 13th: 9 teams booked."
+   },
+   {
+    "text": "Osric fixed row A seat 1.",
+    "supportingQuote": "Osric fixed seat A1!! Minute it."
+   }
+  ],
+  "HS20-00": [
+   {
+    "text": "From 18 November, there are no cash refunds for a change of mind; instead the customer can exchange the ticket or take a credit voucher valid for 12 months, up to 24 hours before the performance.",
+    "supportingQuote": "No cash refunds for change of mind. Instead: exchange or credit voucher, valid 12 months, up to 24 hours before performance."
+   },
+   {
+    "text": "The refund policy changed because 41 refunds were processed during Bellwether and fewer than half of the seats were resold.",
+    "supportingQuote": "during Bellwether we processed 41 refunds and resold fewer than half"
+   },
+   {
+    "text": "Cancelled shows are still refunded in full.",
+    "supportingQuote": "Cancelled shows are still refunded in full, obviously."
+   },
+   {
+    "text": "Exchanges are free, one per booking; a price difference is paid if the new night is dearer, and nothing is returned if it is cheaper.",
+    "supportingQuote": "exchanges free, one per booking; price difference paid if dearer night, nothing back if cheaper"
+   },
+   {
+    "text": "Desk staff can use discretion for illness only with the approval of Bryony or Perpetua, not volunteers.",
+    "supportingQuote": "desk staff can use discretion for illness with Bryony or Perpetua's say-so, not the volunteers'"
+   },
+   {
+    "text": "Vouchers are written in the red book with the name, amount and expiry.",
+    "supportingQuote": "vouchers written in the red book with name, amount, expiry"
+   },
+   {
+    "text": "The agreed public wording is that tickets cannot be refunded but can be swapped or given as credit.",
+    "supportingQuote": "Tickets can't be refunded but we'll happily swap them or give you credit."
+   }
+  ],
+  "HS21-00": [
+   {
+    "text": "Adult panto tickets cost 14.",
+    "supportingQuote": "Adult 14"
+   },
+   {
+    "text": "Concession panto tickets cost 11.",
+    "supportingQuote": "Concession 11"
+   },
+   {
+    "text": "Under-16 panto tickets cost 8.",
+    "supportingQuote": "Under-16 8"
+   },
+   {
+    "text": "A family of four pays 38 for panto tickets.",
+    "supportingQuote": "Family of 4: 38"
+   },
+   {
+    "text": "A relaxed performance on Sunday 13 December has all seats at 6.",
+    "supportingQuote": "Relaxed performance Sun 13 Dec, all seats 6."
+   },
+   {
+    "text": "Groups of 12 or more get one free ticket; the threshold was previously 10.",
+    "supportingQuote": "Groups 12+: one free (used to be 10, Bryony's call after the sums)"
+   },
+   {
+    "text": "Tea or coffee at the bar costs 1.60.",
+    "supportingQuote": "tea/coffee 1.60"
+   },
+   {
+    "text": "Mulled apple at the bar costs 2.50.",
+    "supportingQuote": "mulled apple 2.50"
+   },
+   {
+    "text": "Ice cream at the bar costs 2.20.",
+    "supportingQuote": "ice cream 2.20"
+   },
+   {
+    "text": "The panto programme costs 2.50.",
+    "supportingQuote": "programme 2.50 (panto has the colouring pages)"
+   },
+   {
+    "text": "Light-up fish wands cost 4, and there are 200 to sell.",
+    "supportingQuote": "Booster: light-up fish wands 4. We have 200. Please sell the wands."
+   },
+   {
+    "text": "The kiosk float is 60, kept separate from the bar float.",
+    "supportingQuote": "Kiosk float 60, bar float stays separate."
+   },
+   {
+    "text": "There is no card minimum at the kiosk.",
+    "supportingQuote": "Card minimum at kiosk: none, Perpetua says stop inventing one."
+   },
+   {
+    "text": "Carers go free with a ticket holder, on request at the desk.",
+    "supportingQuote": "Carers go free with a ticket holder, just ask at the desk."
+   },
+   {
+    "text": "Lap babies under 2 are admitted free but have no seat.",
+    "supportingQuote": "Lap babies under 2 free, no seat."
+   }
+  ],
+  "HS22-00": [
+   {
+    "text": "Hall hire rates are 32 per hour for the hall, 17 for the studio and 20 for the kitchen.",
+    "supportingQuote": "Rates: hall 32, studio 17, kitchen 20."
+   },
+   {
+    "text": "Deposits are 150 for private bookings and 60 for community bookings.",
+    "supportingQuote": "Deposits: 150 private, 60 community."
+   },
+   {
+    "text": "Private parties finish at 9pm on Fridays and Saturdays, and all other bookings finish at 10pm.",
+    "supportingQuote": "Finish: private parties 9pm Fri/Sat, otherwise 10pm."
+   },
+   {
+    "text": "The model railway club moved from Sundays to the second Thursday while the panto uses the hall, and returns to the first Sunday from February.",
+    "supportingQuote": "model railway club moved off Sundays to 2nd Thursday since the panto has the hall. Back to first Sunday from Feb."
+   },
+   {
+    "text": "The main hall has no bookings from 5 December to 2 January because of the panto.",
+    "supportingQuote": "No bookings in main hall 5 Dec - 2 Jan (panto)."
+   },
+   {
+    "text": "Quarry Lane Choir asked for weekly Monday bookings from January at the community rate; this was agreed but not yet written down.",
+    "supportingQuote": "Quarry Lane Choir want weekly Mondays from January, community rate, I said yes, not yet written down except here."
+   },
+   {
+    "text": "The kitchen urn trips the socket by the door, so the urn by the window should be used.",
+    "supportingQuote": "The kitchen urn trips the socket by the door. Use the one by the window."
+   },
+   {
+    "text": "The boiler service is due on 12 January and costs 95.",
+    "supportingQuote": "Boiler service due 12 Jan, Dabchick's cousin, 95."
+   }
+  ],
+  "HS23-00": [
+   {
+    "text": "From 4 January hired costumes are cleaned in-house by a volunteer team.",
+    "supportingQuote": "From 4 January we clean hired costumes in-house."
+   },
+   {
+    "text": "A second-hand washer and steamer was bought for 430 for in-house costume cleaning.",
+    "supportingQuote": "a second-hand washer and steamer bought for 430."
+   },
+   {
+    "text": "Samphire lost a waistcoat and two cravats in November and wanted 19 per costume with a 10 day turnaround, which was too slow for back-to-back hires.",
+    "supportingQuote": "Samphire lost a waistcoat and two cravats in November and now want 19 per costume with a 10 day turnaround."
+   },
+   {
+    "text": "The hirer cleaning charge is 10 per costume.",
+    "supportingQuote": "Hirer cleaning charge: 10 per costume."
+   },
+   {
+    "text": "Delicates and wool still go to Samphire at their rate, passed on to the hirer at cost.",
+    "supportingQuote": "Delicates and wool still go out to Samphire at their rate, passed on at cost."
+   },
+   {
+    "text": "The costume hire deposit is unchanged.",
+    "supportingQuote": "Deposit unchanged."
+   },
+   {
+    "text": "With roughly 60 hires a quarter, the washer should pay for itself by summer if volunteers turn up.",
+    "supportingQuote": "roughly 60 hires a quarter, so the washer pays for itself by summer if volunteers actually turn up."
+   },
+   {
+    "text": "No washing is to be done during performances, because the washer can be heard from row F.",
+    "supportingQuote": "No washing during performances, you can hear it from row F."
+   }
+  ],
+  "HS24-00": [
+   {
+    "text": "Seven pantomime shows were done, with an 81% average.",
+    "supportingQuote": "Panto: 7 shows done, 81% average."
+   },
+   {
+    "text": "163 light-up fish wands were sold.",
+    "supportingQuote": "Wands: 163 sold!"
+   },
+   {
+    "text": "From January, Hollin's free delivery threshold is 200.",
+    "supportingQuote": "Osric: Hollin's free delivery threshold is now 200 from Jan."
+   },
+   {
+    "text": "The spring 2027 show Harbour Lights moves from April to 14 May.",
+    "supportingQuote": "spring 2027 show is *Harbour Lights*, but it moves from April to 14 May because the hall roof work is booked 6-24 April."
+   },
+   {
+    "text": "The roofer quote is 7,800, and a grant covers 5,000 of it.",
+    "supportingQuote": "Roofer quote 7,800, grant covers 5,000."
+   },
+   {
+    "text": "No hall hire is possible during the roof work, although the studio stays open.",
+    "supportingQuote": "Roof means no hall hire those weeks; studio stays open."
+   },
+   {
+    "text": "The Seatwren monthly fee is confirmed at 30.",
+    "supportingQuote": "Tobiah: Seatwren monthly fee confirmed, 30."
+   },
+   {
+    "text": "Classes restart on 9 January.",
+    "supportingQuote": "Classes restart 9 Jan."
+   },
+   {
+    "text": "Senior classes move to the studio during the roof work, and Ines will tell them nearer the time.",
+    "supportingQuote": "Seniors move to the studio during roof work, Ines to tell them nearer the time."
+   }
+  ]
+ },
+ "links": [
+  {
+   "from": "HS05-00#4",
+   "to": "HS05-00#3",
+   "type": "because_of",
+   "evidence": "two tailcoats back from Brindle's with scorched lapels"
+  },
+  {
+   "from": "HS07-00#2",
+   "to": "HS07-00#1",
+   "type": "replaces",
+   "evidence": "We move over. Switch on 1 June so summer youth show goes on sale in the new system."
+  },
+  {
+   "from": "HS07-00#2",
+   "to": "HS07-00#1",
+   "type": "because_of",
+   "evidence": "They held our spring payout for 19 days and couldn't say why"
+  },
+  {
+   "from": "HS12-00#0",
+   "to": "HS12-00#1",
+   "type": "replaces",
+   "evidence": "Corran no longer used."
+  },
+  {
+   "from": "HS16-00#0",
+   "to": "HS16-00#2",
+   "type": "because_of",
+   "evidence": "Why not Carrick Sound: 40 minutes each way and the bus is what it is."
+  },
+  {
+   "from": "HS24-00#3",
+   "to": "HS24-00#5",
+   "type": "because_of",
+   "evidence": "because the hall roof work is booked 6-24 April"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "Q06",
+  "reason": "The key_fact says rollups need no EVM-level changes, but neither quote shows this (it is on a different line)."
+ },
+ {
+  "id": "Q22",
+  "reason": "The quote says 'after step 2' but does not show that step 2 is making pricing transparent online."
+ },
+ {
+  "id": "Q23",
+  "reason": "The quote cuts off at 'more than $1M', so it shows neither the condition for going above $1M nor the 'around $1M ARR' target."
+ },
+ {
+  "id": "Q26",
+  "reason": "The email quote only shows legal approvals, not the official documents or external partners named in the key_fact."
+ },
+ {
+  "id": "Q30",
+  "reason": "The key_fact says an RFC creates a lot of work, but neither quote shows that."
+ },
+ {
+  "id": "Q40",
+  "reason": "The quote stops before 'Too slow for back-to-back hires', which the key_fact states."
+ },
+ {
+  "id": "Q45",
+  "reason": "The quote stops before the part about Osric having to ring Bryony mid-shop, which the key_fact states."
+ },
+ {
+  "id": "Q48",
+  "reason": "The quote stops before 'fiddly at the desk', which the key_fact states."
+ }
+]

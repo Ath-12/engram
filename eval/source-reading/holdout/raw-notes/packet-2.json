@@ -1,0 +1,661 @@
+{
+ "notes": {
+  "H2-21": [
+   {
+    "text": "Open hardware projects can be archived with a persistent identifier such as a DOI, so that specific versions or releases remain available over the long term.",
+    "supportingQuote": "The use of archives that can assign persistent identifiers (DOI) can help to guarantee specific versions/releases of the hardware project available over the long term."
+   },
+   {
+    "text": "Zenodo is an archive that issues DOIs and integrates with GitHub, so a project developed on GitHub can be archived and given a DOI for a specific version or release.",
+    "supportingQuote": "Zenodo also has an integration with Github such that projects that are shared and developed there can be archived with ease and a DOI obtained for a specific version/release."
+   },
+   {
+    "text": "Treating open hardware as citable would be beneficial, although the open hardware community does not yet commonly do this.",
+    "supportingQuote": "Though within the open hardware community this is not the practice, it would be beneficial to adopt going forward."
+   }
+  ],
+  "H2-22": [
+   {
+    "text": "Open source hardware needs an open license, because without one others cannot legally use, copy, distribute or modify the project.",
+    "supportingQuote": "Without an open license, others cannot legally use, copy, distribute, or modify that project."
+   },
+   {
+    "text": "Hardware licensing can involve patent law rather than only copyright law, so it is more complex than software licensing.",
+    "supportingQuote": "there are some cases where patent law and not copyright law will apply."
+   },
+   {
+    "text": "A single open hardware project may use different licenses for different parts of the project.",
+    "supportingQuote": "you may use different licenses for different part of the project."
+   },
+   {
+    "text": "SOLDERPAD is a common open hardware license similar to GNU GPL 3.0.",
+    "supportingQuote": "Similar to GNU GPL 3.0, [SOLDERPAD](http://solderpad.org/)"
+   }
+  ],
+  "H2-23": [],
+  "H3-00": [],
+  "H3-01": [
+   {
+    "text": "PostHog is a lean organization, so the less it spends, the more time it has to make sure the company takes off.",
+    "supportingQuote": "PostHog is a lean organization - the less we spend, the more time we have to make sure the company takes off."
+   },
+   {
+    "text": "At PostHog, being productive, healthy and happy is more important than keeping spending low.",
+    "supportingQuote": "However, it is more important you are productive, healthy, and happy."
+   }
+  ],
+  "H3-02": [
+   {
+    "text": "PostHog's context-based expense policy empowers team members to make good decisions while keeping transparency and accountability.",
+    "supportingQuote": "We're empowering team members to make good decisions while maintaining transparency and accountability."
+   },
+   {
+    "text": "When unsure about a PostHog expense, ask your team lead for context rather than permission.",
+    "supportingQuote": "when in doubt, ask your team lead for context, not permission."
+   }
+  ],
+  "H3-03": [
+   {
+    "text": "Each PostHog team member is assigned a User Limit of $5,000 per month in Brex for individual subscriptions, coworking, training and similar spending.",
+    "supportingQuote": "You'll be assigned a single `User Limit` of $5,000 per month in Brex"
+   },
+   {
+    "text": "The $5,000 User Limit is a ceiling rather than an allowance to use up, so only spend what can be justified as in PostHog's best interest.",
+    "supportingQuote": "The $5,000 is a ceiling, not a target or an allowance to use up"
+   },
+   {
+    "text": "Laptops and Mac Studio Monitors are excluded from the User Limit equipment spend and are requested through the people and ops team.",
+    "supportingQuote": "equipment (except laptops and Mac Studio Monitors - ping `#team-people-and-ops` for these)"
+   }
+  ],
+  "H3-04": [
+   {
+    "text": "All PostHog expenses are visible company-wide, and the company will ask for clarification or documentation when it has questions about an expense.",
+    "supportingQuote": "All expenses are visible company-wide"
+   }
+  ],
+  "H3-05": [],
+  "H3-06": [
+   {
+    "text": "UK employees should use Revolut for expenses over £75 that carry UK VAT, and use Brex otherwise.",
+    "supportingQuote": "Use your Revolut if the expense is over £75"
+   },
+   {
+    "text": "The company can claim back VAT on larger purchases, so the more it claims back, the more it has to spend on other things.",
+    "supportingQuote": "The company can claim back VAT on these larger purchases"
+   }
+  ],
+  "H3-07": [
+   {
+    "text": "Expenses over $75 or £75 need itemized receipts attached and the memo updated within 14 days of the charge, because the auditors require this.",
+    "supportingQuote": "All expenses over $75 or £75 must have itemized receipts attached and memo updated within 14 days of the charge, as this is what our auditors require."
+   },
+   {
+    "text": "Itemized receipts or invoices are needed because Brex verifies them from the information on the file, so cropped images showing only the amount or a card slip are not acceptable.",
+    "supportingQuote": "Please do not upload cropped images that show just the amount or just the credit card machine confirmation slip"
+   },
+   {
+    "text": "A thorough expense memo states the item or service bought, the business reason it helps PostHog or the work, and relevant context such as who attended or which project.",
+    "supportingQuote": "Why: [business reason - how this helps PostHog/your work]"
+   },
+   {
+    "text": "In extreme cases, expenses over $75 or £75 without receipts may be deducted from pay if the business purpose cannot be verified, mainly for repeat offenders.",
+    "supportingQuote": "In extreme cases, expenses with no receipts above $75 or £75 may be deducted from your pay if we can't verify the business purpose"
+   }
+  ],
+  "H3-08": [
+   {
+    "text": "Finance reviews all Brex expenses over $1000.",
+    "supportingQuote": "All expenses over $1000 (Brex)"
+   },
+   {
+    "text": "Finance also reviews a random sample of Brex expenses under $1000.",
+    "supportingQuote": "Random sampling of expenses under $1000 (Brex)"
+   }
+  ],
+  "H3-09": [
+   {
+    "text": "Team leads receive monthly expense reports for their direct reports and use them to spot patterns rather than micromanage.",
+    "supportingQuote": "the goal is catching patterns, not micromanaging."
+   }
+  ],
+  "H3-10": [
+   {
+    "text": "Missing receipts and memos create extra work during audit season, because auditors must question charges from several months earlier.",
+    "supportingQuote": "Missing receipts and memos create extra work during audit season"
+   },
+   {
+    "text": "The company is legally prohibited from paying personal expenses on behalf of team members, and risks penalties or fines if it does.",
+    "supportingQuote": "We're legally prohibited from paying personal expenses on behalf of team member, and are at risk of penalties/fines if this happens."
+   },
+   {
+    "text": "The flexible expense policy depends on consistent receipts and memos; repeated failures could lead to rigid pre-approval of all spending or performance management.",
+    "supportingQuote": "If team members consistently fail to upload receipts and add memos, we'll either need to implement rigid pre-approvals for all spending"
+   }
+  ],
+  "H3-11": [
+   {
+    "text": "PostHog does not police spending with hard limits, but it uses budgets and limits on Brex for audits and for categorizing spend for Board reporting, tax compliance and budget tracking.",
+    "supportingQuote": "We're not going to police your spending with hard limits but we will continue to use budgets and limits on Brex for audits"
+   },
+   {
+    "text": "When joining an offsite, use only the offsite budget and not the personal User Limit.",
+    "supportingQuote": "_Only use the offsite budget_, not your User Limit"
+   },
+   {
+    "text": "For recurring monthly subscriptions, use the virtual card under the User Limit so the charge is categorized to the correct budget by default.",
+    "supportingQuote": "For subscriptions and other recurring monthly expenses, we recommend using the virtual card under your User Limit to ensure it gets categorized to the correct budget by default"
+   }
+  ],
+  "H3-12": [
+   {
+    "text": "The team that operates a vendor owns that vendor's quota and spend, including tracking usage against the limits in the contract.",
+    "supportingQuote": "The team that operates the vendor owns its quota and spend"
+   },
+   {
+    "text": "Usage and spend on high-value vendor contracts should be reviewed in the vendor's periodic review, such as a quarterly business review, so it is looked at regularly.",
+    "supportingQuote": "The easiest way to stay on top of this is to fold it into the vendor's own periodic review (e.g. a quarterly business review)"
+   }
+  ],
+  "H3-13": [
+   {
+    "text": "Contract overages should be flagged early, as soon as an overage is likely to persist over a longer time, rather than after it has repeatedly landed.",
+    "supportingQuote": "Act as soon as it's clear an overage is likely to persist over a longer time"
+   },
+   {
+    "text": "When a contract overage looks material, ping finance-folks in Slack so Finance can forecast it.",
+    "supportingQuote": "Ping `@finance-folks` in Slack as soon as the overage looks material"
+   },
+   {
+    "text": "A new vendor contract needs legal review, while straight re-commits or renewals usually do not.",
+    "supportingQuote": "Straight re-commits or renewals usually don't need legal, but a new contract always does"
+   },
+   {
+    "text": "A vendor renewal should go through due diligence and look for ways to optimize the terms, not be rubber-stamped.",
+    "supportingQuote": "A renewal isn't a rubber stamp - do the due diligence and see where you can optimize."
+   }
+  ],
+  "H3-14": [
+   {
+    "text": "Team members must use Brex or Revolut for all work-related expenses and must not use a personal card.",
+    "supportingQuote": "No, you **must use** your Brex or Revolut for all work-related expenses."
+   },
+   {
+    "text": "If a work expense was accidentally put on a personal card, claim a reimbursement on Brex within 90 days, with an itemized receipt and a memo.",
+    "supportingQuote": "Claim a reimbursement with an itemized receipt on Brex within 90 days of incurring the expense, with a memo"
+   },
+   {
+    "text": "Invoices and billing emails for vendor contracts and bill payments should use finance@posthog.com.",
+    "supportingQuote": "Use finance@posthog.com"
+   },
+   {
+    "text": "Work driving can be claimed as a mileage reimbursement through Brex, and fuel should not be expensed separately.",
+    "supportingQuote": "You can claim a mileage reimbursement through Brex. **Do not** separately expense fuel."
+   },
+   {
+    "text": "A new team or enterprise software subscription should have the billing admin set to Janani K to manage payments.",
+    "supportingQuote": "as the Billing Admin to manage payments."
+   }
+  ],
+  "H3-15": [
+   {
+    "text": "In the US and Canada, Brex auto repay pulls the money for a charge from the connected bank account.",
+    "supportingQuote": "**US and Canada:** Brex's auto repay function works, so it'll pull the money from your connected bank account for you."
+   },
+   {
+    "text": "For international Brex charges, auto repay is not available, so the Repay button only tracks the expense and the amount must be transferred manually.",
+    "supportingQuote": "auto repay isn't available, so the 'Repay' button only tracks the expense"
+   },
+   {
+    "text": "Finance processes all bill payments submitted through Brex on Wednesdays.",
+    "supportingQuote": "Finance processes all bill payments on Wednesdays."
+   },
+   {
+    "text": "To upgrade a flight with personal points, book an economy ticket on Brex and upgrade afterwards with personal points or a card.",
+    "supportingQuote": "Book an economy ticket using your Brex, then upgrade afterwards using your personal points/card."
+   }
+  ],
+  "H3-16": [
+   {
+    "text": "Expenses that could be construed as personal are flagged by auditors as non-business expenses and treated as a taxable benefit to the person.",
+    "supportingQuote": "Expenses that could be construed as personal will be flagged as non-business expenses by auditors, as they will be considered a taxable benefit that PostHog has provided to you."
+   },
+   {
+    "text": "Knowingly or deliberately spending money against PostHog's interest, or trying to circumvent the guidelines, will probably be treated as serious misconduct, while genuine misunderstandings get clarification.",
+    "supportingQuote": "we will probably treat this as [serious misconduct]"
+   }
+  ],
+  "H3-17": [],
+  "H3-18": [],
+  "H3-19": [
+   {
+    "text": "Laptops and Apple Studio Displays are purchased centrally so that fixed assets are tracked accurately for the audit.",
+    "supportingQuote": "Having equipment purchases centralized helps ensure accurate accounting and tracking of fixed assets for the audit."
+   },
+   {
+    "text": "Team members are expected to ship the MacBook and Apple Studio Display back when they leave PostHog.",
+    "supportingQuote": "We expect you to ship the Macbook and Apple Studio Display back when you leave PostHog."
+   },
+   {
+    "text": "Apple Studio Displays are optional and are only supplied to Product Engineers, PMs, and Sales, CS and Onboarding teams.",
+    "supportingQuote": "Apple Studio Displays are only for Product Engineers (high density screen), PM's and Sales/CS/Onboarding teams"
+   },
+   {
+    "text": "Engineering roles are given a MacBook Pro 14-inch M5 Pro with an 18-core CPU, 20-core GPU, 64GB of RAM and a 1TB SSD.",
+    "supportingQuote": "with the 18-core CPU, 20-core GPU upgrade, 64GB of RAM, and a 1TB SSD."
+   },
+   {
+    "text": "Sales and CS roles are given a MacBook Pro 14-inch M5 with a 10-core GPU, 16-core CPU and 32GB of RAM.",
+    "supportingQuote": "with 10-core GPU, 16-core and the 32GB RAM upgrade."
+   }
+  ],
+  "H3-20": [
+   {
+    "text": "Other roles are issued MacBook Pros, and engineering models no longer in use are redistributed where possible.",
+    "supportingQuote": "Wherever possible we will redistribute engineering models (Macbook Pros) no longer in use"
+   },
+   {
+    "text": "PostHog only purchases laptops with an English keyboard configuration, so laptops can be passed on to someone else later.",
+    "supportingQuote": "We only purchase laptops with an English keyboard configuration (US, International or British is fine)"
+   },
+   {
+    "text": "A new laptop can be requested in #team-people-and-ops if an engineering machine is over 4 years old, has less than 48GB of RAM, or significantly impacts productivity, after checking it is not a setup issue.",
+    "supportingQuote": "You can request a new laptop in `#team-people-and-ops` if it is over 4 years old, (for engineering machines) has less than 48GB of RAM"
+   },
+   {
+    "text": "If buying a laptop personally in the US, use Brex because the company earns cashback.",
+    "supportingQuote": "US only: use your Brex since we earn cashback"
+   },
+   {
+    "text": "AppleCare is not recommended for personally bought laptops because it does not give good value for money.",
+    "supportingQuote": "Do not get AppleCare since it doesn't have great value for money"
+   },
+   {
+    "text": "Phones and iPads are only provided if they are integral to the role.",
+    "supportingQuote": "Phones and iPads are only provided if they're integral to your role"
+   }
+  ],
+  "H3-21": [
+   {
+    "text": "A reasonable spend guide for a desk is up to $500.",
+    "supportingQuote": "Desk - up to $500"
+   },
+   {
+    "text": "A reasonable spend guide for a chair is up to $500.",
+    "supportingQuote": "Chair - up to $500"
+   },
+   {
+    "text": "A reasonable spend guide for a keyboard is up to $250.",
+    "supportingQuote": "Keyboard - up to $250"
+   },
+   {
+    "text": "A reasonable spend guide for headphones is up to $350.",
+    "supportingQuote": "Headphones - up to $350"
+   },
+   {
+    "text": "Items more expensive than the guide amounts can be paid personally, with a reimbursement request on Brex for up to the guide amount.",
+    "supportingQuote": "If you want something more expensive, you can pay personally and submit a reimbursement request on Brex for up to the amount above."
+   }
+  ],
+  "H3-22": [
+   {
+    "text": "PostHog is strongly opposed to introducing new software designed for collaboration by default, because each new collaborative tool adds another place for todo items and communication.",
+    "supportingQuote": "introducing new software that is designed for collaboration by default"
+   },
+   {
+    "text": "To get access to a team or company tool, request it in 1Password SaaS Manager.",
+    "supportingQuote": "To get access to a team or company tool, request it in 1Password SaaS Manager."
+   },
+   {
+    "text": "Loom users are added as Creator Lite, which allows 25 videos per month of up to 5 minutes each.",
+    "supportingQuote": "which allows you to record 25 videos/mo at up to 5 minutes in length"
+   },
+   {
+    "text": "Zoom can be used for free for calls of up to 40 minutes, while Google Meet is the default.",
+    "supportingQuote": "we use Google Meet by default, but you can use Zoom for free (up to 40-minute calls)"
+   },
+   {
+    "text": "AI note-takers are acceptable, but users should check who the sub-processors are so that they do not use a competitor for analytics.",
+    "supportingQuote": "please be aware of who the sub-processors are to ensure they do not use a competitor for analytics."
+   },
+   {
+    "text": "Best-in-class IDE suites can cost up to $700, which is not a great value for most engineers.",
+    "supportingQuote": "best in class IDE suites can cost up to $700, which is not a great value proposition for most engineers."
+   }
+  ],
+  "H3-23": [
+   {
+    "text": "Most engineers' monthly AI coding tool spend is around a single max-tier subscription of about $200 per month.",
+    "supportingQuote": "Most engineers' monthly spend lands around a single max-tier subscription (~$200/month)."
+   },
+   {
+    "text": "If AI coding tool spend is several times higher than about $200 per month, it is usually a misconfiguration or inefficient workflow rather than a genuine need.",
+    "supportingQuote": "If yours is running several times higher, that's usually a misconfiguration or inefficient workflow rather than a genuine need"
+   },
+   {
+    "text": "Claude access requires an invite to the team plan, because logging in with SSO does not add a person automatically.",
+    "supportingQuote": "logging in with SSO doesn't add you automatically"
+   },
+   {
+    "text": "Each ChatGPT Codex seat has a small weekly allowance and then runs on workspace credits.",
+    "supportingQuote": "Each seat has a small weekly allowance and then runs on workspace credits"
+   }
+  ],
+  "H3-24": [
+   {
+    "text": "Tool access requests should be made in the 1Password SaaS Manager rather than in a channel or DM, because those requests are easy to miss.",
+    "supportingQuote": "Requests in channels and DMs are easy to miss, and they reach only the person you ask."
+   },
+   {
+    "text": "Every admin of a tool receives an access request, so the first free admin can grant access.",
+    "supportingQuote": "Every admin of that tool gets your request, so the first one who is free can give you access."
+   },
+   {
+    "text": "If a needed tool is not in SaaS Manager, post in #team-people-and-ops, since it may be a team tool that is not yet managed.",
+    "supportingQuote": "If the tool you need isn't in SaaS Manager, post in"
+   }
+  ],
+  "H3-25": [
+   {
+    "text": "PostHog has a company All Access WeWork account, so people should use a WeWork where available rather than paying for another coworking space.",
+    "supportingQuote": "so default to that rather than paying for another coworking space"
+   }
+  ],
+  "H3-26": [
+   {
+    "text": "Team members travel in economy by default, and PostHog does not pay for business class.",
+    "supportingQuote": "We travel in economy by default and do not pay for business class"
+   },
+   {
+    "text": "When booking flights over $1,000, choose a refund back to Brex rather than travel credits.",
+    "supportingQuote": "When booking flights over $1,000, choose the option to have the refund back to your Brex instead of travel credits."
+   },
+   {
+    "text": "When using Brex abroad, use the local currency because Brex generally offers a better exchange rate.",
+    "supportingQuote": "When using your Brex internationally, use the local currency since Brex generally offers a better exchange rate."
+   },
+   {
+    "text": "Travel insurance should not be bought for PostHog work trips, because PostHog has international insurance for them.",
+    "supportingQuote": "PostHog has international insurance for our work trips, so do not buy travel insurance when traveling on behalf of PostHog."
+   },
+   {
+    "text": "Outbound or return flights may be booked on a different day from the required date if the flight costs similar or less.",
+    "supportingQuote": "It's fine to book your outbound / return flights for a different day to when you are required to be there as long as the flight is a similar price or less."
+   },
+   {
+    "text": "When team members are in the same place, PostHog covers the cost of a dinner or a fun activity.",
+    "supportingQuote": "If you're in the same place as other team members, even if you aren't directly working together, PostHog will cover the cost of a dinner or a fun activity"
+   },
+   {
+    "text": "For a normal customer visit, use the personal budget and request an increase through Brex if more is needed.",
+    "supportingQuote": "For a normal customer visit (yourself or a couple of people), just use your personal budget and request an increase through Brex if you need more."
+   }
+  ],
+  "H3-27": [
+   {
+    "text": "There is no specific hub travel budget, so trips to the SF or London hubs come out of the general employee budget.",
+    "supportingQuote": "There is no specific travel budget, this can come out of your general employee budget."
+   },
+   {
+    "text": "Hub trips should be made worthwhile, for example by attending a conference or working on something specific with colleagues.",
+    "supportingQuote": "If you do decide to come, we ask that you make the trip worthwhile"
+   }
+  ],
+  "H3-28": [
+   {
+    "text": "A recurring sponsorship of an open-source project that is fundamentally important to PostHog goes through the open-source sponsorship marketing initiative.",
+    "supportingQuote": "If you believe an open-source project is fundamentally important to the success of PostHog then we should set up a recurring sponsorship."
+   }
+  ],
+  "H3-29": [
+   {
+    "text": "Individuals can sponsor open-source projects that have helped them personally from their monthly User Limit, without needing approval.",
+    "supportingQuote": "You can also sponsor open-source projects that have helped you personally, using your monthly `User Limit`."
+   }
+  ],
+  "H4-00": [
+   {
+    "text": "Before a startup has product-market fit, the only objective that matters is finding product-market fit.",
+    "supportingQuote": "In a startup, the only objective that matters before you have product-market fit, is finding product-market fit."
+   },
+   {
+    "text": "The product-market fit game has five levels, and all five must be completed to win.",
+    "supportingQuote": "You need to complete all five levels to win."
+   },
+   {
+    "text": "If a level cannot be completed, this is a sign the whole company needs to pivot.",
+    "supportingQuote": "You might find you cannot complete a level. This is a sign you need to pivot your entire company."
+   },
+   {
+    "text": "Keep detailed notes on all conversations with potential and actual customers at each level, as they may be useful later.",
+    "supportingQuote": "Remember to keep detailed notes on all the conversations you have with potential / actual customers at each level."
+   },
+   {
+    "text": "A startup should begin by solving a problem its founders have had themselves and actually tried to solve, otherwise it cannot be a significant problem.",
+    "supportingQuote": "It needs to be a problem you've both had, and actually tried to solve, otherwise it can't be a significant problem."
+   },
+   {
+    "text": "Founders should pursue ideas for the users they want to work with.",
+    "supportingQuote": "Pursue ideas for users you want to work with."
+   },
+   {
+    "text": "To build a venture-scale business, a solution must be 10x better or 10x cheaper than existing solutions.",
+    "supportingQuote": "If you want to build a venture-scale business, your solution must be 10x better, or 10x cheaper, than the existing solutions."
+   },
+   {
+    "text": "Known problems are easier to validate, but the solution must be very different from existing ones.",
+    "supportingQuote": "Known problems are easier to validate, but your solution must be very different."
+   },
+   {
+    "text": "Be careful when validating problems that nobody else has worked on, because the problem is more likely to be unimportant.",
+    "supportingQuote": "Be careful when validating problems no one else has worked on."
+   }
+  ],
+  "H4-01": [
+   {
+    "text": "A big funding round and press coverage do not show product-market fit, and the trendier the space, the less likely a big round means the company is succeeding.",
+    "supportingQuote": "In fact, the trendier the space, the less likely a big round means the company is succeeding."
+   },
+   {
+    "text": "Conservative buyers demand differentiation, so an enterprise is unlikely to adopt an unproven product.",
+    "supportingQuote": "Conservative buyers demand differentiation."
+   },
+   {
+    "text": "It is easier to sell a product to someone who has nothing in place.",
+    "supportingQuote": "It is easier to sell a product to someone who hasn't got anything in place."
+   },
+   {
+    "text": "Building something and getting it into users' hands gives more clarity than spending a long time validating an idea in advance.",
+    "supportingQuote": "You will always get more clarity by building something and getting it into users' hands"
+   },
+   {
+    "text": "Meeting requests to potential customers should be concise, at 2-3 sentences.",
+    "supportingQuote": "Be as concise as you can when asking for a meeting. That means 2-3 sentences"
+   },
+   {
+    "text": "Heavily automated mass outreach is a waste of energy and signals that nobody cares.",
+    "supportingQuote": "don't set up dedicated software to mass email thousands of people."
+   },
+   {
+    "text": "Founders should aim to respond within 30 seconds when someone messages them back.",
+    "supportingQuote": "You should aim to respond within 30 seconds if someone messages you back"
+   },
+   {
+    "text": "Cold outreach may not work at all for competitive groups or high-level executives.",
+    "supportingQuote": "Cold outreach may not work at all for competitive groups, or high-level execs."
+   },
+   {
+    "text": "If a product only works for Fortune 500 companies, building it is questionable without a large network.",
+    "supportingQuote": "If your product only works for Fortune 500s, I'd question if it's a good idea to build unless you've already got a huge network."
+   },
+   {
+    "text": "When seeking feedback, say so, and if you want to sell, be transparent about it.",
+    "supportingQuote": "If you want feedback, state that. If you want to sell to them, be transparent about it."
+   }
+  ],
+  "H4-02": [
+   {
+    "text": "Calling back potential customers within 5 minutes gave a 90% greater chance of booking time, so startups win on speed.",
+    "supportingQuote": "We had a 90% greater chance of booking time if we called back potential customers within 5 minutes."
+   },
+   {
+    "text": "Many people show interest out of politeness, which does not lead to actual usage.",
+    "supportingQuote": "Be aware that many people you talk to will show interest out of politeness"
+   },
+   {
+    "text": "If a problem is high priority, potential customers will already have gone to considerable lengths to solve it.",
+    "supportingQuote": "If the problem is a high priority one, it's likely your potential customer will have already gone to considerable lengths to solve it."
+   },
+   {
+    "text": "Dalton Caldwell, a YC partner, said that a company relying on a crappy self-built system suggests a good business in providing exactly that product.",
+    "supportingQuote": "If a company has a crappy self-built system that they're reliant on, there's probably a good business to be built providing exactly that product"
+   },
+   {
+    "text": "The more specific the problem, the simpler it is to validate and solve.",
+    "supportingQuote": "The clearer the problem is, the simpler it'll be for you to validate and solve it."
+   },
+   {
+    "text": "Problem validation should be a weeks-not-months exercise.",
+    "supportingQuote": "a weeks-not-months exercise"
+   },
+   {
+    "text": "The clearest lessons come from seeing whether people actually use, return to, and pay for a product.",
+    "supportingQuote": "You will get the clearest lessons from seeing if people actually use, return to, and pay for your product"
+   }
+  ],
+  "H4-03": [
+   {
+    "text": "The author had two meetings a day, five days a week, while doing other tasks, as a target for finding customers.",
+    "supportingQuote": "I got 2 meetings a day, 5 days a week while doing any other random tasks"
+   },
+   {
+    "text": "Founders should write a single-sentence description of the problem they think they are solving and the user they are targeting.",
+    "supportingQuote": "Create a simple, single sentence description of the problem you think you're solving, and the user you are targeting."
+   },
+   {
+    "text": "Running out of momentum is the biggest risk in the early validation stage.",
+    "supportingQuote": "Running out of momentum is your biggest risk."
+   },
+   {
+    "text": "Benefits-language should not be used to describe the product, because users will not have the attention span to work out what it does.",
+    "supportingQuote": "Do not use benefits-language here."
+   },
+   {
+    "text": "If few people take calls, the founders are probably talking to the wrong users.",
+    "supportingQuote": "You are talking to the wrong users."
+   },
+   {
+    "text": "Shipping a product to people who said they wanted to try it can show that few actually use it; in one case only one of 15 companies started using it.",
+    "supportingQuote": "and only one clicked the link and started using it."
+   }
+  ],
+  "H4-04": [
+   {
+    "text": "Users who already know the founders from earlier levels should be messaged when a solution exists.",
+    "supportingQuote": "Now you have a solution, you should message and email them saying so."
+   },
+   {
+    "text": "Users may not try a product because they have no idea what it is and think it will waste their time.",
+    "supportingQuote": "Users have no idea what your solution is, so they think it will be a waste of time."
+   },
+   {
+    "text": "The more senior the users, the stronger the effect of them not using a product.",
+    "supportingQuote": "The more senior your users, the stronger the effect."
+   },
+   {
+    "text": "A product should be explained simply, as you would to a friend, and users should be asked for direct feedback on the explanation.",
+    "supportingQuote": "Describe it like you would when speaking to a friend."
+   },
+   {
+    "text": "A messy website makes businesses doubt a founder's credibility and may stop them taking a chance.",
+    "supportingQuote": "Businesses won't take a chance on you if your website is a mess, or you appear disorganized."
+   },
+   {
+    "text": "Users may be skeptical that a solution will solve their problem.",
+    "supportingQuote": "Users are skeptical your solution will solve the problem, so there's no point trying."
+   },
+   {
+    "text": "Reducing the data a product needs access to can help address users' security concerns.",
+    "supportingQuote": "Can you reduce how much data you need access to?"
+   }
+  ],
+  "H4-05": [
+   {
+    "text": "If a product cannot be made 10x simpler or 10x more compelling, the founder should pivot to a new problem.",
+    "supportingQuote": "If not... pivot to a new problem."
+   },
+   {
+    "text": "Retention should be checked against the expected frequency of use for the product.",
+    "supportingQuote": "Figure out what your expected frequency is for usage, and check if that's roughly how often users are using your product."
+   },
+   {
+    "text": "If a product needs reminder emails or push notifications to bring users back, it probably is not valuable to them.",
+    "supportingQuote": "If it takes this sort of effort to retain users, your product probably isn't valuable to them."
+   },
+   {
+    "text": "Users will return if a product can repeatedly solve a problem for them.",
+    "supportingQuote": "Users will return if you can repeatedly solve a problem for them."
+   },
+   {
+    "text": "Founders should measure which features are used most, run feedback calls, and watch users using the product.",
+    "supportingQuote": "Measure which features are being used the most, ask for feedback calls, and watch users using your product."
+   },
+   {
+    "text": "Speed is the one thing early-stage companies can compete on, by giving early users an excellent experience that they will tell friends about.",
+    "supportingQuote": "The one thing you can compete on is speed"
+   },
+   {
+    "text": "Stripe's founders visited their first users in person to set up the product for them, an example of activating users manually.",
+    "supportingQuote": "The classic example is the founders of Stripe, who used to visit their first users in person to set up their product for them."
+   }
+  ],
+  "H4-06": [
+   {
+    "text": "If users do not need to return repeatedly, the problem may already be solved automatically, so the next step is to validate willingness to pay.",
+    "supportingQuote": "Perhaps you've automatically solved the problem with no further user work."
+   },
+   {
+    "text": "A low order value is acceptable if the potential market is huge.",
+    "supportingQuote": "A low order value is okay if the potential market is huge."
+   },
+   {
+    "text": "Founders should return to level 1 if it is extremely hard to recruit users and they cannot charge much.",
+    "supportingQuote": "Go back to level 1, however, if it's extremely hard to recruit users and you can't charge much."
+   },
+   {
+    "text": "The ideal customer profile should be defined with specific needs, haves and attributes, not just an industry.",
+    "supportingQuote": "Definitely do not just list an industry."
+   },
+   {
+    "text": "Potential users can be listed in a spreadsheet and scored against the attributes of the ideal customer profile to spot patterns.",
+    "supportingQuote": "List out all the potential users you could sell down the first column in a spreadsheet, and score them against all of these attributes."
+   }
+  ],
+  "H4-07": [
+   {
+    "text": "Early users should be asked what they are prepared to pay, and the author says this was very important.",
+    "supportingQuote": "I (with hindsight, correctly) felt it was very important to talk to our early users about what they're prepared to pay."
+   },
+   {
+    "text": "A reference customer pays full list price, uses the product as expected, and would happily recommend it to others.",
+    "supportingQuote": "This means a customer that pays full list price, is using the product as you expect, and would happily recommend you to others."
+   },
+   {
+    "text": "Having five reference customers means the founder is well on the way to product-market fit.",
+    "supportingQuote": "Once you get 5 reference customers, you are well on your way to product market fit."
+   },
+   {
+    "text": "The founder should repeat the sales formula to around $1M in ARR, with a minimum of $500K if sales feel easy and repeatable.",
+    "supportingQuote": "I'd advocate for a minimum of $500K if you are confident at sales and everything is feeling easy and repeatable, more than $1M if you are still feeling things are different every time you sell"
+   },
+   {
+    "text": "A founder is, regardless of experience, the best person in the world to sell the product they made.",
+    "supportingQuote": "Realistically, a founder is, regardless of experience, the best person in the world to sell the product they made."
+   },
+   {
+    "text": "If people use a product repeatedly but will not pay, either the problem is bad and the product does not solve it, or the problem is not very high value.",
+    "supportingQuote": "(i) they have a bad problem and wish your product could solve it, but it doesn't or (ii) the problem is there but not very high value."
+   }
+  ]
+ }
+}

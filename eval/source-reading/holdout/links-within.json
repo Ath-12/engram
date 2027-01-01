@@ -1,0 +1,38 @@
+[
+ {
+  "from": "HS05-00-n04",
+  "to": "HS05-00-n03",
+  "type": "because_of",
+  "evidence": "two tailcoats back from Brindle's with scorched lapels"
+ },
+ {
+  "from": "HS07-00-n02",
+  "to": "HS07-00-n01",
+  "type": "replaces",
+  "evidence": "We move over. Switch on 1 June so summer youth show goes on sale in the new system."
+ },
+ {
+  "from": "HS07-00-n02",
+  "to": "HS07-00-n01",
+  "type": "because_of",
+  "evidence": "They held our spring payout for 19 days and couldn't say why"
+ },
+ {
+  "from": "HS12-00-n00",
+  "to": "HS12-00-n01",
+  "type": "replaces",
+  "evidence": "Corran no longer used."
+ },
+ {
+  "from": "HS16-00-n00",
+  "to": "HS16-00-n02",
+  "type": "because_of",
+  "evidence": "Why not Carrick Sound: 40 minutes each way and the bus is what it is."
+ },
+ {
+  "from": "HS24-00-n03",
+  "to": "HS24-00-n05",
+  "type": "because_of",
+  "evidence": "because the hall roof work is booked 6-24 April"
+ }
+]

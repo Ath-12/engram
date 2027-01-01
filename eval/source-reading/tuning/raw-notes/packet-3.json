@@ -1,0 +1,520 @@
+{
+ "notes": {
+  "T4-07": [
+   {
+    "text": "Cap table software such as Pulley helps founders model how much of their company they will sell, including different scenarios and their impact at Series A stage.",
+    "supportingQuote": "We used Pulley for this. Captable.io is a well known alternative. This software helps you model out how much of the company you are selling."
+   },
+   {
+    "text": "Clerky generates the legal paperwork needed for raising money.",
+    "supportingQuote": "It generates all the legal paperwork you need for raising money"
+   },
+   {
+    "text": "Fundraising involves dozens or hundreds of meetings, so founders need an organised process or they will be overwhelmed.",
+    "supportingQuote": "Fundraising involves dozens or hundreds of meetings."
+   },
+   {
+    "text": "In this founder's experience, cold outreach from investors did not lead to investment, whereas investors who reached out through another investor did make offers.",
+    "supportingQuote": "not a single cold outreach email that we received ourselves from investors wanting to meet us, turned into an investment"
+   }
+  ],
+  "T4-08": [
+   {
+    "text": "Before meeting an investor, research their portfolio, blog posts and board seats so you can spot conflicts, such as an investor who backed a direct competitor.",
+    "supportingQuote": "if an investor has competed in a direct competitor, you probably shouldn't talk to them let alone partner with them"
+   },
+   {
+    "text": "In a first investor meeting, find out whether they follow on, their preferred cheque size, and whether a firm has an ownership requirement and is comfortable leading a round.",
+    "supportingQuote": "do they follow on (you'll need that info later), what sort of cheque size they prefer to work with"
+   },
+   {
+    "text": "Seed firms often decide after another two to three calls with several partners, while multi-stage firms may need a full partner meeting and angels may decide on the call.",
+    "supportingQuote": "seed firms will often decide after another 2-3 calls with a couple of partners involved"
+   },
+   {
+    "text": "The founder sets the price when raising from angels, and feedback on a price that is too high arrives quickly.",
+    "supportingQuote": "It's key to note that you set the price - you'll get feedback pretty quickly if it's too high."
+   }
+  ],
+  "T4-09": [
+   {
+    "text": "In a meeting, asking investors for their opinion gives strategic advice, and different investors will advise different priorities, such as revenue or adoption, especially for open source companies.",
+    "supportingQuote": "Not all investors will give the same advice, particularly for open source where the business models are a little nascent."
+   },
+   {
+    "text": "Following up immediately after a meeting helps accelerate the fundraising process and keeps the investor's attention.",
+    "supportingQuote": "if you can respond immediately after the meeting, you'll accelerate your own fundraising process"
+   },
+   {
+    "text": "Investors who reject a company give helpful feedback, but the stated reason for rejection may not be the real one.",
+    "supportingQuote": "just bear in mind the reason for rejection may not be the real reason."
+   },
+   {
+    "text": "Running the raise took a large pipeline: the founder kept an investor spreadsheet of 157 rows, held roughly 200 calls of about 45 minutes over about six weeks, and received around 30 rejections, often for being too early.",
+    "supportingQuote": "I would estimate I did about 200 calls, each lasting about 45 minutes"
+   }
+  ],
+  "T4-10": [
+   {
+    "text": "Splitting roles helped in this raise: one founder focused only on fundraising while the co-founder focused only on building the product, and the founder believed it would have been much harder as solo founders.",
+    "supportingQuote": "I focused exclusively on the fundraising process, and Tim focused exclusively on building the product"
+   },
+   {
+    "text": "Investors with a significant open source portfolio had much higher close rates than investors with developer tools companies or general investors.",
+    "supportingQuote": "The close rates of the last category was astronomically higher."
+   },
+   {
+    "text": "Fundraising typically needs several users who will act as references, often repeatedly, so founders should ask happy users directly.",
+    "supportingQuote": "You will also probably need some users to be references, often repeatedly."
+   },
+   {
+    "text": "After closing an investor, ask them for introductions to other investors who might fit, but do not ask investors who rejected you.",
+    "supportingQuote": "If you close an investor, it is a really good idea to make sure you then get introductions to whomever else they'd think your company could be a good fit for."
+   },
+   {
+    "text": "Most UK investors the company spoke with felt its valuation was too high, and the company ended up raising in the US at a $15M post-money valuation.",
+    "supportingQuote": "Not all, but the majority of UK investors we spoke with, felt the valuation was too high."
+   }
+  ],
+  "T4-11": [
+   {
+    "text": "Founders raising money in the US should have a US parent company, and the company paid about $10k to flip its existing company to have one.",
+    "supportingQuote": "If you're raising money in the US, we'd recommend you have a US parent company."
+   },
+   {
+    "text": "A project without a company yet should be set up directly as a US company, with a US attorney paid to do it.",
+    "supportingQuote": "If you don't have a company formed for your project already, I'd just set up directly as a US company"
+   },
+   {
+    "text": "SAFEs let investors invest without a priced round, which usually costs at least about $25K, and they are quick to sign with no legal work needed.",
+    "supportingQuote": "SAFEs allow investors to invest without you having to create a priced round which costs usually a minimum of $25K or so"
+   },
+   {
+    "text": "A SAFE valuation cap of $12M post-money means early SAFE investors convert at a lower price if the later priced round values the company above $12M.",
+    "supportingQuote": "if our eventual priced round went over $12M valuation, they'd get a lower price as a reward for investing early"
+   },
+   {
+    "text": "Forming a US company means paying an accountant to do the taxes, so founders need some savings to cover it.",
+    "supportingQuote": "it'll mean you need to get an accountant to do taxes"
+   }
+  ],
+  "T4-12": [
+   {
+    "text": "The company raised its SAFE cap from $12M to $15M during angel fundraising, and chose not to go to $20M, taking the money quickly because of COVID-era economic uncertainty.",
+    "supportingQuote": "we felt given the economic uncertainty as covid hit that we should take the money as fast as possible"
+   },
+   {
+    "text": "A down round at the next fundraising stage heavily dilutes SAFE holders if the price is lower than their cap.",
+    "supportingQuote": "if you have a down round at the next phase of fundraising, you'll get very diluted (if the price is lower than the cap)."
+   },
+   {
+    "text": "Sam Altman advises founders to give up no more than 10-15% in a seed round and 15-25% in the A round, but not running out of money matters even more.",
+    "supportingQuote": "Sam Altman's advice is to try to give up no more than 10-15% in a seed round and 15-25% in your A round"
+   },
+   {
+    "text": "Pulley can take SAFEs as input and model a Series A to show how much of the company has been sold.",
+    "supportingQuote": "You put in all the SAFEs and you can model out a series A to check how much you've sold."
+   },
+   {
+    "text": "Clerky generated the SAFEs and handled their electronic signature.",
+    "supportingQuote": "We used Clerky to generate the SAFEs and to send them for electronic signature."
+   },
+   {
+    "text": "Going in with a high valuation polarises investors into definite yes or no answers, while a meek ask leads to a very low price.",
+    "supportingQuote": "If you act meek and ask investors to make up the price, you'll land very low."
+   },
+   {
+    "text": "Some angel investors are passionate individuals, and others invest full time and act like a mini fund; founders can find angels among people they know and founders of similar, much bigger companies.",
+    "supportingQuote": "Others angel invest full time and are like a mini fund."
+   },
+   {
+    "text": "When choosing between investors late in a round, more hands-on investors are probably better for founders with less experience or who need someone to push them.",
+    "supportingQuote": "More hand holding is probably better if you have less experience or you need someone to push you."
+   },
+   {
+    "text": "Keeping advisers updated on which of their advice was followed shows them their time was valued.",
+    "supportingQuote": "we tried to keep them posted on how we'd followed or not followed their advice"
+   }
+  ],
+  "T4-13": [
+   {
+    "text": "The founders speak to users every day.",
+    "supportingQuote": "We are the ones speaking to users every day."
+   }
+  ],
+  "T5-00": [
+   {
+    "text": "Reproducing an R-based PDF report requires the same R packages, the same R version, and the same pandoc and LaTeX versions as at runtime.",
+    "supportingQuote": "the versions of pandoc and LaTeX need to be the same as during runtime"
+   },
+   {
+    "text": "Rather than resolving dependencies through a package manager such as conda, it can be easier to snapshot the entire computing environment, including all dependencies, in a container.",
+    "supportingQuote": "it might be easier to create a snapshot of the entire computing environment including all dependencies"
+   },
+   {
+    "text": "Containers behave like a virtual machine to the outside world, but they contain only the individual components needed to run the project, which gives a significant performance boost and reduces size.",
+    "supportingQuote": "containers only contain the individual components they need in order to operate the project they contain"
+   },
+   {
+    "text": "Containers are a particularly useful way to reproduce research that relies on software configured in a certain way or on libraries that vary between systems.",
+    "supportingQuote": "Containers are a particularly useful way for reproducing research which relies on software to be configured in a certain way"
+   }
+  ],
+  "T5-01": [
+   {
+    "text": "Containers are a more robust way of sharing reproducible research than package management systems or Binder, because they reproduce the entire system used for the research.",
+    "supportingQuote": "containers are a more robust way of sharing reproducible research than package management systems or Binder"
+   },
+   {
+    "text": "Containers are conceptually harder to grasp and produce than other ways of replicating computational environments.",
+    "supportingQuote": "they are conceptually more difficult to grasp and produce than many other methods of replicating computational environments"
+   },
+   {
+    "text": "Images are files built from a human-written recipe that bundles packages, libraries and configuration, and containers are identical copies instantiated from images.",
+    "supportingQuote": "Containers are then identical copies instantiated from images."
+   },
+   {
+    "text": "Apptainer and Singularity are designed with a focus on high-performance computing and are preferred on such systems, while Docker is the tool the chapter focuses on.",
+    "supportingQuote": "Apptainer and Singularity are designed with a focus on high-performance computing"
+   }
+  ],
+  "T5-02": [
+   {
+    "text": "Podman is a completely free and open-source alternative to Docker that has a Docker-compatible command-line interface and can run Docker images.",
+    "supportingQuote": "Podman may be seen as a completely free and open-source alternative to Docker."
+   },
+   {
+    "text": "Apptainer, Singularity and Podman can run without sudo permissions, whereas Docker needed root access until April 2020.",
+    "supportingQuote": "Apptainer, Singularity and Podman do not need sudo permissions to be run"
+   },
+   {
+    "text": "Images from Docker Hub can contain malicious code or software with security vulnerabilities, so only run images from a trusted source.",
+    "supportingQuote": "only download and run something on your machine if it comes from a trusted source"
+   }
+  ],
+  "T5-03": [
+   {
+    "text": "A container must be stopped before it can be deleted, and a container that will not stop can be killed with docker kill.",
+    "supportingQuote": "A container must be stopped before it can be deleted."
+   },
+   {
+    "text": "Pausing a container suspends the process running it, and it can be resumed by replacing pause with unpause.",
+    "supportingQuote": "Pausing suspends the process running the container."
+   },
+   {
+    "text": "Every Dockerfile needs a FROM line naming a base image, and pinning a version such as 18.04 is best practice so the Dockerfile stays valid after new releases.",
+    "supportingQuote": "However, it is best practice as it ensures that our Dockerfile remains valid after new releases of Ubuntu"
+   },
+   {
+    "text": "A project that uses R can save effort by using an existing R image as its base image rather than installing R in the Dockerfile.",
+    "supportingQuote": "If a project makes use of R, it is convenient to use one of these as a base image"
+   },
+   {
+    "text": "Grouping related commands into a single RUN block reduces the final size of an image by avoiding unnecessary layers.",
+    "supportingQuote": "It is good practice to group related commands into a single RUN block to reduce the final size of your image"
+   }
+  ],
+  "T5-04": [
+   {
+    "text": "In a Dockerfile, COPY can only copy files from the directory containing the Dockerfile or its subdirectories.",
+    "supportingQuote": "Note that you can only copy files from the directory where the Dockerfile is located, or subdirectories within it"
+   },
+   {
+    "text": "ADD can also fetch files from a URL, but COPY is good practice unless ADD is specifically required.",
+    "supportingQuote": "It is good practice to use COPY, except where ADD is specifically required"
+   },
+   {
+    "text": "WORKDIR should be used to change directory during an image build, because RUN cd can lead to errors.",
+    "supportingQuote": "WORKDIR should be used when changing directories is necessary while building an image."
+   },
+   {
+    "text": "When a container is opened with an interactive terminal, the terminal opens in the final working directory set in the Dockerfile.",
+    "supportingQuote": "When a container is opened with an interactive terminal, the terminal will open in the final working directory."
+   }
+  ],
+  "T5-05": [
+   {
+    "text": "Using RUN cd A instead of WORKDIR A left the directories at the top level of the image rather than inside A.",
+    "supportingQuote": "All the directories have are in the top level in this case, rather than B_1 and B_2 being inside A."
+   },
+   {
+    "text": "CMD runs commands when a container is opened, unlike RUN which runs while the image is being set up, so it is good practice for commands that users must run before working in the container.",
+    "supportingQuote": "It is good practice to use CMD for any commands that need to be run before someone starts working in the container"
+   },
+   {
+    "text": "Everything in the Dockerfile's directory is sent to the Docker daemon as build context, so large unneeded files waste build time.",
+    "supportingQuote": "If the context contains many large files, which are not needed for building the image, (old datafiles, for example) then it is a waste of time sending them to the daemon."
+   }
+  ],
+  "T5-06": [
+   {
+    "text": "Files can be excluded from a Docker build context by listing them in a .dockerignore file, and doing so is good practice.",
+    "supportingQuote": "Files can be excluded from the context by listing them in a text file called .dockerignore."
+   },
+   {
+    "text": "Docker images can be shared via Docker Hub, which requires an account, by tagging the image as username/image_name:version and pushing it.",
+    "supportingQuote": "using the pattern username/image_name:version"
+   },
+   {
+    "text": "Someone who does not have an image locally can run a container from it, and Docker will download the image from Docker Hub automatically.",
+    "supportingQuote": "it will automatically search Docker Hub, download Alice's image, and open the container"
+   }
+  ],
+  "T5-07": [
+   {
+    "text": "Files can be copied between the host machine and a container, and using . as the destination copies the file into the directory the terminal is in.",
+    "supportingQuote": "then the file will be copied to whatever directory the terminal running the command is in"
+   },
+   {
+    "text": "Every container opened from an image starts fresh, so work done in an earlier container is lost unless it is stored in a volume.",
+    "supportingQuote": "Every time a container is opened from an image, that container is completely new."
+   },
+   {
+    "text": "A volume stores the work done in a target directory of a container so that it can be loaded into future containers.",
+    "supportingQuote": "only work within this directory will be saved in the volume"
+   },
+   {
+    "text": "Deleting a container with rm -v also deletes the volumes associated with it.",
+    "supportingQuote": "any volumes associated with the container will also be deleted"
+   }
+  ],
+  "T5-08": [
+   {
+    "text": "Podman is free and open-source software released under the Apache License 2.0, whereas Docker develops some closed-source, subscription-requiring software such as its Desktop clients.",
+    "supportingQuote": "Podman is free and open-source software released under the Apache License 2.0."
+   },
+   {
+    "text": "Podman is daemonless, unlike Docker, which uses a daemon running as root.",
+    "supportingQuote": "Unlike Docker which uses a daemon running as root, Podman is daemonless."
+   },
+   {
+    "text": "For most use cases, a Docker user can alias docker to podman and carry on as normal, and existing Docker projects can likely be migrated to Podman.",
+    "supportingQuote": "For most use cases, a user familiar with Docker can simply alias the Docker command to Podman (alias docker=podman) and carry on as normal."
+   },
+   {
+    "text": "Podman is a tool for running Linux containers, so on Windows or macOS it needs a Linux virtual machine, a remote Linux host, or WSL 2 on Windows.",
+    "supportingQuote": "It is important to understand that Podman is a tool for running Linux containers and so it requires a Linux host."
+   },
+   {
+    "text": "The Docker daemon runs as root by default and gives a trivial way to escalate privileges and get high-level access to the host.",
+    "supportingQuote": "The Docker Daemon is run by root by default and provides a trivial way to escalate privileges"
+   }
+  ],
+  "T5-09": [
+   {
+    "text": "Most recent Linux distributions, including Arch, Debian, Fedora and Ubuntu, configure Podman so unprivileged users can run it automatically.",
+    "supportingQuote": "Most distributions (including Arch, Debian, Fedora, and Ubuntu) will apply the appropriate configuration to let unprivileged users run Podman automatically."
+   },
+   {
+    "text": "Podman can build images from either Dockerfiles or Containerfiles, which use the same format.",
+    "supportingQuote": "Podman will build images from either Dockerfiles or Containerfiles."
+   },
+   {
+    "text": "Rootless containers never have more privileges than the account that runs them.",
+    "supportingQuote": "These containers never have more privileges than the account that runs them."
+   },
+   {
+    "text": "With rootless containers, a file created as root inside the container is owned on the host by the user who ran the container.",
+    "supportingQuote": "despite being created by root inside the container, on the host it is owned by the user which ran the container"
+   }
+  ],
+  "T5-10": [
+   {
+    "text": "A rootless container cannot read or modify files that the user running it would not be able to access, such as /etc/shadow.",
+    "supportingQuote": "It is also impossible to read or modify files that the user running the container would not be able to."
+   },
+   {
+    "text": "Singularity was introduced so that analyses can run without root access, which matters on shared HPC systems where users never have root access.",
+    "supportingQuote": "This is especially important when computations are conducted on a shared resource like high-performance computing (HPC) systems where users will never have root access."
+   },
+   {
+    "text": "Singularity images can be built as a normal user with some restrictions using fakeroot, and Singularity can build from Docker images.",
+    "supportingQuote": "However it is possible to build images as a normal user (with some restrictions) using the fakeroot feature."
+   },
+   {
+    "text": "Software and dependencies can be brought to an HPC system without the system administrators installing or maintaining them.",
+    "supportingQuote": "As an added benefit, this makes it possible to bring software and project dependencies to an HPC system without requiring the system administrators to install or maintain them."
+   }
+  ],
+  "T5-11": [
+   {
+    "text": "Singularity containers are built from definition files, just as Docker images are built from Dockerfiles.",
+    "supportingQuote": "Just as Docker images are built using Dockerfile files, singularity containers are built from singularity definition files."
+   },
+   {
+    "text": "Singularity can natively use host GPUs in containers, supporting CUDA for Nvidia GPUs and ROCm for AMD GPUs.",
+    "supportingQuote": "A key distinction of Singularity is that it is able to natively utilise host GPUs in containers."
+   },
+   {
+    "text": "Running containers with GPU support does not require root privileges, and the --nv flag is used for Nvidia GPUs and --rocm for AMD GPUs.",
+    "supportingQuote": "Running containers with GPU support does not require root privileges."
+   },
+   {
+    "text": "The application inside a container must be compatible with the host's driver stack when the --nv or --rocm flags pass host drivers through.",
+    "supportingQuote": "You must therefore ensure that the application inside the container is compatible with the driver stack on the host."
+   },
+   {
+    "text": "Singularity containers work with workflow managers such as snakemake and nextflow, which support job-specific containers, and with the slurm workload manager on HPC systems.",
+    "supportingQuote": "both snakemake and nextflow support job-specific singularity containers"
+   }
+  ],
+  "T5-12": [
+   {
+    "text": "A container recipe file alone is not reproducible, because the build depends on online sources that may change, so the actual container images should also be stored.",
+    "supportingQuote": "a mere container recipe file is not reproducible in itself since the build process depends on various (online) sources"
+   },
+   {
+    "text": "Container images range from a few tens of megabytes to several gigabytes and are not suited to storage in a git repository.",
+    "supportingQuote": "are therefore not suited for being stored in a git repository themselves"
+   },
+   {
+    "text": "Zenodo is a free, citable, long-term store for container images, allowing up to 50 GB per repository, and it mints a DOI for uploads.",
+    "supportingQuote": "A free, citable, and long-term solution to storing container images is zenodo.org which allows up to 50 Gb per repository."
+   },
+   {
+    "text": "Singularity binds host directories such as $HOME and $PWD into containers by default, which can make software use unexpected configuration and threaten reproducibility.",
+    "supportingQuote": "Binding $HOME by default, however, also implies that software using configuration files from $HOME might behave unexpectedly"
+   },
+   {
+    "text": "Software installed in a Singularity container should point to a global, user-independent configuration file to avoid these problems.",
+    "supportingQuote": "any software installed in a singularity container should be pointed to a global, user-independent configuration file"
+   }
+  ],
+  "T6-00": [
+   {
+    "text": "PostHog's customer experience use case gives support one inbox for every customer conversation, with the sender's session, events and errors already attached.",
+    "supportingQuote": "Give support one inbox for every customer conversation, with the sender's session, events, and errors already attached."
+   },
+   {
+    "text": "Support teams should be able to see what actually happened, not just what the user reported.",
+    "supportingQuote": "Give support teams the ability to see what actually happened, not just what the user reported."
+   },
+   {
+    "text": "Most companies split tickets, errors, logs and analytics across separate tools, so engineers reproduce bugs manually.",
+    "supportingQuote": "They have tickets in one place, errors in another, logs somewhere else, analytics owned by product"
+   },
+   {
+    "text": "The PostHog support product can be sold without replacing a customer's existing helpdesk, with PostHog acting as the context and debugging layer.",
+    "supportingQuote": "You can sell this use case without moving their helpdesk."
+   }
+  ],
+  "T6-01": [
+   {
+    "text": "The core of PostHog Support, including the widget, inbox, all channels, workflow automation and imports, is free with no per-seat charge.",
+    "supportingQuote": "is free with no per-seat charge"
+   },
+   {
+    "text": "PostHog Session Replay captures console logs and network calls alongside the visual recording.",
+    "supportingQuote": "Capture console logs and network calls alongside the visual recording."
+   },
+   {
+    "text": "PostHog Error Tracking captures frontend and backend exceptions tied to users and releases, and exceptions from a customer's session appear on their ticket.",
+    "supportingQuote": "Capture frontend and backend exceptions tied to users and releases."
+   },
+   {
+    "text": "PostHog Support workflows are rules the customer controls, such as SLAs, auto-assignment and escalation, with no autonomous AI involved.",
+    "supportingQuote": "Rules the customer controls, with no autonomous AI involved"
+   },
+   {
+    "text": "A PostHog log line links straight back to the session replay it came from.",
+    "supportingQuote": "a log line links straight back to the replay it came from."
+   },
+   {
+    "text": "The Business Knowledge feature (private beta) lets the Support AI agent and PostHog AI answer from a company's docs, pricing and policies and name their source.",
+    "supportingQuote": "The Support AI agent and PostHog AI both answer from it and name the source."
+   }
+  ],
+  "T6-02": [
+   {
+    "text": "PostHog AI Observability shows prompts, outputs, latency and token usage for AI-powered workflows, so a misbehaving AI feature can be traced to a specific generation.",
+    "supportingQuote": "See prompts, outputs, latency, and token usage for AI-powered workflows."
+   },
+   {
+    "text": "PostHog Surveys capture NPS and CSAT scores, and a low score can be clicked through to the user's session.",
+    "supportingQuote": "When someone leaves a low score, you can click through to their session and see what went wrong."
+   },
+   {
+    "text": "PostHog Experiments can validate whether a fix actually improved user satisfaction and completion rates.",
+    "supportingQuote": "Validate that fixes actually improved the experience."
+   },
+   {
+    "text": "Replay Vision uses a scanner to tag every session recording as completed, abandoned or blocked by an error, turning a suspicion into a countable number.",
+    "supportingQuote": "a scanner reads all of them and tags what happened: task completed, abandoned, blocked by an error."
+   },
+   {
+    "text": "A recurring support ticket theme can become an investigated report with a pull request, so the fix ships instead of the ticket being closed with a workaround.",
+    "supportingQuote": "A recurring ticket theme becomes an investigated report with a pull request"
+   },
+   {
+    "text": "For a team that cannot reproduce bugs, Session Replay is the direct answer whether or not its tickets move.",
+    "supportingQuote": "Session Replay is the direct answer, whether or not tickets move."
+   }
+  ],
+  "T6-03": [
+   {
+    "text": "The connection from Support to Session Replay is the highest-value step in the use case, because the ticket says what the customer said and replay shows what actually happened.",
+    "supportingQuote": "This is the highest-value connection in the use case, and it's the reason Support is worth switching to."
+   },
+   {
+    "text": "Seeing something break visually is not enough, so Session Replay leads to Error Tracking for structured, queryable errors tied to users and releases.",
+    "supportingQuote": "Seeing something break visually isn't enough."
+   },
+   {
+    "text": "Surveys close the feedback loop by detecting frustration from users who never file a ticket.",
+    "supportingQuote": "Surveys close the feedback loop."
+   },
+   {
+    "text": "The Zendesk, Intercom and Pylon imports are one-time historical backfills in open beta, not live two-way sync.",
+    "supportingQuote": "the imports (Zendesk, Intercom, Pylon) are one-time historical backfills in open beta, not live two-way sync"
+   },
+   {
+    "text": "The helpdesk usually stays where it is, and PostHog is sold as the complementary context layer alongside it.",
+    "supportingQuote": "The helpdesk stays where it is (the complement motion)."
+   }
+  ],
+  "T6-04": [
+   {
+    "text": "Teams can start by adopting Session Replay to replace Hotjar, Fullstory or LogRocket, then expand to other PostHog products.",
+    "supportingQuote": "They adopt Session Replay to replace Hotjar, Fullstory, or LogRocket."
+   },
+   {
+    "text": "The GitHub channel turns issues into tickets with two-way comment sync, which lets Support be adopted without changing anything for users.",
+    "supportingQuote": "The GitHub channel turns issues into tickets with two-way comment sync"
+   },
+   {
+    "text": "If bug reproduction dropped from 2 hours to 30-60 minutes, teams would have fewer context switches, fewer escalations and more roadmap velocity.",
+    "supportingQuote": "If bug reproduction drops from 2 hours to 30-60 minutes"
+   },
+   {
+    "text": "PostHog Support's core is free with no per-seat charge, so a growing support team stops paying more each time it hires.",
+    "supportingQuote": "Support's core is free with no per-seat charge, so a growing support team stops paying more every time it hires."
+   },
+   {
+    "text": "AI Observability can catch hallucinations that are hard to trace, prompt regressions and latency spikes in AI-powered products.",
+    "supportingQuote": "AI Observability catches the things that would otherwise go unnoticed"
+   }
+  ],
+  "T6-05": [
+   {
+    "text": "A Support Leader cares about faster resolution, fewer escalations, seat costs, MTTR, first-response time and cost per seat.",
+    "supportingQuote": "Faster resolution, fewer escalations, agent tooling and seat costs, MTTR, first-response time, escalation rate, cost per seat."
+   },
+   {
+    "text": "An Engineering Lead cares about reproducible bugs, fewer interruptions, debugging time and context switches.",
+    "supportingQuote": "Reproducible bugs, fewer interruptions, Debugging time, context switches."
+   },
+   {
+    "text": "Creating $conversation_ticket_created events shows that a company has adopted Support.",
+    "supportingQuote": "They've adopted Support."
+   },
+   {
+    "text": "Before selling Support, check whether Session Replay and Error Tracking are enabled, because that is where the value actually lands.",
+    "supportingQuote": "that's where the value actually lands"
+   },
+   {
+    "text": "A known helpdesk in a prospect's stack, such as Zendesk, Intercom or Front, is a direct Support opportunity, and the contract renewal date and per-seat price should be found out.",
+    "supportingQuote": "Find out when the contract renews and what they pay per seat."
+   }
+  ]
+ }
+}

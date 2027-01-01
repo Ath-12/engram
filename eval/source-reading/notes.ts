@@ -223,7 +223,10 @@ async function check() {
     },
     [
       [
-        { text: 'A gate opens at nine.', supportingQuote: 'The gate opens at nine.' },
+        {
+          text: 'A gate opens at nine.',
+          supportingQuote: 'The gate opens at nine.',
+        },
         { text: 'A dog barks.', supportingQuote: 'The dog barked.' },
       ],
     ],

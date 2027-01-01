@@ -1,0 +1,50 @@
+[
+ {
+  "from": "TS03-01-n00",
+  "to": "TS03-02-n00",
+  "type": "because_of",
+  "evidence": "The old packs we bought with the first bikes are down to roughly 60 percent range after two winters."
+ },
+ {
+  "from": "TS03-01-n00",
+  "to": "TS03-02-n01",
+  "type": "because_of",
+  "evidence": "Voltmere quoted lowest of three."
+ },
+ {
+  "from": "TS05-00-n03",
+  "to": "TS05-00-n02",
+  "type": "because_of",
+  "evidence": "Hollin will not pay, since the policy wants a D-lock to something fixed."
+ },
+ {
+  "from": "TS13-00-n00",
+  "to": "TS13-00-n01",
+  "type": "because_of",
+  "evidence": "Reason: Slotwise price rise and deposits locked behind the 99 tier."
+ },
+ {
+  "from": "TS16-00-n06",
+  "to": "TS16-00-n04",
+  "type": "same_subject",
+  "evidence": "Business monthly goes up by 15 because winter servicing is heavier"
+ },
+ {
+  "from": "TS17-00-n03",
+  "to": "TS17-00-n02",
+  "type": "depends_on",
+  "evidence": "Petalhouse is 34 days overdue on September, 360."
+ },
+ {
+  "from": "TS18-00-n00",
+  "to": "TS18-00-n01",
+  "type": "because_of",
+  "evidence": "it costs more than delivery brings in (September: delivery income 214)."
+ },
+ {
+  "from": "TS18-00-n03",
+  "to": "TS18-00-n01",
+  "type": "because_of",
+  "evidence": "it costs more than delivery brings in (September: delivery income 214)."
+ }
+]

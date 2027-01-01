@@ -1,0 +1,1006 @@
+{
+ "H1": [
+  {
+   "id": "H1.1",
+   "title": "Abstract",
+   "position": "1",
+   "tokens": 61,
+   "start": 563,
+   "end": 860
+  },
+  {
+   "id": "H1.2",
+   "title": "Motivation",
+   "position": "2",
+   "tokens": 317,
+   "start": 860,
+   "end": 2386
+  },
+  {
+   "id": "H1.3",
+   "title": "Specification",
+   "position": "3",
+   "tokens": 3292,
+   "start": 2386,
+   "end": 14900
+  },
+  {
+   "id": "H1.4",
+   "title": "Parameters",
+   "position": "3.1",
+   "tokens": 331,
+   "start": 2404,
+   "end": 3260
+  },
+  {
+   "id": "H1.5",
+   "title": "Type aliases",
+   "position": "3.2",
+   "tokens": 110,
+   "start": 3260,
+   "end": 3617
+  },
+  {
+   "id": "H1.6",
+   "title": "Cryptographic Helpers",
+   "position": "3.3",
+   "tokens": 251,
+   "start": 3617,
+   "end": 4441
+  },
+  {
+   "id": "H1.7",
+   "title": "Helpers",
+   "position": "3.4",
+   "tokens": 156,
+   "start": 4441,
+   "end": 5032
+  },
+  {
+   "id": "H1.8",
+   "title": "Blob transaction",
+   "position": "3.5",
+   "tokens": 400,
+   "start": 5032,
+   "end": 6490
+  },
+  {
+   "id": "H1.9",
+   "title": "Signature",
+   "position": "3.5.1",
+   "tokens": 90,
+   "start": 6164,
+   "end": 6490
+  },
+  {
+   "id": "H1.10",
+   "title": "Header extension",
+   "position": "3.6",
+   "tokens": 377,
+   "start": 6490,
+   "end": 7870
+  },
+  {
+   "id": "H1.11",
+   "title": "Gas accounting",
+   "position": "3.7",
+   "tokens": 256,
+   "start": 7870,
+   "end": 8960
+  },
+  {
+   "id": "H1.12",
+   "title": "Opcode to get versioned hashes",
+   "position": "3.8",
+   "tokens": 102,
+   "start": 8960,
+   "end": 9339
+  },
+  {
+   "id": "H1.13",
+   "title": "Point evaluation precompile",
+   "position": "3.9",
+   "tokens": 358,
+   "start": 9339,
+   "end": 10749
+  },
+  {
+   "id": "H1.14",
+   "title": "Consensus layer validation",
+   "position": "3.10",
+   "tokens": 201,
+   "start": 10749,
+   "end": 11764
+  },
+  {
+   "id": "H1.15",
+   "title": "Execution layer validation",
+   "position": "3.11",
+   "tokens": 370,
+   "start": 11764,
+   "end": 13338
+  },
+  {
+   "id": "H1.16",
+   "title": "Networking",
+   "position": "3.12",
+   "tokens": 377,
+   "start": 13338,
+   "end": 14900
+  },
+  {
+   "id": "H1.17",
+   "title": "Rationale",
+   "position": "4",
+   "tokens": 1546,
+   "start": 14900,
+   "end": 21886
+  },
+  {
+   "id": "H1.18",
+   "title": "On the path to sharding",
+   "position": "4.1",
+   "tokens": 555,
+   "start": 14914,
+   "end": 17463
+  },
+  {
+   "id": "H1.19",
+   "title": "How rollups would function",
+   "position": "4.2",
+   "tokens": 248,
+   "start": 17463,
+   "end": 18722
+  },
+  {
+   "id": "H1.20",
+   "title": "Versioned hashes & precompile return data",
+   "position": "4.3",
+   "tokens": 287,
+   "start": 18722,
+   "end": 20156
+  },
+  {
+   "id": "H1.21",
+   "title": "Base fee per blob gas update rule",
+   "position": "4.4",
+   "tokens": 358,
+   "start": 20156,
+   "end": 21483
+  },
+  {
+   "id": "H1.22",
+   "title": "Throughput",
+   "position": "4.5",
+   "tokens": 94,
+   "start": 21483,
+   "end": 21886
+  },
+  {
+   "id": "H1.23",
+   "title": "Backwards Compatibility",
+   "position": "5",
+   "tokens": 235,
+   "start": 21886,
+   "end": 23066
+  },
+  {
+   "id": "H1.24",
+   "title": "Blob non-accessibility",
+   "position": "5.1",
+   "tokens": 82,
+   "start": 21914,
+   "end": 22333
+  },
+  {
+   "id": "H1.25",
+   "title": "Mempool issues",
+   "position": "5.2",
+   "tokens": 148,
+   "start": 22333,
+   "end": 23066
+  },
+  {
+   "id": "H1.26",
+   "title": "Test Cases",
+   "position": "6",
+   "tokens": 143,
+   "start": 23066,
+   "end": 23512
+  },
+  {
+   "id": "H1.27",
+   "title": "Security Considerations",
+   "position": "7",
+   "tokens": 220,
+   "start": 23512,
+   "end": 24526
+  },
+  {
+   "id": "H1.28",
+   "title": "Copyright",
+   "position": "8",
+   "tokens": 17,
+   "start": 24526,
+   "end": 24602
+  }
+ ],
+ "H2": [
+  {
+   "id": "H2.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 6,
+   "start": 0,
+   "end": 20
+  },
+  {
+   "id": "H2.2",
+   "title": "Open Source Hardware",
+   "position": "2",
+   "tokens": 1760,
+   "start": 20,
+   "end": 8470
+  },
+  {
+   "id": "H2.3",
+   "title": "Definition",
+   "position": "2.1",
+   "tokens": 163,
+   "start": 44,
+   "end": 824
+  },
+  {
+   "id": "H2.4",
+   "title": "OSH in Research",
+   "position": "2.2",
+   "tokens": 302,
+   "start": 824,
+   "end": 2226
+  },
+  {
+   "id": "H2.5",
+   "title": "What is the source of open source hardware?",
+   "position": "2.3",
+   "tokens": 306,
+   "start": 2226,
+   "end": 3719
+  },
+  {
+   "id": "H2.6",
+   "title": "Types and phases of open source hardware",
+   "position": "2.4",
+   "tokens": 984,
+   "start": 3719,
+   "end": 8470
+  },
+  {
+   "id": "H2.7",
+   "title": "Why should you use or develop open source hardware?",
+   "position": "3",
+   "tokens": 848,
+   "start": 8470,
+   "end": 12911
+  },
+  {
+   "id": "H2.8",
+   "title": "For you",
+   "position": "3.1",
+   "tokens": 244,
+   "start": 10217,
+   "end": 11551
+  },
+  {
+   "id": "H2.9",
+   "title": "For science",
+   "position": "3.2",
+   "tokens": 238,
+   "start": 11551,
+   "end": 12911
+  },
+  {
+   "id": "H2.10",
+   "title": "How to make hardware open source",
+   "position": "4",
+   "tokens": 2787,
+   "start": 12911,
+   "end": 27079
+  },
+  {
+   "id": "H2.11",
+   "title": "Project documentation",
+   "position": "4.1",
+   "tokens": 346,
+   "start": 13902,
+   "end": 15722
+  },
+  {
+   "id": "H2.12",
+   "title": "⚠️ (Sacha, Moritz, Nico M.) TODO next week (Sacha)",
+   "position": "4.2",
+   "tokens": 556,
+   "start": 15722,
+   "end": 18513
+  },
+  {
+   "id": "H2.13",
+   "title": "Technical documents",
+   "position": "4.3",
+   "tokens": 849,
+   "start": 18513,
+   "end": 22933
+  },
+  {
+   "id": "H2.14",
+   "title": "Community documentation",
+   "position": "4.4",
+   "tokens": 834,
+   "start": 22933,
+   "end": 27079
+  },
+  {
+   "id": "H2.15",
+   "title": "Considerations for OSH community building",
+   "position": "4.4.1",
+   "tokens": 602,
+   "start": 24069,
+   "end": 27079
+  },
+  {
+   "id": "H2.16",
+   "title": "Sharing open source hardware",
+   "position": "5",
+   "tokens": 955,
+   "start": 27079,
+   "end": 31446
+  },
+  {
+   "id": "H2.17",
+   "title": "Platforms",
+   "position": "5.1",
+   "tokens": 154,
+   "start": 27849,
+   "end": 28467
+  },
+  {
+   "id": "H2.18",
+   "title": "Making hardware discoverable",
+   "position": "5.2",
+   "tokens": 223,
+   "start": 28467,
+   "end": 29530
+  },
+  {
+   "id": "H2.19",
+   "title": "Making hardware citable",
+   "position": "5.3",
+   "tokens": 196,
+   "start": 29530,
+   "end": 30545
+  },
+  {
+   "id": "H2.20",
+   "title": "Open source hardware licencing",
+   "position": "5.4",
+   "tokens": 231,
+   "start": 30545,
+   "end": 31446
+  },
+  {
+   "id": "H2.21",
+   "title": "References/glossary",
+   "position": "6",
+   "tokens": 81,
+   "start": 31446,
+   "end": 31799
+  }
+ ],
+ "H3": [
+  {
+   "id": "H3.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 55,
+   "start": 64,
+   "end": 314
+  },
+  {
+   "id": "H3.2",
+   "title": "Guiding principles",
+   "position": "1.1",
+   "tokens": 203,
+   "start": 314,
+   "end": 1184
+  },
+  {
+   "id": "H3.3",
+   "title": "How it works",
+   "position": "1.2",
+   "tokens": 186,
+   "start": 1184,
+   "end": 2017
+  },
+  {
+   "id": "H3.4",
+   "title": "Transparency & accountability",
+   "position": "1.2.1",
+   "tokens": 43,
+   "start": 1776,
+   "end": 2017
+  },
+  {
+   "id": "H3.5",
+   "title": "Logistics",
+   "position": "1.3",
+   "tokens": 432,
+   "start": 2017,
+   "end": 3862
+  },
+  {
+   "id": "H3.6",
+   "title": "UK employees",
+   "position": "1.3.1",
+   "tokens": 91,
+   "start": 2030,
+   "end": 2418
+  },
+  {
+   "id": "H3.7",
+   "title": "Receipts",
+   "position": "1.3.2",
+   "tokens": 338,
+   "start": 2418,
+   "end": 3862
+  },
+  {
+   "id": "H3.8",
+   "title": "Reviewing expenses",
+   "position": "1.4",
+   "tokens": 232,
+   "start": 3862,
+   "end": 5042
+  },
+  {
+   "id": "H3.9",
+   "title": "Team Leads",
+   "position": "1.4.0.1",
+   "tokens": 52,
+   "start": 4007,
+   "end": 4272
+  },
+  {
+   "id": "H3.10",
+   "title": "Why documentation matters",
+   "position": "1.4.1",
+   "tokens": 143,
+   "start": 4272,
+   "end": 5042
+  },
+  {
+   "id": "H3.11",
+   "title": "Budget structure on Brex",
+   "position": "1.5",
+   "tokens": 294,
+   "start": 5042,
+   "end": 6322
+  },
+  {
+   "id": "H3.12",
+   "title": "High-value & ongoing vendor contracts",
+   "position": "1.6",
+   "tokens": 858,
+   "start": 6322,
+   "end": 10245
+  },
+  {
+   "id": "H3.13",
+   "title": "Frequently asked questions 🤨",
+   "position": "1.7",
+   "tokens": 1044,
+   "start": 10245,
+   "end": 14569
+  },
+  {
+   "id": "H3.14",
+   "title": "How we handle inappropriate spending",
+   "position": "1.8",
+   "tokens": 192,
+   "start": 14569,
+   "end": 15572
+  },
+  {
+   "id": "H3.15",
+   "title": "Expense guidelines",
+   "position": "1.9",
+   "tokens": 3246,
+   "start": 15572,
+   "end": 29266
+  },
+  {
+   "id": "H3.16",
+   "title": "Equipment",
+   "position": "1.9.1",
+   "tokens": 1090,
+   "start": 15594,
+   "end": 19757
+  },
+  {
+   "id": "H3.17",
+   "title": "Laptop & monitor",
+   "position": "1.9.1.1",
+   "tokens": 877,
+   "start": 15608,
+   "end": 18903
+  },
+  {
+   "id": "H3.18",
+   "title": "Other equipment",
+   "position": "1.9.1.2",
+   "tokens": 210,
+   "start": 18903,
+   "end": 19757
+  },
+  {
+   "id": "H3.19",
+   "title": "Software",
+   "position": "1.9.2",
+   "tokens": 785,
+   "start": 19757,
+   "end": 23171
+  },
+  {
+   "id": "H3.20",
+   "title": "Requesting access to tools",
+   "position": "1.9.3",
+   "tokens": 284,
+   "start": 23171,
+   "end": 24296
+  },
+  {
+   "id": "H3.21",
+   "title": "Coworking",
+   "position": "1.9.4",
+   "tokens": 93,
+   "start": 24296,
+   "end": 24634
+  },
+  {
+   "id": "H3.22",
+   "title": "Travel",
+   "position": "1.9.5",
+   "tokens": 888,
+   "start": 24634,
+   "end": 28741
+  },
+  {
+   "id": "H3.23",
+   "title": "Hub travel budget",
+   "position": "1.9.5.1",
+   "tokens": 208,
+   "start": 27747,
+   "end": 28741
+  },
+  {
+   "id": "H3.24",
+   "title": "Sponsorships",
+   "position": "1.9.6",
+   "tokens": 102,
+   "start": 28741,
+   "end": 29266
+  },
+  {
+   "id": "H3.25",
+   "title": "Open-source sponsorship for individuals",
+   "position": "1.9.6.1",
+   "tokens": 47,
+   "start": 29012,
+   "end": 29266
+  }
+ ],
+ "H4": [
+  {
+   "id": "H4.1",
+   "title": "The five-level product-market fit game and finding problems",
+   "position": "00:00",
+   "tokens": 1144,
+   "start": 0,
+   "end": 5354
+  },
+  {
+   "id": "H4.2",
+   "title": "Validating the problem through user conversations",
+   "position": "06:16",
+   "tokens": 1164,
+   "start": 5354,
+   "end": 10729
+  },
+  {
+   "id": "H4.3",
+   "title": "Getting first users, keeping them, and activation",
+   "position": "12:36",
+   "tokens": 1145,
+   "start": 10729,
+   "end": 16343
+  },
+  {
+   "id": "H4.4",
+   "title": "Fixing retention, ideal customers, pricing and reference customers",
+   "position": "18:59",
+   "tokens": 1175,
+   "start": 16343,
+   "end": 21834
+  },
+  {
+   "id": "H4.5",
+   "title": "Repeating sales and choosing and working with co-founders",
+   "position": "25:24",
+   "tokens": 1166,
+   "start": 21834,
+   "end": 27239
+  },
+  {
+   "id": "H4.6",
+   "title": "Shipping, early sales tactics and knowing when to pivot",
+   "position": "31:45",
+   "tokens": 1195,
+   "start": 27239,
+   "end": 32960
+  }
+ ],
+ "H5": [
+  {
+   "id": "H5.1",
+   "title": "Communication values, transparency and the company-internal repository",
+   "position": "00:00",
+   "tokens": 998,
+   "start": 0,
+   "end": 5081
+  },
+  {
+   "id": "H5.2",
+   "title": "Product internal repository, pull requests and GitHub issues",
+   "position": "05:21",
+   "tokens": 990,
+   "start": 5081,
+   "end": 10168
+  },
+  {
+   "id": "H5.3",
+   "title": "Navigating GitHub notifications and using Slack",
+   "position": "10:43",
+   "tokens": 834,
+   "start": 10168,
+   "end": 14074
+  },
+  {
+   "id": "H5.4",
+   "title": "Slack channels, Google Docs, presentations and email",
+   "position": "15:00",
+   "tokens": 854,
+   "start": 14074,
+   "end": 18271
+  },
+  {
+   "id": "H5.5",
+   "title": "Writing style and the RFC decision process",
+   "position": "19:19",
+   "tokens": 1145,
+   "start": 18271,
+   "end": 23716
+  },
+  {
+   "id": "H5.6",
+   "title": "Video meetings, calendars, scheduling and phishing safety",
+   "position": "25:33",
+   "tokens": 1116,
+   "start": 23716,
+   "end": 29097
+  }
+ ],
+ "H6": [
+  {
+   "id": "H6.1",
+   "title": "Account roles, coverage model and ownership assignment",
+   "position": "00:00",
+   "tokens": 1160,
+   "start": 0,
+   "end": 5701
+  },
+  {
+   "id": "H6.2",
+   "title": "Book balancing and requesting a TAM overlay",
+   "position": "06:15",
+   "tokens": 1013,
+   "start": 5701,
+   "end": 10204
+  },
+  {
+   "id": "H6.3",
+   "title": "Qualifying overlay requests and measuring their results",
+   "position": "11:26",
+   "tokens": 1142,
+   "start": 10204,
+   "end": 15529
+  },
+  {
+   "id": "H6.4",
+   "title": "Removing TAMs and quarterly coverage reviews",
+   "position": "17:46",
+   "tokens": 1155,
+   "start": 15529,
+   "end": 21024
+  },
+  {
+   "id": "H6.5",
+   "title": "Handovers, Top 40 accounts and onboarding checks",
+   "position": "23:58",
+   "tokens": 1139,
+   "start": 21024,
+   "end": 26530
+  },
+  {
+   "id": "H6.6",
+   "title": "Onboarding checklist and preparing for handover calls",
+   "position": "30:15",
+   "tokens": 986,
+   "start": 26530,
+   "end": 31310
+  },
+  {
+   "id": "H6.7",
+   "title": "Completing handovers, CSM acceptance checks and early TAMs",
+   "position": "35:29",
+   "tokens": 1021,
+   "start": 31310,
+   "end": 36513
+  }
+ ],
+ "HS01": [
+  {
+   "id": "HS01.1",
+   "title": "Weekly mtg, 3 Feb",
+   "position": "1",
+   "tokens": 262,
+   "start": 0,
+   "end": 988
+  }
+ ],
+ "HS02": [
+  {
+   "id": "HS02.1",
+   "title": "Hall & room hire, from Feb 2026",
+   "position": "1",
+   "tokens": 198,
+   "start": 0,
+   "end": 746
+  }
+ ],
+ "HS03": [
+  {
+   "id": "HS03.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 162,
+   "start": 0,
+   "end": 596
+  }
+ ],
+ "HS04": [
+  {
+   "id": "HS04.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 213,
+   "start": 0,
+   "end": 758
+  }
+ ],
+ "HS05": [
+  {
+   "id": "HS05.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 218,
+   "start": 0,
+   "end": 842
+  }
+ ],
+ "HS06": [
+  {
+   "id": "HS06.1",
+   "title": "Set materials supplier",
+   "position": "1",
+   "tokens": 199,
+   "start": 0,
+   "end": 797
+  }
+ ],
+ "HS07": [
+  {
+   "id": "HS07.1",
+   "title": "6 May",
+   "position": "1",
+   "tokens": 209,
+   "start": 0,
+   "end": 750
+  }
+ ],
+ "HS08": [
+  {
+   "id": "HS08.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 148,
+   "start": 0,
+   "end": 617
+  }
+ ],
+ "HS09": [
+  {
+   "id": "HS09.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 185,
+   "start": 0,
+   "end": 650
+  }
+ ],
+ "HS10": [
+  {
+   "id": "HS10.1",
+   "title": "Costume hire - summer 2026",
+   "position": "1",
+   "tokens": 197,
+   "start": 0,
+   "end": 739
+  },
+  {
+   "id": "HS10.2",
+   "title": "Notes",
+   "position": "1.1",
+   "tokens": 69,
+   "start": 463,
+   "end": 739
+  }
+ ],
+ "HS11": [
+  {
+   "id": "HS11.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 182,
+   "start": 0,
+   "end": 681
+  }
+ ],
+ "HS12": [
+  {
+   "id": "HS12.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 198,
+   "start": 0,
+   "end": 830
+  }
+ ],
+ "HS13": [
+  {
+   "id": "HS13.1",
+   "title": "26 August",
+   "position": "1",
+   "tokens": 232,
+   "start": 0,
+   "end": 896
+  }
+ ],
+ "HS14": [
+  {
+   "id": "HS14.1",
+   "title": "Hire rates from 1 September 2026",
+   "position": "1",
+   "tokens": 175,
+   "start": 0,
+   "end": 704
+  }
+ ],
+ "HS15": [
+  {
+   "id": "HS15.1",
+   "title": "Weekly, 16 Sept",
+   "position": "1",
+   "tokens": 193,
+   "start": 0,
+   "end": 750
+  }
+ ],
+ "HS16": [
+  {
+   "id": "HS16.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 221,
+   "start": 0,
+   "end": 784
+  }
+ ],
+ "HS17": [
+  {
+   "id": "HS17.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 191,
+   "start": 0,
+   "end": 722
+  }
+ ],
+ "HS18": [
+  {
+   "id": "HS18.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 200,
+   "start": 0,
+   "end": 689
+  }
+ ],
+ "HS19": [
+  {
+   "id": "HS19.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 195,
+   "start": 0,
+   "end": 708
+  }
+ ],
+ "HS20": [
+  {
+   "id": "HS20.1",
+   "title": "Ticket refunds",
+   "position": "1",
+   "tokens": 206,
+   "start": 0,
+   "end": 898
+  }
+ ],
+ "HS21": [
+  {
+   "id": "HS21.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 212,
+   "start": 0,
+   "end": 697
+  }
+ ],
+ "HS22": [
+  {
+   "id": "HS22.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 180,
+   "start": 0,
+   "end": 676
+  }
+ ],
+ "HS23": [
+  {
+   "id": "HS23.1",
+   "title": "Start of file",
+   "position": "1",
+   "tokens": 190,
+   "start": 0,
+   "end": 784
+  }
+ ],
+ "HS24": [
+  {
+   "id": "HS24.1",
+   "title": "22 Dec - last one of the year (mince pies)",
+   "position": "1",
+   "tokens": 188,
+   "start": 0,
+   "end": 660
+  }
+ ]
+}
