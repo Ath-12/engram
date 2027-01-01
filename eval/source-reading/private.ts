@@ -25,6 +25,8 @@ const methods = ['A5', 'A20', 'B', 'C'] as const;
 type Method = (typeof methods)[number];
 type Golden = Awaited<ReturnType<typeof loadGoldenSet>>;
 
+class SettingsError extends Error {}
+
 interface PrivateInput {
   entries: Golden;
   // SHA-256 of each frozen file, with its public name such as file-01.
@@ -253,6 +255,8 @@ if (
       importRoot,
       output: new URL('../../.cache/eval/', import.meta.url),
     };
+    if (!process.env.DATABASE_URL?.trim() || !importRoot.trim())
+      throw new SettingsError();
     pool = createIngestPool();
     await runPrivateCheck(input, {
       pool,
@@ -261,7 +265,11 @@ if (
     });
   } catch (error) {
     // Raw errors could show private text or a connection string.
-    console.error(`The check stopped. ${describeFailure(error)}`);
+    console.error(
+      error instanceof SettingsError
+        ? 'Set DATABASE_URL and ENGRAM_IMPORT_ROOT first.'
+        : `The check stopped. ${describeFailure(error)}`,
+    );
     process.exitCode = 1;
   } finally {
     await pool?.end();

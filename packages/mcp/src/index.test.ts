@@ -180,7 +180,7 @@ async function connect(overrides: Partial<Actions> = {}) {
   return { client, actions };
 }
 
-test('discovers seven tools with schemas and preserves every core result field', async () => {
+test('discovers eight tools with schemas and preserves every core result field', async () => {
   const { client } = await connect();
   const { tools } = await client.listTools();
   expect(tools.map(({ name }) => name).sort()).toEqual(
