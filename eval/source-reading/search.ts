@@ -1,6 +1,9 @@
 // The searches that need no model except the local embedding model.
 import { createLocalEmbedder } from '../../packages/core/src/embed.node.ts';
-import { EmbeddingLengthError } from '../../packages/core/src/embed.ts';
+import {
+  EmbeddingLengthError,
+  type Embedder,
+} from '../../packages/core/src/embed.ts';
 import { rerankCandidates } from '../../packages/core/src/search.ts';
 import { countTokens } from '../../packages/core/src/tokenizer.ts';
 import type { LibraryFile } from './library.ts';
@@ -77,8 +80,11 @@ function cutPassages(file: LibraryFile): Span[] {
   );
 }
 
-export async function prepareSearch(files: LibraryFile[], notes: SavedNote[]) {
-  const embed = createLocalEmbedder();
+export async function prepareSearch(
+  files: LibraryFile[],
+  notes: SavedNote[],
+  embed: Embedder = createLocalEmbedder(),
+) {
   const started = performance.now();
   const noteItems: NoteItem[] = [];
   for (const note of notes)
