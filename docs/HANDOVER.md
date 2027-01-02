@@ -1,34 +1,45 @@
 # Engram handover · 2 January 2027
 
-## Original text search and rewording
+## Main brains: brains, sorting, map and search
 
-`claude/original-text-search` starts at `origin/next` commit `3d48b43`, the merge of [#69](https://github.com/Ath-12/engram/pull/69). The worktree is `E:\Projects\Engram-original-text-search`. [Draft #70](https://github.com/Ath-12/engram/pull/70) is open into `next`. [Evidence](../evidence/EVIDENCE.md#2027-01-02--test-searching-the-original-text). The agent ran nothing on Neon, the private library, Groq or Ollama.
+`claude/main-brains` starts at `origin/next` commit `9611a93`, the merge of [#70](https://github.com/Ath-12/engram/pull/70). The worktree is `E:\Projects\Engram-main-brains`. The branch is pushed and has no pull request yet. [Evidence](../evidence/EVIDENCE.md#2027-01-02--main-brains). The agent ran nothing on Neon, the private library or an AI provider.
 
 Done:
 
-- Compared today's 10 notes (N10) with 5 notes and 2 passages (M1) and with 3 notes and 3 passages (M2). [Rules](../eval/original-text/README.md) · [Results](../eval/original-text/RESULTS.md).
-- **M1 was chosen on tuning and passed the check.** It held the evidence for 38 of 48 questions against 30, with 9 gained and 1 lost, at 565 tokens against 439.
-- Wrote a private check that compares N10 and M1 on the whole real library and writes a worksheet for hand grading. It was tested on made-up data only.
-- **M1 failed the private check**, which Atharva ran on the real library. It stated the expected fact for 8 of 19 questions against 7 (2 gained, 1 lost). Neither answered 10. Three close calls were marked against M1, and the grading was not blind.
-- **Taught agents to reword.** The `search_memory` description, the `engram-memory` skill and the MCP README now ask for 2 to 4 wordings of one question, or one question per thing for a task, and one more search before saying "not found". The description went from 59 to 77 tokens.
-- This follows [one chat on the same 19 questions](../eval/original-text/RESULTS.md#the-same-questions-in-a-chat): 13 right, 2 partly right, 1 wrong and 3 "Not found".
+- **Main brains** in migration `0021`. The person writes them in a list file, and the dream role cannot read or change them.
+- **Sorting through a file** with `pnpm brains`: `list`, `export`, `sort`, `undo`, `set` and `sample`. [Guide](../README.md#organise-notes-into-main-brains)
+- **The map.** `list_brains` returns all main brains as one text, `get_brain` lists the files and projects of one, and `group` returns the notes of one file or project, 40 at a time. Atharva's 25 brains take 552 tokens with made-up counts.
+- **Groups.** Hand-written notes are grouped by their label, so a project is one group.
+- `search_memory`, `add_memory` and `submit_notes` accept `main_brain`. Searching everything stays the default. [Contract](adr/0003-mcp-contract.md)
 
-The search code, the input schema, the database and the dream are unchanged.
+The ranking, the embeddings, the dream and the dashboard are unchanged. The galaxy still shows the dream's brains.
+
+## Current state
+
+- Nothing is applied to the real library. Atharva's list is in `E:\engram-release\main-brains.txt`, outside Git.
+- No real note has been sorted, so the sorting quality is unknown.
 
 ## Decisions
 
-- Original text search is not built. Atharva's rule, set before the private check, needed at least 4 more answers and at most 1 lost.
-- Agents reword questions through guidance only. Atharva's rule was at least 11 right and at most 1 wrong.
+- [Decisions of 2 January](DECISIONS.md): a layer above the dream's brains, choices that are only added, and groups by label.
+- The sorting passes if at least 45 of 50 random notes are in the right main brain. Unsorted is right only if the note fits no main brain or is an advert. Otherwise the list is improved and the notes are sorted again. This rule was set before any sorting.
 
-## Open
+## What the next features can build on
 
-- No chat has used the new description and skill yet. The good result came from one run before they were written.
-- The private worksheet and key are saved in `E:\Projects\Engram\.cache\kept\original-text-eval`. They stay out of Git. Remove this worktree after #70 is merged.
-- On tuning, M1 found fewer structured documents than N10 (22 against 24 of 36). On the check it found one more.
-- `E:\Projects\Engram` is still at `9a8c62c`, before #68 and #69. The worktree `E:\Projects\Engram-shared-caches` can be removed, because #69 is merged.
+Nothing here was built. I checked that the design does not block them:
+
+- **Save a project again, replacing its older notes.** A project is all hand-written notes with the same label key (`groupKey` in `packages/core/src/main-brains.ts`). `recordSourceRetirement` already works inside a caller's transaction. `storeManualRequest` opens its own, so it must first accept an open one. Then the new notes can be saved and the old ones retired in one step.
+- **Check the dream's waiting pairs through a file.** The private folder, the parts of 40,000 tokens, short IDs, the check of answers and the undoable run can be reused. Pair decisions are now saved only inside a running dream, so they need their own way in.
+- **Import images, PDF, Word and Excel files.** Main brains and groups use sources and labels, never file formats. Only the import needs new readers.
+
+## Open questions
+
+- Is the sorting good enough? The sample of 50 answers it.
+- Does an AI use the map well in a real chat? No chat has used it yet.
+- The optional demo check (`ENGRAM_DEMO_E2E=1`) is out of date, and CI does not run it. It expects the demo's dream to leave no pair unchecked, but 3 of its pairs wait for a later run. After that, a check of the phone zoom expects 1.4 and gets 1.3. Both also fail on `9611a93`.
 - The worksheet from #65 has not been graded. It is in `E:\Projects\Engram\.cache\kept\source-reading-eval`.
-- On this PC `pnpm test` can fail when all packages run at once. `pnpm -r --workspace-concurrency=1 test` avoids that.
+- On this PC `pnpm test` can fail when all packages run at once. `pnpm -r --workspace-concurrency=1 test` avoids that. In Git Bash one test of `packages/galaxy` fails, because Bash has its own `whoami`. Use PowerShell.
 
 ## Exact next task
 
-Improve the brains map. It needs Atharva's list of main brains first, so ask for that list before planning.
+Atharva applies migration `0021` and the list, and exports the notes. Claude sorts them, and Atharva applies the answers and grades the sample of 50. After that, the second pull request shows main brains in the galaxy: each main brain is one large cluster, its groups are the smaller ones, and Unsorted is the loose band.

@@ -16,8 +16,8 @@ Setup stores the app connection and paths in `~/.engram-galaxy/config.json` with
 
 Set your MCP client's command to `engram-galaxy` with no arguments. It uses stdio. Registry name: `io.github.Ath-12/engram-galaxy`.
 
-- `search_memory` searches the whole library by default. Supply `brain_id` to narrow results.
-- `list_brains` and `get_brain` browse brains and their notes.
+- `search_memory` searches the whole library by default. Supply `main_brain` or `brain_id` to narrow results.
+- `list_brains` and `get_brain` browse brains, their files and their notes.
 - `add_memory` saves a note with its source.
 - `prepare_source` and `submit_notes` support agent-authored import without an LLM key. The connected agent sees the source chunks.
 - `ingest_source` uses a [configured LLM provider](https://github.com/Ath-12/engram/blob/main/packages/mcp/README.md). Supply provider settings through the server environment.

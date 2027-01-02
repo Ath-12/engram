@@ -1648,3 +1648,10 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - What was done: Changed the `search_memory` description, the `engram-memory` skill and the MCP README. Agents now pass 2 to 4 wordings of one question, search once more if the notes don't answer, and check that a note is about the same thing. Built with Claude Code (claude-opus-5-6).
 - Result: Before the change, a fresh Claude chat that worked this way got 13 of 19 real questions right, 2 partly right and 1 wrong, with 3 "Not found". It was one run, graded by Atharva's coach. The description went from 59 to 77 tokens. No chat has used the new text yet. [Results](../eval/original-text/RESULTS.md#the-same-questions-in-a-chat)
 - Pull request: [draft #70](https://github.com/Ath-12/engram/pull/70)
+
+## 2027-01-02 — Main brains
+
+- Date: 2027-01-02
+- What was done: Added main brains that Atharva names in a list file, `pnpm brains` to sort notes into them through a file without an AI provider, a small map of the library for connected agents, groups by file or label, and search inside a main brain. Built with Claude Code (claude-opus-5-6).
+- Result: Atharva's 25 brains take 552 tokens in the map, with made-up counts. On 2,000 made-up notes, a search inside one main brain took 82 ms, against 55 ms for everything. Lint, all unit tests, the package test, and the storage and dashboard checks on disposable Postgres passed. The optional demo check fails at two steps, and it fails at the same two on `9611a93`. Nothing ran on the real library, so the sorting quality is not known yet.
+- Pull request: none yet, branch `claude/main-brains`
