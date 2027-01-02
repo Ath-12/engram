@@ -126,6 +126,7 @@ async function snapshot(owner: Client) {
     'contradictions',
     'source_retirements',
     'chunk_repairs',
+    'main_brain_choices',
   ];
   const contents = new Map<string, string[]>();
   for (const table of tables) {

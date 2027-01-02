@@ -32,6 +32,7 @@ import {
   LlmProviderError,
 } from './provider.ts';
 
+import { readChunkMainBrains, resolveMainBrains } from './main-brains.ts';
 import {
   claimNextChunk,
   checkpointChunk,
@@ -543,7 +544,7 @@ export async function prepareAgentSource(
 export interface SubmitAgentNotesInput extends Omit<IngestInput, 'sourceKey'> {
   sourceId: string;
   chunkId: string;
-  notes: { text: string; supportingQuote: string }[];
+  notes: { text: string; supportingQuote: string; mainBrain?: string }[];
 }
 
 export async function submitAgentNotes(
@@ -553,6 +554,10 @@ export async function submitAgentNotes(
   const { sourceId, chunkId, relativePath, importRoot } = input;
   const row = await findAgentImportChunk(pool, sourceId, chunkId);
   if (!row) throw new AgentImportError('unknown_id');
+  const mainBrainIds = await resolveMainBrains(
+    pool,
+    input.notes.map(({ mainBrain }) => mainBrain),
+  );
   const source = await readImportSource({
     sourceKey: row.sourceKey,
     relativePath,
@@ -562,10 +567,10 @@ export async function submitAgentNotes(
     throw new AgentImportError('source_changed');
   const chunk = matchStoredChunk(source, row);
   if (row.complete)
-    return agentSubmissionResult(pool, sourceId, 'already_complete');
+    return agentSubmissionResult(pool, sourceId, chunkId, 'already_complete');
 
   const { notes, droppedNotes } = validateDistillation(
-    input.notes,
+    input.notes.map(({ text, supportingQuote }) => ({ text, supportingQuote })),
     { ...chunk, chunkId, sourceId, sourceLabel: row.label },
     distillationPromptVersion,
   );
@@ -584,7 +589,11 @@ export async function submitAgentNotes(
       for (const [index, note] of notes.entries()) {
         check();
         try {
-          output.push(withEmbedding(note, await embed(note.text)));
+          // No note was dropped above, so the positions still match.
+          output.push({
+            ...withEmbedding(note, await embed(note.text)),
+            mainBrainId: mainBrainIds[index],
+          });
         } catch (error) {
           if (error instanceof EmbeddingLengthError)
             throw new AgentImportError('invalid_notes', [
@@ -614,7 +623,7 @@ export async function submitAgentNotes(
       { cause: error },
     );
   }
-  return agentSubmissionResult(pool, sourceId, 'completed');
+  return agentSubmissionResult(pool, sourceId, chunkId, 'completed');
 }
 
 async function agentClaimUnavailable(
@@ -626,6 +635,7 @@ async function agentClaimUnavailable(
   return agentSubmissionResult(
     pool,
     sourceId,
+    chunkId,
     current?.complete ? 'already_complete' : 'retry_prepare',
   );
 }
@@ -633,18 +643,24 @@ async function agentClaimUnavailable(
 async function agentSubmissionResult(
   pool: Pool,
   sourceId: string,
+  chunkId: string,
   chunkStatus: 'completed' | 'already_complete' | 'retry_prepare',
 ) {
   const progress =
     chunkStatus === 'retry_prepare'
       ? await readImportResult(pool, sourceId)
       : await publishImportProgress(pool, sourceId);
+  const mainBrains =
+    chunkStatus === 'retry_prepare'
+      ? undefined
+      : await readChunkMainBrains(pool, chunkId);
   return {
     source_id: progress.sourceId,
     status: progress.status,
     completed_chunks: progress.completedChunks,
     note_count: progress.noteCount,
     chunk_status: chunkStatus,
+    ...(mainBrains && { main_brains: mainBrains }),
   };
 }
 
@@ -653,12 +669,13 @@ export interface ManualNoteInput {
   text: string;
   sourceLabel: string;
   locator?: string;
+  mainBrain?: string;
 }
 export async function addManualNote(
   input: ManualNoteInput,
   { pool, embed }: Pick<IngestRuntime, 'pool' | 'embed'>,
 ) {
-  const { requestId, text, sourceLabel, locator } = input;
+  const { requestId, text, sourceLabel, locator, mainBrain } = input;
   if (!requestId.trim() || !text.trim() || !sourceLabel.trim())
     throw new Error('Request ID, note text, and author are required.');
   const payloadHash = createHash('sha256')
@@ -666,6 +683,7 @@ export async function addManualNote(
     .digest();
   const replay = await findManualRequest(pool, requestId, payloadHash);
   if (replay) return replay;
+  const [mainBrainId] = await resolveMainBrains(pool, [mainBrain]);
   const vector = await embed(text);
-  return storeManualRequest(pool, input, payloadHash, vector);
+  return storeManualRequest(pool, input, payloadHash, vector, mainBrainId);
 }

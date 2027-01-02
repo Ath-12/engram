@@ -191,7 +191,7 @@ export function getBrain(
       ? await loadResultEvidence(
           db,
           page.map(({ id }) => id),
-          brain.id,
+          { layer: 'automatic', id: brain.id },
         )
       : new Map<string, Evidence>();
     return {

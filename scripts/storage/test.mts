@@ -17,6 +17,7 @@ import {
 import { benchmarkLibrary } from './library-benchmark.mts';
 import { verifyLibraryCounts } from './library-counts-checks.mts';
 import { verifyLostNotes } from './lost-notes-checks.mts';
+import { verifyMainBrains } from './main-brains-checks.mts';
 import { verifyNeeds } from './needs-checks.mts';
 import { verifySourcePassages } from './passage-checks.mts';
 import { verifyNoteRepair } from './repair-checks.mts';
@@ -63,6 +64,7 @@ async function runIsolatedStorageChecks(
     | 'engram_passage_fixture'
     | 'engram_needs_fixture'
     | 'engram_counts_fixture'
+    | 'engram_main_brains_fixture'
     | 'engram_mcp_fixture'
     | 'engram_retirement_fixture'
     | 'engram_parity_fixture'
@@ -288,6 +290,7 @@ async function runIsolatedStorageChecks(
           '0018_note_layout.sql',
           '0019_lost_note_counts.sql',
           '0020_chunk_repairs.sql',
+          '0021_main_brains.sql',
         ]);
         assert.deepEqual(await applyMigrations(owner), []);
         assert.equal(
@@ -372,6 +375,7 @@ async function verifyMigrations(owner: Client) {
     '0018_note_layout.sql',
     '0019_lost_note_counts.sql',
     '0020_chunk_repairs.sql',
+    '0021_main_brains.sql',
   ];
   try {
     const result = await Promise.all([
@@ -415,11 +419,11 @@ async function verifyMigrations(owner: Client) {
     await writeFile(changed, originalSql);
 
     await writeFile(
-      new URL('0020_rollback_probe.sql', directory),
+      new URL('0021_rollback_probe.sql', directory),
       'CREATE TABLE engram.rollback_probe (id int);',
     );
     await writeFile(
-      new URL('0021_fail.sql', directory),
+      new URL('0022_fail.sql', directory),
       'SELECT no_such_function();',
     );
     await assert.rejects(applyMigrations(owner, directory), { code: '42883' });
@@ -729,6 +733,12 @@ try {
     bootstrap,
     'engram_counts_fixture',
     verifyLibraryCounts,
+  );
+  await runIsolatedStorageChecks(
+    admin,
+    bootstrap,
+    'engram_main_brains_fixture',
+    verifyMainBrains,
   );
   await runIsolatedStorageChecks(
     admin,

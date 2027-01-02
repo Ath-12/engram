@@ -113,6 +113,9 @@ async function verifyDreamGrants(pool: Pool, owner: Client) {
     ],
     ['embeddings', ['is_active']],
     ['library_state', ['revision']],
+    // Postgres quotes a column name that is also a keyword.
+    ['main_brains', ['name', 'description', '"position"', 'removed_at']],
+    ['main_brain_runs', ['undone_at']],
   ]);
   const db = await pool.connect();
   try {

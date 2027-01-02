@@ -15,7 +15,12 @@ import {
   searchMemory,
 } from '../../core/src/index.ts';
 import { countTokens } from '../../core/src/tokenizer.ts';
-import { fullSearchOutput, schemas } from '../src/schemas.ts';
+import {
+  brainDetails,
+  brainList,
+  fullSearchOutput,
+  schemas,
+} from '../src/schemas.ts';
 import { fixtureEmbed, fixtureProvider } from './stdio-server.ts';
 
 const repo = new URL('../../../', import.meta.url);
@@ -731,9 +736,7 @@ async function verifyLifecycleVisibility(
       retired.proof.searched_brain_baseline!.tokens,
     countTokens(correctedText),
   );
-  const page = schemas.get_brain.output.parse(
-    await call(b, 'get_brain', { brain_id }),
-  );
+  const page = brainDetails.parse(await call(b, 'get_brain', { brain_id }));
   assert.ok(
     page.notes.every((n) =>
       n.source_references.every(
@@ -756,14 +759,14 @@ export async function readBrainMetadataNames(url: string) {
   try {
     const { client } = await connectClient(url, directory);
     try {
-      const { brains } = schemas.list_brains.output.parse(
+      const { brains } = brainList.parse(
         await call(client, 'list_brains', { limit: 100 }),
       );
       const names = brains.map((brain) => brain.name);
       for (const { id } of brains.filter(
         (brain) => brain.searchable_note_count > 0,
       )) {
-        const page = schemas.get_brain.output.parse(
+        const page = brainDetails.parse(
           await call(client, 'get_brain', { brain_id: id }),
         );
         names.push(page.brain.name);
@@ -784,7 +787,7 @@ export async function verifyNamedBrains(url: string) {
   try {
     const { client } = await connectClient(url, directory);
     try {
-      const { brains } = schemas.list_brains.output.parse(
+      const { brains } = brainList.parse(
         await call(client, 'list_brains', { limit: 100 }),
       );
       assert.doesNotMatch(
@@ -799,7 +802,7 @@ export async function verifyNamedBrains(url: string) {
         assert.ok(brain, 'Missing named brain ' + name);
         assert.equal(brain.searchable_note_count, count);
         const brain_id = brain.id;
-        const page = schemas.get_brain.output.parse(
+        const page = brainDetails.parse(
           await call(client, 'get_brain', { brain_id }),
         );
         assert.deepEqual(page.brain, brain);
@@ -1143,11 +1146,11 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
         `Whole library: ${scoped + countTokens(unrelated)} tokens.\nNothing found. ${empty.empty_reason}\n`,
       ),
     );
-    const firstBrains = schemas.list_brains.output.parse(
+    const firstBrains = brainList.parse(
       await call(a, 'list_brains', { limit: 2 }),
     );
     assert.ok(firstBrains.next_cursor);
-    const secondBrains = schemas.list_brains.output.parse(
+    const secondBrains = brainList.parse(
       await call(b, 'list_brains', { cursor: firstBrains.next_cursor }),
     );
     assert.equal(secondBrains.next_cursor, null);
@@ -1190,11 +1193,11 @@ export async function verifyMcpStdio(pool: Pool, owner: DbClient, url: string) {
       "INSERT INTO engram.contradictions(left_note_id,right_note_id,rationale) VALUES ($1,$2,'Synthetic disagreement') RETURNING id",
       [note.id, manual.note_id].sort(),
     );
-    const firstNotes = schemas.get_brain.output.parse(
+    const firstNotes = brainDetails.parse(
       await call(a, 'get_brain', { brain_id: inbox.id, limit: 1 }),
     );
     assert.ok(firstNotes.next_cursor);
-    const secondNotes = schemas.get_brain.output.parse(
+    const secondNotes = brainDetails.parse(
       await call(b, 'get_brain', {
         brain_id: inbox.id,
         cursor: firstNotes.next_cursor,

@@ -259,6 +259,8 @@ export interface EmbeddedNote {
   endByte: number;
   vector: number[];
   promptVersion?: string;
+  /** Null means Unsorted on purpose. Leave it out when nobody chose. */
+  mainBrainId?: string | null;
 }
 export interface ReviewFlag {
   reason: string;
@@ -300,6 +302,22 @@ export async function storeNoteWithEmbedding(
     ],
   );
   return id;
+}
+
+/** Saves the choice that came with a new note. An earlier choice stays. */
+async function saveAgentChoice(
+  db: PoolClient,
+  noteId: string,
+  mainBrainId: string | null | undefined,
+) {
+  if (mainBrainId === undefined) return;
+  await db.query(
+    `INSERT INTO engram.main_brain_choices(note_id,main_brain_id,chosen_by)
+    SELECT $1,$2,'agent' WHERE NOT EXISTS (
+      SELECT FROM engram.main_brain_choices WHERE note_id=$1
+    )`,
+    [noteId, mainBrainId],
+  );
 }
 
 export async function checkpointChunk(
@@ -356,8 +374,17 @@ export async function checkpointChunk(
           `INSERT INTO engram.note_provenance(note_id,source_id,chunk_id,span_start_byte,span_end_byte) VALUES ($1,$2,$3,$4,$5)`,
           [same.note_id, sourceId, claim.id, note.startByte, note.endByte],
         );
-      } else
-        await storeNoteWithEmbedding(db, sourceId, claim.id, note, 'distilled');
+        await saveAgentChoice(db, same.note_id, note.mainBrainId);
+      } else {
+        const noteId = await storeNoteWithEmbedding(
+          db,
+          sourceId,
+          claim.id,
+          note,
+          'distilled',
+        );
+        await saveAgentChoice(db, noteId, note.mainBrainId);
+      }
     }
     for (const flag of output.flags)
       await db.query(
@@ -500,6 +527,7 @@ export async function storeManualRequest(
   { requestId, text, sourceLabel, locator }: ManualNoteInput,
   payloadHash: Buffer,
   vector: number[],
+  mainBrainId?: string | null,
 ) {
   const hash = createHash('sha256').update(text).digest();
   const size = Buffer.byteLength(text);
@@ -532,6 +560,7 @@ export async function storeManualRequest(
       { text, startByte: 0, endByte: size, vector },
       'manual',
     );
+    await saveAgentChoice(db, noteId, mainBrainId);
     await db.query(
       `INSERT INTO engram.manual_requests(request_id,payload_hash,note_id,source_id,chunk_id,locator) VALUES ($1,$2,$3,$4,$5,$6)`,
       [requestId, payloadHash, noteId, sourceId, chunkId, locator],

@@ -1,0 +1,30 @@
+# A made-up list of main brains. Copy it, change it and apply it:
+#   pnpm brains list <file>          checks and changes nothing
+#   pnpm brains list <file> --run    applies it
+# One line per brain, as "Name: description". The order here is the order you see.
+# To rename one and keep its notes: New name (was Old name): description
+Garden planning: beds, sowing times, crop rotation and what grew well each year
+Soil and compost: feeding the soil, compost recipes, mulch and worm bins
+Pests and plant health: slugs, mildew, natural sprays and when to give up on a plant
+Kitchen basics: knife work, stocks, sauces and timing several dishes at once
+Baking and bread: sourdough, hydration, oven heat and what went wrong
+Preserving food: pickles, jams, drying, freezing and safe storage times
+Home repairs: plumbing, wiring, damp, paint and which jobs need a professional
+Tools and workshop: choosing, sharpening and storing hand and power tools
+Woodworking: joints, finishes, plans and lessons from finished furniture
+Cycling and bike repair: routes, gears, brakes, tyres and winter riding
+Running and training: plans, injuries, recovery, shoes and race notes
+Sleep and health: habits, test results, doctors' advice and what helped
+Travel planning: packing, visas, trains, budgets and places worth a return
+Languages: Spanish and Portuguese grammar, word lists and speaking practice
+Photography: light, lenses, editing steps and printing at home
+Music practice: guitar exercises, theory, songs in progress and recording
+Books and reading: summaries, quotes and ideas worth a second look
+History: people, causes and dates from lectures, podcasts and museum visits
+Money and taxes: budgets, savings, forms, deadlines and insurance
+Family and home: birthdays, school, shared plans and house rules
+Teaching: lesson plans, feedback, group work and classroom tricks
+Small business: offers, customers, prices, invoices and suppliers
+Writing: outlines, edits, style rules and drafts that worked
+About me: who I am, my skills, experience and preferences
+My projects: what I built and the state of each project, one group per project
