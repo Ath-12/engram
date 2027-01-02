@@ -12,6 +12,8 @@ Done:
 - **Without main brains, or without migration `0021`,** the galaxy is the same as before. So is the public demo.
 - **A browser check** on 3,701 made-up notes runs with `ENGRAM_WEB_E2E=1`, also in CI.
 
+**The public demo check passes again** (`ENGRAM_DEMO_E2E=1`, still not in CI). Its dream needed a second run to check every pair, and the zoom label flipped between 1.3 and 1.4 because of a rounding error in the galaxy.
+
 The dream, the search ranking, the MCP tools and the stored positions are unchanged.
 
 ## Current state

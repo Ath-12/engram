@@ -15,6 +15,7 @@ import {
   sceneLabelWidth,
   nearestFree,
   overviewStar,
+  zoomText,
 } from './galaxy-quality';
 
 const noteId = '00000000-0000-4000-8000-000000000032';
@@ -481,4 +482,15 @@ test('a name that must be shown takes the nearest free place', () => {
   expect(place.bottom <= 96 || place.top >= 204).toBe(true);
   expect(Math.abs((place.left + place.right) / 2 - 200)).toBeLessThan(8);
   expect(nearestFree(200, 150, 100, 20, room, [room])).toBeNull();
+});
+
+test('the zoom label does not change when the zoom stays the same', () => {
+  // One click zooms by exactly 1.35. These values come from a real resize.
+  for (const zoom of [
+    1.35, 1.3499999999999999, 1.3499999999999972, 1.3500000000000019,
+  ])
+    expect(zoomText(zoom)).toBe('1.4');
+  expect(zoomText(1)).toBe('1.0');
+  expect(zoomText(1.34)).toBe('1.3');
+  expect(zoomText(1 / 1.35)).toBe('0.7');
 });

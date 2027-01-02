@@ -36,6 +36,7 @@ import {
   placeLabel,
   sceneLabelWidth,
   type LabelBox,
+  zoomText,
 } from './galaxy-quality';
 
 type View = {
@@ -1408,11 +1409,11 @@ function mountGalaxy(
       labelDirty = false;
       lastLabelTime = time;
     }
-    const ratio = (
+    const ratio = zoomText(
       (width <= 700 && overviewFrameDistance
         ? overviewFrameDistance
-        : overviewDistance()) / depth.value
-    ).toFixed(1);
+        : overviewDistance()) / depth.value,
+    );
     if (zoom && zoom.dataset.zoom !== ratio) {
       zoom.dataset.zoom = ratio;
       zoom.textContent = ratio + '×';

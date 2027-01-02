@@ -366,7 +366,10 @@ export async function verifyDemoFixture(
         )
       ).rows[0].published_dream_run_id;
     const seededRun = await publishedRun();
-    const result = await dream();
+    // One run checks at most 40 new pairs, so the others wait for the next.
+    let result = await dream();
+    for (let runs = 1; runs < 5 && / deferred [1-9]/.test(result.line); runs++)
+      result = await dream();
     assert.equal(result.code, 0, result.line);
     assert.match(
       result.line,

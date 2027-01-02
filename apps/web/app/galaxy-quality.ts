@@ -29,6 +29,13 @@ export function galaxyGlowScale(brainCount: number, closeup: boolean) {
   return closeup || brainCount <= 12 ? 1 : 12 / brainCount;
 }
 
+/**
+ * One zoom step is exactly 1.35, halfway between two labels. Drop the tiny
+ * calculation error first, or the label flips while the zoom stays the same.
+ */
+export const zoomText = (zoom: number) =>
+  (Math.round(zoom * 1000) / 1000).toFixed(1);
+
 /** The size of a star in the whole galaxy. */
 export function overviewStar(notes: number, brains: number, main: boolean) {
   if (brains > 30) return notes > 250 ? 4 : 6;
