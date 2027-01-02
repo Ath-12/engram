@@ -1,45 +1,43 @@
 # Engram handover · 2 January 2027
 
-## Main brains: brains, sorting, map and search
+## Main brains in the galaxy
 
-`claude/main-brains` starts at `origin/next` commit `9611a93`, the merge of [#70](https://github.com/Ath-12/engram/pull/70). The worktree is `E:\Projects\Engram-main-brains`. The branch is pushed and has no pull request yet. [Evidence](../evidence/EVIDENCE.md#2027-01-02--main-brains). The agent ran nothing on Neon, the private library or an AI provider.
+`claude/galaxy-main-brains` starts at `origin/next` commit `fe9faa3`, the merge of [#71](https://github.com/Ath-12/engram/pull/71). The worktree is `E:\Projects\Engram-galaxy-brains`. The branch is pushed and has no pull request yet. [Evidence](../evidence/EVIDENCE.md#2027-01-02--main-brains-in-the-galaxy). The agent ran nothing on Neon, the private library or an AI provider.
 
 Done:
 
-- **Main brains** in migration `0021`. The person writes them in a list file, and the dream role cannot read or change them.
-- **Sorting through a file** with `pnpm brains`: `list`, `export`, `sort`, `undo`, `set` and `sample`. [Guide](../README.md#organise-notes-into-main-brains)
-- **The map.** `list_brains` returns all main brains as one text, `get_brain` lists the files and projects of one, and `group` returns the notes of one file or project, 40 at a time. Atharva's 25 brains take 552 tokens with made-up counts.
-- **Groups.** Hand-written notes are grouped by their label, so a project is one group.
-- `search_memory`, `add_memory` and `submit_notes` accept `main_brain`. Searching everything stays the default. [Contract](adr/0003-mcp-contract.md)
+- **The dashboard shows main brains** in place of the dream's brains, once there are any: main brain, then file or project, then notes. Order, groups and counts match `list_brains` and `get_brain`. [Guide](../apps/web/README.md#main-brains)
+- **Back closes one level at a time.** Reloading keeps the level, a link opens its brain, and a search adds no step.
+- **Search** names the main brain and the group of each result, on `/` and on `/search`.
+- **Without main brains, or without migration `0021`,** the galaxy is the same as before. So is the public demo.
+- **A browser check** on 3,701 made-up notes runs with `ENGRAM_WEB_E2E=1`, also in CI.
 
-The ranking, the embeddings, the dream and the dashboard are unchanged. The galaxy still shows the dream's brains.
+**The public demo check passes again** (`ENGRAM_DEMO_E2E=1`, still not in CI). Its dream needed a second run to check every pair, and the zoom label flipped between 1.3 and 1.4 because of a rounding error in the galaxy.
+
+The dream, the search ranking, the MCP tools and the stored positions are unchanged.
 
 ## Current state
 
-- Nothing is applied to the real library. Atharva's list is in `E:\engram-release\main-brains.txt`, outside Git.
-- No real note has been sorted, so the sorting quality is unknown.
+- Nothing was opened with real notes. Names as long as Atharva's were not tried, only made-up ones of similar length.
+- The phone pictures come from a phone-sized browser window, not from a real phone.
+- The token figure "Contributing brains" still counts the dream's brains, because it is part of the search reply.
 
 ## Decisions
 
-- [Decisions of 2 January](DECISIONS.md): a layer above the dream's brains, choices that are only added, and groups by label.
-- The sorting passes if at least 45 of 50 random notes are in the right main brain. Unsorted is right only if the note fits no main brain or is an advert. Otherwise the list is improved and the notes are sorted again. This rule was set before any sorting.
+- [Decisions of 2 January](DECISIONS.md): main brains replace the dream's brains on screen, positions are for display only, a note that cites several files is one star, and Back steps exist only with main brains.
+- The sorting passes if at least 45 of 50 random notes are in the right main brain. Unsorted is right only if the note fits no main brain or is an advert.
 
-## What the next features can build on
+## Things to know
 
-Nothing here was built. I checked that the design does not block them:
-
-- **Save a project again, replacing its older notes.** A project is all hand-written notes with the same label key (`groupKey` in `packages/core/src/main-brains.ts`). `recordSourceRetirement` already works inside a caller's transaction. `storeManualRequest` opens its own, so it must first accept an open one. Then the new notes can be saved and the old ones retired in one step.
-- **Check the dream's waiting pairs through a file.** The private folder, the parts of 40,000 tokens, short IDs, the check of answers and the undoable run can be reused. Pair decisions are now saved only inside a running dream, so they need their own way in.
-- **Import images, PDF, Word and Excel files.** Main brains and groups use sources and labels, never file formats. Only the import needs new readers.
+- **The stored-positions view is slow in large joins.** Postgres takes `current_note_layout` for a single row. The new query turns nested loops off for its own transaction, which took it from 2.4 s to 0.07 s. The dream's galaxy has the same problem: on the made-up notes, its lines alone took 7.5 s.
+- On this PC `pnpm test` can fail when all packages run at once. `pnpm -r --workspace-concurrency=1 test` avoids that. Use PowerShell, because one test of `packages/galaxy` fails in Git Bash.
 
 ## Open questions
 
-- Is the sorting good enough? The sample of 50 answers it.
+- Do the real names and sizes look right? Only Atharva can open the real library.
 - Does an AI use the map well in a real chat? No chat has used it yet.
-- The optional demo check (`ENGRAM_DEMO_E2E=1`) is out of date, and CI does not run it. It expects the demo's dream to leave no pair unchecked, but 3 of its pairs wait for a later run. After that, a check of the phone zoom expects 1.4 and gets 1.3. Both also fail on `9611a93`.
 - The worksheet from #65 has not been graded. It is in `E:\Projects\Engram\.cache\kept\source-reading-eval`.
-- On this PC `pnpm test` can fail when all packages run at once. `pnpm -r --workspace-concurrency=1 test` avoids that. In Git Bash one test of `packages/galaxy` fails, because Bash has its own `whoami`. Use PowerShell.
 
 ## Exact next task
 
-Atharva applies migration `0021` and the list, and exports the notes. Claude sorts them, and Atharva applies the answers and grades the sample of 50. After that, the second pull request shows main brains in the galaxy: each main brain is one large cluster, its groups are the smaller ones, and Unsorted is the loose band.
+Atharva opens the dashboard on the real library and checks the names, the sizes and Unsorted. If that is fine, open a pull request into `next`.

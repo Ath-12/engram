@@ -8,17 +8,23 @@ export function displayPoints(points: MapPoint[]) {
   const inbox = groups.find((b) => b.unsorted);
   if (!inbox) return layoutBrains(groups);
   const clustered = layoutBrains(groups.filter((b) => !b.unsorted));
-  const radius =
-    Math.max(1, ...clustered.map((p) => Math.hypot(p.x, p.y, p.z))) * 1.1;
-  // A loose band of notes around the published groups. Keep nearby
-  // passages from the same file together so the file view remains usable.
+  // Keep nearby passages from the same file together so the file view remains
+  // usable.
   const sorted = [...inbox.points].sort(
     (a, b) =>
       a.primary_source_id.localeCompare(b.primary_source_id) ||
       a.note_id.localeCompare(b.note_id),
   );
-  const dust = sorted.map((p, i) => {
-    const a = (Math.PI * 2 * i) / sorted.length + Math.PI / 2;
+  return [...clustered, ...looseBand(sorted, outerRadius(clustered))];
+}
+
+export const outerRadius = (clustered: readonly MapPoint[]) =>
+  Math.max(1, ...clustered.map((p) => Math.hypot(p.x, p.y, p.z))) * 1.1;
+
+/** A loose band of notes around the published groups. */
+export function looseBand(points: readonly MapPoint[], radius: number) {
+  return points.map((p, i) => {
+    const a = (Math.PI * 2 * i) / points.length + Math.PI / 2;
     const r = radius * (1 + 0.037 * Math.sin(i * 17.7));
     return {
       ...p,
@@ -27,7 +33,6 @@ export function displayPoints(points: MapPoint[]) {
       z: r * (0.32 * Math.sin(a) + 0.045 * Math.cos(i * 13.31)),
     };
   });
-  return [...clustered, ...dust];
 }
 // Sample nested spheres with a golden-angle spiral. Pick the point with
 // the most clearance in both the opening projection and the full volume.
@@ -75,14 +80,26 @@ export function shellCenters(count: number) {
   return centers;
 }
 
-function layoutBrains(groups: MapBrain[]) {
-  const centers = shellCenters(groups.length);
-  // Assign large groups first, with stable ID ties. Keep file neighbourhoods
-  // intact and give very dense clouds more space to avoid saturated pixels.
+/** Assigns large groups first, with stable ID ties. */
+export function brainCenters(
+  groups: readonly { id: string; size: number }[],
+  centers = shellCenters(groups.length),
+) {
   const ranked = [...groups].sort(
-    (a, b) => b.points.length - a.points.length || a.id.localeCompare(b.id),
+    (a, b) => b.size - a.size || a.id.localeCompare(b.id),
   );
-  const slots = new Map(ranked.map((group, i) => [group.id, centers[i]]));
+  return new Map(ranked.map((group, i) => [group.id, centers[i]]));
+}
+
+/** Very dense clouds get more space to avoid saturated pixels. */
+export const brainRadius = (notes: number) =>
+  0.31 + Math.min(0.42, Math.sqrt(notes) * 0.012);
+
+// Keep file neighbourhoods intact.
+function layoutBrains(groups: MapBrain[]) {
+  const slots = brainCenters(
+    groups.map(({ id, points }) => ({ id, size: points.length })),
+  );
   return groups.flatMap((brain) => {
     const c = slots.get(brain.id)!;
     const n = brain.points.length;
@@ -96,7 +113,7 @@ function layoutBrains(groups: MapBrain[]) {
         Math.hypot(p.x - center.x, p.y - center.y, p.z - center.z),
       ),
     );
-    const scale = (0.31 + Math.min(0.42, Math.sqrt(n) * 0.012)) / extent;
+    const scale = brainRadius(n) / extent;
     return brain.points.map((p) => ({
       ...p,
       x: c.x + (p.x - center.x) * scale,

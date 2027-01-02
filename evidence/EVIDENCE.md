@@ -1655,3 +1655,17 @@ The Git tag `contest-submission` marks the version I submitted on 28 December 20
 - What was done: Added main brains that Atharva names in a list file, `pnpm brains` to sort notes into them through a file without an AI provider, a small map of the library for connected agents, groups by file or label, and search inside a main brain. Built with Claude Code (claude-opus-5-6).
 - Result: Atharva's 25 brains take 552 tokens in the map, with made-up counts. On 2,000 made-up notes, a search inside one main brain took 82 ms, against 55 ms for everything. Lint, all unit tests, the package test, and the storage and dashboard checks on disposable Postgres passed. The optional demo check fails at two steps, and it fails at the same two on `9611a93`. Nothing ran on the real library, so the sorting quality is not known yet.
 - Pull request: none yet, branch `claude/main-brains`
+
+## 2027-01-02 — Main brains in the galaxy
+
+- Date: 2027-01-02
+- What was done: Showed main brains in the dashboard in three levels: main brain, file or project, notes. Added one Back step per level, a display-only layout, and a browser check on 3,701 made-up notes that also runs in CI. Built with Claude Code (claude-opus-5-6).
+- Result: All 24 main brains with notes show their names at 1440 x 900, also while the galaxy turns. At 390 x 844, 16 of 25 names fit, counting Unsorted. On the same made-up notes and a local database, first load took 0.67 s against 9.1 s for the earlier galaxy. A frame took 0.70 ms against 1.12 ms on desktop, and 0.32 ms for both at phone size. Nothing ran on the real library or a real phone.
+- Pull request: none yet, branch `claude/galaxy-main-brains`
+
+## 2027-01-02 — Repair the public demo check
+
+- Date: 2027-01-02
+- What was done: Made the optional demo check (`ENGRAM_DEMO_E2E=1`) pass again and fixed the zoom label that it caught. Built with Claude Code (claude-opus-5-6).
+- Result: The demo's dream checks at most 40 new pairs per run, and 3 were left over. The check now repeats the dream until none waits, at most five times. The zoom never changed: one step is exactly 1.35, and after a resize the computer held 1.3499999999999972, so the label could show 1.3 in place of 1.4. The galaxy now drops that error before it rounds. Nothing else in the demo check failed.
+- Pull request: none yet, branch `claude/galaxy-main-brains`

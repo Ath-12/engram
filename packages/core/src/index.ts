@@ -68,6 +68,19 @@ export type {
   MainBrainGroups,
   OpenMainBrainInput,
 } from './main-brains.ts';
+export {
+  getGalaxyNote,
+  loadGalaxyLabelTexts,
+  loadMainBrainExamples,
+  loadMainBrainGalaxy,
+  loadMainBrainLinks,
+  locateNotes,
+} from './main-brain-galaxy.ts';
+export type {
+  GalaxyBrain,
+  GalaxyGroup,
+  GalaxyNote,
+} from './main-brain-galaxy.ts';
 export { UnknownBrainError } from './search-store.ts';
 export {
   PassageError,

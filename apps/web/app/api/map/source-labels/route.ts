@@ -1,4 +1,4 @@
-import { mapSourceLabels } from '../../../_server/library';
+import { galaxyNoteLabels, mapSourceLabels } from '../../../_server/library';
 import {
   chargeDemoNote,
   dashboardResponse as response,
@@ -11,20 +11,16 @@ import {
 export const runtime = 'nodejs';
 const invalid = 'Provide a brain, a source, and up to 32 unique note IDs.';
 
-function isSelection(
-  payload: unknown,
-): payload is { brainId: string; sourceId: string; noteIds: string[] } {
-  if (
-    !payload ||
-    typeof payload !== 'object' ||
-    Object.keys(payload).length !== 3
-  )
-    return false;
+type Selection = { brainId?: string; sourceId?: string; noteIds: string[] };
+/** The groups of main brains have no ID, so their notes stand alone. */
+function isSelection(payload: unknown): payload is Selection {
+  if (!payload || typeof payload !== 'object') return false;
   const candidate = payload as Record<string, unknown>;
   const { brainId, sourceId, noteIds } = candidate;
+  const scoped = 'brainId' in candidate || 'sourceId' in candidate;
   return (
-    isMapUuid(brainId) &&
-    isMapUuid(sourceId) &&
+    Object.keys(candidate).length === (scoped ? 3 : 1) &&
+    (!scoped || (isMapUuid(brainId) && isMapUuid(sourceId))) &&
     Array.isArray(noteIds) &&
     noteIds.length > 0 &&
     noteIds.length <= 32 &&
@@ -47,12 +43,12 @@ export async function POST(request: Request) {
           wait,
         );
     }
-    const labels = await mapSourceLabels(
-      payload.brainId,
-      payload.sourceId,
-      payload.noteIds,
-      request.headers.get('host'),
-    );
+    const { brainId, sourceId, noteIds } = payload;
+    const host = request.headers.get('host');
+    const labels =
+      brainId && sourceId
+        ? await mapSourceLabels(brainId, sourceId, noteIds, host)
+        : await galaxyNoteLabels(noteIds, host);
     return response({ labels });
   } catch (error) {
     if (error instanceof SearchRequestError)

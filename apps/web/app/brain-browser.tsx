@@ -1,33 +1,39 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { brainTitle } from './map-model';
+import { brainTitle, unsortedMainBrain } from './map-model';
 
 type Brain = { id: string; name: string; searchable_note_count: number };
-export function BrainBrowser({ brains }: { brains: Brain[] }) {
+export function BrainBrowser({
+  brains,
+  main = false,
+}: {
+  brains: Brain[];
+  /** The person's own brains, which stay in the order that they chose. */
+  main?: boolean;
+}) {
   const [filter, setFilter] = useState('');
   const [all, setAll] = useState(false);
+  const unsorted = brains.find((b) =>
+    main ? b.id === unsortedMainBrain : b.name === 'Inbox',
+  );
   const sorted = brains
-    .filter((b) => b.name !== 'Inbox')
-    .sort(
-      (a, b) =>
-        b.searchable_note_count - a.searchable_note_count ||
-        a.name.localeCompare(b.name),
+    .filter((b) => b !== unsorted)
+    .sort((a, b) =>
+      main
+        ? 0
+        : b.searchable_note_count - a.searchable_note_count ||
+          a.name.localeCompare(b.name),
     );
-  const largest = sorted[0]?.searchable_note_count || 1;
+  const largest = Math.max(1, ...sorted.map((b) => b.searchable_note_count));
   const visible = sorted.filter((b) =>
     b.name.toLowerCase().includes(filter.trim().toLowerCase()),
   );
-  const unsorted = brains.find((b) => b.name === 'Inbox');
   function card(brain: Brain) {
     const count = brain.searchable_note_count;
-    return (
-      <Link
-        prefetch={false}
-        href={{ pathname: '/', query: { brain: brain.id } }}
-        className="brain-card"
-      >
-        <strong>{brainTitle(brain.name)}</strong>
+    const content = (
+      <>
+        <strong>{main ? brain.name : brainTitle(brain.name)}</strong>
         <span>
           {count} {count === 1 ? 'note' : 'notes'}
         </span>
@@ -36,6 +42,18 @@ export function BrainBrowser({ brains }: { brains: Brain[] }) {
             <i style={{ width: (100 * count) / largest + '%' }} />
           </span>
         )}
+      </>
+    );
+    // An empty main brain has nothing to open in the galaxy.
+    return main && !count ? (
+      <div className="brain-card">{content}</div>
+    ) : (
+      <Link
+        prefetch={false}
+        href={{ pathname: '/', query: { brain: brain.id } }}
+        className="brain-card"
+      >
+        {content}
       </Link>
     );
   }

@@ -31,7 +31,7 @@ export default async function Home() {
         {!dashboard ? (
           <p>Brains are temporarily unavailable. Reload to try again.</p>
         ) : dashboard.brains.length ? (
-          <BrainBrowser brains={dashboard.brains} />
+          <BrainBrowser brains={dashboard.brains} main={dashboard.main} />
         ) : (
           <p>No brains yet.</p>
         )}

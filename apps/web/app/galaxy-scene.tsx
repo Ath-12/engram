@@ -16,7 +16,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { MapBrain } from './map-model';
+import { groupCount, type MapBrain } from './map-model';
 import {
   brainDiameter,
   labelOffsets,
@@ -31,9 +31,12 @@ import {
   createQualityController,
   galaxyGlowScale,
   galaxyQuality,
+  nearestFree,
+  overviewStar,
   placeLabel,
   sceneLabelWidth,
   type LabelBox,
+  zoomText,
 } from './galaxy-quality';
 
 type View = {
@@ -50,6 +53,8 @@ type View = {
   command: { action: 'in' | 'out' | 'reset' };
 };
 type GalaxyProps = View & {
+  /** The brains belong to the person, so each one shows its whole name. */
+  main: boolean;
   links: TopicLink[];
   onHover: (id: string | null) => void;
   brains: MapBrain[];
@@ -271,7 +276,7 @@ function mountGalaxy(
   initial: GalaxyProps,
   latest: () => GalaxyProps,
 ) {
-  const { brains } = initial;
+  const { brains, main } = initial;
   root.dataset.ready = 'false';
   root.setAttribute('aria-busy', 'true');
   const renderer = new WebGLRenderer({
@@ -353,6 +358,30 @@ function mountGalaxy(
       ),
     );
   let labels = collectLabels();
+  // Group names carry their size, and larger groups get their name first.
+  const groupSize = new Map(
+    brains.flatMap((brain) =>
+      main
+        ? brain.sources.map((source) => [
+            sourceKey(brain.id, source.id),
+            groupCount(source),
+          ])
+        : [],
+    ),
+  );
+  const ink = document.createElement('canvas').getContext('2d');
+  function nameWidth(label: HTMLElement) {
+    if (!ink) return 172;
+    const { fontWeight, fontSize, fontFamily } = getComputedStyle(label);
+    ink.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+    return Math.ceil(ink.measureText(label.textContent ?? '').width) + 8;
+  }
+  const nameWidths = new Map<string, number>();
+  if (main)
+    for (const { id } of brains) {
+      const label = labels.get(id);
+      if (label) nameWidths.set(id, nameWidth(label));
+    }
   const hint = root.querySelector<HTMLElement>('.topic-hint')!;
   let hoverBrain: number | undefined;
   const compact =
@@ -730,7 +759,7 @@ function mountGalaxy(
         );
         points.size.setX(
           index,
-          star.note ? (density > 250 ? 4 : brains.length > 30 ? 6 : 12) : 0,
+          star.note ? overviewStar(density, brains.length, main) : 0,
         );
         return;
       }
@@ -894,6 +923,7 @@ function mountGalaxy(
           priority[b.star.brain] - priority[a.star.brain] ||
           brains[b.star.brain].points.length -
             brains[a.star.brain].points.length ||
+          (groupSize.get(b.star.key) ?? 0) - (groupSize.get(a.star.key) ?? 0) ||
           Number(b.star.note === view.selected) -
             Number(a.star.note === view.selected) ||
           Number(view.matches.has(b.star.note ?? '')) -
@@ -908,10 +938,11 @@ function mountGalaxy(
       const label = labels.get(star.key);
       if (!label || visible.size >= budget) continue;
       const labelWidth = dense
-        ? Math.min(
+        ? (nameWidths.get(star.key) ??
+          Math.min(
             small ? 126 : 172,
             Math.max(40, (label.textContent?.length ?? 0) * 6.15 + 8),
-          )
+          ))
         : sceneLabelWidth(
             label.textContent?.length ?? 0,
             small,
@@ -976,6 +1007,16 @@ function mountGalaxy(
           if (placement) break;
         }
       }
+      // On desktop, every main brain shows its name in the whole galaxy.
+      if (!placement && main && focused < 0 && !small)
+        placement = nearestFree(
+          x,
+          y,
+          labelWidth,
+          dense ? 19 : 28,
+          { left: 8, top: 8, right: width - 8, bottom: height - 8 },
+          occupied,
+        );
       if (!placement) continue;
       if (focused < 0) {
         const tx = Math.max(
@@ -1368,11 +1409,11 @@ function mountGalaxy(
       labelDirty = false;
       lastLabelTime = time;
     }
-    const ratio = (
+    const ratio = zoomText(
       (width <= 700 && overviewFrameDistance
         ? overviewFrameDistance
-        : overviewDistance()) / depth.value
-    ).toFixed(1);
+        : overviewDistance()) / depth.value,
+    );
     if (zoom && zoom.dataset.zoom !== ratio) {
       zoom.dataset.zoom = ratio;
       zoom.textContent = ratio + '×';
@@ -1501,9 +1542,17 @@ export default function GalaxyScene(props: GalaxyProps) {
                   type="button"
                   className="map-node-label source-label"
                   data-node-key={sourceKey(brain.id, source.id)}
+                  data-counted={props.main || undefined}
                   onClick={() => props.onFocus(brain.id, source.id)}
                 >
-                  {source.label}
+                  {props.main ? (
+                    <>
+                      <span>{source.label}</span>
+                      <span> · {groupCount(source)}</span>
+                    </>
+                  ) : (
+                    source.label
+                  )}
                 </button>
                 {props.source === source.id &&
                   source.notes.map(({ note_id }, index) => (

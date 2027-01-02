@@ -1,10 +1,17 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {
   createIngestPool,
   listBrains,
   displayBrainNames,
+  getGalaxyNote,
   getMapNote,
+  loadGalaxyLabelTexts,
+  loadMainBrainExamples,
+  loadMainBrainGalaxy,
+  loadMainBrainLinks,
+  locateNotes,
   loadBrainMap,
   listLibraryFiles,
   loadFileNotes,
@@ -113,6 +120,18 @@ function library(host: string | null) {
 
 export async function loadDashboard(host: string | null) {
   const { mode, pool, presets } = library(host);
+  const galaxy = await loadMainBrainGalaxy({ pool });
+  if (galaxy)
+    return {
+      brains: galaxy.map(({ id, name, note_count }) => ({
+        id,
+        name: redactLocalPaths(name),
+        searchable_note_count: note_count,
+      })),
+      main: true,
+      demo: mode === 'demo',
+      samples: (await presets()).map(({ query }) => query),
+    };
   const [brains, samples] = await Promise.all([loadBrains(pool), presets()]);
   const display = await displayBrainNames(
     brains.map((b) => b.name),
@@ -123,6 +142,7 @@ export async function loadDashboard(host: string | null) {
       ...brain,
       name: redactLocalPaths(display(brain.name)),
     })),
+    main: false,
     demo: mode === 'demo',
     samples: samples.map(({ query }) => query),
   };
@@ -162,36 +182,81 @@ export async function searchDashboard(
         { pool, readOnly: true, embed: async () => preset.vector },
       )
     : await searchMemory({ query }, { pool });
-  const display = await displayBrainNames(
-    [...notes.map((n) => n.brain_name), ...(brain ? [brain.name] : [])],
-    { pool },
-  );
+  const place = await placeNotes(notes, pool, brain ? [brain.name] : []);
   return {
-    brain: brain && { ...brain, name: redactLocalPaths(display(brain.name)) },
+    brain: brain && { ...brain, name: place.brainName(brain.name) },
     route,
-    notes: notes.map((note) => ({
-      ...redactNote(note),
-      brain_name: redactLocalPaths(display(note.brain_name)),
-    })),
+    notes: notes.map((note) => place(redactNote(note))),
     proof,
     ...(empty_reason ? { empty_reason: redactLocalPaths(empty_reason) } : {}),
   };
 }
 
+/**
+ * Says for each note where the galaxy draws it: in a main brain and a group, or
+ * in a brain of the dream when there are no main brains.
+ */
+async function placeNotes(
+  notes: readonly { id: string; brain_name: string }[],
+  pool: ReturnType<typeof createIngestPool>,
+  otherNames: string[] = [],
+) {
+  const places = await locateNotes(
+    notes.map(({ id }) => id),
+    { pool },
+  );
+  const display = await displayBrainNames(
+    places ? otherNames : [...notes.map((n) => n.brain_name), ...otherNames],
+    { pool },
+  );
+  const brainName = (name: string) => redactLocalPaths(display(name));
+  function place<
+    T extends { id: string; brain_id: string; brain_name: string },
+  >(note: T): T & { group?: string } {
+    const found = places?.get(note.id);
+    return found
+      ? {
+          ...note,
+          brain_id: found.brain.id,
+          brain_name: redactLocalPaths(found.brain.name),
+          group: safeMapSourceLabel(found.group),
+        }
+      : { ...note, brain_name: brainName(note.brain_name) };
+  }
+  return Object.assign(place, { brainName });
+}
+
+/** A project is known by its label, which may hold a local path. */
+const groupId = (id: string) =>
+  id.startsWith('label:')
+    ? createHash('sha256').update(id).digest('hex').slice(0, 32)
+    : id;
+
 export async function loadMapDashboard(host: string | null) {
   const { pool, mode, presets } = library(host);
-  const [points, files, links, samples] = await Promise.all([
-    loadBrainMap({ pool }),
-    listLibraryFiles({ pool }),
-    loadTopicLinks({ pool }),
-    presets(),
-  ]);
+  const shared = Promise.all([listLibraryFiles({ pool }), presets()]);
+  // A failure is reported by the await below.
+  shared.catch(() => {});
+  const galaxy = await loadMainBrainGalaxy({ pool });
+  const [points, links] = galaxy
+    ? [[], await loadMainBrainLinks({ pool })]
+    : await Promise.all([loadBrainMap({ pool }), loadTopicLinks({ pool })]);
+  const [files, samples] = await shared;
   const display = await displayBrainNames(
     [...new Set(points.map((p) => p.brain_name))],
     { pool },
   );
   return {
     links,
+    main: galaxy?.map(({ groups, ...brain }) => ({
+      ...brain,
+      name: redactLocalPaths(brain.name),
+      groups: groups.map((group) => ({
+        ...group,
+        id: groupId(group.id),
+        name: safeMapSourceLabel(group.name),
+      })),
+    })),
     files: files.map((file) => ({
       ...file,
       label: safeMapSourceLabel(file.label),
@@ -211,7 +276,10 @@ export async function loadMapDashboard(host: string | null) {
 
 export async function inspectMapNote(noteId: string, host: string | null) {
   const { pool } = library(host);
-  const note = await getMapNote(noteId, { pool });
+  const note =
+    (await getMapNote(noteId, { pool })) ??
+    // A note that is newer than the last dream is only in the main brains.
+    (await getGalaxyNote(noteId, { pool }));
   return note && redactNote(note);
 }
 
@@ -222,7 +290,17 @@ export async function mapSourceLabels(
   host: string | null,
 ) {
   const { pool } = library(host);
-  const texts = await loadMapLabelTexts(brainId, sourceId, noteIds, { pool });
+  return labelTitles(
+    await loadMapLabelTexts(brainId, sourceId, noteIds, { pool }),
+  );
+}
+
+export async function galaxyNoteLabels(noteIds: string[], host: string | null) {
+  const { pool } = library(host);
+  return labelTitles(await loadGalaxyLabelTexts(noteIds, { pool }));
+}
+
+function labelTitles(texts: { id: string; text: string }[]) {
   return texts.map(({ id, text }) => ({
     noteId: id,
     label: mapTitleExcerpt(text),
@@ -232,19 +310,16 @@ export async function mapSourceLabels(
 export async function inspectLibraryFile(fileId: string, host: string | null) {
   const { pool } = library(host);
   const notes = await loadFileNotes(fileId, { pool });
-  const display = await displayBrainNames(
-    notes.map((n) => n.brain_name),
-    { pool },
-  );
-  return notes.map((note) => ({
-    ...redactNote(note),
-    brain_name: redactLocalPaths(display(note.brain_name)),
-  }));
+  const place = await placeNotes(notes, pool);
+  return notes.map((note) => place(redactNote(note)));
 }
 
 export async function inspectBrain(brainId: string, host: string | null) {
   const { pool } = library(host);
-  return (await loadBrainExamples(brainId, { pool })).map(({ id, text }) => ({
+  const notes =
+    (await loadMainBrainExamples(brainId, { pool })) ??
+    (await loadBrainExamples(brainId, { pool }));
+  return notes.map(({ id, text }) => ({
     id,
     text: redactLocalPaths(text),
   }));

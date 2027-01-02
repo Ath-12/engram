@@ -17,6 +17,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import type { Client } from 'pg';
 import { searchFixtureMcp } from '../../../packages/mcp/test/stdio-checks.ts';
+import {
+  galaxyQuery,
+  galaxyQueryVector,
+  type seedGalaxyLibrary,
+} from '../../../scripts/storage/galaxy-fixture.mts';
+import { verifyMainBrainGalaxy } from './main-brains.mts';
 import { verifyMap } from './map.mts';
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -66,6 +72,81 @@ function assertNoSecret(text: string, url: string) {
   }
 }
 
+const launchBrowser = () =>
+  chromium.launch(
+    process.env.ENGRAM_GPU_CHECK === '1'
+      ? {
+          channel: 'chromium',
+          args: [
+            '--enable-gpu',
+            '--ignore-gpu-blocklist',
+            '--force_high_performance_gpu',
+          ],
+        }
+      : {},
+  );
+
+/** Starts the production dashboard of the made-up library. */
+async function withDashboard<T>(
+  url: string,
+  demoUrl: string,
+  presetPath: string,
+  check: (base: string) => Promise<T>,
+) {
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const child = spawn(
+    process.execPath,
+    [
+      fileURLToPath(import.meta.resolve('next/dist/bin/next')),
+      'start',
+      '--hostname',
+      '127.0.0.1',
+      '--port',
+      String(port),
+    ],
+    {
+      cwd: appRoot,
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        NEXT_TELEMETRY_DISABLED: '1',
+        ENGRAM_WEB_MODE: 'demo',
+        ENGRAM_DEMO_DATABASE_URL: demoUrl,
+        ENGRAM_DEMO_PRESETS_FILE: presetPath,
+        DATABASE_URL: localCanary,
+        DATABASE_URL_DIRECT: localCanary,
+        GROQ_API_KEY: providerCanary,
+        LLM_PROVIDERS: '',
+        MODEL_CACHE_DIR: '',
+      },
+    },
+  );
+  let output = '';
+  child.stdout.on('data', (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  child.stderr.on('data', (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  const closed = once(child, 'close');
+  try {
+    await waitForApp(base, () =>
+      assert.equal(
+        child.exitCode,
+        null,
+        'Production Next.js exited before the check.',
+      ),
+    );
+    return await check(base);
+  } finally {
+    child.kill();
+    await closed;
+    assertNoSecret(output, url);
+  }
+}
+
 export async function verifyDashboard(
   owner: Client,
   url: string,
@@ -82,73 +163,10 @@ export async function verifyDashboard(
     const initialLogs = await countLogs(owner);
     const presetPath = join(directory, 'presets.json');
     await writeFile(presetPath, JSON.stringify([{ query, vector }]));
-    async function withApp<T>(check: (base: string) => Promise<T>) {
-      const port = await freePort();
-      const base = `http://127.0.0.1:${port}`;
-      const child = spawn(
-        process.execPath,
-        [
-          fileURLToPath(import.meta.resolve('next/dist/bin/next')),
-          'start',
-          '--hostname',
-          '127.0.0.1',
-          '--port',
-          String(port),
-        ],
-        {
-          cwd: appRoot,
-          windowsHide: true,
-          stdio: ['ignore', 'pipe', 'pipe'],
-          env: {
-            ...process.env,
-            NEXT_TELEMETRY_DISABLED: '1',
-            ENGRAM_WEB_MODE: 'demo',
-            ENGRAM_DEMO_DATABASE_URL: demoUrl,
-            ENGRAM_DEMO_PRESETS_FILE: presetPath,
-            DATABASE_URL: localCanary,
-            DATABASE_URL_DIRECT: localCanary,
-            GROQ_API_KEY: providerCanary,
-            LLM_PROVIDERS: '',
-            MODEL_CACHE_DIR: '',
-          },
-        },
-      );
-      let output = '';
-      child.stdout.on('data', (chunk: Buffer) => {
-        output += chunk.toString();
-      });
-      child.stderr.on('data', (chunk: Buffer) => {
-        output += chunk.toString();
-      });
-      const closed = once(child, 'close');
-      try {
-        await waitForApp(base, () =>
-          assert.equal(
-            child.exitCode,
-            null,
-            'Production Next.js exited before the check.',
-          ),
-        );
-        return await check(base);
-      } finally {
-        child.kill();
-        await closed;
-        assertNoSecret(output, url);
-      }
-    }
+    const withApp = <T,>(check: (base: string) => Promise<T>) =>
+      withDashboard(url, demoUrl, presetPath, check);
     await withApp(async (base) => {
-      const browser = await chromium.launch(
-        process.env.ENGRAM_GPU_CHECK === '1'
-          ? {
-              channel: 'chromium',
-              args: [
-                '--enable-gpu',
-                '--ignore-gpu-blocklist',
-                '--force_high_performance_gpu',
-              ],
-            }
-          : {},
-      );
+      const browser = await launchBrowser();
       try {
         const page = await browser.newPage({
           viewport: { width: 1360, height: 960 },
@@ -277,6 +295,33 @@ export async function verifyDashboard(
       console.log(
         'Dashboard Chromium search, MCP parity, map boundary and demo controls passed.',
       );
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+/** The same dashboard on a library that has main brains. */
+export async function verifyMainBrainDashboard(
+  { brains }: Awaited<ReturnType<typeof seedGalaxyLibrary>>,
+  url: string,
+  demoUrl: string,
+) {
+  await mkdir(cache, { recursive: true });
+  const directory = await mkdtemp(join(cache, 'web-fixture-'));
+  try {
+    const presetPath = join(directory, 'presets.json');
+    await writeFile(
+      presetPath,
+      JSON.stringify([{ query: galaxyQuery, vector: galaxyQueryVector() }]),
+    );
+    await withDashboard(url, demoUrl, presetPath, async (base) => {
+      const browser = await launchBrowser();
+      try {
+        await verifyMainBrainGalaxy(browser, base, brains);
+      } finally {
+        await browser.close();
+      }
     });
   } finally {
     await rm(directory, { recursive: true, force: true });

@@ -2,6 +2,7 @@ import { legacyName, topicWords } from './topic-words.ts';
 import type { Pool, PoolClient } from 'pg';
 import { withTransaction } from './ingest-store.ts';
 import {
+  firstCitation,
   loadBrainNotes,
   readLibraryFiles,
   readFileNotes,
@@ -73,7 +74,7 @@ export function listNoteCoordinates({ pool }: { pool: Pool }) {
 const primaryMapSource = `
     SELECT r.source_id FROM engram.note_refs_with_state r
     WHERE r.note_id=p.note_id AND r.searchable
-    ORDER BY r.ordinal,r.span_start_byte,r.source_id,r.span_end_byte,r.chunk_id
+    ORDER BY ${firstCitation}
     LIMIT 1`;
 
 export function listLibraryFiles({ pool }: { pool: Pool }) {
@@ -210,7 +211,9 @@ export function loadTopicLinks({ pool }: { pool: Pool }) {
 }
 export function loadBrainExamples(id: string, { pool }: { pool: Pool }) {
   if (!uuid.test(id)) throw new BrainInputError('Invalid brain ID.');
-  return withBrainRead(pool, (db) => readBrainExamples(db, id));
+  return withBrainRead(pool, (db) =>
+    readBrainExamples(db, { layer: 'automatic', id }),
+  );
 }
 
 // Web presentation only. Stored names and MCP responses stay unchanged.

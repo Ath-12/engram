@@ -1,5 +1,5 @@
 'use client';
-import { brainTitle } from './map-model';
+import { notePlace } from './map-model';
 import { useEffect, useState } from 'react';
 import type { LibraryFile, FileNote, MapBrain } from './map-model';
 import { NoteEvidence } from './search-results';
@@ -79,10 +79,10 @@ export function FileInspector({
                 type="button"
                 onClick={() => onBrain(note.brain_id)}
               >
-                {brainTitle(note.brain_name)} <span aria-hidden="true">↗</span>
+                {notePlace(note)} <span aria-hidden="true">↗</span>
               </button>
             ) : (
-              <small>{brainTitle(note.brain_name)} · Awaiting layout</small>
+              <small>{notePlace(note)} · Awaiting layout</small>
             )}
             <details>
               <summary>{note.text}</summary>

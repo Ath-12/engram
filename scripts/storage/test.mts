@@ -15,6 +15,7 @@ import {
 } from './ingest-checks.mts';
 
 import { benchmarkLibrary } from './library-benchmark.mts';
+import { seedGalaxyLibrary } from './galaxy-fixture.mts';
 import { verifyLibraryCounts } from './library-counts-checks.mts';
 import { verifyLostNotes } from './lost-notes-checks.mts';
 import { verifyMainBrains } from './main-brains-checks.mts';
@@ -631,6 +632,49 @@ async function verifyRuntime(app: Client) {
   );
 }
 
+/** Runs a browser check on a library that the public dashboard role can read. */
+async function verifyWeb(
+  admin: Client,
+  bootstrap: string,
+  verify: (
+    pool: pg.Pool,
+    owner: Client,
+    url: string,
+    demoUrl: string,
+  ) => Promise<void>,
+) {
+  try {
+    await runIsolatedStorageChecks(
+      admin,
+      bootstrap,
+      'engram_demo',
+      async (pool, fixtureOwner, url) => {
+        const reader = new URL(url);
+        reader.username = 'engram_demo_web';
+        await admin.query(
+          `CREATE ROLE engram_demo_web LOGIN NOINHERIT PASSWORD '${password}'`,
+        );
+        try {
+          await admin.query(
+            'GRANT engram_search TO engram_demo_web WITH INHERIT FALSE, SET TRUE',
+          );
+          await admin.query(
+            'GRANT CONNECT ON DATABASE engram_demo TO engram_demo_web',
+          );
+          await verify(pool, fixtureOwner, url, reader.href);
+        } finally {
+          await admin.query(
+            'REVOKE CONNECT ON DATABASE engram_demo FROM engram_demo_web',
+          );
+          await admin.query('DROP ROLE engram_demo_web');
+        }
+      },
+    );
+  } finally {
+    await admin.query('DROP DATABASE IF EXISTS engram_demo');
+  }
+}
+
 let started = false;
 let admin: Client | undefined;
 let owner: Client | undefined;
@@ -753,36 +797,12 @@ try {
     verifySearchParity,
   );
   if (process.env.ENGRAM_WEB_E2E === '1') {
-    try {
-      await runIsolatedStorageChecks(
-        admin,
-        bootstrap,
-        'engram_demo',
-        async (pool, fixtureOwner, url) => {
-          const reader = new URL(url);
-          reader.username = 'engram_demo_web';
-          await admin!.query(
-            `CREATE ROLE engram_demo_web LOGIN NOINHERIT PASSWORD '${password}'`,
-          );
-          try {
-            await admin!.query(
-              'GRANT engram_search TO engram_demo_web WITH INHERIT FALSE, SET TRUE',
-            );
-            await admin!.query(
-              'GRANT CONNECT ON DATABASE engram_demo TO engram_demo_web',
-            );
-            await verifyWebFixture(pool, fixtureOwner, url, reader.href);
-          } finally {
-            await admin!.query(
-              'REVOKE CONNECT ON DATABASE engram_demo FROM engram_demo_web',
-            );
-            await admin!.query('DROP ROLE engram_demo_web');
-          }
-        },
-      );
-    } finally {
-      await admin.query('DROP DATABASE IF EXISTS engram_demo');
-    }
+    const { verifyMainBrainDashboard } =
+      await import('../../apps/web/checks/dashboard.mts');
+    await verifyWeb(admin, bootstrap, verifyWebFixture);
+    await verifyWeb(admin, bootstrap, async (_, owner, url, demoUrl) =>
+      verifyMainBrainDashboard(await seedGalaxyLibrary(owner), url, demoUrl),
+    );
   }
   app = databaseClient('engram_app');
   await app.connect();

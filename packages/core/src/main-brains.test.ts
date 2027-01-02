@@ -9,6 +9,7 @@ import {
   unsortedBrain,
   type CitedNote,
 } from './main-brains.ts';
+import { mapMainBrains, type PlacedNote } from './main-brain-galaxy.ts';
 
 let next = 0;
 const id = () =>
@@ -144,4 +145,101 @@ test('main brains are found by name, also Unsorted', () => {
   }
   // Before the first list is applied there is nothing to choose from.
   expect(() => chooseMainBrain([], 'Unsorted')).toThrow(UnknownMainBrainError);
+});
+
+const memory = { id: id(), name: 'Memory', description: 'how agents remember' };
+const aboutMe = { id: id(), name: 'About me', description: 'who I am' };
+const place = (
+  row: CitedNote,
+  main_brain_id = memory.id,
+  more: Partial<PlacedNote> = {},
+): PlacedNote => ({
+  ...row,
+  main_brain_id,
+  home: true,
+  recent: false,
+  x: 1,
+  y: 2,
+  z: 3,
+  ...more,
+});
+
+test('the galaxy keeps the order of the main brains, also of an empty one', () => {
+  const note = typed('Windmill');
+  const loose = typed('Loose');
+  const map = mapMainBrains(
+    [aboutMe, memory],
+    [place(note), place(loose, unsortedBrain.id)],
+  );
+  expect(
+    map.map(({ name, note_count, groups, unsorted }) => [
+      name,
+      note_count,
+      groups.length,
+      unsorted,
+    ]),
+  ).toEqual([
+    ['About me', 0, 0, false],
+    ['Memory', 1, 1, false],
+    ['Unsorted', 1, 1, true],
+  ]);
+  // Nothing is left to sort, so there is no Unsorted.
+  expect(
+    mapMainBrains([memory], [place(note)]).map(({ name }) => name),
+  ).toEqual(['Memory']);
+});
+
+test('a note from two files is placed once and counted in both, as get_brain does', () => {
+  const [a, b, both] = [id(), id(), id()];
+  const rows = [
+    place(cited(a, 'a.md', both)),
+    place(cited(a, 'a.md')),
+    place(cited(b, 'b.md', both), memory.id, { home: false }),
+    place(cited(b, 'b.md')),
+    place(cited(b, 'b.md')),
+  ];
+  const [brain] = mapMainBrains([memory], rows);
+  expect(brain.note_count).toBe(4);
+  expect(
+    brain.groups.map(({ name, notes, also }) => [name, notes.length, also]),
+  ).toEqual([
+    ['b.md', 2, [both]],
+    ['a.md', 2, []],
+  ]);
+  expect(
+    brain.groups.map(({ name, notes, also }) => [
+      name,
+      notes.length + also.length,
+    ]),
+  ).toEqual(shown(rows));
+  const drawn = brain.groups.flatMap(({ notes }) => notes.map((n) => n.id));
+  expect(new Set(drawn).size).toBe(drawn.length);
+  expect(drawn).toContain(both);
+});
+
+test('labels that differ only in capitals or spaces are one group of the galaxy', () => {
+  const [brain] = mapMainBrains(
+    [memory],
+    [
+      place(typed('Windmill')),
+      place(typed(' windmill ')),
+      place(typed('Windmill')),
+    ],
+  );
+  expect(brain.groups.map(({ name, notes }) => [name, notes.length])).toEqual([
+    ['Windmill', 3],
+  ]);
+});
+
+test('a note that no dream has placed yet has no stored position', () => {
+  const [brain] = mapMainBrains(
+    [memory],
+    [
+      place(typed('Windmill'), memory.id, { x: null, y: null, z: null }),
+      place(typed('Windmill'), memory.id, { recent: true }),
+    ],
+  );
+  const [fresh, old] = brain.groups[0].notes;
+  expect(fresh).toEqual({ id: fresh.id });
+  expect(old).toEqual({ id: old.id, at: [1, 2, 3], recent: true });
 });

@@ -12,9 +12,11 @@ import {
   type ComponentProps,
   type FormEvent,
 } from 'react';
+import type { GalaxyBrain } from '@engram/core';
 import {
+  groupCount,
   groupPoints,
-  brainTitle,
+  notePlace,
   fileMatches,
   type LibraryFile,
   mapMatches,
@@ -29,6 +31,8 @@ import { NoteEvidence, TokenSavings } from './search-results';
 import { FileInspector, FileInfo } from './file-inspector';
 import { BrainExamples } from './brain-examples';
 import { displayPoints, type TopicLink } from './galaxy-layout';
+import { layoutMainBrains } from './main-brain-layout';
+import { MapHistory, type MapView } from './map-history';
 import './map.css';
 import { DemoGuide } from './demo-guide';
 const noMatches = new Set<string>();
@@ -221,7 +225,10 @@ export function MapList({
   onNote,
   onClose,
   fallback = false,
+  main = false,
 }: {
+  /** The brains are the person's own, and their sources are groups. */
+  main?: boolean;
   files?: LibraryFile[];
   onFile?: (id: string) => void;
   activeFile?: string;
@@ -313,6 +320,7 @@ export function MapList({
                   <button
                     type="button"
                     aria-expanded={focus === brain.id}
+                    disabled={!brain.points.length}
                     style={{ borderInlineStartColor: brain.color }}
                     onClick={() =>
                       onFocus(focus === brain.id ? null : brain.id)
@@ -320,7 +328,11 @@ export function MapList({
                   >
                     {brain.name}{' '}
                     {brain.unsorted && (
-                      <small>These notes don’t fit a brain yet.</small>
+                      <small>
+                        {main
+                          ? 'These notes have no main brain yet.'
+                          : 'These notes don’t fit a brain yet.'}
+                      </small>
                     )}
                     <span>
                       {brain.points.length}{' '}
@@ -343,13 +355,9 @@ export function MapList({
                           }
                         >
                           {file.label}
-                          {file.notes.length > 0 && (
-                            <span>
-                              {' '}
-                              · {file.notes.length}{' '}
-                              {file.notes.length === 1 ? 'note' : 'notes'}
-                            </span>
-                          )}
+                          <NoteCount
+                            count={main ? groupCount(file) : file.notes.length}
+                          />
                         </button>
                         {source === file.id && (
                           <SourceNotes
@@ -368,6 +376,16 @@ export function MapList({
         </>
       )}
     </section>
+  );
+}
+
+function NoteCount({ count }: { count: number }) {
+  if (!count) return null;
+  return (
+    <span>
+      {' '}
+      · {count} {count === 1 ? 'note' : 'notes'}
+    </span>
   );
 }
 
@@ -421,12 +439,15 @@ function NoteDialog({
   id,
   title,
   files,
+  groups,
   onClose,
   onJump,
 }: {
   id: string;
   title: string;
   files: MapSource[];
+  /** The other groups of the note, when there are main brains. */
+  groups?: { id: string; label: string }[];
   onClose: () => void;
   onJump: (id: string) => void;
 }) {
@@ -468,11 +489,12 @@ function NoteDialog({
   }, [id, refresh]);
 
   const alternatives = note
-    ? files.filter(
+    ? (groups ??
+      files.filter(
         (file) =>
           file.id !== note.primary_source_id &&
           note.source_references.some(({ source_id }) => source_id === file.id),
-      )
+      ))
     : [];
 
   return (
@@ -528,6 +550,7 @@ function useSourceTitles(
   near: NearNotes | null,
   focused: string | null,
   source: string | null,
+  main: boolean,
 ) {
   const [cache, setCache] = useState<{
     key: string;
@@ -552,11 +575,11 @@ function useSourceTitles(
         const response = await fetch('/api/map/source-labels', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            brainId: focused,
-            sourceId: source,
-            noteIds: ids,
-          }),
+          body: JSON.stringify(
+            main
+              ? { noteIds: ids }
+              : { brainId: focused, sourceId: source, noteIds: ids },
+          ),
           signal: controller.signal,
         });
         if (!response.ok) return;
@@ -579,26 +602,84 @@ function useSourceTitles(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [focused, source, key, noteIds]);
+  }, [focused, source, key, noteIds, main]);
   return labels;
+}
+
+/**
+ * With main brains, Back closes the innermost level before it leaves the page.
+ * Without them the browser history stays as it was.
+ */
+function useMapHistory(
+  enabled: boolean,
+  { brain, group, note }: MapView,
+  onView: (view: MapView) => void,
+) {
+  const tab = useRef<MapHistory | null>(null);
+  const latest = useRef(onView);
+  const [restored, setRestored] = useState(0);
+  useEffect(() => {
+    latest.current = onView;
+  });
+  useEffect(() => {
+    if (!enabled) return;
+    if (!tab.current) {
+      tab.current = new MapHistory(window.history, (view) =>
+        latest.current(view),
+      );
+      const saved = tab.current.saved();
+      if (saved) {
+        latest.current(saved);
+        // What was open may be gone, so compare again after the update.
+        setRestored((n) => n + 1);
+        return;
+      }
+    }
+    tab.current.show({ brain, group, note });
+  }, [enabled, brain, group, note, restored]);
+  useEffect(() => {
+    if (!enabled) return;
+    const popped = (event: PopStateEvent) => tab.current?.popped(event.state);
+    window.addEventListener('popstate', popped);
+    return () => window.removeEventListener('popstate', popped);
+  }, [enabled]);
 }
 
 export function BrainMap({
   initialBrain,
   links = noLinks,
   files = [],
-  points,
+  main,
+  points: published,
   samples,
   demo,
 }: {
   files?: LibraryFile[];
   initialBrain?: string;
   links?: TopicLink[];
+  /** The person's own brains. They replace the brains of the dream. */
+  main?: GalaxyBrain[];
   points: MapPoint[];
   samples: string[];
   demo: boolean;
 }) {
-  const brains = useMemo(() => groupPoints(displayPoints(points)), [points]);
+  const brains = useMemo(
+    () =>
+      main ? layoutMainBrains(main) : groupPoints(displayPoints(published)),
+    [main, published],
+  );
+  const points = useMemo(
+    () => (main ? brains.flatMap((brain) => brain.points) : published),
+    [main, brains, published],
+  );
+  // An empty main brain is in the list but takes no space in the galaxy.
+  const drawn = useMemo(
+    () => brains.filter((brain) => brain.points.length),
+    [brains],
+  );
+  const [oldLink, setOldLink] = useState(
+    !!main && !!initialBrain && !brains.some(({ id }) => id === initialBrain),
+  );
   const [hover, setHover] = useState<string | null>(null);
   const [hiddenNames, hideNames] = usePreference('engram.galaxy.hideNames');
   const [collapsed, collapse] = usePreference('engram.galaxy.hideLibrary');
@@ -639,11 +720,11 @@ export function BrainMap({
     [points, search, activeFile],
   );
   const matchCount = matches.size;
-  const brain = brains.find(({ id }) => id === focusedId);
+  const brain = drawn.find(({ id }) => id === focusedId);
   const file = brain?.sources.find(({ id }) => id === sourceId);
   const focused = brain?.id ?? null;
   const source = file?.id ?? null;
-  const titles = useSourceTitles(near, focused, source);
+  const titles = useSourceTitles(near, focused, source, !!main);
   const selectedPoint = brain?.points.find(
     ({ note_id }) => note_id === selected,
   );
@@ -710,6 +791,7 @@ export function BrainMap({
 
   function focus(id: string | null, sourceId?: string) {
     setIntro(false);
+    setOldLink(false);
     setHover(null);
     setSelected(null);
     setSearch(null);
@@ -726,10 +808,14 @@ export function BrainMap({
   }
 
   function closeNote() {
-    const returnTo = returnFocus.current;
-    returnFocus.current = null;
     setSelected(null);
     if (search) setFocused(null);
+    leaveNote();
+  }
+
+  function leaveNote() {
+    const returnTo = returnFocus.current;
+    returnFocus.current = null;
     requestAnimationFrame(() => {
       if (returnTo?.isConnected && returnTo.getClientRects().length)
         returnTo.focus();
@@ -744,6 +830,27 @@ export function BrainMap({
     requestAnimationFrame(() => crumb.current?.focus());
   }
 
+  useMapHistory(
+    !!main,
+    {
+      brain: focused ?? undefined,
+      group: source ?? undefined,
+      note: selectedPoint?.note_id,
+    },
+    (view) => {
+      const fromSearch = !view.brain || (!view.group && view.note);
+      // Going back to the galaxy keeps the results of a search.
+      if (fromSearch) {
+        setHover(null);
+        setNear(null);
+        setFocused(view.brain ?? null);
+        setSource(null);
+      } else focus(view.brain!, view.group);
+      setSelected(view.note ?? null);
+      if (selected && !view.note) leaveNote();
+    },
+  );
+
   function consumeIntro() {
     setIntro(false);
   }
@@ -753,7 +860,7 @@ export function BrainMap({
     setList(false);
     setSearch(result);
   }
-  const details = !!(search || brain || selected || activeFile);
+  const details = !!(search || brain || selected || activeFile || oldLink);
   return (
     <div
       className="map-frame"
@@ -770,7 +877,8 @@ export function BrainMap({
           full={full}
           links={links}
           onHover={setHover}
-          brains={brains}
+          main={!!main}
+          brains={drawn}
           focused={full ? null : focused}
           source={full ? null : source}
           selected={full ? null : selected}
@@ -906,27 +1014,30 @@ export function BrainMap({
         <div className="map-status" role="status">
           {file ? (
             <span>
-              {file.notes.length}{' '}
-              {file.notes.length === 1
-                ? 'note placed here'
-                : 'notes placed here'}
+              {main ? groupCount(file) : file.notes.length}{' '}
+              {(main ? groupCount(file) : file.notes.length) === 1
+                ? 'note'
+                : 'notes'}
+              {!main && ' placed here'}
             </span>
           ) : brain ? (
             <span>
-              {brain.sources.length}{' '}
-              {brain.sources.length === 1 ? 'source' : 'sources'} ·{' '}
-              {brain.points.length}{' '}
+              {brain.sources.length} {main ? 'group' : 'source'}
+              {brain.sources.length !== 1 && 's'} · {brain.points.length}{' '}
               {brain.points.length === 1 ? 'note' : 'notes'}
             </span>
           ) : (
             <>
               <span>
-                {brains.length}{' '}
-                {brains.length === 1 ? 'constellation' : 'constellations'}
+                {main ? main.filter((b) => !b.unsorted).length : brains.length}{' '}
+                {main ? 'main brain' : 'constellation'}
+                {(main
+                  ? main.filter((b) => !b.unsorted).length
+                  : brains.length) !== 1 && 's'}
               </span>
               <span>
-                {points.length}{' '}
-                {points.length === 1 ? 'published note' : 'published notes'}
+                {points.length} {main ? 'note' : 'published note'}
+                {points.length !== 1 && 's'}
               </span>
             </>
           )}
@@ -975,6 +1086,7 @@ export function BrainMap({
       )}
       {(points.length > 0 || files.length > 0 || unavailable) && (
         <MapList
+          main={!!main}
           files={files}
           activeFile={activeFile?.id}
           onFile={(id) => {
@@ -1034,13 +1146,16 @@ export function BrainMap({
               )}
               {search.notes.map((note) => (
                 <article key={note.id}>
-                  <small>{brainTitle(note.brain_name)}</small>
+                  <small>{notePlace(note)}</small>
                   {matches.has(note.id) ? (
                     <button
                       className="note-preview"
                       type="button"
                       onClick={(e) => {
-                        setFocused(note.brain_id);
+                        setFocused(
+                          points.find((point) => point.note_id === note.id)!
+                            .brain_id,
+                        );
                         setSource(null);
                         openNote(note.id, e.currentTarget);
                       }}
@@ -1057,7 +1172,15 @@ export function BrainMap({
           )}
           {!search && brain && (
             <>
-              <small>{file ? 'File' : 'Brain'}</small>
+              <small>
+                {file
+                  ? main
+                    ? 'Group'
+                    : 'File'
+                  : main
+                    ? 'Main brain'
+                    : 'Brain'}
+              </small>
               <h2>{file?.label ?? brain.name}</h2>
               {file ? (
                 <SourceNotes file={file} matches={matches} onNote={openNote} />
@@ -1065,11 +1188,17 @@ export function BrainMap({
                 <>
                   <p>
                     {brain.points.length} notes across {brain.sources.length}{' '}
-                    files
+                    {main ? 'groups' : 'files'}
                   </p>
-                  {brain.unsorted && <p>These notes don’t fit a brain yet.</p>}
+                  {brain.unsorted && (
+                    <p>
+                      {main
+                        ? 'These notes have no main brain yet.'
+                        : 'These notes don’t fit a brain yet.'}
+                    </p>
+                  )}
                   <BrainExamples key={brain.id} id={brain.id} />
-                  <h3>Files</h3>
+                  <h3>{main ? 'Files and projects' : 'Files'}</h3>
                   {brain.sources.map((item) => (
                     <button
                       type="button"
@@ -1078,6 +1207,7 @@ export function BrainMap({
                       onClick={() => focus(brain.id, item.id)}
                     >
                       {item.label}
+                      {main && <NoteCount count={groupCount(item)} />}
                     </button>
                   ))}
                 </>
@@ -1096,14 +1226,26 @@ export function BrainMap({
             <>
               <small>{demo ? 'Sample library' : 'Overview'}</small>
               <h2>Your galaxy</h2>
-              <p>Each star is a note. Related notes form a brain.</p>
+              {oldLink && (
+                <p role="status">
+                  That link opened a brain from a dream. The galaxy now shows
+                  your main brains.
+                </p>
+              )}
+              <p>
+                Each star is a note.{' '}
+                {main
+                  ? 'Each large cluster is one of your main brains.'
+                  : 'Related notes form a brain.'}
+              </p>
               <ul className="map-key" aria-label="Map colours">
                 <li>Memory notes</li>
                 <li>Selected, matching or new in the last 24 hours</li>
               </ul>
               <p>
-                Choose a brain to explore its files, then open a note to see its
-                source.
+                Choose a brain to explore its{' '}
+                {main ? 'files and projects' : 'files'}, then open a note to see
+                its source.
               </p>
               {demo && (
                 <p className="map-demo">
@@ -1202,6 +1344,12 @@ export function BrainMap({
           key={selected}
           id={selected}
           files={brain?.sources ?? []}
+          groups={
+            main &&
+            selectedPoint?.sources.filter(
+              ({ id }) => id !== selectedPoint.primary_source_id,
+            )
+          }
           title={
             primary ? primary.label + ' · Note ' + noteNumber : 'Memory note'
           }
