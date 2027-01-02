@@ -1,4 +1,4 @@
-import { brainTitle } from './map-model';
+import { brainTitle, notePlace } from './map-model';
 import type { DashboardResult } from './search-model';
 import type { MapNote } from './map-model';
 
@@ -168,8 +168,7 @@ export function SearchResults({ result }: { result: DashboardResult }) {
               <li key={note.id} className="note" value={note.rank}>
                 <p>{note.text}</p>
                 <p className="score">
-                  {brainTitle(note.brain_name)} · Similarity{' '}
-                  {note.similarity.toFixed(2)}
+                  {notePlace(note)} · Similarity {note.similarity.toFixed(2)}
                 </p>
                 <NoteEvidence note={note} />
               </li>

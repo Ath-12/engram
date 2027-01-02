@@ -381,33 +381,58 @@ export async function insertRetrievalLog(
   return id;
 }
 
+/** The order in which the first citation of a note decides its map placement. */
+export const firstCitation =
+  'r.ordinal,r.span_start_byte,r.source_id,r.span_end_byte,r.chunk_id';
+
 // Only use currently searchable, placed notes. Send neither centroids nor
 // embeddings to the client. Shorter cosine distance means closer topics.
 const placed = `placed AS (
  SELECT e.* FROM eligible e JOIN engram.current_note_layout p USING(brain_id,note_id)
 )`;
+/** Two brains are linked when their average notes are close. */
+const closestBrains = `
+ SELECT a.brain_id AS from_id,b.brain_id AS to_id FROM centers a JOIN centers b ON a.brain_id<b.brain_id
+ WHERE (a.center <=> b.center) <= 0.38
+ ORDER BY (a.center <=> b.center),a.brain_id,b.brain_id LIMIT 12`;
 export async function readTopicLinks(db: PoolClient) {
   await configureVectorSearch(db);
   const { rows } = await db.query<{ from_id: string; to_id: string }>(
     `WITH ${eligible}, ${placed}, centers AS (
   SELECT brain_id,avg(embedding) AS center FROM placed GROUP BY brain_id
   HAVING vector_norm(avg(embedding))>0
- )
- SELECT a.brain_id AS from_id,b.brain_id AS to_id FROM centers a JOIN centers b ON a.brain_id<b.brain_id
- WHERE (a.center <=> b.center) <= 0.38
- ORDER BY (a.center <=> b.center),a.brain_id,b.brain_id LIMIT 12`,
+ )${closestBrains}`,
     model,
   );
   return rows;
 }
-export async function readBrainExamples(db: PoolClient, id: string) {
+/** The same rule between main brains. Unsorted is not a topic. */
+export async function readMainBrainLinks(db: PoolClient) {
+  await configureVectorSearch(db);
+  const { rows } = await db.query<{ from_id: string; to_id: string }>(
+    `WITH ${eligibleWithMain}, centers AS (
+  SELECT main_brain_id AS brain_id,avg(embedding) AS center FROM eligible
+  WHERE main_brain_id<>'${unsortedId}' GROUP BY main_brain_id
+  HAVING vector_norm(avg(embedding))>0
+ )${closestBrains}`,
+    model,
+  );
+  return rows;
+}
+const closestToCenter = `
+ center AS (SELECT avg(embedding) AS value FROM members)
+ SELECT n.id,n.text FROM members m JOIN engram.memory_notes n ON n.id=m.note_id CROSS JOIN center
+ ORDER BY m.embedding <=> center.value,n.id LIMIT 3`;
+export async function readBrainExamples(db: PoolClient, { layer, id }: Scope) {
   await configureVectorSearch(db);
   const { rows } = await db.query<{ id: string; text: string }>(
-    `WITH ${eligible}, ${placed}, members AS (
+    layer === 'main'
+      ? `WITH ${eligibleWithMain}, members AS (
+  SELECT * FROM eligible WHERE main_brain_id=$4
+ ), ${closestToCenter}`
+      : `WITH ${eligible}, ${placed}, members AS (
   SELECT * FROM placed WHERE brain_id=$4
- ), center AS (SELECT avg(embedding) AS value FROM members)
- SELECT n.id,n.text FROM members m JOIN engram.memory_notes n ON n.id=m.note_id CROSS JOIN center
- ORDER BY m.embedding <=> center.value,n.id LIMIT 3`,
+ ), ${closestToCenter}`,
     [...model, id],
   );
   return rows;
@@ -449,11 +474,12 @@ export type CitedNote = {
 };
 
 // One row per note and citation, oldest source first and then in file order.
-const citedNotes = `
-  SELECT r.note_id,r.source_id,r.display_label AS label,r.heading,
+const citedNotesWith = (columns = '') => `
+  SELECT ${columns}r.note_id,r.source_id,r.display_label AS label,r.heading,
     EXISTS(SELECT FROM engram.manual_requests m WHERE m.source_id=r.source_id) AS manual,
     row_number() OVER (ORDER BY s.created_at,s.id,r.ordinal,r.span_start_byte,r.note_id,r.span_end_byte) AS place
   FROM eligible e JOIN active_refs r USING(note_id) JOIN engram.sources s ON s.id=r.source_id`;
+const citedNotes = citedNotesWith();
 
 /** Every citation of the notes in one main brain. */
 export async function readCitedNotes(db: PoolClient, mainBrainId: string) {
@@ -501,4 +527,66 @@ export async function loadNoteTexts(db: PoolClient, ids: readonly string[]) {
     [ids],
   );
   return new Map(rows.map(({ id, text }) => [id, text]));
+}
+
+/** A citation with what the galaxy needs to draw its note. */
+export type PlacedNote = CitedNote & {
+  main_brain_id: string;
+  /** The note is drawn in the group of this citation. */
+  home: boolean;
+  recent: boolean;
+  /** Empty until a dream has placed the note. */
+  x: number | null;
+  y: number | null;
+  z: number | null;
+};
+
+/**
+ * Every citation of the searchable notes. With note IDs, only those of the main
+ * brains that hold these notes.
+ */
+export async function readPlacedNotes(
+  db: PoolClient,
+  nearNotes: readonly string[] | null = null,
+) {
+  // Postgres takes the view with stored positions for a single row and then
+  // compares every note with every other one.
+  await db.query('SET LOCAL enable_nestloop=off');
+  const { rows } = await db.query<PlacedNote>(
+    `WITH ${eligibleWithMain}, shown AS (
+       SELECT main_brain_id FROM eligible WHERE note_id=ANY($4::uuid[])
+     ), cited AS (${citedNotesWith(`e.main_brain_id,
+         row_number() OVER (PARTITION BY r.note_id ORDER BY ${firstCitation})=1 AS home,`)}
+       WHERE $4::uuid[] IS NULL OR e.main_brain_id IN (SELECT main_brain_id FROM shown)
+     )
+     SELECT c.note_id,c.source_id,c.label,c.manual,c.main_brain_id,c.home,
+       n.created_at >= now() - interval '24 hours' AS recent,p.x,p.y,p.z
+     FROM cited c JOIN engram.memory_notes n ON n.id=c.note_id
+     LEFT JOIN engram.current_note_layout p ON p.note_id=c.note_id
+     ORDER BY c.place`,
+    [...model, nearNotes],
+  );
+  return rows;
+}
+
+/** The text of the given notes, as far as search can find them. */
+export async function readSearchableNotes(
+  db: PoolClient,
+  ids: readonly string[],
+) {
+  const { rows } = await db.query<{
+    id: string;
+    text: string;
+    primary_source_id: string;
+  }>(
+    `WITH ${eligible}
+     SELECT n.id,n.text,(
+       SELECT r.source_id FROM active_refs r WHERE r.note_id=n.id
+       ORDER BY ${firstCitation} LIMIT 1
+     ) AS primary_source_id
+     FROM eligible e JOIN engram.memory_notes n ON n.id=e.note_id
+     WHERE n.id=ANY($4::uuid[]) ORDER BY n.id`,
+    [...model, ids],
+  );
+  return rows;
 }

@@ -206,6 +206,7 @@ Apply migration `0021` with `pnpm db:migrate` first. Then copy [the made-up exam
 - **A choice made by hand wins over a file.** `--replace-hand` overrides that.
 - **To rename a main brain**, write `New name (was Old name): description`. Its notes stay in it.
 - **Deleting a main brain never deletes notes.** They move to Unsorted. The command asks for `--delete` when the brain holds notes. If you add the brain again later, they come back.
+- **The dashboard shows them too.** Each main brain with notes is one large cluster, its files and projects are the groups inside, and Unsorted is the loose band around them. An empty main brain is only in the Library list. Without main brains the galaxy shows the dream's brains as before.
 - Exports, receipts and samples are in `.cache/main-brains`, which Git ignores. Delete them when you no longer need them.
 
 #### Recover lost notes

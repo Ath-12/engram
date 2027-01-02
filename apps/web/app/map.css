@@ -262,6 +262,22 @@ body:has(.map-shell) .skip-link {
   text-shadow: 0 1px 2px #030610;
 }
 
+.map-shell .map-node-label[data-counted]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* A long name is cut short before its number of notes. */
+.map-node-label[data-counted] span {
+  flex: none;
+  white-space: pre;
+}
+.map-node-label[data-counted] span:first-child {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .map-shell .source-label {
   border-color: #c9d9ff46;
 }

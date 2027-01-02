@@ -17,9 +17,16 @@ import {
   AmbiguousGroupError,
   BrainInputError,
   correctSource,
+  getGalaxyNote,
+  getMapNote,
   ingestSource,
   listBrains,
+  loadGalaxyLabelTexts,
+  loadMainBrainExamples,
+  loadMainBrainGalaxy,
+  loadMainBrainLinks,
   loadMainBrainMap,
+  locateNotes,
   openMainBrain,
   prepareAgentSource,
   retireSource,
@@ -238,6 +245,36 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
       page.groups.map(({ name, note_count }) => [name, note_count]),
     );
   };
+  /** The galaxy must say the same as list_brains and get_brain. */
+  const galaxyMatches = async () => {
+    const before = await state();
+    const galaxy = (await loadMainBrainGalaxy({ pool }))!;
+    const map = (await loadMainBrainMap({ pool }))!;
+    assert.deepEqual(
+      galaxy.map(({ name, note_count }) => [name, note_count]),
+      [
+        ...map.brains.map(({ name, note_count }) => [name, note_count]),
+        ...(map.unsorted_count ? [['Unsorted', map.unsorted_count]] : []),
+      ],
+    );
+    for (const brain of galaxy) {
+      assert.deepEqual(
+        Object.fromEntries(
+          brain.groups.map(({ name, notes, also }) => [
+            name,
+            notes.length + also.length,
+          ]),
+        ),
+        await groupsOf(brain.name),
+        brain.name,
+      );
+      const drawn = brain.groups.flatMap(({ notes }) => notes);
+      assert.equal(drawn.length, brain.note_count, 'One star for each note');
+      assert.equal(new Set(drawn.map(({ id }) => id)).size, drawn.length);
+    }
+    assert.deepEqual(await state(), before, 'The galaxy only reads');
+    return galaxy;
+  };
   /** Publishes a dream that merges exactly the given groups of texts. */
   const publishMerges = async (groups: string[][]) => {
     await owner.query('BEGIN');
@@ -363,6 +400,19 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
       [migration],
     );
     assert.equal(await loadMainBrainMap({ pool }), null);
+    const noGalaxy = async () => {
+      const note = [await idOf('Before the upgrade.')];
+      assert.equal(await loadMainBrainGalaxy({ pool }), null);
+      assert.deepEqual(await loadMainBrainLinks({ pool }), []);
+      assert.equal(await locateNotes(note, { pool }), null);
+      assert.equal(await getGalaxyNote(note[0], { pool }), null);
+      assert.deepEqual(await loadGalaxyLabelTexts(note, { pool }), []);
+      assert.equal(
+        await loadMainBrainExamples(unsortedBrain.id, { pool }),
+        null,
+      );
+    };
+    await noGalaxy();
     assert.equal(
       'main_brain' in (await save('Still at 0020.', 'Old notes')),
       false,
@@ -381,6 +431,7 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
 
     // --- Without main brains, nothing changes after the upgrade either.
     assert.equal(await loadMainBrainMap({ pool }), null);
+    await noGalaxy();
     assert.equal(
       'main_brain' in (await save('Still without a list.', 'Old notes')),
       false,
@@ -407,6 +458,13 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
       Projects: 0,
       Unsorted: 3,
     });
+    // Three empty brains, and notes that no dream has placed yet.
+    const unplaced = await galaxyMatches();
+    assert.ok(
+      unplaced
+        .flatMap(({ groups }) => groups.flatMap(({ notes }) => notes))
+        .every(({ at }) => at === undefined),
+    );
     const applied = await state();
     assert.match(await ok('list', start, '--run'), /^Nothing to change\./u);
     assert.deepEqual(await state(), applied);
@@ -566,6 +624,7 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
     );
     const sorted = { Memory: 5, Prompts: 2, Projects: 2, Unsorted: 2 };
     assert.deepEqual(await counts(), sorted);
+    await galaxyMatches();
     assert.equal(
       (await owner.query('SELECT revision FROM engram.library_state')).rows[0]
         .revision,
@@ -676,6 +735,7 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
         'Projects',
       );
     assert.deepEqual(await groupsOf('Projects'), { Windmill: 47 });
+    await galaxyMatches();
     const pages: string[][] = [];
     let cursor: string | undefined;
     do {
@@ -735,6 +795,34 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
       { pool },
     );
     assert.ok('notes' in one && one.notes.length === 1);
+    await galaxyMatches();
+
+    // --- A search result says where its star is, before any dream placed it.
+    const windmill = await idOf('Windmill step 7.');
+    const twinNote = one.notes[0].id;
+    const found = (await locateNotes([windmill, twinNote], { pool }))!;
+    assert.deepEqual(
+      [windmill, twinNote].map((note) => {
+        const { brain, group } = found.get(note)!;
+        return [brain.name, group];
+      }),
+      [
+        ['Projects', 'Windmill'],
+        ['Prompts', twin],
+      ],
+    );
+    assert.equal(await getMapNote(windmill, { pool }), null);
+    const opened = (await getGalaxyNote(windmill, { pool }))!;
+    assert.equal(opened.text, 'Windmill step 7.');
+    assert.equal(opened.source_references.length, 1);
+    assert.deepEqual(await loadGalaxyLabelTexts([windmill], { pool }), [
+      { id: windmill, text: 'Windmill step 7.' },
+    ]);
+    const projects = found.get(windmill)!.brain.id;
+    assert.equal((await loadMainBrainExamples(projects, { pool }))!.length, 3);
+    assert.equal(await loadMainBrainExamples(randomUUID(), { pool }), null);
+    // These made-up notes have nothing in common.
+    assert.deepEqual(await loadMainBrainLinks({ pool }), []);
 
     // --- Search: everything by default, one main brain when asked.
     const ask = 'Store facts with their source.';
@@ -817,6 +905,12 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
     await save(pair[2], 'Merge');
     await publishMerges([pair.slice(0, 2)]);
     const ids = [await idOf(pair[0]), await idOf(pair[1])];
+    // The dream gave every note a stored position. A merged note that cites
+    // two sources with one label is one star in one group.
+    const placed = (await galaxyMatches()).flatMap(({ groups }) =>
+      groups.flatMap(({ notes }) => notes),
+    );
+    assert.ok(placed.every(({ at }) => at?.every(Number.isFinite)));
     const shown = ids[0] < ids[1] ? 0 : 1;
     // Without a hand choice, the note whose wording is shown decides.
     assert.equal(await brainOf(pair[shown]), ['Recall', 'Prompts'][shown]);
@@ -888,6 +982,13 @@ export async function verifyMainBrains(pool: Pool, owner: Client, url: string) {
     );
     assert.equal(await brainOf('Store facts with a date.'), 'Unsorted');
     assert.equal((await counts()).Recall, before.Recall - 2);
+    const corrected = (await galaxyMatches()).flatMap(({ groups }) =>
+      groups.flatMap(({ notes }) => notes),
+    );
+    assert.ok(corrected.some(({ at }) => at));
+    assert.ok(corrected.some(({ at }) => !at));
+    // A retired note is gone from the map and cannot be opened.
+    assert.equal(await getGalaxyNote(ids[1 - shown], { pool }), null);
     assert.match(await ok('export'), /^Notes: 3 /u);
 
     // --- The dream gives the same result with and without main brains.

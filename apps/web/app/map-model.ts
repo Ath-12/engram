@@ -37,9 +37,46 @@ type SourceGroup = {
   additional: MapPoint[];
 };
 
+/** The ID that core gives to the notes without a main brain. */
+export const unsortedMainBrain = '00000000-0000-0000-0000-000000000000';
+
 export function brainTitle(name: string) {
   return name === 'Inbox' ? 'Unsorted notes' : name;
 }
+/** Gives neighbours in the list different colours. */
+export function colorPicker() {
+  const used = new Set<string>();
+  return (id: string) => {
+    const hash =
+      [...id].reduce(
+        (value, char) => Math.imul(31, value) + char.charCodeAt(0),
+        0,
+      ) >>> 0;
+    const preferred = hash % brainPalette.length;
+    if (used.size === brainPalette.length) used.clear();
+    const palette = [
+      ...brainPalette.slice(preferred),
+      ...brainPalette.slice(0, preferred),
+    ];
+    const color = palette.find((candidate) => !used.has(candidate))!;
+    used.add(color);
+    return color;
+  };
+}
+
+/** Main brains keep the name that the person gave them. */
+export function notePlace({
+  brain_name,
+  group,
+}: {
+  brain_name: string;
+  group?: string;
+}) {
+  return group === undefined
+    ? brainTitle(brain_name)
+    : `${brain_name} · ${group}`;
+}
+
 export function groupPoints(points: MapPoint[]) {
   const groups = new Map<
     string,
@@ -52,28 +89,15 @@ export function groupPoints(points: MapPoint[]) {
       sources: Map<string, SourceGroup>;
     }
   >();
-  const used = new Set<string>();
+  const pickColor = colorPicker();
   for (const point of points) {
     let group = groups.get(point.brain_id);
     if (!group) {
-      const hash =
-        [...point.brain_id].reduce(
-          (value, char) => Math.imul(31, value) + char.charCodeAt(0),
-          0,
-        ) >>> 0;
-      const preferred = hash % brainPalette.length;
-      if (used.size === brainPalette.length) used.clear();
-      const palette = [
-        ...brainPalette.slice(preferred),
-        ...brainPalette.slice(0, preferred),
-      ];
-      const color = palette.find((candidate) => !used.has(candidate))!;
-      used.add(color);
       group = {
         id: point.brain_id,
         name: brainTitle(point.brain_name),
         unsorted: point.brain_name === 'Inbox',
-        color,
+        color: pickColor(point.brain_id),
         points: [],
         sources: new Map(),
       };
@@ -107,8 +131,14 @@ export function groupPoints(points: MapPoint[]) {
 export type MapBrain = ReturnType<typeof groupPoints>[number];
 export type MapSource = MapBrain['sources'][number];
 
+/** As get_brain counts a group: also the notes that are drawn in another one. */
+export const groupCount = ({ notes, additional }: MapSource) =>
+  notes.length + additional.length;
+
 export type LibraryFile = Awaited<ReturnType<typeof listLibraryFiles>>[number];
-export type FileNote = Awaited<ReturnType<typeof loadFileNotes>>[number];
+export type FileNote = Awaited<ReturnType<typeof loadFileNotes>>[number] & {
+  group?: string;
+};
 
 export function fileMatches(points: MapPoint[], fileId: string) {
   return new Set(

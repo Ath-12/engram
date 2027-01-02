@@ -13,6 +13,8 @@ import {
   galaxyQuality,
   placeLabel,
   sceneLabelWidth,
+  nearestFree,
+  overviewStar,
 } from './galaxy-quality';
 
 const noteId = '00000000-0000-4000-8000-000000000032';
@@ -459,4 +461,24 @@ test('brain previews validate selection and retrieve only on demand', async () =
     brainId,
     '127.0.0.1',
   );
+});
+
+test('a main brain with many notes keeps visible stars', () => {
+  expect(overviewStar(244, 25, true)).toBe(12);
+  expect(overviewStar(280, 25, true)).toBeGreaterThan(11);
+  expect(overviewStar(4000, 25, true)).toBe(3);
+  // The galaxy of the dream keeps its own rule.
+  expect(overviewStar(250, 25, false)).toBe(12);
+  expect(overviewStar(251, 25, false)).toBe(4);
+  expect(overviewStar(244, 88, true)).toBe(6);
+});
+
+test('a name that must be shown takes the nearest free place', () => {
+  const room = { left: 8, top: 8, right: 392, bottom: 292 };
+  const wall = { left: 120, top: 100, right: 280, bottom: 200 };
+  const place = nearestFree(200, 150, 100, 20, room, [wall])!;
+  expect(place.right - place.left).toBe(100);
+  expect(place.bottom <= 96 || place.top >= 204).toBe(true);
+  expect(Math.abs((place.left + place.right) / 2 - 200)).toBeLessThan(8);
+  expect(nearestFree(200, 150, 100, 20, room, [room])).toBeNull();
 });

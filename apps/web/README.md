@@ -2,6 +2,18 @@
 
 Open `/` to orbit the brain map or switch to List view. Select a brain and a source, then open a note to see its citations and any open disagreements. Use **Also cited in** to jump to a note’s other sources. Search highlights matching published notes across brains. Open `/search` for ranked results and the full token proof. The map shows the latest published dream layout on reload.
 
+## Main brains
+
+Once the library has [main brains](../../README.md#organise-notes-into-main-brains), the dashboard shows them in place of the dream's brains. It uses the same groups and counts as `get_brain`.
+
+- **Three levels.** Open a main brain to see its files and projects, then open one to see its notes. The browser's Back button closes one level at a time and leaves the page from the whole galaxy. A search adds no step.
+- **One star per note.** A note that cites two files is drawn in the file of its first citation. The other file counts it too and lists it under **Notes that also cite this source**.
+- **Positions are for display only.** They are worked out on each load and never saved. A note that is newer than the last dream gets a fixed place from its ID.
+- **Names.** On a desktop every main brain with notes shows its name in the whole galaxy. On a phone only the names that fit are shown.
+- **Lines** join main brains whose average notes are alike, with the same rule as between the dream's brains. Unsorted gets none.
+
+Without main brains, or without migration `0021`, the galaxy is the same as before. The code is in `packages/core/src/main-brain-galaxy.ts`, `app/main-brain-layout.ts` and `app/map-history.ts`.
+
 ## Local library
 
 Set `ENGRAM_WEB_MODE` to private in the root `.env.local`. Use the pooled `engram_app` `DATABASE_URL` and configure the existing local embedding model through `MODEL_CACHE_DIR`. With the pinned Node version, follow the [verified development-server workaround](../../README.md#5-open-the-private-dashboard-and-search). The server binds to `127.0.0.1`. Import sources through the CLI or MCP.
@@ -151,6 +163,6 @@ GitHub disables scheduled workflows in public repositories after 60 days without
 
 ## Checks
 
-`pnpm --filter @engram/web build:offline` runs the production build with TCP connections blocked and runtime database and model settings cleared. The browser acceptance check starts that build, runs a search against disposable Postgres, and compares the results to MCP. To run it with the storage checks, set `ENGRAM_WEB_E2E=1` before `pnpm test:storage`. Install Chromium with `pnpm --filter @engram/web exec playwright install chromium` first. On Windows, set `PLAYWRIGHT_BROWSERS_PATH` to `E:\Projects\Engram\.cache\ms-playwright` for installation and tests, and use the repository’s E: temp and cache paths. The synthetic desktop and mobile captures go to `.cache/web-evidence`.
+`pnpm --filter @engram/web build:offline` runs the production build with TCP connections blocked and runtime database and model settings cleared. The browser acceptance check starts that build, runs a search against disposable Postgres, and compares the results to MCP. A second run checks main brains on 3,701 made-up notes, including names, groups, Back, links and search. To run them with the storage checks, set `ENGRAM_WEB_E2E=1` before `pnpm test:storage`. Install Chromium with `pnpm --filter @engram/web exec playwright install chromium` first. On Windows, set `PLAYWRIGHT_BROWSERS_PATH` to `E:\Projects\Engram\.cache\ms-playwright` for installation and tests, and use the repository’s E: temp and cache paths. The synthetic desktop and mobile captures go to `.cache/web-evidence`.
 
 Set `ENGRAM_DEMO_E2E=1` and the local `MODEL_CACHE_DIR` before `pnpm test:storage` to seed the full public demo into disposable Postgres, build and start production Next.js, and run the signed-out Chromium smoke. This check also exercises reader provisioning, verifies source IDs against the seed, and tests the rate limits. To rebuild the server-only preset vectors after editing the fixture queries, run `pnpm demo:seed --write-presets` with the same local model cache.

@@ -29,6 +29,14 @@ export function galaxyGlowScale(brainCount: number, closeup: boolean) {
   return closeup || brainCount <= 12 ? 1 : 12 / brainCount;
 }
 
+/** The size of a star in the whole galaxy. */
+export function overviewStar(notes: number, brains: number, main: boolean) {
+  if (brains > 30) return notes > 250 ? 4 : 6;
+  // One note more must not make a main brain look much smaller.
+  if (main) return 12 * Math.min(1, Math.sqrt(250 / notes));
+  return notes > 250 ? 4 : 12;
+}
+
 export function createQualityController(maximum: number, target: number) {
   let tier = maximum;
   let elapsed = 0;
@@ -85,6 +93,35 @@ export function sceneLabelWidth(
     : Math.min(maximum, Math.max(46, characters * 7.4 + 18));
 }
 
+const touches = (a: LabelBox, b: LabelBox) =>
+  a.left < b.right + 4 &&
+  a.right > b.left - 4 &&
+  a.top < b.bottom + 4 &&
+  a.bottom > b.top - 4;
+
+/** The free place closest to a point, for a name that must be shown. */
+export function nearestFree(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  viewport: LabelBox,
+  occupied: readonly LabelBox[],
+) {
+  let best: LabelBox | null = null;
+  let distance = Infinity;
+  for (let top = viewport.top; top + height <= viewport.bottom; top += 6)
+    for (let left = viewport.left; left + width <= viewport.right; left += 8) {
+      const away = Math.hypot(left + width / 2 - x, top + height / 2 - y);
+      if (away >= distance) continue;
+      const box = { left, top, right: left + width, bottom: top + height };
+      if (occupied.some((other) => touches(box, other))) continue;
+      best = box;
+      distance = away;
+    }
+  return best;
+}
+
 export function placeLabel(
   x: number,
   y: number,
@@ -113,16 +150,7 @@ export function placeLabel(
       bounds.bottom > viewport.bottom
     )
       continue;
-    if (
-      occupied.some(
-        (box) =>
-          left < box.right + 4 &&
-          bounds.right > box.left - 4 &&
-          top < box.bottom + 4 &&
-          bounds.bottom > box.top - 4,
-      )
-    )
-      continue;
+    if (occupied.some((box) => touches(bounds, box))) continue;
     return bounds;
   }
   return null;
