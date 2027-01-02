@@ -190,10 +190,12 @@ test('discovers eight tools with schemas and preserves every core result field',
     expect(inputSchema.type).toBe('object');
     // Some clients refuse a choice at the top of an input schema.
     expect(Object.keys(inputSchema)).not.toContain('anyOf');
-    // A tool with an output schema must always send structured content, and
-    // the normal search reply is text only.
+    // A tool with an output schema must always send structured content. Search
+    // and the two brain tools can answer with text only.
     expect(outputSchema?.type).toBe(
-      name === 'search_memory' ? undefined : 'object',
+      ['search_memory', 'list_brains', 'get_brain'].includes(name)
+        ? undefined
+        : 'object',
     );
     const key = name as keyof typeof responses;
     const result = await client.callTool({ name, arguments: goodInputs[key] });

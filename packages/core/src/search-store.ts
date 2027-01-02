@@ -18,6 +18,27 @@ const eligible = `
     WHERE model_id=$1 AND model_revision=$2 AND pooling=$3
   )`;
 
+/** Stands for the notes without a main brain wherever an ID is needed. */
+export const unsortedId = '00000000-0000-0000-0000-000000000000';
+
+/** A brain of the dream cycle, or a main brain that the person made. */
+export type Scope = { layer: 'automatic' | 'main'; id: string };
+const scopeColumn = (scope: Scope | null) =>
+  scope?.layer === 'main' ? 'main_brain_id' : 'brain_id';
+
+// Only used once main brains exist, because older databases lack the view.
+const eligibleWithMain = `
+  active_refs AS (
+    SELECT * FROM engram.note_refs_with_state WHERE searchable
+  ), eligible AS (
+    SELECT v.brain_id, v.note_id, v.embedding,
+      coalesce(m.main_brain_id, '${unsortedId}') AS main_brain_id
+    FROM engram.eligible_note_vectors v LEFT JOIN engram.note_main_brains m USING(note_id)
+    WHERE v.model_id=$1 AND v.model_revision=$2 AND v.pooling=$3
+  )`;
+const eligibleFor = (scope: Scope | null) =>
+  scope?.layer === 'main' ? eligibleWithMain : eligible;
+
 export type BrainSummary = {
   id: string;
   name: string;
@@ -134,7 +155,7 @@ export const coverageWeight = 0.15;
 export async function fetchCandidates(
   db: PoolClient,
   vector: string,
-  brainId: string | null,
+  scope: Scope | null,
   k: number,
 ) {
   await configureVectorSearch(db);
@@ -143,8 +164,9 @@ export async function fetchCandidates(
   const { rows } = await db.query<
     Candidate & { brain_id: string; brain_name: string }
   >(
-    `WITH ${eligible}, scored AS (
-    SELECT brain_id,note_id,1-(embedding <=> $4::vector) AS similarity FROM eligible WHERE ($5::uuid IS NULL OR brain_id=$5)
+    `WITH ${eligibleFor(scope)}, scored AS (
+    SELECT brain_id,note_id,1-(embedding <=> $4::vector) AS similarity FROM eligible
+    WHERE ($5::uuid IS NULL OR ${scopeColumn(scope)}=$5)
   ), qualifying AS (
     SELECT * FROM scored WHERE similarity>0.30
   ), score_floor AS (
@@ -156,7 +178,7 @@ export async function fetchCandidates(
   JOIN engram.memory_notes n ON n.id=s.note_id
   WHERE s.similarity * $7::float8 + $8::float8 >= COALESCE((SELECT score FROM score_floor), 0)
   ORDER BY s.similarity DESC,n.id`,
-    [...model, vector, brainId, k, cosineWeight, coverageWeight],
+    [...model, vector, scope?.id ?? null, k, cosineWeight, coverageWeight],
   );
   return rows;
 }
@@ -239,10 +261,10 @@ export type Evidence = {
 export async function loadResultEvidence(
   db: PoolClient,
   ids: string[],
-  brainId: string | null,
+  scope: Scope | null,
 ) {
   const { rows } = await db.query<Evidence>(
-    `WITH ${eligible}, lineage AS (
+    `WITH ${eligibleFor(scope)}, lineage AS (
     SELECT input_note_id,result_note_id FROM engram.active_merge_inputs
   ), visible_flags AS (
     SELECT id,rationale,left_note_id,right_note_id FROM engram.visible_contradictions
@@ -250,7 +272,7 @@ export async function loadResultEvidence(
   ), flags AS (
     SELECT f.id,hit.note_id,f.rationale,other.note_id AS other_id FROM unnest($4::uuid[]) hit(note_id)
     JOIN visible_flags f ON hit.note_id IN (f.left_note_id,f.right_note_id)
-    LEFT JOIN eligible other ON ($5::uuid IS NULL OR other.brain_id=$5) AND other.note_id<>hit.note_id AND other.note_id=
+    LEFT JOIN eligible other ON ($5::uuid IS NULL OR other.${scopeColumn(scope)}=$5) AND other.note_id<>hit.note_id AND other.note_id=
       CASE WHEN hit.note_id=f.left_note_id THEN f.right_note_id ELSE f.left_note_id END
   ), refs AS (
     SELECT r.note_id,jsonb_agg(jsonb_build_object('source_id',r.source_id,'source_label',r.display_label,
@@ -270,25 +292,31 @@ export async function loadResultEvidence(
     FROM flags f LEFT JOIN engram.memory_notes n ON n.id=f.other_id
     LEFT JOIN refs o ON o.note_id=f.other_id WHERE f.note_id=r.note_id
   ),'[]'::jsonb) AS open_contradictions FROM refs r WHERE r.note_id=ANY($4)`,
-    [...model, ids, brainId],
+    [...model, ids, scope?.id ?? null],
   );
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-export async function loadTokenBaselines(db: PoolClient, brainIds: string[]) {
+export async function loadTokenBaselines(
+  db: PoolClient,
+  scopes: readonly Scope[],
+) {
+  const ids = (layer: Scope['layer']) =>
+    scopes.filter((scope) => scope.layer === layer).map(({ id }) => id);
+  const main = ids('main');
   const {
     rows: [totals],
   } = await db.query<{ whole_library: string; scoped_tokens: string }>(
-    `WITH ${eligible}, source_scope AS (
+    `WITH ${main.length ? eligibleWithMain : eligible}, source_scope AS (
       SELECT r.source_id, r.original_token_count,
-        bool_or(e.brain_id = ANY($4::uuid[])) AS in_brain
+        bool_or(e.brain_id = ANY($4::uuid[])${main.length ? ' OR e.main_brain_id = ANY($5::uuid[])' : ''}) AS in_brain
       FROM eligible e JOIN active_refs r USING (note_id)
       GROUP BY r.source_id, r.original_token_count
     )
     SELECT coalesce(sum(original_token_count), 0) AS whole_library,
       coalesce(sum(original_token_count) FILTER (WHERE in_brain), 0) AS scoped_tokens
     FROM source_scope`,
-    [...model, brainIds],
+    [...model, ids('automatic'), ...(main.length ? [main] : [])],
   );
   const wholeLibrary = Number(totals.whole_library);
   const scopedTokens = Number(totals.scoped_tokens);
@@ -398,4 +426,79 @@ export async function readTopicWords(db: PoolClient) {
     model,
   );
   return rows;
+}
+
+/** Searchable notes per main brain, also per removed one. */
+export async function countMainBrainNotes(db: PoolClient) {
+  const { rows } = await db.query<{ id: string; notes: number }>(
+    `WITH ${eligible}
+     SELECT coalesce(m.chosen_brain_id,'${unsortedId}') AS id,count(*)::int AS notes
+     FROM eligible e LEFT JOIN engram.note_main_brains m USING(note_id) GROUP BY 1`,
+    model,
+  );
+  return new Map(rows.map(({ id, notes }) => [id, notes]));
+}
+
+export type CitedNote = {
+  note_id: string;
+  source_id: string;
+  label: string;
+  /** Saved as one note, so the source is not a file. */
+  manual: boolean;
+  heading?: string | null;
+};
+
+// One row per note and citation, oldest source first and then in file order.
+const citedNotes = `
+  SELECT r.note_id,r.source_id,r.display_label AS label,r.heading,
+    EXISTS(SELECT FROM engram.manual_requests m WHERE m.source_id=r.source_id) AS manual,
+    row_number() OVER (ORDER BY s.created_at,s.id,r.ordinal,r.span_start_byte,r.note_id,r.span_end_byte) AS place
+  FROM eligible e JOIN active_refs r USING(note_id) JOIN engram.sources s ON s.id=r.source_id`;
+
+/** Every citation of the notes in one main brain. */
+export async function readCitedNotes(db: PoolClient, mainBrainId: string) {
+  const { rows } = await db.query<CitedNote>(
+    `WITH ${eligibleWithMain}
+     SELECT note_id,source_id,label,manual,heading FROM (
+       ${citedNotes} WHERE e.main_brain_id=$4
+     ) cited ORDER BY place`,
+    [...model, mainBrainId],
+  );
+  return rows;
+}
+
+/** Every searchable note with its citations, main brain and originals. */
+export async function readNotesToSort(db: PoolClient) {
+  const { rows } = await db.query<
+    CitedNote & {
+      heading: string | null;
+      text: string;
+      main_brain_id: string | null;
+      sorted: boolean;
+      originals_differ: boolean;
+      originals: string[] | null;
+    }
+  >(
+    `WITH ${eligible}, originals AS (
+       SELECT result_note_id AS note_id,array_agg(input_note_id ORDER BY input_note_id) AS originals
+       FROM engram.active_merge_inputs GROUP BY 1
+     )
+     SELECT c.note_id,c.source_id,c.label,c.manual,c.heading,n.text,o.originals,m.main_brain_id,
+       coalesce(m.chosen_by IS NOT NULL
+         AND m.chosen_brain_id IS NOT DISTINCT FROM m.main_brain_id,false) AS sorted,
+       coalesce(m.originals_differ,false) AS originals_differ
+     FROM (${citedNotes}) c JOIN engram.memory_notes n ON n.id=c.note_id
+     LEFT JOIN originals o USING(note_id) LEFT JOIN engram.note_main_brains m USING(note_id)
+     ORDER BY c.place`,
+    model,
+  );
+  return rows;
+}
+
+export async function loadNoteTexts(db: PoolClient, ids: readonly string[]) {
+  const { rows } = await db.query<{ id: string; text: string }>(
+    'SELECT id,text FROM engram.memory_notes WHERE id=ANY($1::uuid[])',
+    [ids],
+  );
+  return new Map(rows.map(({ id, text }) => [id, text]));
 }

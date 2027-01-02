@@ -97,6 +97,23 @@ A human resolution records a nonblank reason and database time once.
 Publication never replaces an existing pair or reopens a resolved flag.
 [Storage and role setup](../../db/README.md#current-schema)
 
+### Main brains · 2027-01-02
+
+`brains` stays the dream's own layer for finding duplicates. Main brains are a
+separate layer that the person owns:
+
+| Table or view | Main fields and invariants |
+| --- | --- |
+| `main_brains` | ID, name, description, position and removal time. Active names are unique without regard to capitals. Removal keeps the row. |
+| `main_brain_choices` | Note ID, main brain ID (empty means Unsorted on purpose), who chose (`hand`, `file` or `agent`) and the run of a file. Rows are only added. |
+| `main_brain_runs` | One applied sorting file and when it was undone. |
+| `note_main_brains` (view) | The choice that counts for each note. |
+
+- **The newest choice counts**, unless its run was undone. Undo therefore brings back whatever was there before. `sort` leaves a note alone when its choice was made by hand.
+- **Choices are stored on original notes.** A merged note gets its main brain from its originals: the newest choice by hand, else the original whose wording is shown, else the newest choice. If the dream later splits them, each has its own choice again.
+- **Repair** adds notes without a choice, so they are Unsorted. **A corrected file** is a new source, so its notes are Unsorted too, except that `submit_notes` can choose. **Retirement** hides notes and keeps their choices.
+- **The dream role has no access.** Changing main brains does not advance the library revision, so a running dream is not disturbed.
+
 ## Indexes
 
 Use B-tree indexes for source versions and ingest status, chunk source/ordinal, provenance in both directions, current membership by brain and note, merge fingerprints and inputs, open contradiction lookups on both note IDs, and retrieval logs by brain and time. Index the required foreign-key lookup paths and use the unique retirement key for eligibility checks.

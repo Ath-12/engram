@@ -1,6 +1,10 @@
-import type {
-  ReadOnlySearchResult,
-  SearchResult,
+import {
+  oneLine,
+  type loadMainBrainMap,
+  type MainBrainGroupNotes,
+  type MainBrainGroups,
+  type ReadOnlySearchResult,
+  type SearchResult,
 } from '../../core/src/index.ts';
 import { countTokens } from '../../core/src/tokenizer.ts';
 
@@ -19,9 +23,8 @@ export interface ReplyInput {
   proof: { whole_library_baseline: { tokens: number } };
 }
 
-// Notes and names are data. Without line breaks they cannot start a line, and
+// Notes and names are data. Written with oneLine they cannot start a line, and
 // only the reply itself starts lines.
-const oneLine = (text: string) => text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
 // For a name inside a line. It cannot close its own quotes.
 const quoted = (text: string) => `"${oneLine(text).replaceAll('"', "'")}"`;
 const short = (id: string) => id.slice(0, 8);
@@ -164,4 +167,70 @@ export function searchReply({
     if (counted === tokens) return text;
     tokens = counted;
   }
+}
+
+type MainBrainMap = NonNullable<Awaited<ReturnType<typeof loadMainBrainMap>>>;
+
+const counted = (count: number, one: string, many: string) =>
+  `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
+const more = (cursor: string | null) =>
+  cursor ? [`More follow. Call again with cursor: ${cursor}`] : [];
+
+/** The whole library on one small page: every main brain with its size. */
+export function mapReply({ brains, unsorted_count, note_count }: MainBrainMap) {
+  return [
+    `${counted(brains.length, 'main brain', 'main brains')}, ${counted(note_count, 'note', 'notes')}.`,
+    ...brains.map(
+      ({ name, description, note_count }) =>
+        `- ${oneLine(name)} (${note_count}): ${oneLine(description)}`,
+    ),
+    `- Unsorted (${unsorted_count}): not sorted yet, or fits no main brain`,
+    'To see the files and projects in one, call get_brain with its name. To search one, pass main_brain. Otherwise search everything.',
+  ].join('\n');
+}
+
+/** The files and projects of one main brain. */
+export function mainBrainReply({
+  brain,
+  note_count,
+  group_count,
+  groups,
+  next_cursor,
+}: MainBrainGroups) {
+  return [
+    `${quoted(brain.name)}: ${counted(note_count, 'note', 'notes')} in ${counted(group_count, 'file or project', 'files or projects')}.`,
+    ...(brain.description ? [oneLine(brain.description)] : []),
+    ...groups.map(
+      ({ name, note_count }) => `- ${oneLine(name)} (${note_count})`,
+    ),
+    ...more(next_cursor),
+    ...(groups.length
+      ? [
+          `To read one, pass its name as group. To search only here, pass main_brain: ${quoted(brain.name)}.`,
+        ]
+      : []),
+  ].join('\n');
+}
+
+/** The notes of one file or project, in the order they were written. */
+export function groupReply({
+  brain,
+  group,
+  notes,
+  next_cursor,
+}: MainBrainGroupNotes) {
+  let heading = '';
+  return [
+    `${quoted(group.name)} in ${quoted(brain.name)}: ${counted(group.note_count, 'note', 'notes')}.`,
+    ...notes.flatMap((note) => {
+      const place = oneLine(note.heading ?? '');
+      const changed = place !== heading;
+      heading = place;
+      return [
+        ...(changed ? [`## ${place || '(no heading)'}`] : []),
+        ...noteLines(note),
+      ];
+    }),
+    ...more(next_cursor),
+  ].join('\n');
 }

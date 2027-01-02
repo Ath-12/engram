@@ -2,10 +2,16 @@ import type { Pool, PoolClient } from 'pg';
 import type { Embedder } from './embed.ts';
 import { createLocalEmbedder } from './embed.node.ts';
 import { withTransaction } from './ingest-store.ts';
+import {
+  chooseMainBrain,
+  readMainBrains,
+  unsortedBrain,
+} from './main-brains.ts';
 import { needLimits, shareNotes } from './needs.ts';
 import {
   cosineWeight,
   coverageWeight,
+  countMainBrainNotes,
   loadBrainSummaries,
   fetchCandidates,
   insertRetrievalLog,
@@ -15,10 +21,16 @@ import {
   type BrainSummary,
   type Candidate,
   type Evidence,
+  type Scope,
 } from './search-store.ts';
 import { buildTokenProof } from './token-proof.ts';
 
-export type SearchNeed = { query: string; brain_id?: string };
+export type SearchNeed = {
+  query: string;
+  brain_id?: string;
+  /** The name of a main brain, or Unsorted. Not together with brain_id. */
+  main_brain?: string;
+};
 export type SearchInput = SearchNeed & { k?: number };
 export type SearchRuntime = { pool: Pool; embed?: Embedder };
 const defaultEmbed = createLocalEmbedder();
@@ -79,9 +91,11 @@ export function searchMemory(
   return runSearch(input, runtime);
 }
 
-function checkNeed({ query, brain_id }: SearchNeed) {
+function checkNeed({ query, brain_id, main_brain }: SearchNeed) {
   if (typeof query !== 'string' || !query.trim())
     throw new Error('A nonempty query is required.');
+  if (brain_id !== undefined && main_brain !== undefined)
+    throw new Error('Pass either brain_id or main_brain.');
   if (
     brain_id !== undefined &&
     !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(brain_id)
@@ -105,11 +119,34 @@ function withSearch<T>(
   });
 }
 
-async function loadBrain(db: PoolClient, brainId?: string, need?: number) {
-  if (!brainId) return null;
-  const [brain] = await loadBrainSummaries(db, brainId, null, 1);
+type ChosenBrain = { brain: BrainSummary; scope: Scope };
+
+async function loadBrain(
+  db: PoolClient,
+  { brain_id, main_brain }: Omit<SearchNeed, 'query'>,
+  need?: number,
+): Promise<ChosenBrain | null> {
+  if (main_brain !== undefined) {
+    const brains = await readMainBrains(db);
+    const { id, name, description } = chooseMainBrain(brains, main_brain, need);
+    const counts = await countMainBrainNotes(db);
+    const total = [...counts.values()].reduce((sum, notes) => sum + notes, 0);
+    const sorted = brains.reduce((sum, b) => sum + (counts.get(b.id) ?? 0), 0);
+    return {
+      brain: {
+        id,
+        name,
+        summary: description,
+        searchable_note_count:
+          id === unsortedBrain.id ? total - sorted : (counts.get(id) ?? 0),
+      },
+      scope: { layer: 'main', id },
+    };
+  }
+  if (!brain_id) return null;
+  const [brain] = await loadBrainSummaries(db, brain_id, null, 1);
   if (!brain) throw new UnknownBrainError(need);
-  return brain;
+  return { brain, scope: { layer: 'automatic', id: brain.id } };
 }
 
 /**
@@ -132,17 +169,17 @@ export async function searchNeeds(
     vectors.push(JSON.stringify(await embed(query)));
   return withSearch(pool, false, async (db) => {
     const searched: {
-      brain: BrainSummary | null;
+      chosen: ChosenBrain | null;
       ranked: Awaited<ReturnType<typeof rankNotes>>;
     }[] = [];
-    for (const [index, { query, brain_id }] of needs.entries()) {
-      const brain = await loadBrain(db, brain_id, index + 1);
+    for (const [index, { query, ...place }] of needs.entries()) {
+      const chosen = await loadBrain(db, place, index + 1);
       searched.push({
-        brain,
+        chosen,
         ranked: await rankNotes(
           db,
           vectors[index],
-          brain?.id ?? null,
+          chosen?.scope ?? null,
           query,
           k,
         ),
@@ -154,11 +191,12 @@ export async function searchNeeds(
     );
 
     // Like a single search, a need limited to a brain shows no claims from
-    // outside it. A note that also serves an open need shows them.
-    const scopes = new Map<string | null, string[]>();
+    // outside it. A note that also serves an open need shows them. Otherwise
+    // the first need it serves decides.
+    const scopes = new Map<Scope | null, string[]>();
     for (const { note, needs } of shared) {
-      const open = needs.some((need) => !searched[need - 1].brain);
-      const scope = open ? null : note.brain_id;
+      const served = needs.map((need) => searched[need - 1].chosen);
+      const scope = served.includes(null) ? null : served[0]!.scope;
       scopes.set(scope, [...(scopes.get(scope) ?? []), note.id]);
     }
     const evidence = new Map<string, Evidence>();
@@ -166,10 +204,10 @@ export async function searchNeeds(
       for (const [id, found] of await loadResultEvidence(db, ids, scope))
         evidence.set(id, found);
 
-    const chosen = searched.filter(({ brain }) => brain).length;
+    const chosen = searched.flatMap(({ chosen }) => (chosen ? [chosen] : []));
     const route = {
       mode: 'automatic' as const,
-      reason: `Searched ${needs.length} needs in one call, ${chosen} of them in a chosen brain.`,
+      reason: `Searched ${needs.length} needs in one call, ${chosen.length} of them in a chosen brain.`,
     };
     const notes = shared.map(({ note, needs }, index) => ({
       ...note,
@@ -179,10 +217,8 @@ export async function searchNeeds(
       needs,
     }));
     const { wholeLibrary, scopedTokens } = await loadTokenBaselines(db, [
-      ...new Set([
-        ...searched.flatMap(({ brain }) => (brain ? [brain.id] : [])),
-        ...notes.map(({ brain_id }) => brain_id),
-      ]),
+      ...chosen.map(({ scope }) => scope),
+      ...contributing(notes),
     ]);
     const proof = buildTokenProof(
       notes,
@@ -194,15 +230,21 @@ export async function searchNeeds(
       search_id: await insertRetrievalLog(db, null, route, proof, notes),
       brain: null,
       route,
-      needs: searched.map(({ brain }) => ({ brain })),
+      needs: searched.map(({ chosen }) => ({ brain: chosen?.brain ?? null })),
       notes,
       proof,
     };
   });
 }
 
+const contributing = (notes: readonly { brain_id: string }[]): Scope[] =>
+  [...new Set(notes.map(({ brain_id }) => brain_id))].map((id) => ({
+    layer: 'automatic',
+    id,
+  }));
+
 async function runSearch(
-  { query, brain_id, k = 5 }: SearchInput,
+  { query, brain_id, main_brain, k = 5 }: SearchInput,
   {
     pool,
     embed = defaultEmbed,
@@ -211,12 +253,13 @@ async function runSearch(
     readOnly?: boolean;
   },
 ) {
-  checkNeed({ query, brain_id });
+  checkNeed({ query, brain_id, main_brain });
   if (!Number.isInteger(k) || k < 1 || k > 20)
     throw new RangeError('k must be an integer from 1 to 20.');
   const vector = JSON.stringify(await embed(query));
   return withSearch(pool, readOnly, async (db) => {
-    const brain = await loadBrain(db, brain_id);
+    const chosen = await loadBrain(db, { brain_id, main_brain });
+    const brain = chosen?.brain ?? null;
     const route = brain
       ? {
           mode: 'explicit' as const,
@@ -229,15 +272,15 @@ async function runSearch(
         : await loadRankedNotes(
             db,
             vector,
-            brain?.id ?? null,
+            chosen?.scope ?? null,
             query,
             k,
             route.reason,
           );
-    const scope = brain
-      ? [brain.id]
-      : [...new Set(notes.map((note) => note.brain_id))];
-    const { wholeLibrary, scopedTokens } = await loadTokenBaselines(db, scope);
+    const { wholeLibrary, scopedTokens } = await loadTokenBaselines(
+      db,
+      chosen ? [chosen.scope] : contributing(notes),
+    );
     const proof = buildTokenProof(
       notes,
       wholeLibrary,
@@ -265,13 +308,13 @@ async function runSearch(
 async function rankNotes(
   db: PoolClient,
   vector: string,
-  brainId: string | null,
+  scope: Scope | null,
   query: string,
   k: number,
 ) {
   return rerankCandidates(
     query,
-    await fetchCandidates(db, vector, brainId, k),
+    await fetchCandidates(db, vector, scope, k),
     k,
   );
 }
@@ -279,16 +322,16 @@ async function rankNotes(
 async function loadRankedNotes(
   db: PoolClient,
   vector: string,
-  brainId: string | null,
+  scope: Scope | null,
   query: string,
   k: number,
   reason: string,
 ) {
-  const ranked = await rankNotes(db, vector, brainId, query, k);
+  const ranked = await rankNotes(db, vector, scope, query, k);
   const evidence = await loadResultEvidence(
     db,
     ranked.map((note) => note.id),
-    brainId,
+    scope,
   );
   return ranked.map((note, index) => ({
     ...note,

@@ -186,6 +186,28 @@ Notes this run | kept 41 | dropped 3 | quote_not_found 2 | clutter 1
 
 A quote may differ from the source in spaces, curly or straight quote marks, hyphens and dashes, Unicode form or letter case. Engram saves the original source text. Changed words, numbers, negations and units still fail, and so does a quote that matches two places. Engram asks the provider once more for notes dropped because of their quotes, within the same limit of three attempts per provider for that chunk.
 
+#### Organise notes into main brains
+
+The dream names its own brains, and they change as your library grows. **Main brains are yours.** You write a list, and the dream never renames, merges or deletes them. Each note is in one main brain or in Unsorted. Notes from one file can be in several.
+
+Apply migration `0021` with `pnpm db:migrate` first. Then copy [the made-up example](docs/main-brains.example.txt) to a folder outside the repository and write one `Name: description` per line.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm brains list <file>` | Compares your list with the library. Add `--run` to apply it. |
+| `pnpm brains export` | Writes the notes that are not sorted yet to a private folder, in parts of about 40,000 tokens. Add `--all` for every note. |
+| `pnpm brains sort <folder>` | Checks the answers in that folder. Add `--run` to apply them all at once. |
+| `pnpm brains undo` | Shows the last sorting. Add `--run` to take it back. |
+| `pnpm brains set --note <id> --brain "<name>"` | Moves one note by hand, at once. |
+| `pnpm brains sample` | Writes 50 random notes with their main brain to a private file, for you to grade. |
+
+- **No command calls an AI provider.** You ask a connected assistant, such as Claude, to read the exported parts and write the answers. That assistant then sees those notes.
+- **Without `--run`, `list`, `sort` and `undo` change nothing.** `sort` reports unknown IDs, unknown names, repeated IDs, unclear lines and missing notes. Missing notes stay as they are. Any other problem stops the whole file.
+- **A choice made by hand wins over a file.** `--replace-hand` overrides that.
+- **To rename a main brain**, write `New name (was Old name): description`. Its notes stay in it.
+- **Deleting a main brain never deletes notes.** They move to Unsorted. The command asks for `--delete` when the brain holds notes. If you add the brain again later, they come back.
+- Exports, receipts and samples are in `.cache/main-brains`, which Git ignores. Delete them when you no longer need them.
+
 #### Recover lost notes
 
 Older imports could drop a good note because its quote differed slightly from the file. `pnpm notes:repair` looks for those notes again and adds only what is missing. Apply migration `0020` with `pnpm db:migrate` first. Imports work without it.
@@ -383,14 +405,14 @@ The [repository working instructions](AGENTS.md#commands-update-this-section-as-
 
 ## MCP tools
 
-Engram exposes eight MCP tools. Search covers the whole library unless you specify `brain_id`.
+Engram exposes eight MCP tools. Search covers the whole library unless you pass `main_brain` or `brain_id`.
 
 | Tool            | Purpose                                                                     |
 | --------------- | --------------------------------------------------------------------------- |
 | `search_memory` | Return the 10 closest notes for a question, or for up to four needs of one task. |
 | `read_source_passage` | Open the original file text around a note's quote. |
-| `list_brains`   | List brains with their searchable note counts.                              |
-| `get_brain`     | Inspect a brain and its notes.                                              |
+| `list_brains`   | Show every main brain with its description and note count, or the dream's brains if you have none. |
+| `get_brain`     | List the files and projects in a main brain, or read the notes of one.      |
 | `add_memory`    | Save a source-linked note directly.                                         |
 | `ingest_source` | Import a local document or transcript from the configured import directory. |
 | `prepare_source` | Give the connected agent the next chunks and the distillation rules. |

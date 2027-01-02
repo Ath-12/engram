@@ -13,6 +13,7 @@ const shortId = z
   .string()
   .regex(/^[0-9a-f]{8}(?:(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$/i);
 const nonblank = z.string().regex(/\S/u);
+const mainBrain = nonblank.optional();
 const count = z.int().nonnegative();
 const page = {
   cursor: z
@@ -61,6 +62,7 @@ const baseline = z.strictObject({
   percent_saved: z.number().nullable(),
 });
 
+const eitherBrain = 'Pass either main_brain or brain_id.';
 // See eval/compact-search/RESULTS.md.
 export const defaultNotes = 10;
 export const fullSearchOutput = z
@@ -105,6 +107,17 @@ export const fullSearchOutput = z
           !proof.contributing_brains_baseline,
     'Search scope and baseline must agree.',
   );
+// The structured replies for the brains of the dream cycle. Main brains answer
+// with text.
+export const brainList = z.strictObject({
+  brains: z.array(brain),
+  next_cursor,
+});
+export const brainDetails = z.strictObject({
+  brain,
+  notes: z.array(note),
+  next_cursor,
+});
 export const schemas = {
   search_memory: {
     input: z
@@ -113,13 +126,22 @@ export const schemas = {
           .optional()
           .describe('One search text, used as it is. Pass this or needs.'),
         needs: z
-          .array(z.strictObject({ query: nonblank, brain_id: id.optional() }))
+          .array(
+            z.strictObject({
+              query: nonblank,
+              main_brain: mainBrain,
+              brain_id: id.optional(),
+            }),
+          )
           .min(needLimits.min)
           .max(needLimits.max)
           .optional()
           .describe(
             'Wordings of one question, or one question per thing. Each is searched on its own. They share k.',
           ),
+        main_brain: mainBrain.describe(
+          'A name from list_brains. Omit to search everything.',
+        ),
         brain_id: id.optional().describe('Omit to search all brains.'),
         k: z
           .int()
@@ -133,12 +155,21 @@ export const schemas = {
           .describe('Return scores, byte positions and routing for debugging.'),
       })
       .superRefine(
-        ({ query, needs, brain_id, k = defaultNotes, full }, context) => {
+        (
+          { query, needs, main_brain, brain_id, k = defaultNotes, full },
+          context,
+        ) => {
           const reject = (message: string) =>
             context.addIssue({ code: 'custom', message });
           if (!query === !needs) reject('Pass either query or needs.');
-          else if (needs && brain_id)
-            reject('With needs, put brain_id inside each need.');
+          else if (needs && (main_brain || brain_id))
+            reject('With needs, put main_brain or brain_id inside each need.');
+          else if (
+            [{ main_brain, brain_id }, ...(needs ?? [])].some(
+              (place) => place.main_brain && place.brain_id,
+            )
+          )
+            reject(eitherBrain);
           else if (needs && full)
             reject('full works with query only. Search one need at a time.');
           else if (needs && k < needs.length)
@@ -177,17 +208,43 @@ export const schemas = {
     }),
   },
   list_brains: {
-    input: z.strictObject(page),
-    output: z.strictObject({ brains: z.array(brain), next_cursor }),
+    input: z.strictObject({
+      automatic: z
+        .boolean()
+        .optional()
+        .describe('List the brains that Engram made itself, as JSON.'),
+      ...page,
+    }),
+    output: z.union([nonblank, brainList]),
   },
   get_brain: {
-    input: z.strictObject({ brain_id: id, ...page }),
-    output: z.strictObject({ brain, notes: z.array(note), next_cursor }),
+    input: z
+      .strictObject({
+        main_brain: mainBrain.describe('A name from list_brains.'),
+        group: nonblank
+          .optional()
+          .describe('A file or project of that main brain. Returns its notes.'),
+        brain_id: id.optional(),
+        ...page,
+      })
+      .superRefine(({ main_brain, brain_id, group }, context) => {
+        const reject = (message: string) =>
+          context.addIssue({ code: 'custom', message });
+        if (!main_brain === !brain_id) reject(eitherBrain);
+        else if (group && !main_brain)
+          reject('group works with main_brain only.');
+      }),
+    output: z.union([nonblank, brainDetails]),
   },
   add_memory: {
     input: z.strictObject({
       text: nonblank,
-      source_label: nonblank,
+      source_label: nonblank.describe(
+        'The project or source. Notes with the same label form one group.',
+      ),
+      main_brain: mainBrain.describe(
+        'A name from list_brains. Omit to leave the note Unsorted.',
+      ),
       request_id: nonblank,
       locator: z.string().optional(),
     }),
@@ -196,6 +253,7 @@ export const schemas = {
       source_id: id,
       chunk_id: id,
       brain_id: id,
+      main_brain: nonblank.optional(),
     }),
   },
   ingest_source: {
@@ -241,6 +299,7 @@ export const schemas = {
           z.strictObject({
             text: nonblank.max(agentImportLimits.text),
             supportingQuote: nonblank.max(agentImportLimits.supportingQuote),
+            main_brain: mainBrain.describe('A name from list_brains.'),
           }),
         )
         .max(agentImportLimits.notes),
@@ -251,6 +310,10 @@ export const schemas = {
       completed_chunks: count,
       note_count: count,
       chunk_status: z.enum(['completed', 'already_complete', 'retry_prepare']),
+      main_brains: z
+        .array(z.strictObject({ name: nonblank, note_count: count }))
+        .optional()
+        .describe('Where the notes of this chunk are now.'),
     }),
   },
 } as const;

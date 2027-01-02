@@ -15,6 +15,7 @@ import {
 import { z } from 'zod';
 import {
   addMemory,
+  AmbiguousGroupError,
   AgentImportError,
   agentImportLimits,
   BrainInputError,
@@ -28,9 +29,11 @@ import {
   importMemorySource,
   IngestError,
   listBrains,
+  loadMainBrainMap,
   LlmProviderError,
   ManualNoteInputError,
   ManualRequestConflictError,
+  openMainBrain,
   PassageError,
   prepareAgentSource,
   readSourcePassage,
@@ -39,11 +42,13 @@ import {
   SourceInputError,
   submitAgentNotes,
   UnknownBrainError,
+  UnknownGroupError,
+  UnknownMainBrainError,
   validateModelCachePath,
   type Embedder,
   type ImportProvider,
 } from '../../core/src/index.ts';
-import { searchReply } from './reply.ts';
+import { groupReply, mainBrainReply, mapReply, searchReply } from './reply.ts';
 import { defaultNotes, id, schemas } from './schemas.ts';
 
 type Actions = {
@@ -78,6 +83,31 @@ function classifyToolError(error: unknown, name: string): CallToolResult {
       error.need
         ? `Unknown brain ID in need ${error.need}.`
         : 'Unknown brain ID.',
+    );
+  if (error instanceof UnknownMainBrainError) {
+    const place = error.need ? ` in need ${error.need}` : '';
+    return error.names.length
+      ? toolError(
+          'unknown_main_brain',
+          `Unknown main brain${place}. Use one of these names.`,
+          { main_brains: error.names },
+        )
+      : toolError(
+          'unknown_main_brain',
+          'There are no main brains yet. Leave main_brain out.',
+        );
+  }
+  if (error instanceof UnknownGroupError)
+    return toolError(
+      'unknown_group',
+      'No file or project has that name here. These are the closest.',
+      { closest: error.closest },
+    );
+  if (error instanceof AmbiguousGroupError)
+    return toolError(
+      'ambiguous_group',
+      'Several have that name. Pass one of these as group.',
+      { choices: error.choices },
     );
   if (error instanceof EmbeddingLengthError)
     return toolError(
@@ -230,7 +260,7 @@ export function createEngramServer(actions: Actions) {
       'list_brains',
       defineTool(
         'list_brains',
-        'List searchable brains.',
+        'See the whole library at a glance: every brain with what it holds and its number of notes.',
         schemas.list_brains,
         actions.list_brains,
       ),
@@ -239,7 +269,7 @@ export function createEngramServer(actions: Actions) {
       'get_brain',
       defineTool(
         'get_brain',
-        'Inspect a brain and its notes.',
+        'List the files and projects in a main brain. With group, read all notes of one.',
         schemas.get_brain,
         actions.get_brain,
       ),
@@ -370,6 +400,7 @@ export async function runStdioServer({
     search_memory: async ({
       query = '',
       needs,
+      main_brain,
       brain_id,
       k = defaultNotes,
       full,
@@ -377,7 +408,7 @@ export async function runStdioServer({
       if (needs)
         return searchReply(await searchNeeds({ needs, k }, { pool, embed }));
       const result = await searchMemory(
-        { query, brain_id, k },
+        { query, main_brain, brain_id, k },
         { pool, embed },
       );
       return full ? result : searchReply(result);
@@ -393,11 +424,30 @@ export async function runStdioServer({
         },
         { pool },
       ),
-    list_brains: (input) => listBrains(input, { pool }),
-    get_brain: (input) => getBrain(input, { pool }),
-    add_memory: ({ text, source_label, request_id, locator }) =>
+    list_brains: async ({ automatic, ...page }) => {
+      // Only the list of automatic brains has pages.
+      const map =
+        automatic || page.cursor ? null : await loadMainBrainMap({ pool });
+      return map ? mapReply(map) : listBrains(page, { pool });
+    },
+    get_brain: async ({ main_brain, group, brain_id, ...page }) => {
+      if (!main_brain)
+        return getBrain({ brain_id: brain_id!, ...page }, { pool });
+      const opened = await openMainBrain(
+        { main_brain, group, ...page },
+        { pool },
+      );
+      return 'notes' in opened ? groupReply(opened) : mainBrainReply(opened);
+    },
+    add_memory: ({ text, source_label, main_brain, request_id, locator }) =>
       addMemory(
-        { text, sourceLabel: source_label, requestId: request_id, locator },
+        {
+          text,
+          sourceLabel: source_label,
+          mainBrain: main_brain,
+          requestId: request_id,
+          locator,
+        },
         { pool, embed },
       ),
     ingest_source: ({ source_key, relative_path }) =>
@@ -417,7 +467,10 @@ export async function runStdioServer({
           chunkId: chunk_id,
           relativePath: relative_path,
           importRoot,
-          notes,
+          notes: notes.map(({ main_brain, ...note }) => ({
+            ...note,
+            mainBrain: main_brain,
+          })),
         },
         { pool, embed },
       ),

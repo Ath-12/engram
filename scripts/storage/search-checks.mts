@@ -700,6 +700,7 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
      VALUES ($1,$2,'Synthetic opposing coverage terms')`,
     [left, right],
   );
+  const automatic = { layer: 'automatic', id: brain } as const;
   const miss = 'warranty details';
   const noAnswer = 'volcanic activity';
   const run = (query: string, k = 5) =>
@@ -715,8 +716,8 @@ async function verifySyntheticMiss(pool: Pool, owner: Client) {
     await db.query('SET LOCAL ROLE engram_search');
     const input = JSON.stringify(vector(0, -1));
     // Even perfect term coverage would score 0.83, below the top five's 0.85.
-    assert.equal((await fetchCandidates(db, input, brain, 5)).length, 5);
-    return fetchCandidates(db, input, brain, 6);
+    assert.equal((await fetchCandidates(db, input, automatic, 5)).length, 5);
+    return fetchCandidates(db, input, automatic, 6);
   });
   assert.equal(candidates.length, 6);
   assert.equal(candidates.findIndex(({ id }) => id === distilled.id) + 1, 6);
@@ -826,7 +827,12 @@ async function verifyHybridSelection(pool: Pool, owner: Client) {
   }
   const candidates = await withTransaction(pool, async (db) => {
     await db.query('SET LOCAL ROLE engram_search');
-    return fetchCandidates(db, JSON.stringify(vector(-1, 0)), brain, 5);
+    return fetchCandidates(
+      db,
+      JSON.stringify(vector(-1, 0)),
+      { layer: 'automatic', id: brain },
+      5,
+    );
   });
   const hit = await run(query);
   const stable = await run('hydraulic filters');

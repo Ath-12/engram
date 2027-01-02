@@ -1,3 +1,4 @@
+import { readChunkMainBrains } from './main-brains.ts';
 import { countNoteSentences } from './distil.ts';
 import {
   addManualNote,
@@ -20,11 +21,13 @@ export async function addMemory(
     input,
     runtime,
   );
+  const mainBrains = await readChunkMainBrains(runtime.pool, chunkId);
   return {
     note_id: noteId,
     source_id: sourceId,
     chunk_id: chunkId,
     brain_id: brainId,
+    ...(mainBrains && { main_brain: mainBrains[0].name }),
   };
 }
 

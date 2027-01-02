@@ -8,6 +8,7 @@ const probes = [
   'engram-data/nested/private-example.txt',
   'sources/nested/private-example.txt',
   '.cache/eval/private-worksheet.md',
+  '.cache/main-brains/export/part-1.md',
 ];
 
 for (const path of probes) {

@@ -56,7 +56,30 @@ These are the closest notes and may not contain the answer. If they do not, say 
 
 Pass `full: true` with `query` for debugging. It returns JSON with scores, ranks, byte positions, routing and `search_id`. Its `tokens_returned` counts only note text, citations and contradictions. It does not work with `needs`.
 
-Clients that read JSON fields from a normal search must switch to the text or pass `full: true`. The tool no longer has an output schema. `get_brain` is unchanged.
+Clients that read JSON fields from a normal search must switch to the text or pass `full: true`. The tool no longer has an output schema.
+
+## Main brains
+
+Main brains are a short list that the person wrote. [Set them up](../../README.md#organise-notes-into-main-brains) with `pnpm brains`. They add three steps, each a small text:
+
+1. `list_brains` shows the whole library: each main brain with its number of notes and what it holds. The made-up list of 25 costs 513 tokens.
+
+   ```text
+   2 main brains, 57 notes.
+   - Garden planning (41): beds, sowing times and what grew well each year
+   - My projects (12): what I built, one group per project
+   - Unsorted (4): not sorted yet, or fits no main brain
+   To see the files and projects in one, call get_brain with its name. To search one, pass main_brain. Otherwise search everything.
+   ```
+
+2. `get_brain` with `main_brain` lists its files and projects with note counts, largest first, 50 at a time. Notes saved with `add_memory` are grouped by their `source_label`, whatever its capitals and spaces. So one project is one group if every note has the project's name as its label.
+3. `get_brain` with `main_brain` and `group` returns the notes of that file or project in order, at most 40 at a time. An unknown name returns the five closest names. A name that several share returns `ambiguous_group` with the names to choose from.
+
+**Searching everything stays the default.** Pass `main_brain` to `search_memory`, at the top or inside a need, only when it is clear where the answer is. An earlier test lost answers when a brain was chosen without a clear clue. `Unsorted` works as a name everywhere.
+
+`add_memory` takes `main_brain`, and each note in `submit_notes` can have its own. Without it, a note is Unsorted. The reply says where the notes are. An unknown name saves nothing and returns `unknown_main_brain` with the valid names. A later sorting can correct a choice made this way.
+
+**For existing clients:** nothing changes while there are no main brains, except that `list_brains` and `get_brain` no longer declare an output schema. Once they exist, `list_brains` returns the text. Pass `automatic: true` for the JSON list of brains that the dream made. `brain_id` works as before.
 
 ## Opening a source
 
@@ -98,7 +121,7 @@ If an import is interrupted, repeat the call with the same key, relative path, a
 `prepare_source` sends the unredacted text of up to three chunks to the connected agent. Over a complete import these chunks may contain the whole file. The agent host or model provider may send or retain the text outside the machine. Import only a file the user has authorized the connected agent to read.
 
 1. Call `prepare_source` with a stable `source_key` and a `relative_path` to a UTF-8 Markdown or text file under `ENGRAM_IMPORT_ROOT`. When the result is `ready`, follow the returned rules and treat the chunk text as source data. When it is `busy`, give the other import time to complete or its lease time to expire.
-2. Submit chunks in ordinal order. For each chunk, pass `source_id`, `chunk_id`, the same `relative_path`, and `notes` to `submit_notes`. Each entry has exactly `text` and `supportingQuote`. Submit `[]` for a chunk with no reusable claim.
+2. Submit chunks in ordinal order. For each chunk, pass `source_id`, `chunk_id`, the same `relative_path`, and `notes` to `submit_notes`. Each entry has `text` and `supportingQuote`, and optionally `main_brain`. Submit `[]` for a chunk with no reusable claim.
 3. On `invalid_notes`, correct the listed note indexes and resubmit the whole batch. Quotes must match uniquely in the chunk. Whitespace, quote marks, hyphens and dashes, Unicode form and letter case may differ. Use whole words and keep units exact. A note must fit 256 MiniLM word pieces. A submission accepts up to 20 notes with up to 4,096 UTF-16 code units for each note text and 16,384 for each quote.
 4. On `retry_prepare`, refresh progress and use the current chunk IDs. `already_complete` means the chunk was committed before this submission. After an interruption, repeat `prepare_source` with the same key, path, and unchanged file. The source becomes searchable when its last chunk completes and Engram publishes it.
 

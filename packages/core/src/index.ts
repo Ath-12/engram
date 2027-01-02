@@ -51,6 +51,23 @@ export {
   getMapNote,
   BrainInputError,
 } from './brains.ts';
+export {
+  AmbiguousGroupError,
+  groupPageLimit,
+  loadMainBrainMap,
+  nameKey,
+  oneLine,
+  openMainBrain,
+  UnknownGroupError,
+  UnknownMainBrainError,
+  unsortedBrain,
+} from './main-brains.ts';
+export type {
+  MainBrain,
+  MainBrainGroupNotes,
+  MainBrainGroups,
+  OpenMainBrainInput,
+} from './main-brains.ts';
 export { UnknownBrainError } from './search-store.ts';
 export {
   PassageError,
